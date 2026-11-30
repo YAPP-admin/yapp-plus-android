@@ -11,4 +11,6 @@ enum class AttendanceStatusUiModel(
     Available(R.string.attendance_status_available),
     CheckedIn(R.string.home_attended),
     PendingApproval(R.string.home_team_result_pending_action),
+    Absent(R.string.home_team_result_pending_action),
+    Rejected(R.string.home_team_result_pending_action),
 }

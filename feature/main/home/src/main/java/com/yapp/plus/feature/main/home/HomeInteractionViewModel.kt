@@ -325,4 +325,5 @@ private fun reportErrorResource(failure: AttendanceReportFailure?): Int =
         AttendanceReportFailure.SESSION_CHANGED -> R.string.home_report_session_changed
         AttendanceReportFailure.INVALID_REPORT -> R.string.home_report_invalid
         AttendanceReportFailure.UNKNOWN, null -> R.string.home_submit_error
+        else -> R.string.home_submit_error
     }

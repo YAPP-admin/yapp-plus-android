@@ -178,6 +178,8 @@ private fun attendanceButtonText(
         AttendanceStatusUiModel.CheckedIn,
         AttendanceStatusUiModel.NotEligible,
         AttendanceStatusUiModel.PendingApproval,
+        AttendanceStatusUiModel.Absent,
+        AttendanceStatusUiModel.Rejected,
         -> stringResource(status.messageResource)
     }
 

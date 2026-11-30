@@ -24,19 +24,23 @@ data class CurrentWeekSessionUiModel(
     val coordinates: SessionCoordinates? = null,
     val endTime: LocalTime? = null,
     val type: SessionType? = null,
+    val endDate: LocalDate? = sessionDate,
+    val canSubmitTeamPhoto: Boolean? = null,
+    val roadAddress: String? = null,
 ) {
     fun canUploadTeamPhoto(now: Instant): Boolean {
-        if (type != SessionType.TEAM) return false
+        if (type != SessionType.TEAM || canSubmitTeamPhoto == false) return false
         val date = sessionDate ?: return false
         val start = startTime ?: return false
         val end = endTime ?: return false
         val localNow = now.atZone(teamZone).toLocalDateTime()
         return (
-            attendanceStatus == AttendanceStatusUiModel.Available ||
+            canSubmitTeamPhoto == true ||
+                attendanceStatus == AttendanceStatusUiModel.Available ||
                 attendanceStatus == AttendanceStatusUiModel.PendingApproval
         ) &&
             localNow >= date.atTime(start) &&
-            localNow < date.atTime(end)
+            localNow < (endDate ?: date).atTime(end)
     }
 
     fun teamTimeLabel(): String =

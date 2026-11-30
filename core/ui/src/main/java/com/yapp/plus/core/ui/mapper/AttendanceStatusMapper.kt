@@ -10,4 +10,5 @@ fun AttendanceStatus.toUiModel(): AttendanceStatusUiModel =
         AttendanceStatus.AVAILABLE -> AttendanceStatusUiModel.Available
         AttendanceStatus.CHECKED_IN -> AttendanceStatusUiModel.CheckedIn
         AttendanceStatus.PENDING_APPROVAL -> AttendanceStatusUiModel.PendingApproval
+        else -> error("Unsupported attendance status: $this")
     }

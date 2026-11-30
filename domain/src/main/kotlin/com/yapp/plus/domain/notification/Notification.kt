@@ -9,4 +9,5 @@ data class Notification(
     val postId: Long?,
     val sessionId: Long? = null,
     val settlement: SettlementNotificationTarget? = null,
+    val opensHome: Boolean = false,
 )

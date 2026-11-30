@@ -15,7 +15,12 @@ class AttendanceReportPolicyTest {
         assertTrue(AttendanceReportPolicy.isReasonValid(" 개인 일정 "))
         assertTrue(AttendanceReportPolicy.isReasonValid("가".repeat(30)))
         assertTrue(AttendanceReportPolicy.isReasonValid("가".repeat(28) + "😀"))
-        assertFalse(AttendanceReportPolicy.isReasonValid("가".repeat(29) + "😀"))
+        assertTrue(AttendanceReportPolicy.isReasonValid("가".repeat(29) + "😀"))
+        assertTrue(AttendanceReportPolicy.isReasonValid("😀".repeat(30)))
+        assertFalse(AttendanceReportPolicy.isReasonValid("😀".repeat(31)))
+        assertFalse(AttendanceReportPolicy.isReasonValid("가"))
+        assertFalse(AttendanceReportPolicy.isReasonValid("가\u0000"))
+        assertFalse(AttendanceReportPolicy.isReasonValid("가\uD800"))
     }
 
     @Test

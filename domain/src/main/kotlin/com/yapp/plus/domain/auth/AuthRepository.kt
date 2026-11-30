@@ -2,6 +2,8 @@ package com.yapp.plus.domain.auth
 
 import com.yapp.plus.domain.signup.Name
 import com.yapp.plus.domain.signup.PhoneNumber
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 interface AuthRepository {
     suspend fun authenticateWithGoogle(credential: GoogleLoginCredential): AuthResult
@@ -13,6 +15,8 @@ interface AuthRepository {
     ): AuthResult
 
     suspend fun hasStoredSession(): Boolean
+
+    fun observeSessionPresence(): Flow<Boolean> = flow { emit(hasStoredSession()) }
 
     suspend fun logout(): AuthOperationResult = AuthOperationResult.NotSupported
 

@@ -14,4 +14,5 @@ data class ScheduledSession(
     val endTime: LocalTime,
     val type: SessionType,
     val locationDetails: SessionLocationDetails? = null,
+    val endDate: LocalDate = date,
 )

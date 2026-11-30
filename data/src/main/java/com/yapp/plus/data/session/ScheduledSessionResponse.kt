@@ -16,4 +16,5 @@ internal data class ScheduledSessionResponse(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val detailAddress: String? = null,
+    val endDate: String? = null,
 )

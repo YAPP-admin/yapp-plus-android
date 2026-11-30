@@ -6,6 +6,14 @@ import com.yapp.plus.domain.attendance.AttendanceRepository
 class AttendanceRepositoryImpl(
     private val dataSource: AttendanceDataSource,
 ) : AttendanceRepository {
+    override suspend fun fetchCurrentReport() = dataSource.fetchCurrentReport()
+
+    override suspend fun saveReport(
+        reportId: Long?,
+        types: Set<AttendanceReportType>,
+        reason: String,
+    ) = dataSource.saveReport(reportId, types, reason)
+
     override suspend fun verifyAttendance(
         sessionId: Long,
         code: Int,

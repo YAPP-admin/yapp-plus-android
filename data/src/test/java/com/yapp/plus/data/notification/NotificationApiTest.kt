@@ -15,6 +15,33 @@ import java.time.LocalDate
 
 class NotificationApiTest {
     @Test
+    fun homeReminderDoesNotBecomeAScheduleTarget() {
+        val item =
+            NotificationData(
+                9,
+                "출석 확인",
+                "2026-11-30",
+                "SESSION_REMINDER",
+                null,
+                sessionId = 42,
+                navigationTarget = "HOME",
+            ).toDomain()
+        org.junit.Assert.assertTrue(item.opensHome)
+        assertNull(item.sessionId)
+        org.junit.Assert.assertFalse(
+            NotificationData(
+                9,
+                "출석 확인",
+                "2026-11-30",
+                "SESSION_REMINDER",
+                null,
+                sessionId = 0,
+                navigationTarget = "HOME",
+            ).toDomain().opensHome,
+        )
+    }
+
+    @Test
     fun mapsSettlementDestinationWhileKeepingUnlinkedNotifications() =
         runTest {
             apiTestClient(

@@ -55,6 +55,7 @@ class AppNavHostTest {
     private lateinit var restorationTester: StateRestorationTester
     private var hasExited = false
     private val authenticated = mutableStateOf<Boolean?>(null)
+    private val pushMainTarget = mutableStateOf<String?>(null)
     private val pushPostId = mutableStateOf<Long?>(null)
     private val pushSessionId = mutableStateOf<Long?>(null)
 
@@ -68,6 +69,8 @@ class AppNavHostTest {
                     onExit = { hasExited = true },
                     navController = navController,
                     sessionAuthenticated = authenticated.value,
+                    pushMainTarget = pushMainTarget.value,
+                    onPushMainOpened = { pushMainTarget.value = null },
                     pushPostId = pushPostId.value,
                     onPushPostOpened = { pushPostId.value = null },
                     pushSessionId = pushSessionId.value,
@@ -213,6 +216,26 @@ class AppNavHostTest {
                 """.trimIndent()
             }
         return """{"generationId":31,"generationNumber":31,"sessions":[$sessions]}"""
+    }
+
+    @Test
+    fun homePushKeepsTheExistingMainEntryAndItsConfirmationState() {
+        composeRule.runOnIdle { authenticated.value = true }
+        assertCurrentRoute<AppNavigationDestination.Main>()
+        val original = AtomicReference<androidx.navigation.NavBackStackEntry>()
+        composeRule.runOnIdle {
+            original.set(navController.currentBackStackEntry)
+            original.get().savedStateHandle["confirmationMarker"] = 42L
+            navController.navigate(AppNavigationDestination.Notifications)
+        }
+        assertCurrentRoute<AppNavigationDestination.Notifications>()
+        composeRule.runOnIdle { pushMainTarget.value = "HOME" }
+        assertCurrentRoute<AppNavigationDestination.Main>()
+        composeRule.runOnIdle {
+            assertTrue(original.get() === navController.currentBackStackEntry)
+            assertEquals(42L, original.get().savedStateHandle.get<Long>("confirmationMarker"))
+            assertEquals(null, pushMainTarget.value)
+        }
     }
 
     @Test

@@ -34,6 +34,7 @@ import com.yapp.plus.notification.NotificationSettingsRoute
 internal fun MainTabScaffold(
     modifier: Modifier = Modifier,
     initialTab: MainTab = MainTab.Home,
+    homeNavigationRequest: Long = 0,
     onHomeEntered: () -> Unit = {},
     onAttendanceComplete: () -> Unit = {},
     onNotificationsClick: (() -> Unit)? = null,
@@ -57,6 +58,16 @@ internal fun MainTabScaffold(
     var isSettingsVisible by rememberSaveable { mutableStateOf(false) }
     var isMyHistoryVisible by rememberSaveable { mutableStateOf(false) }
     var selectedNoticeId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var handledHomeNavigationRequest by rememberSaveable { mutableStateOf(0L) }
+    LaunchedEffect(homeNavigationRequest) {
+        if (homeNavigationRequest > handledHomeNavigationRequest) {
+            handledHomeNavigationRequest = homeNavigationRequest
+            selectedTab = MainTab.Home
+            isSettingsVisible = false
+            isMyHistoryVisible = false
+            selectedNoticeId = null
+        }
+    }
     LaunchedEffect(selectedTab) {
         if (selectedTab == MainTab.Home) onHomeEntered()
     }

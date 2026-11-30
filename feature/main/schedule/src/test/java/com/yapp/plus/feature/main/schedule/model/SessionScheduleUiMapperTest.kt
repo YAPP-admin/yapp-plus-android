@@ -13,6 +13,18 @@ import java.time.LocalTime
 
 class SessionScheduleUiMapperTest {
     @Test
+    fun overnightSessionRemainsTodayUntilItsActualEndDateAndTime() {
+        val item =
+            session(LocalDate.of(2026, 11, 30), LocalTime.of(2, 0))
+                .copy(endDate = LocalDate.of(2026, 12, 1))
+        val schedule = CurrentGenerationSchedule(19, 19, listOf(item))
+        val active = SessionScheduleUiMapper.toUiState(schedule, LocalDateTime.of(2026, 12, 1, 1, 59))
+        val ended = SessionScheduleUiMapper.toUiState(schedule, LocalDateTime.of(2026, 12, 1, 2, 0))
+        assertEquals(ScheduleStatusUiModel.Today, (active as ScheduleUiState.Content).value.single().status)
+        assertEquals(ScheduleStatusUiModel.Past, (ended as ScheduleUiState.Content).value.single().status)
+    }
+
+    @Test
     fun emptyGenerationScheduleReturnsEmptyState() {
         val schedule =
             CurrentGenerationSchedule(

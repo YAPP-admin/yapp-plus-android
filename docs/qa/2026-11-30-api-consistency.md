@@ -31,7 +31,7 @@
 
 ## 검증
 
-아래 191건·UI 결과는 영역 분리 전 통합본의 실행 이력입니다. 각 PR은 해당 단계의 소스로 빌드·lint·관련 테스트를 별도로 확인하고 본문에 기록합니다.
+아래 191건·UI 결과는 최초 통합본의 실행 이력입니다. PR 분리 후 각 단계의 소스로 빌드·lint·관련 테스트를 다시 확인했습니다. 마지막 기능 연결 브랜치에서 `ktlintCheck test :domain:build assembleDebug lintDebug`를 통과했고 전체 단위 테스트 241건(실패·건너뜀 0)을 확인했습니다.
 
 - `./gradlew :domain:build assembleDebug lintDebug` 및 관련 단위 테스트 통과. Domain 10·Data 77·Network 24·Core UI 7·Home 29·Schedule 7·Team 12·App 25, 합계 191건 실패 없음.
 - Designsystem 라이브러리·App의 Debug 빌드·lint 통과. 지도·홈 이동의 최종 변경 후 App 빌드·lint와 Home 29건을 다시 통과했다.
@@ -43,6 +43,16 @@
 
 ## 후속 제출 구성
 
-사용자가 이번 작업에 한해 연결된 PR 생성을 승인했습니다. 공통 UI 준비 → Domain → Data → 화면 표현 → 기능 연결 순서로 이전 브랜치를 대상으로 제출하며 각 PR은 영역 하나·800줄 이하를 지킵니다. 일반적인 후속 PR 정책은 변경하지 않습니다.
+사용자가 이번 작업에 한해 연결된 PR 생성을 승인했습니다. 공통 UI 준비 → Domain → Data → 화면 표현 → 기능 연결 순서로 이전 브랜치를 대상으로 제출하며 각 PR은 영역 하나·800줄 이하를 지킵니다. 일반적인 후속 PR 정책은 변경하지 않습니다. 병합은 요청 범위에 포함되지 않습니다.
 
-작업 diff: 77개 파일, +876/-74, 합계 950줄. 여러 개발 영역의 통합 작업이며 단일 PR로 제출하지 않는다.
+작업 diff: 79개 파일, +899/-74, 합계 973줄. 이 값은 전체 통합 diff이며 각 연결 PR은 별도로 800줄 이하를 검사한다.
+
+## 연결 PR의 적용 순서
+
+1. [공통 UI 계약 준비 #316](https://github.com/YAPP-admin/yapp-plus-android/pull/316): 기본 화면을 유지하며 확장 입력과 enum 호환 분기 준비.
+2. [Domain 계약 #317](https://github.com/YAPP-admin/yapp-plus-android/pull/317): 보고·세션·알림·인증 계약과 원문 검증. 기존 구현의 새 메서드는 기본 미지원 예외를 사용하며 다음 Data PR이 실제 구현을 제공.
+3. [Data 구현 #318](https://github.com/YAPP-admin/yapp-plus-android/pull/318): API 어댑터와 매핑, 세션 존재 상태 발행.
+4. [화면 표현 #319](https://github.com/YAPP-admin/yapp-plus-android/pull/319): 선택 집합을 받는 UI·지도·알림 표현. [복수 선택 캡처](2026-11-30-api-consistency/report-multiple-types.png)는 이 PR의 컴포넌트 UI 테스트 결과.
+5. 기능 연결: `fix/315-consistency-flow`에서 기존 보고 조회·수정, 복수 선택, 홈 이동과 로그인 복귀를 연결하고 적용 상태를 완료로 갱신. 마지막 브랜치에서 홈 이동 1건·푸시 목적지 1건도 다시 통과했으며 화면 4건과 합쳐 UI·푸시 고유 테스트 6건을 확인.
+
+선행 병합 후 다음 PR의 base를 최신 develop으로 재지정하고 실제 diff·검사를 다시 확인해야 합니다. main의 필수 `PR policy` 규칙을 조회했으며 현재 develop에는 적용된 ruleset이 없음을 확인했습니다. 저장소 보호 설정은 이번 작업에서 변경하지 않았습니다.

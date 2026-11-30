@@ -37,6 +37,9 @@ internal class AppAuthViewModel
                 mutableUiState.update {
                     it.copy(isCheckingSession = false, hasSession = hasSession)
                 }
+                authRepository.observeSessionPresence().collect { present ->
+                    mutableUiState.update { it.copy(hasSession = present) }
+                }
             }
         }
 

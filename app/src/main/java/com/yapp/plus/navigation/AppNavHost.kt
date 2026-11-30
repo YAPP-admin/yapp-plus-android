@@ -62,6 +62,8 @@ internal fun AppNavHost(
     startDestination: AppNavigationDestination = AppNavigationDestination.Login,
     navController: NavHostController = rememberNavController(),
     onHomeEntered: () -> Unit = {},
+    pushMainTarget: String? = null,
+    onPushMainOpened: () -> Unit = {},
     pushPostId: Long? = null,
     onPushPostOpened: () -> Unit = {},
     pushSessionId: Long? = null,
@@ -97,6 +99,19 @@ internal fun AppNavHost(
                 }
             }
         }
+    }
+    LaunchedEffect(sessionAuthenticated, pushMainTarget, currentEntry) {
+        val entry = currentEntry ?: return@LaunchedEffect
+        if (sessionAuthenticated != true || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        when (pushMainTarget) {
+            "HOME" -> navController.openNotificationHome()
+            "NOTIFICATION_LIST" ->
+                navController.navigate(AppNavigationDestination.Notifications) {
+                    launchSingleTop = true
+                }
+            else -> return@LaunchedEffect
+        }
+        onPushMainOpened()
     }
     LaunchedEffect(sessionAuthenticated, pushPostId, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
@@ -150,7 +165,11 @@ internal fun AppNavHost(
                     runCatching { navController.getBackStackEntry<AppNavigationDestination.Main>() }
                         .getOrDefault(entry)
                 }
+            val homeNavigationRequest by entry.savedStateHandle
+                .getStateFlow("notificationHomeRequest", 0L)
+                .collectAsStateWithLifecycle()
             MainTabScaffold(
+                homeNavigationRequest = homeNavigationRequest,
                 initialTab = if (sessionId == null) MainTab.Home else MainTab.Schedule,
                 teamApprovalViewModelStoreOwner = teamApprovalOwner,
                 onHomeEntered = onHomeEntered,
@@ -231,6 +250,7 @@ internal fun AppNavHost(
                 onPostClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.NotificationPost(it))
                 },
+                onHomeClick = { navController.openNotificationHome() },
                 onSessionClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.NotificationSchedule(it))
                 },
@@ -362,3 +382,16 @@ internal fun NavHostController.navigateBackFrom(
 
 private fun NavHostController.canNavigateFrom(entry: NavBackStackEntry): Boolean =
     currentBackStackEntry == entry && entry.lifecycle.currentState == Lifecycle.State.RESUMED
+
+private fun NavHostController.openNotificationHome() {
+    val mainEntry = runCatching { getBackStackEntry<AppNavigationDestination.Main>() }.getOrNull()
+    if (mainEntry != null) {
+        val handle = mainEntry.savedStateHandle
+        handle["notificationHomeRequest"] = (handle.get<Long>("notificationHomeRequest") ?: 0) + 1
+        if (currentBackStackEntry != mainEntry) {
+            popBackStack<AppNavigationDestination.Main>(inclusive = false)
+        }
+        return
+    }
+    navigate(AppNavigationDestination.Main) { launchSingleTop = true }
+}

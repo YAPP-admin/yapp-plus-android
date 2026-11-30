@@ -47,29 +47,58 @@ internal class HomeInteractionViewModel
                 it.copy(
                     sheet = HomeSheet.ReportType,
                     reportType = null,
+                    reportId = null,
+                    reportTypes = emptySet(),
+                    hasReportLoadError = false,
                     reportReason = "",
                     errorResource = null,
                     isInvalidCode = false,
                 )
             }
+            loadReport()
+        }
+
+        private fun loadReport() {
+            updateSubmissionStage(HomeSubmissionStage.LoadingReport)
+            viewModelScope.launch {
+                try {
+                    val report = attendanceRepository.fetchCurrentReport()
+                    ensureActive()
+                    updateState {
+                        it.copy(
+                            reportId = report?.reportId,
+                            reportTypes = report?.types.orEmpty(),
+                            reportReason = report?.reason.orEmpty(),
+                        )
+                    }
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (exception: Exception) {
+                    updateState { it.copy(hasReportLoadError = true) }
+                    showSubmissionError(exception)
+                } finally {
+                    updateState { it.copy(submissionStage = HomeSubmissionStage.Idle) }
+                }
+            }
         }
 
         fun selectReportType(type: AttendanceReportType) {
-            if (uiState.value.isSubmitting) return
-            updateState { it.copy(reportType = type, errorResource = null) }
+            if (uiState.value.isSubmitting || uiState.value.hasReportLoadError) return
+            updateState {
+                val selected = it.selectedReportTypes
+                val types =
+                    when {
+                        type in selected -> selected - type
+                        type == AttendanceReportType.ABSENT -> setOf(type)
+                        else -> selected - AttendanceReportType.ABSENT + type
+                    }
+                it.copy(reportType = null, reportTypes = types, errorResource = null)
+            }
         }
 
         fun updateReportReason(value: String) {
-            if (uiState.value.isSubmitting) return
-            val truncated = value.take(AttendanceReportPolicy.MAX_REASON_LENGTH)
-            val reason =
-                if (truncated.lastOrNull()?.isHighSurrogate() ==
-                    true
-                ) {
-                    truncated.dropLast(1)
-                } else {
-                    truncated
-                }
+            if (uiState.value.isSubmitting || uiState.value.hasReportLoadError) return
+            val reason = AttendanceReportPolicy.truncateReason(value)
             updateState { it.copy(reportReason = reason, errorResource = null) }
         }
 
@@ -83,7 +112,8 @@ internal class HomeInteractionViewModel
                 updateState { it.copy(errorResource = R.string.home_report_closed) }
                 return
             }
-            val type = state.reportType ?: return
+            val types = state.selectedReportTypes
+            if (types.isEmpty() || state.hasReportLoadError) return
             if (state.isSubmitting) return
             if (state.sheet == HomeSheet.ReportType) {
                 updateState { it.copy(sheet = HomeSheet.ReportReason) }
@@ -95,7 +125,7 @@ internal class HomeInteractionViewModel
                 return
             }
             submit(
-                operation = { attendanceRepository.submitReport(type, state.reportReason.trim()) },
+                operation = { attendanceRepository.saveReport(state.reportId, types, state.reportReason) },
                 onSuccess = {
                     updateState { it.copy(sheet = HomeSheet.None) }
                     sendEvent(HomeInteractionEvent.ReportCompleted)
@@ -324,6 +354,7 @@ private fun reportErrorResource(failure: AttendanceReportFailure?): Int =
         AttendanceReportFailure.UNAVAILABLE -> R.string.home_report_unavailable
         AttendanceReportFailure.SESSION_CHANGED -> R.string.home_report_session_changed
         AttendanceReportFailure.INVALID_REPORT -> R.string.home_report_invalid
+        AttendanceReportFailure.ALREADY_EXISTS -> R.string.home_report_already_exists
+        AttendanceReportFailure.NOT_FOUND -> R.string.home_report_not_found
         AttendanceReportFailure.UNKNOWN, null -> R.string.home_submit_error
-        else -> R.string.home_submit_error
     }

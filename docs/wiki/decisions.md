@@ -850,5 +850,5 @@ last_verified: 2026-11-30
 - 이유: 이전 사유 검증·단일 제출·새 상태 및 목적지 누락이 서버와 달라 제출 거절이나 홈 조회·이동 실패를 일으킬 수 있습니다.
 - 근거: 사용자 요청과 iOS 주소 정정, [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/tree/04309b992259ced3ab064559e4eabb20688105fd), [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/tree/e361b49205503c8067a197ef3b61fb6e84603ae1), [이슈 #315](https://github.com/YAPP-admin/yapp-plus-android/issues/315).
 - 반영: [제품 정책](product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
-- 적용 상태: Domain 계약을 먼저 제출하며 Data·UI·기능 연결은 후속 PR에서 적용합니다. 분리 전 통합본의 검증 결과는 비교 기록과 구분합니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
+- 적용 상태: 영역별 연결 PR의 마지막 기능 연결에서 전체 적용을 완료합니다. 이번 작업의 연결 PR 방식은 사용자 승인에 따른 예외이며 일반 병합 정책을 변경하지 않습니다. 검증 결과는 비교 기록을 따릅니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
 - 대체한 결정: DEC-0102의 단일 유형·후속 복수 선택 적용 상태와 이전 사유 길이·공백 제거 기준을 최신 계약으로 갱신합니다. 기존 Figma 배치와 Checkmark 기준은 유지합니다.

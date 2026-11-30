@@ -37,6 +37,19 @@ class AppAuthViewModelTest {
     }
 
     @Test
+    fun rejectedRefreshSessionReturnsToSignedOutWithoutAnAppRestart() =
+        runTest(dispatcher) {
+            val repository = FakeAppAuthRepository()
+            val viewModel = createViewModel(repository)
+            runCurrent()
+            assertTrue(viewModel.uiState.value.hasSession)
+            repository.storedSessionExists = false
+            runCurrent()
+            assertFalse(viewModel.uiState.value.hasSession)
+            assertFalse(viewModel.uiState.value.isCheckingSession)
+        }
+
+    @Test
     fun noStoredSessionBlocksBothOperations() =
         runTest(dispatcher) {
             val repository = FakeAppAuthRepository(storedSessionExists = false)

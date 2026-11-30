@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.yapp.plus.domain.attendance.AttendanceException
 import com.yapp.plus.domain.attendance.AttendanceReportType
 import com.yapp.plus.domain.attendance.AttendanceRepository
+import com.yapp.plus.domain.attendance.CurrentAttendanceReport
 import com.yapp.plus.feature.main.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.main.home.model.HomeSheet
 import kotlinx.coroutines.CompletableDeferred
@@ -29,7 +30,7 @@ class HomeReportViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun requiresReasonForEveryReportTypeAndSendsTrimmedInput() =
+    fun requiresReasonForEveryReportTypeAndPreservesOriginalInput() =
         runTest {
             val requests = mutableListOf<Pair<AttendanceReportType, String>>()
             val viewModel =
@@ -54,7 +55,7 @@ class HomeReportViewModelTest {
                 assertEquals(HomeSheet.ReportReason, viewModel.uiState.value.sheet)
 
                 val previousRequests = requests.size
-                for (reason in listOf("", " \t\u3000")) {
+                for (reason in listOf("", "가", " \t\u3000")) {
                     viewModel.updateReportReason(reason)
                     viewModel.confirmReport(date, time, beforeStart)
                     advanceUntilIdle()
@@ -72,7 +73,7 @@ class HomeReportViewModelTest {
                 viewModel.confirmReport(date, time, beforeStart)
                 advanceUntilIdle()
                 assertEquals(previousRequests + 1, requests.size)
-                assertEquals(type to "개인 일정", requests.last())
+                assertEquals(type to "  개인 일정  ", requests.last())
                 assertEquals(HomeInteractionEvent.ReportCompleted, events.last())
                 assertEquals(requests.size, events.size)
             }
@@ -137,7 +138,7 @@ class HomeReportViewModelTest {
             viewModel.selectReportType(AttendanceReportType.LATE)
             viewModel.confirmReport(java.time.LocalDate.of(2099, 1, 1), java.time.LocalTime.NOON)
             viewModel.updateReportReason("가".repeat(29) + "😀")
-            assertEquals("가".repeat(29), viewModel.uiState.value.reportReason)
+            assertEquals("가".repeat(29) + "😀", viewModel.uiState.value.reportReason)
             viewModel.confirmReport(java.time.LocalDate.of(2099, 1, 1), java.time.LocalTime.NOON)
             assertEquals(
                 R.string.home_report_session_changed,
@@ -204,19 +205,90 @@ class HomeReportViewModelTest {
             assertEquals(HomeSheet.ReportReason, viewModel.uiState.value.sheet)
         }
 
+    @Test
+    fun restoresExistingReportAndReplacesBothTypesWithoutCreatingAnotherReport() =
+        runTest {
+            val saved = mutableListOf<Long?>()
+            val report =
+                CurrentAttendanceReport(
+                    123L,
+                    setOf(AttendanceReportType.LATE),
+                    " 기존 사유 ",
+                    Instant.EPOCH,
+                )
+            val model =
+                viewModel(
+                    repository(
+                        currentReport = { report },
+                        save = { id, types, reason ->
+                            saved += id
+                            assertEquals(setOf(AttendanceReportType.LATE, AttendanceReportType.EARLY_LEAVE), types)
+                            assertEquals(" 기존 사유 ", reason)
+                            42L
+                        },
+                    ) { _, _ -> error("must replace") },
+                )
+            model.openReport()
+            advanceUntilIdle()
+            assertEquals(" 기존 사유 ", model.uiState.value.reportReason)
+            model.selectReportType(AttendanceReportType.EARLY_LEAVE)
+            model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
+            model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
+            advanceUntilIdle()
+            assertEquals(listOf(123L), saved)
+        }
+
+    @Test
+    fun absentIsExclusiveAndFailedLookupCannotCreateADuplicate() =
+        runTest {
+            var fails = false
+            val model =
+                viewModel(
+                    repository(
+                        currentReport = { if (fails) error("offline") else null },
+                    ) { _, _ -> error("must not save") },
+                )
+            model.openReport()
+            advanceUntilIdle()
+            model.selectReportType(AttendanceReportType.LATE)
+            model.selectReportType(AttendanceReportType.EARLY_LEAVE)
+            assertEquals(2, model.uiState.value.selectedReportTypes.size)
+            model.selectReportType(AttendanceReportType.ABSENT)
+            assertEquals(setOf(AttendanceReportType.ABSENT), model.uiState.value.selectedReportTypes)
+            model.dismissSheet()
+            fails = true
+            model.openReport()
+            advanceUntilIdle()
+            model.selectReportType(AttendanceReportType.LATE)
+            model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
+            assertEquals(HomeSheet.ReportType, model.uiState.value.sheet)
+            assertTrue(model.uiState.value.hasReportLoadError)
+        }
+
     private fun viewModel(repository: AttendanceRepository): HomeInteractionViewModel =
         HomeInteractionViewModel(repository) { error("not location attendance") }
 
-    private fun repository(submit: suspend (AttendanceReportType, String) -> Long) =
-        object : AttendanceRepository {
-            override suspend fun verifyAttendance(
-                sessionId: Long,
-                code: Int,
-            ) = error("not verification")
+    private fun repository(
+        currentReport: suspend () -> CurrentAttendanceReport? = { null },
+        save: (suspend (Long?, Set<AttendanceReportType>, String) -> Long)? = null,
+        submit: suspend (AttendanceReportType, String) -> Long,
+    ) = object : AttendanceRepository {
+        override suspend fun fetchCurrentReport() = currentReport()
 
-            override suspend fun submitReport(
-                type: AttendanceReportType,
-                reason: String,
-            ) = submit(type, reason)
-        }
+        override suspend fun saveReport(
+            reportId: Long?,
+            types: Set<AttendanceReportType>,
+            reason: String,
+        ): Long = save?.invoke(reportId, types, reason) ?: submitReport(types.single(), reason)
+
+        override suspend fun verifyAttendance(
+            sessionId: Long,
+            code: Int,
+        ) = error("not verification")
+
+        override suspend fun submitReport(
+            type: AttendanceReportType,
+            reason: String,
+        ) = submit(type, reason)
+    }
 }

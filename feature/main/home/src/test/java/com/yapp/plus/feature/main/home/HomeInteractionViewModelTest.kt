@@ -7,6 +7,7 @@ import com.yapp.plus.domain.attendance.AttendanceException
 import com.yapp.plus.domain.attendance.AttendanceLocationReading
 import com.yapp.plus.domain.attendance.AttendanceReportType
 import com.yapp.plus.domain.attendance.AttendanceRepository
+import com.yapp.plus.domain.attendance.CurrentAttendanceReport
 import com.yapp.plus.domain.session.SessionCoordinates
 import com.yapp.plus.domain.session.SessionDistance
 import com.yapp.plus.domain.session.SessionDistanceRepository
@@ -279,6 +280,14 @@ class HomeInteractionViewModelTest {
 
     private fun attendanceRepository(verify: suspend (Long, Int) -> Unit) =
         object : AttendanceRepository {
+            override suspend fun fetchCurrentReport(): CurrentAttendanceReport? = null
+
+            override suspend fun saveReport(
+                reportId: Long?,
+                types: Set<AttendanceReportType>,
+                reason: String,
+            ): Long = submitReport(types.single(), reason)
+
             override suspend fun verifyAttendance(
                 sessionId: Long,
                 code: Int,

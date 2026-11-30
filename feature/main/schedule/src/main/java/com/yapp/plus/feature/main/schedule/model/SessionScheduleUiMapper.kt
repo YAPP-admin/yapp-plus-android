@@ -5,13 +5,14 @@ import com.yapp.plus.domain.session.CurrentGenerationSchedule
 import com.yapp.plus.domain.session.ScheduledSession
 import com.yapp.plus.domain.session.SessionType
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
 
 internal object SessionScheduleUiMapper {
     fun toUiState(
         schedule: CurrentGenerationSchedule,
-        now: LocalDateTime = LocalDateTime.now(),
+        now: LocalDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul")),
     ): ScheduleUiState<List<ScheduleSessionUiModel>> {
         if (schedule.sessions.isEmpty()) return ScheduleUiState.Empty
 
@@ -37,9 +38,8 @@ internal object SessionScheduleUiMapper {
     private fun ScheduledSession.statusAt(now: LocalDateTime): ScheduleStatusUiModel {
         val today = now.toLocalDate()
         return when {
-            date.isBefore(today) -> ScheduleStatusUiModel.Past
+            !endDate.atTime(endTime).isAfter(now) -> ScheduleStatusUiModel.Past
             date.isAfter(today) -> ScheduleStatusUiModel.Upcoming
-            !endTime.isAfter(now.toLocalTime()) -> ScheduleStatusUiModel.Past
             else -> ScheduleStatusUiModel.Today
         }
     }

@@ -83,7 +83,9 @@ fun YappAlertDialog(
     val dimAmount =
         when (variant) {
             YappAlertDialogVariant.AuthError -> AUTH_ERROR_DIALOG_DIM_AMOUNT
-            YappAlertDialogVariant.Compact -> COMPACT_DIALOG_DIM_AMOUNT
+            YappAlertDialogVariant.Compact,
+            YappAlertDialogVariant.CompactCritical,
+            -> COMPACT_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.Default -> DEFAULT_DIALOG_DIM_AMOUNT
         }
     Dialog(

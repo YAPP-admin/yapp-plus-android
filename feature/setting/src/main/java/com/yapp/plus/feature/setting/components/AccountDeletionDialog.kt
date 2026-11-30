@@ -39,7 +39,12 @@ internal fun AccountDeletionDialog(
     YappAlertDialog(
         onDismissRequest = { if (!isDeleting) onDismiss() },
         title = title,
-        variant = YappAlertDialogVariant.Compact,
+        variant =
+            if (hasError) {
+                YappAlertDialogVariant.Compact
+            } else {
+                YappAlertDialogVariant.CompactCritical
+            },
         compactWidth = 290.dp,
         body = body,
         confirmText =

@@ -1,7 +1,7 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-11-27
+last_verified: 2026-11-30
 ---
 
 # 제품 정책
@@ -14,6 +14,12 @@ last_verified: 2026-11-27
 - [용어 정의서 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84802e8e37d0e9ffee3fb9)
 
 두 Notion 문서는 YAPP 정관 ver 6.0 (2026), 운영세칙 ver 6.0 (2026)을 기준으로 합니다. 회원 분류와 앱 권한 용어는 [회원·역할 정책](membership-policy.md)에 정리합니다. 출처 문서가 [확인 필요], 미정, 개선안으로 표시한 내용은 확정 정책으로 취급하지 않습니다.
+
+## 플랫폼 공통 디자인
+
+- Android와 iOS의 앱 디자인은 동일한 기준을 적용합니다. `[앱-iOS]` 등 QA 태그는 발견 플랫폼을 나타내며 디자인 수정의 다른 플랫폼 적용을 제외하는 근거가 아닙니다.
+- 디자이너의 확정된 후속 디자인 요청을 양쪽에 적용합니다. 기존 Figma 프레임에 이전 표현이 남아 있어도 최종 요청을 기준으로 QA하고 프레임의 미반영 상태를 함께 기록합니다.
+- 근거: 2026-11-30 사용자 명시 확인. [DEC-0101](decisions.md#dec-0101--android와-ios의-공통-디자인-기준), [보고 Checkmark QA](../qa/2026-11-30-design-qa.md#dqa-03--보고-선택-표시의-checkmark-미반영).
 
 ## 앱 기능 명세서 ver 2
 
@@ -197,6 +203,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 - 출석 규칙의 설명·10회 결석 안내는 Figma 원문을 표시합니다. 규칙 팝업의 감점은 1시간 지각/조퇴 -4점(무단 -10), 3시간 -8점(무단 -14), 결석 -12점(무단 -20)입니다. 이 표현을 클라이언트 판정 로직으로 추가하거나 앞선 정관 정책의 의미를 임의로 바꾸지 않습니다.
 - 탈퇴 팝업은 “정말 탈퇴하시겠어요?”, “탈퇴하시면 모든 정보가 삭제돼요.”, “취소 / 탈퇴하기” 원문을 사용합니다. 서버의 비식별화·이력 보존과 문구가 다르다는 사실을 설명한 뒤 사용자가 Figma를 따르도록 명시했습니다. 이 UI 결정은 서버의 보존·삭제 계약 변경을 뜻하지 않습니다.
 - 탈퇴 요청 진행 중에는 [기본 확인 팝업](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-48230)의 확인·취소 동작을 숨기고, 탈퇴 처리 문구 대신 접근성 레이블이 지정된 원형 로딩 인디케이터를 표시합니다.
+- 탈퇴 확인의 `탈퇴하기` 버튼은 위험 동작 색을 사용하고 취소는 중립색을 유지합니다. 탈퇴 실패 안내의 `확인`은 일반 브랜드색 동작입니다. [Figma 탈퇴 확인](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-48187), [DEC-0102](decisions.md#dec-0102--확정된-디자인-qa의-android-ui-반영)
 - 근거: [이슈 #160](https://github.com/YAPP-admin/yapp-plus-android/issues/160), [백엔드 API 문서](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/APIDOC.md). 실제 서버 E2E 검증과 미지원 API 연결은 별도 완료 조건입니다.
 
 ## 알림함
@@ -261,6 +268,8 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 ## 사전 보고 사유 검증
 
 - Android의 지각·조퇴·결석 사전 보고는 30자 이내의 사유가 필수입니다. 빈 값과 공백만 입력한 값은 확인 버튼을 비활성화하고 제출 시에도 차단합니다. 입력 길이는 기존 Kotlin `String.length` 기준으로 제한하고 서버에 보낼 때 양끝 공백을 제거합니다.
+- 사유는 여러 줄 입력란으로 표시하고 글자 수는 테두리 바깥 아래 오른쪽에 표시합니다. 기본 최소 높이 94dp, 좌우 여백 16dp, 위아래 여백 14dp, 모서리 12dp를 적용합니다. 확인 버튼은 비활성일 때 회색 배경·회색 글자를 사용합니다. [Figma 사유 입력](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=652-5653), [QA 후속 수정 #309](https://github.com/YAPP-admin/yapp-plus-android/issues/309)
+- 유형 선택 표시는 디자이너의 최종 공통 요청에 따라 Checkmark를 사용합니다. 현재 서버 계약은 유형 하나만 받으므로 이번 UI 수정은 다중 선택 계약의 구현 완료를 의미하지 않습니다. [최종 디자인 요청](https://discord.com/channels/1017275030180212916/1575141225298796634/threads/1576597121686306916)
 - 서버의 `POST /api/attendance-reports`는 기존 선택적 `reason` 계약을 제공합니다. Android 홈에 필수 입력 정책을 적용합니다. [기존 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/0f2ddbdf0c9aa6a8b754225d9c6938ab70097322/APIDOC.md#L251-L253), [iOS 회원 사전 보고 명세](https://github.com/YAPP-admin/yapp-plus-frontend/blob/cc90b35ed70b9c1cca466f1d256fd20739017aef/specs/020-member-attendance-submit/spec.md), [Android 이슈 #222](https://github.com/YAPP-admin/yapp-plus-android/issues/222)
 
 ## 사용자 팀 출석 조회

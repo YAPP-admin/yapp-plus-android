@@ -19,19 +19,12 @@ import com.yapp.plus.feature.main.home.model.HomeSheet
 @Preview(widthDp = 393, showBackground = true)
 @Composable
 fun HomeReportTypePreview() {
-    YappTheme(darkTheme = false, dynamicColor = false) {
-        HomeReportSheet(
-            HomeInteractionUiState(
-                sheet = HomeSheet.ReportType,
-                reportType = AttendanceReportType.LATE,
-            ),
-            {
-            },
-            {},
-            {},
-            Modifier.padding(20.dp),
-        )
-    }
+    HomeReportPreview(
+        HomeInteractionUiState(
+            sheet = HomeSheet.ReportType,
+            reportType = AttendanceReportType.LATE,
+        ),
+    )
 }
 
 @Preview(widthDp = 393, showBackground = true)
@@ -42,19 +35,34 @@ fun HomeReportReasonPreview() = HomeReportReasonPreviewContent("개인 일정")
 @Composable
 fun HomeReportReasonEmptyPreview() = HomeReportReasonPreviewContent("")
 
+@Preview(widthDp = 393, showBackground = true)
+@Composable
+private fun HomeReportReasonMultilinePreview() = HomeReportReasonPreviewContent("교통 지연으로\n지각 예정입니다")
+
 @Composable
 private fun HomeReportReasonPreviewContent(reason: String) {
+    HomeReportPreview(
+        HomeInteractionUiState(
+            sheet = HomeSheet.ReportReason,
+            reportType = AttendanceReportType.EARLY_LEAVE,
+            reportReason = reason,
+        ),
+    )
+}
+
+@Composable
+fun HomeReportPreview(
+    state: HomeInteractionUiState,
+    onTypeSelected: (AttendanceReportType) -> Unit = {},
+    onReasonChanged: (String) -> Unit = {},
+    onConfirm: () -> Unit = {},
+) {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeReportSheet(
-            HomeInteractionUiState(
-                sheet = HomeSheet.ReportReason,
-                reportType = AttendanceReportType.EARLY_LEAVE,
-                reportReason = reason,
-            ),
-            {
-            },
-            {},
-            {},
+            state,
+            onTypeSelected,
+            onReasonChanged,
+            onConfirm,
             Modifier.padding(20.dp),
         )
     }
@@ -64,6 +72,18 @@ private fun HomeReportReasonPreviewContent(reason: String) {
 @Composable
 private fun HomeReportOptionPreview() {
     YappTheme { HomeReportOption(AttendanceReportType.LATE, true, {}) }
+}
+
+@Preview(widthDp = 353, showBackground = true)
+@Composable
+private fun HomeReportOptionUnselectedPreview() {
+    YappTheme { HomeReportOption(AttendanceReportType.LATE, false, {}) }
+}
+
+@Preview(widthDp = 353, showBackground = true)
+@Composable
+private fun HomeReportReasonFieldPreview() {
+    YappTheme { HomeReportReasonField("", {}) }
 }
 
 @Preview(name = "Report submitted", widthDp = 393, heightDp = 320, showBackground = true)

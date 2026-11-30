@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.theme.YappColor
+import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
 @Composable
@@ -33,6 +34,7 @@ internal fun YappPopupActionButton(
         }
     val containerColor =
         when {
+            primary && variant == YappAlertDialogVariant.CompactCritical -> YappMainColor.critical
             isCompact && primary -> YappColor.brand
             isCompact -> YappColor.backgroundBasement
             primary -> YappColor.primary

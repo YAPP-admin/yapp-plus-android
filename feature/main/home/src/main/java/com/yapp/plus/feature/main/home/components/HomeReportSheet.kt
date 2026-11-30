@@ -1,7 +1,6 @@
 package com.yapp.plus.feature.main.home.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
-import com.yapp.plus.core.designsystem.components.input.YappTextField
-import com.yapp.plus.core.designsystem.components.input.YappTextFieldVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleSelectable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
@@ -72,47 +70,43 @@ internal fun HomeReportSheet(
                 )
             }
         }
-        if (selecting) {
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AttendanceReportType.entries.forEach { type ->
-                    HomeReportOption(type, state.reportType == type) { onTypeSelected(type) }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(if (selecting) 20.dp else 10.dp),
+        ) {
+            if (selecting) {
+                Column(
+                    Modifier.selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AttendanceReportType.entries.forEach { type ->
+                        HomeReportOption(type, state.reportType == type) { onTypeSelected(type) }
+                    }
                 }
+            } else {
+                HomeReportReasonField(
+                    value = state.reportReason,
+                    onValueChange = onReasonChanged,
+                    enabled = !state.isSubmitting,
+                )
             }
-        } else {
-            YappTextField(
-                value = state.reportReason,
-                onValueChange = onReasonChanged,
-                placeholder = stringResource(R.string.home_report_reason_hint),
-                variant = YappTextFieldVariant.Home,
-                enabled = !state.isSubmitting,
-                textStyle = YappTypography.scaleT4Medium,
-                trailingIcon = {
-                    YappText(
-                        stringResource(
-                            R.string.home_report_reason_count,
-                            state.reportReason.length,
-                        ),
-                        YappTypography.scaleT4Medium,
-                        YappMainColor.textSubtle,
-                    )
-                },
+            (unavailableMessage ?: state.errorResource)?.let { message ->
+                HomeSubmissionError(stringResource(message))
+            }
+            YappButton(
+                stringResource(
+                    if (state.isSubmitting) R.string.home_submitting else R.string.home_confirm,
+                ),
+                onConfirm,
+                modifier = Modifier.fillMaxWidth(),
+                variant = YappButtonVariant.BrandAction,
+                size = YappButtonSize.HomePrimary,
+                enabled =
+                    canSubmit &&
+                        !state.isSubmitting &&
+                        state.reportType != null &&
+                        (selecting || state.isReportReasonValid),
             )
         }
-        (unavailableMessage ?: state.errorResource)?.let { HomeSubmissionError(stringResource(it)) }
-        YappButton(
-            stringResource(
-                if (state.isSubmitting) R.string.home_submitting else R.string.home_confirm,
-            ),
-            onConfirm,
-            modifier = Modifier.fillMaxWidth(),
-            variant = YappButtonVariant.SolidBrand,
-            size = YappButtonSize.HomePrimary,
-            enabled =
-                canSubmit &&
-                    !state.isSubmitting &&
-                    state.reportType != null &&
-                    (selecting || state.isReportReasonValid),
-        )
     }
 }
 
@@ -122,18 +116,12 @@ internal fun HomeReportOption(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val borderColor = if (selected) YappMainColor.textPrimary else YappMainColor.divider
-    val radioIcon =
-        if (selected) {
-            R.drawable.ic_home_report_radio_selected
-        } else {
-            R.drawable.ic_home_report_radio_default
-        }
+    val borderColor = if (selected) YappMainColor.textPrimary else YappMainColor.border
 
     Surface(
         color = YappMainColor.surface,
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, borderColor),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
     ) {
         Row(
             Modifier
@@ -142,19 +130,20 @@ internal fun HomeReportOption(
                     selected,
                     role = Role.RadioButton,
                     onClick = onClick,
-                ).padding(horizontal = 18.dp, vertical = 12.dp),
+                ).padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             YappText(
                 stringResource(reportLabel(type)),
-                YappTypography.scaleT4Medium,
+                YappTypography.scaleT5Medium,
                 YappMainColor.textPrimary,
             )
-            Image(
-                painter = painterResource(radioIcon),
+            Icon(
+                painter = painterResource(R.drawable.ic_home_team_photo_guide_check),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(20.dp),
+                tint = if (selected) YappMainColor.textPrimary else YappMainColor.textFaint,
             )
         }
     }

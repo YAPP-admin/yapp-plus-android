@@ -220,8 +220,9 @@ fun TeamPhotoRejectedAfterDeadlinePreview() =
         sheet =
             HomeTeamPhotoResultSheetState.Rejected(
                 retryDeadlineLabel = null,
-                reason = null,
+                reason = stringResource(R.string.home_team_result_preview_reason),
                 canRetry = false,
+                showStaffContact = true,
             ),
     )
 

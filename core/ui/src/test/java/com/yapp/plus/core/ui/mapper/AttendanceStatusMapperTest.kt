@@ -7,6 +7,12 @@ import org.junit.Test
 
 class AttendanceStatusMapperTest {
     @Test
+    fun mapsTeamResultStatesWithoutFailingTheHomeRequest() {
+        assertEquals(AttendanceStatusUiModel.Absent, AttendanceStatus.ABSENT.toUiModel())
+        assertEquals(AttendanceStatusUiModel.Rejected, AttendanceStatus.REJECTED.toUiModel())
+    }
+
+    @Test
     fun mapsAttendanceStatusToAttendanceStatusUiModelCorrectly() {
         assertEquals(
             AttendanceStatusUiModel.NotEligible,

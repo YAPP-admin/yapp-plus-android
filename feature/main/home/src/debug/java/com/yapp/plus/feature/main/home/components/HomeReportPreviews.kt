@@ -24,6 +24,7 @@ fun HomeReportTypePreview() {
             sheet = HomeSheet.ReportType,
             reportType = AttendanceReportType.LATE,
         ),
+        selectedTypes = setOf(AttendanceReportType.LATE, AttendanceReportType.EARLY_LEAVE),
     )
 }
 
@@ -56,6 +57,7 @@ fun HomeReportPreview(
     onTypeSelected: (AttendanceReportType) -> Unit = {},
     onReasonChanged: (String) -> Unit = {},
     onConfirm: () -> Unit = {},
+    selectedTypes: Set<AttendanceReportType> = setOfNotNull(state.reportType),
 ) {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeReportSheet(
@@ -64,6 +66,7 @@ fun HomeReportPreview(
             onReasonChanged,
             onConfirm,
             Modifier.padding(20.dp),
+            selectedTypes = selectedTypes,
         )
     }
 }

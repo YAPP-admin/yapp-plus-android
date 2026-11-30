@@ -40,6 +40,7 @@ internal fun HomeNotificationsScreen(
     onRefresh: () -> Unit = {},
     onLoadMore: () -> Unit = {},
     onSessionClick: (Long) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onSettlementClick: (SettlementNotificationTarget) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().background(YappHomeColor.surface)) {
@@ -57,9 +58,18 @@ internal fun HomeNotificationsScreen(
                     onRefresh = onRefresh,
                     onLoadMore = onLoadMore,
                     onSessionClick = onSessionClick,
+                    onHomeClick = onHomeClick,
                 )
             is HomeNotificationsUiState.Content ->
-                NotificationList(state, onPostClick, onRefresh, onLoadMore, onSessionClick, onSettlementClick)
+                NotificationList(
+                    state,
+                    onPostClick,
+                    onRefresh,
+                    onLoadMore,
+                    onSessionClick,
+                    onHomeClick,
+                    onSettlementClick,
+                )
         }
     }
 }
@@ -71,6 +81,7 @@ internal fun NotificationList(
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onSessionClick: (Long) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onSettlementClick: (SettlementNotificationTarget) -> Unit = {},
 ) {
     PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh) {
@@ -96,6 +107,7 @@ internal fun NotificationList(
                     notification.settlement?.let { target -> { onSettlementClick(target) } }
                         ?: notification.sessionId?.let { id -> { onSessionClick(id) } }
                         ?: notification.postId?.let { id -> { onPostClick(id) } }
+                        ?: onHomeClick.takeIf { notification.opensHome }
                 HomeNotificationItem(notification = notification, onClick = onClick)
             }
             if (state.nextCursor != null) {
@@ -154,6 +166,7 @@ internal fun HomeNotificationItem(
                 onClickLabel =
                     stringResource(
                         when {
+                            notification.opensHome -> R.string.home_notifications_open_home
                             notification.settlement != null -> R.string.home_notifications_open_settlement
                             notification.sessionId != null -> R.string.home_notifications_open_schedule
                             else -> R.string.home_notifications_open_post

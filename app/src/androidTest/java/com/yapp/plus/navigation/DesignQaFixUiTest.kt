@@ -13,7 +13,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
@@ -82,23 +83,32 @@ class DesignQaFixUiTest {
 
     @Test
     fun reportOptionKeepsSelectionAndConfirmActionWithCheckmark() {
-        var state by mutableStateOf(HomeInteractionUiState(sheet = HomeSheet.ReportType))
-        var confirmedType: AttendanceReportType? = null
+        val state = HomeInteractionUiState(sheet = HomeSheet.ReportType)
+        var selectedTypes by mutableStateOf(emptySet<AttendanceReportType>())
+        var confirmedTypes: Set<AttendanceReportType> = emptySet()
         composeRule.setContent {
             Box(Modifier.requiredWidth(393.dp).background(Color.White).testTag("report")) {
                 HomeReportPreview(
                     state,
-                    onTypeSelected = { state = state.copy(reportType = it) },
-                    onConfirm = { confirmedType = state.reportType },
+                    onTypeSelected = { type ->
+                        selectedTypes = selectedTypes + type
+                    },
+                    onConfirm = { confirmedTypes = selectedTypes },
+                    selectedTypes = selectedTypes,
                 )
             }
         }
         composeRule.onNodeWithText("확인").assertIsNotEnabled()
-        composeRule.onNodeWithText("지각").performClick().assertIsSelected()
+        composeRule.onNodeWithText("지각").performClick().assertIsOn()
         saveReport("report-checkmark")
-        composeRule.onNodeWithText("조퇴").performClick().assertIsSelected()
+        composeRule.onNodeWithText("조퇴").performClick().assertIsOn()
         composeRule.onNodeWithText("확인").performClick()
-        composeRule.runOnIdle { assertEquals(AttendanceReportType.EARLY_LEAVE, confirmedType) }
+        composeRule.onNodeWithText("지각").assertIsOn()
+        saveReport("report-multiple-types")
+        composeRule.onNodeWithText("결석").assertIsOff()
+        composeRule.runOnIdle {
+            assertEquals(setOf(AttendanceReportType.LATE, AttendanceReportType.EARLY_LEAVE), confirmedTypes)
+        }
     }
 
     @Test

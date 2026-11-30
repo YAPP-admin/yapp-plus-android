@@ -9,4 +9,5 @@ data class HomeNotificationUiModel(
     val postId: Long? = null,
     val sessionId: Long? = null,
     val settlement: SettlementNotificationTarget? = null,
+    val opensHome: Boolean = false,
 )

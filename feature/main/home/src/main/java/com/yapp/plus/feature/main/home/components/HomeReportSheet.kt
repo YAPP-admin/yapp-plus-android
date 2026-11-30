@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,6 +31,8 @@ internal fun HomeReportSheet(
     modifier: Modifier = Modifier,
     canSubmit: Boolean = true,
     unavailableMessage: Int? = null,
+    selectedTypes: Set<AttendanceReportType> = setOfNotNull(state.reportType),
+    hasReportLoadError: Boolean = false,
 ) {
     val selecting = state.sheet == HomeSheet.ReportType
     Column(
@@ -45,11 +46,10 @@ internal fun HomeReportSheet(
                 } else {
                     stringResource(
                         R.string.home_report_reason_title,
-                        stringResource(
-                            reportLabel(
-                                state.reportType ?: AttendanceReportType.LATE,
-                            ),
-                        ),
+                        selectedTypes
+                            .ifEmpty { setOf(AttendanceReportType.LATE) }
+                            .map { stringResource(reportLabel(it)) }
+                            .joinToString(" · "),
                     )
                 }
             YappText(title, YappTypography.scaleT7Bold, YappMainColor.textPrimary)
@@ -66,11 +66,10 @@ internal fun HomeReportSheet(
         ) {
             if (selecting) {
                 Column(
-                    Modifier.selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     AttendanceReportType.entries.forEach { type ->
-                        HomeReportOption(type, state.reportType == type) { onTypeSelected(type) }
+                        HomeReportOption(type, type in selectedTypes) { onTypeSelected(type) }
                     }
                 }
             } else {
@@ -94,7 +93,8 @@ internal fun HomeReportSheet(
                 enabled =
                     canSubmit &&
                         !state.isSubmitting &&
-                        state.reportType != null &&
+                        selectedTypes.isNotEmpty() &&
+                        !hasReportLoadError &&
                         (selecting || state.isReportReasonValid),
             )
         }
@@ -111,7 +111,7 @@ internal fun HomeReportOption(
         label = stringResource(reportLabel(type)),
         selected = selected,
         onClick = onClick,
-        selectionRole = Role.RadioButton,
+        selectionRole = Role.Checkbox,
     )
 }
 

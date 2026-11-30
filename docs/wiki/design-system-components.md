@@ -70,7 +70,8 @@ YappText(
 - `YappBottomSheetVariant.Home`은 가로 바깥 여백 10dp, 기본 모서리 16dp, 52×4dp 핸들을 포함한 32dp 상단 영역, 본문 가로/하단 여백 18dp와 46% dim을 제공합니다. 필요하면 호출부가 `shape`를 전달할 수 있으며 제출 보고 시트는 Figma에 맞춰 24dp 모서리를 사용합니다. `isDismissible=false`이면 제출 중 숨김 전이를 막습니다. 기존 기본 변형은 유지합니다.
 - `YappToastVariant.Home`은 가로 전체 너비, 46dp 최소 높이, 8dp 모서리와 확인 액션을 제공합니다. 메시지·닫기 상태는 Feature에서 전달합니다.
 - `YappToastVariant.Snackbar`는 가로 전체 너비, 8dp 모서리, 내부 좌우 18dp·상하 14dp 여백, 흰색 본문과 주황색 확인 액션을 제공합니다. 홈은 출결 보고 완료 시 탭 바 위에 좌우 16dp·하단 14dp 여백을 두고 표시합니다. [Figma 출결 보고 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=526-13920)
-- `YappTextFieldVariant.Home`은 보고 사유 입력의 50dp 높이·12dp 모서리를 제공하며 `textStyle`로 홈 서체를 전달합니다. `YappMainHeader.iconTint`는 홈의 알림 색상을 선택하며 기본 호출부 표현은 유지합니다.
+- `YappTextFieldVariant.Home`은 기존 50dp 높이·12dp 모서리의 한 줄 입력 변형이며 현재 보고 사유 입력에는 사용하지 않습니다. 보고의 `HomeReportReasonField`는 공통 `YappTextArea`를 호출하고 30자 필수 검증은 Feature·Domain이 소유합니다. [QA 반영 기록](../qa/2026-11-30-design-qa.md)
+- `YappMainHeader.iconTint`는 홈의 알림 색상을 선택하며 기본 호출부 표현은 유지합니다.
 - 새로운 변형의 개별 Preview는 `src/debug`의 `components/HomeControlsPreviews.kt`에 둡니다.
 
 ## My Figma 변형
@@ -90,7 +91,7 @@ YappText(
 
 ### 입력·Field
 
-- 입력·Field 적용 상태: 공통 Field·Footer·Textarea 전환 승인. 이 브랜치는 기존 고정 Textarea와 Home 전용 사유 입력을 유지합니다.
+- 입력·Field 적용 상태: 공통 `YappField`·`YappFieldFooter`·`YappTextArea`와 Home 사유 입력을 연결했습니다. Footer는 오류 우선·외부 카운터·t4 Regular·좌우 2dp·간격 8dp입니다. Textarea는 Large 94·Medium 82, 최소 세 줄·자동 성장, 포커스/오류 2dp와 disabled/readonly 배경을 제공합니다. `maxLength`는 표시 기준이며 업무 검증은 Feature·Domain이 소유합니다. 기존 required 배지 옵션은 유지합니다. 개별 Preview는 `SeedInputPreviews.kt`입니다.
 
 ### 선택
 

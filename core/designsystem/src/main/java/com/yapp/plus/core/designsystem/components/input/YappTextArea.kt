@@ -1,126 +1,122 @@
 package com.yapp.plus.core.designsystem.components.input
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
-import com.yapp.plus.core.designsystem.theme.YappColor
-import com.yapp.plus.core.designsystem.theme.YappTheme
+import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappRadius
+import com.yapp.plus.core.designsystem.theme.YappSpacing
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
+/** Input length and business validation are owned by the caller. */
 @Composable
 fun YappTextArea(
     value: String,
     onValueChange: (String) -> Unit,
-    title: String,
     placeholder: String,
     modifier: Modifier = Modifier,
+    title: String? = null,
     size: YappTextAreaSize = YappTextAreaSize.Large,
     state: YappInputState = YappInputState.Default,
-    maxLength: Int = 1000,
+    maxLength: Int? = null,
     enabled: Boolean = true,
     required: Boolean = false,
+    readOnly: Boolean = false,
+    helperText: String? = null,
+    errorText: String? = null,
+    minHeight: Dp = if (size == YappTextAreaSize.Large) 94.dp else 82.dp,
 ) {
-    val inputSize =
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val isError = state == YappInputState.Error || errorText != null
+    val borderColor =
+        when {
+            !enabled -> YappMainColor.border
+            isError -> YappMainColor.critical
+            focused || state == YappInputState.Active -> YappMainColor.textPrimary
+            else -> YappMainColor.border
+        }
+    val textColor = if (enabled) YappMainColor.textPrimary else YappMainColor.textDisabled
+    val shape =
+        RoundedCornerShape(if (size == YappTextAreaSize.Large) YappRadius.r3 else YappRadius.r2)
+    val textStyle =
         if (size == YappTextAreaSize.Large) {
-            YappInputSize.Large
+            YappTypography.scaleT5Regular
         } else {
-            YappInputSize.Medium
+            YappTypography.scaleT4Regular
         }
-    val metrics = InputMetrics.from(inputSize)
-    val borderColor = inputBorderColor(state)
-    val inputShape = RoundedCornerShape(metrics.cornerRadius)
-    val currentSelectionColors = LocalTextSelectionColors.current
-    val textSelectionColors =
-        remember(currentSelectionColors) {
-            TextSelectionColors(
-                handleColor = YappColor.black,
-                backgroundColor = currentSelectionColors.backgroundColor,
-            )
-        }
-    Box(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            YappText(
-                title,
-                style = YappTypography.label1NormalMedium,
-                color = YappColor.textPrimary,
-            )
-            Spacer(Modifier.height(4.dp))
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(150.dp)
-                        .border(width = 1.dp, color = borderColor, shape = inputShape)
-                        .padding(horizontal = metrics.horizontalPadding, vertical = 12.dp),
+    val horizontalPadding = if (size == YappTextAreaSize.Large) YappSpacing.x4 else YappSpacing.x3_5
+    val verticalPadding = if (size == YappTextAreaSize.Large) YappSpacing.x3_5 else YappSpacing.x3
+    val background = if (!enabled || readOnly) YappMainColor.basement else YappMainColor.surface
+    val strokeWidth =
+        if (enabled && (focused || state == YappInputState.Active || isError)) 2.dp else 1.dp
+    val placeholderColor = if (enabled) YappMainColor.textFaint else YappMainColor.textDisabled
+    val selectionColors = LocalTextSelectionColors.current
+    Box(modifier) {
+        YappField(
+            label = title,
+            helperText = helperText,
+            errorText = errorText,
+            characterCount = value.length.takeIf { maxLength != null },
+            maxLength = maxLength,
+            invalid = isError,
+        ) {
+            CompositionLocalProvider(
+                LocalTextSelectionColors provides
+                    TextSelectionColors(textColor, selectionColors.backgroundColor),
             ) {
-                CompositionLocalProvider(LocalTextSelectionColors provides textSelectionColors) {
-                    BasicTextField(
-                        value = value,
-                        onValueChange = { if (it.length <= maxLength) onValueChange(it) },
-                        modifier = Modifier.fillMaxSize().padding(bottom = 20.dp),
-                        enabled = enabled,
-                        textStyle = inputTextStyle(inputSize).copy(color = YappColor.textPrimary),
-                        cursorBrush = SolidColor(YappColor.primary),
-                        decorationBox = { innerTextField ->
-                            Box(Modifier.fillMaxSize()) {
-                                if (value.isEmpty()) {
-                                    YappText(
-                                        placeholder,
-                                        style = inputTextStyle(inputSize),
-                                        color = YappColor.placeholder,
-                                    )
-                                }
-                                innerTextField()
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = minHeight)
+                            .border(strokeWidth, borderColor, shape)
+                            .background(background, shape)
+                            .padding(horizontal = horizontalPadding, vertical = verticalPadding)
+                            .semantics { title?.let { contentDescription = it } },
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    minLines = 3,
+                    interactionSource = interactionSource,
+                    textStyle = textStyle.copy(color = textColor),
+                    cursorBrush = SolidColor(YappMainColor.textPrimary),
+                    decorationBox = { input ->
+                        Box {
+                            if (value.isEmpty()) {
+                                YappText(
+                                    placeholder,
+                                    textStyle,
+                                    placeholderColor,
+                                )
                             }
-                        },
-                    )
-                }
-                YappText(
-                    text = "${value.length} / $maxLength",
-                    modifier = Modifier.align(Alignment.BottomEnd),
-                    style = YappTypography.label2Regular,
-                    color = YappColor.neutralText,
+                            input()
+                        }
+                    },
                 )
             }
         }
         if (required) RequiredBadge()
-    }
-}
-
-@Preview(showBackground = true, widthDp = 390)
-@Composable
-private fun YappTextAreaPreview() {
-    YappTheme(dynamicColor = false) {
-        Surface(color = YappColor.white) {
-            Box(modifier = Modifier.padding(20.dp)) {
-                YappTextArea(
-                    value = "",
-                    onValueChange = {},
-                    title = "내용",
-                    placeholder = "내용을 입력해주세요",
-                    size = YappTextAreaSize.Medium,
-                    required = true,
-                )
-            }
-        }
     }
 }

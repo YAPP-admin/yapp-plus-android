@@ -67,7 +67,11 @@
     <string name="home_report_no_session">보고할 세션이 없어요.</string>
     <string name="home_report_unavailable">이미 출석했거나 보고할 수 있는 시간이 지났어요.</string>
     <string name="home_report_session_changed">세션 정보가 변경됐어요. 확인 후 다시 시도해 주세요.</string>
-    <string name="home_report_invalid">보고 종류와 30자 이내의 사유를 확인해 주세요.</string>
+    <string name="home_report_invalid">보고 종류와 2~30자의 사유를 확인해 주세요.</string>
     <string name="session_inactive">현재 활동 기간이 아니에요.</string>
     <string name="home_report_closed">사전 보고는 조회된 세션의 시작 전까지만 가능해요.</string>
+    <string name="home_report_already_exists">이미 제출한 보고가 있어요. 보고를 다시 열어 확인해 주세요.</string>
+    <string name="home_report_not_found">수정할 보고를 찾지 못했어요. 보고를 다시 열어 확인해 주세요.</string>
+    <string name="home_open_map">지도에서 장소 보기</string>
+    <string name="home_map_unavailable">지도를 열 수 없어요. 다시 시도해 주세요.</string>
 </resources>

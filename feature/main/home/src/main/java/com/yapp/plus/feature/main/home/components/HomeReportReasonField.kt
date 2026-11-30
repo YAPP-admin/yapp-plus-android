@@ -21,5 +21,6 @@ internal fun HomeReportReasonField(
         modifier = modifier,
         enabled = enabled,
         maxLength = AttendanceReportPolicy.MAX_REASON_LENGTH,
+        characterCount = AttendanceReportPolicy.reasonLength(value),
     )
 }

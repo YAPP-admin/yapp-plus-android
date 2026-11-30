@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.main.home.components
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,14 +19,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
+import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappTheme
@@ -35,6 +40,7 @@ import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.homeSessionStartFormat
 import com.yapp.plus.feature.main.home.R
+import com.yapp.plus.feature.main.home.model.mapUrl
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -108,8 +114,21 @@ internal fun HomeSessionContent(
 ) {
     val attendanceStatus = session.attendanceStatus
     val isCheckedIn = attendanceStatus == AttendanceStatusUiModel.CheckedIn
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val mapUrl = session.mapUrl()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        HomeSessionVenue(location = session.location)
+        HomeSessionVenue(
+            location = session.location,
+            onClick =
+                mapUrl?.let { url ->
+                    {
+                        runCatching { uriHandler.openUri(url) }.onFailure {
+                            Toast.makeText(context, R.string.home_map_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
+        )
         val titleResource =
             if (session.sessionDate == now.toLocalDate()) {
                 R.string.home_today_title
@@ -147,8 +166,19 @@ internal fun HomeSessionContent(
 }
 
 @Composable
-internal fun HomeSessionVenue(location: String) {
+internal fun HomeSessionVenue(
+    location: String,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
+        modifier =
+            onClick?.let {
+                Modifier.noRippleClickable(
+                    onClickLabel = stringResource(R.string.home_open_map),
+                    role = Role.Button,
+                    onClick = it,
+                )
+            } ?: Modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

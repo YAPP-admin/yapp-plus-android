@@ -1,7 +1,7 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-11-27
+last_verified: 2026-11-30
 ---
 
 # 설계 패턴
@@ -104,7 +104,7 @@ last_verified: 2026-11-27
 - 로그인 결과는 suspend `TokenStore.updateTokens`로 공급합니다. 갱신 결과의 조건부 교체와 세션 삭제는 같은 Mutex로 직렬화하고, 저장이 끝난 뒤 메모리 상태를 갱신합니다. 저장 도중 호출자가 취소돼도 디스크·메모리 반영 구간은 끝까지 완료합니다. 저장 실패는 호출자에게 전파하며 성공으로 처리하지 않습니다.
 - `:core:datastore`는 DataStore 1.2.1의 단일 불변 레코드와 `updateData`를 사용합니다. Android Keystore의 AES-256-GCM 키로 암호화하고 `noBackupFilesDir`에 저장합니다. API base URL별 파일을 분리해 개발·운영·모킹 환경의 세션을 섞지 않습니다. 파일 손상·복호화 불가는 빈 세션으로 복구하고 일반 I/O 실패는 전파합니다. 토큰과 직렬화 원문은 로그에 남기지 않습니다.
 - 세션 레코드는 토큰 쌍과 함께 선택적 사용자 이름과 로그인별 `storageKey`를 보관할 수 있습니다. 토큰 갱신·프로세스 복원은 이 키와 이름을 유지하고, 새 로그인·로그아웃은 이전 이름을 지웁니다. 이름 갱신은 현재 키가 일치할 때만 허용해 지연된 응답이 다른 계정에 반영되지 않도록 합니다. 인증·가입 응답의 이름 저장과 My 표시를 연결했습니다. 이름 저장에 실패하면 해당 로그인 세션을 정리해 불완전한 성공을 반환하지 않습니다. 이름이 없는 기존 레코드도 복원합니다.
-- 저장된 세션이 없으면 인증 토큰을 공급하지 않습니다. `local.properties` access-token 주입 경로는 제거했습니다. Google ID 토큰·nonce와 일회용 가입 토큰은 세션 저장소에 넣지 않습니다. Google 인증·가입의 성공 세션은 suspend `TokenStore.updateTokens`로 공급합니다. refresh 거절 뒤 로그인 화면으로 이동하는 인증 만료 UI는 후속입니다.
+- 저장된 세션이 없으면 인증 토큰을 공급하지 않습니다. `local.properties` access-token 주입 경로는 제거했습니다. Google ID 토큰·nonce와 일회용 가입 토큰은 세션 저장소에 넣지 않습니다. Google 인증·가입의 성공 세션은 suspend `TokenStore.updateTokens`로 공급합니다. refresh 거절로 세션이 제거되면 Data가 Network의 세션 존재 Flow를 Domain 계약으로 노출하고 App이 관찰해 로그인으로 돌아갑니다. 저장 실패 시에는 제거 상태를 발행하지 않습니다.
 
 업무 정책·상태 전이·매핑·오류 처리의 경계 조건을 기존 테스트 도구로 검증합니다. Repository 테스트 대역은 가능한 경우 Fake를 사용합니다. 여러 모듈에서 재사용할 Fake·테스트 도구가 생기면 테스트 의존성으로만 연결합니다. 변경 모듈과 영향받는 호출부부터 검증하고 실제 결과를 기록합니다.
 

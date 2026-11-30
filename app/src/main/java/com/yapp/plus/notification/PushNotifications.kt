@@ -57,6 +57,16 @@ internal object PushNotifications {
         return intent.getStringExtra(PUSH_POST_ID)?.toLongOrNull()?.takeIf { it > 0 }
     }
 
+    fun parseMainTarget(intent: Intent): String? =
+        when {
+            intent.getStringExtra(PUSH_SOURCE) == PUSH_SESSION_REMINDER &&
+                intent.getStringExtra(PUSH_NAVIGATION_TARGET) == "HOME" &&
+                intent.getStringExtra(PUSH_SESSION_ID)?.toLongOrNull()?.let { it > 0 } == true -> "HOME"
+            intent.getStringExtra(PUSH_SOURCE) == "GENERAL" &&
+                intent.getStringExtra(PUSH_NAVIGATION_TARGET) == "NOTIFICATION_LIST" -> "NOTIFICATION_LIST"
+            else -> null
+        }
+
     fun parseSessionId(intent: Intent): Long? {
         if (intent.getStringExtra(PUSH_SOURCE) != PUSH_SESSION_REMINDER) return null
         if (intent.getStringExtra(PUSH_NAVIGATION_TARGET) != PUSH_SESSION_SCHEDULE) return null

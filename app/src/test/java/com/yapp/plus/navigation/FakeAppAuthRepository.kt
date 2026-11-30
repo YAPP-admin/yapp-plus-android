@@ -6,10 +6,20 @@ import com.yapp.plus.domain.auth.AuthResult
 import com.yapp.plus.domain.auth.GoogleLoginCredential
 import com.yapp.plus.domain.signup.Name
 import com.yapp.plus.domain.signup.PhoneNumber
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class FakeAppAuthRepository(
-    var storedSessionExists: Boolean = true,
+    storedSessionExists: Boolean = true,
 ) : AuthRepository {
+    private val sessionPresence = MutableStateFlow(storedSessionExists)
+    var storedSessionExists = storedSessionExists
+        set(value) {
+            field = value
+            sessionPresence.value = value
+        }
+
+    override fun observeSessionPresence() = sessionPresence
+
     var logoutOperation: suspend () -> AuthOperationResult = { AuthOperationResult.Success }
     var withdrawalOperation: suspend () -> AuthOperationResult = { AuthOperationResult.Success }
     var logoutRequestCount: Int = 0

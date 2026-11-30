@@ -23,6 +23,9 @@ internal object CurrentWeekSessionUiMapper {
                 coordinates = session.locationDetails?.coordinates,
                 endTime = session.endTime,
                 type = session.type,
+                endDate = session.endDate,
+                canSubmitTeamPhoto = session.canSubmitTeamPhoto,
+                roadAddress = session.locationDetails?.roadAddress,
             ),
         )
     }

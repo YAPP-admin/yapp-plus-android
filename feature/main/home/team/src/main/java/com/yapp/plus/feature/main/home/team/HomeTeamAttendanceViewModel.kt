@@ -217,7 +217,8 @@ internal class HomeTeamAttendanceViewModel
                                 (photo == null && target.attendanceStatus == AttendanceStatusUiModel.NotOpen)
                         )
                 val isAbsent =
-                    needsHistory &&
+                    target.attendanceStatus == AttendanceStatusUiModel.Absent ||
+                        needsHistory &&
                         history.fetchHistory().items.any {
                             it.sessionId == target.sessionId && it.status == AttendanceResultStatus.ABSENT
                         }

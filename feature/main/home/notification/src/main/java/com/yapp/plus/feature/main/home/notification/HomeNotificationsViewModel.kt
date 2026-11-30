@@ -89,5 +89,6 @@ private fun List<Notification>.toUniqueUiItems(): List<HomeNotificationUiModel> 
             postId = it.postId,
             sessionId = it.sessionId,
             settlement = it.settlement,
+            opensHome = it.opensHome,
         )
     }

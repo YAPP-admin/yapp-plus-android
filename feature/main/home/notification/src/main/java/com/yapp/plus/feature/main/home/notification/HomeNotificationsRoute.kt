@@ -11,6 +11,7 @@ fun HomeNotificationsRoute(
     onBack: () -> Unit,
     onPostClick: (Long) -> Unit,
     onSessionClick: (Long) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onSettlementClick: (SettlementNotificationTarget) -> Unit = {},
 ) {
     val viewModel: HomeNotificationsViewModel = hiltViewModel()
@@ -20,6 +21,7 @@ fun HomeNotificationsRoute(
         onBack = onBack,
         onPostClick = onPostClick,
         onSessionClick = onSessionClick,
+        onHomeClick = onHomeClick,
         onSettlementClick = onSettlementClick,
         onRefresh = viewModel::refresh,
         onLoadMore = viewModel::loadMore,

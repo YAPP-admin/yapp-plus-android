@@ -14,7 +14,13 @@ data class HomeInteractionUiState(
     val verifiedSessionId: Long? = null,
     val reportType: AttendanceReportType? = null,
     val reportReason: String = "",
+    val reportId: Long? = null,
+    val reportTypes: Set<AttendanceReportType> = emptySet(),
+    val hasReportLoadError: Boolean = false,
 ) {
+    val selectedReportTypes: Set<AttendanceReportType>
+        get() = reportTypes.ifEmpty { setOfNotNull(reportType) }
+
     val isSubmitting: Boolean
         get() = submissionStage != HomeSubmissionStage.Idle
 

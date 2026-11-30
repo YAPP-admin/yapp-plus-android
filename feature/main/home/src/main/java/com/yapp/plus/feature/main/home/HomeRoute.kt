@@ -160,6 +160,8 @@ fun HomeRoute(
                         interactionViewModel.confirmReport(session?.sessionDate, session?.startTime)
                     },
                     canSubmit = canReport,
+                    selectedTypes = interaction.selectedReportTypes,
+                    hasReportLoadError = interaction.hasReportLoadError,
                     unavailableMessage = if (canReport) null else R.string.home_report_closed,
                 )
             } else {

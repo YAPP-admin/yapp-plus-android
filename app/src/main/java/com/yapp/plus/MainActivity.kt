@@ -27,6 +27,7 @@ import com.yapp.plus.notification.PUSH_POST_ID
 import com.yapp.plus.notification.PUSH_SESSION_ID
 import com.yapp.plus.notification.PUSH_SETTLEMENT_ID
 import com.yapp.plus.notification.PUSH_SOURCE
+import com.yapp.plus.notification.PushNotifications
 import com.yapp.plus.notification.PushRegistration
 import com.yapp.plus.notification.pushPostId
 import com.yapp.plus.notification.pushSessionId
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
     @Inject
     internal lateinit var pushRegistration: PushRegistration
 
+    private var pendingPushMainTarget by mutableStateOf<String?>(null)
     private var pendingPushPostId by mutableStateOf<Long?>(null)
     private var pendingPushSessionId by mutableStateOf<Long?>(null)
     private var pendingPushSettlement by mutableStateOf<SettlementNotificationTarget?>(null)
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        pendingPushMainTarget = PushNotifications.parseMainTarget(intent)
         pendingPushPostId = intent.pushPostId()
         pendingPushSessionId = intent.pushSessionId()
         pendingPushSettlement = intent.pushSettlement()
@@ -75,6 +78,8 @@ class MainActivity : ComponentActivity() {
                     onExit = ::finish,
                     onSessionReady = ::onSessionReady,
                     onHomeEntered = ::onHomeEntered,
+                    pushMainTarget = pendingPushMainTarget,
+                    onPushMainOpened = ::consumePushTarget,
                     pushPostId = pendingPushPostId,
                     onPushPostOpened = ::consumePushTarget,
                     pushSessionId = pendingPushSessionId,
@@ -98,7 +103,9 @@ class MainActivity : ComponentActivity() {
         val postId = intent.pushPostId()
         val sessionId = intent.pushSessionId()
         val settlement = intent.pushSettlement()
-        if (postId == null && sessionId == null && settlement == null) return
+        val mainTarget = PushNotifications.parseMainTarget(intent)
+        if (postId == null && sessionId == null && settlement == null && mainTarget == null) return
+        pendingPushMainTarget = mainTarget
         setIntent(intent)
         pendingPushPostId = postId
         pendingPushSessionId = sessionId
@@ -215,6 +222,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun consumePushTarget() {
+        pendingPushMainTarget = null
         pendingPushPostId = null
         pendingPushSessionId = null
         pendingPushSettlement = null

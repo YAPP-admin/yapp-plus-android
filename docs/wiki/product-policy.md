@@ -267,8 +267,6 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 ## 사전 보고 사유 검증
 
-**분리 적용 상태:** 이번 PR은 Domain 계약 단계입니다. 조회·수정·복수 선택과 세션·알림·인증의 전체 연결은 후속 Data·UI·기능 PR 완료 후 적용됩니다. 아래는 통합 작업에서 확인한 목표 계약입니다.
-
 - 최신 기준은 [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/blob/04309b992259ced3ab064559e4eabb20688105fd/APIDOC.md)와 [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/blob/e361b49205503c8067a197ef3b61fb6e84603ae1/apps/web/src/pages/home/model/attendance-report.ts)입니다. 아래 이전 서버 링크는 당시 계약의 확인 기록입니다.
 - 보고를 열 때 `GET /api/attendance-reports/current-week`로 기존 유형·사유·ID를 조회합니다. 미제출은 POST, 기존 보고는 `PUT /api/attendance-reports/{reportId}`로 전체 교체합니다. 조회 실패를 미제출로 간주하지 않으며 닫고 다시 열어 조회합니다. 시작 후에도 조회는 가능하지만 제출·수정은 시작 전에만 허용하고 서버의 최종 판정을 따릅니다.
 
@@ -306,8 +304,6 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 - 사용자 모임 목록 API가 연결되기 전에는 모임 목록이 준비 중이라고 안내합니다. [Android 이슈 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268)
 
 ## 최신 서버 계약 정합성 (2026-11-30)
-
-**분리 적용 상태:** Domain 계약을 우선 반영하며 아래 앱 연결은 후속 PR에서 적용합니다.
 
 - 세션의 `endDate`는 한국 시간 종료 날짜입니다. 구버전 응답에 없으면 시작일을 사용하고 일정의 종료·팀 사진 제출 시간창을 종료 날짜와 함께 비교합니다. 일정의 현재 시각은 Asia/Seoul 기준입니다.
 - TEAM의 `ABSENT`·`REJECTED`를 조회 실패 없이 보존합니다. `canSubmitTeamPhoto=false`면 재업로드를 허용하지 않으며 true여도 시작 이상·종료 미만 조건을 확인합니다. 구버전 응답에 필드가 없으면 기존 출석 상태 판정을 사용합니다.

@@ -26,6 +26,7 @@ internal object YappColor {
     val neutralSolid = Color(0xFF2A3038)
     val strokeNeutralWeak = Color(0xFFDCDEE3)
     val backgroundBasement = Color(0xFFF3F4F5)
+    val transparentPressed = Color(0x07000000)
     val kakaoContainer = Color(0xFFFAE300)
     val orange = primary
     val orangeWeak = Color(0xFFFFEFE9)

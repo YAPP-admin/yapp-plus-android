@@ -83,3 +83,13 @@ YappText(
 
 - 클릭·선택·토글에는 `noRippleClickable`, `noRippleSelectable`, `noRippleToggleable`을 사용해 클릭과 접근성 동작을 유지할 수 있습니다.
 - `YappClickableSurface`와 `YappButton`은 리플을 표시하지 않습니다. Material3 컨트롤에는 필요한 범위에 `WithoutRipple`을 적용합니다.
+
+## SEED 공통 입력과 선택
+
+기초 토큰은 `YappSpacing`·`YappRadius`, 눌림 색은 `YappMainColor.transparentPressed`, 설명의 Regular 스타일은 `YappTypography.scaleT3Regular`로 제공합니다. 세 PR은 이 기초 커밋을 각각 포함하며 다른 PR의 병합 없이 검증할 수 있습니다. 적용 상태는 아래 표로 구분합니다. 근거·통합 캡처와 미검증 범위는 [SEED 대조 기록](../qa/2026-11-30-seed-designsystem.md)을 따릅니다.
+
+| 범위 | 적용 상태 |
+| --- | --- |
+| 입력·Field | 공통 Field·Footer·Textarea 전환 승인. 이 브랜치는 기존 고정 Textarea와 Home 전용 사유 입력을 유지합니다. |
+| 선택 | 공통 Checkmark Select Box 전환 승인. 이 브랜치는 기존 Home 전용 선택 UI를 유지합니다. |
+| 토큰·테마 | 공통 색상 별칭·메트릭·라이트 Material 테마 전환 승인. 이 브랜치는 기초 토큰 추가까지 반영했습니다. |

@@ -9,6 +9,7 @@ object YappMainColor {
     val layerFill = Color(0xFFF7F8F9)
     val critical = Color(0xFFFA342C)
     val criticalWeak = Color(0xFFFDF0F0)
+    val transparentPressed = YappColor.transparentPressed
     val textPrimary = Color(0xFF1A1C20)
     val textSecondary = Color(0xFF555D6D)
     val textFaint = Color(0xFFB0B3BA)

@@ -1,10 +1,21 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-11-30
 ---
 
 # 디자인시스템
+
+## SEED 사용 기준과 현재 적용 상태
+
+- 2026-11-30 사용자가 팀에서 당근의 [SEED Design](https://seed-design.io/ai-integration/skill)을 사용한다고 확인했습니다. 공통 디자인 지식은 공식 Foundations와 Components를 참고하며, 앱의 적용 화면은 YAPP Figma와 확정된 후속 디자인 요청을 함께 대조합니다. [DEC-0103](decisions.md#dec-0103--팀의-seed-design-사용-기준)
+- 현재 앱은 `:core:designsystem`의 Compose 구현을 사용합니다. 승인된 정비 범위는 공통 Field·Textarea·Checkmark Select Box와 홈 연결, 공통 색상 별칭·간격·모서리 및 라이트 테마 연결입니다. 개별 PR의 적용 상태는 [공통 컴포넌트 현황](design-system-components.md#seed-공통-입력과-선택), 분리 전 통합 검증과 남은 차이는 [SEED 대조 기록](../qa/2026-11-30-seed-designsystem.md)을 따릅니다. [DEC-0104](decisions.md#dec-0104--seed-공통-입력선택과-토큰-정비)
+- SEED 공식 문서 인덱스에서 확인한 구현 진입점은 React와 Lynx입니다. Compose 구현·자동 진단을 그 플랫폼의 설치 절차로 대체하지 않습니다. 지원 범위는 작업 시 [공식 인덱스](https://seed-design.io/llms.txt)에서 다시 확인합니다.
+- 공식 가이드와 앱 프레임의 값이 다르면 사용 중인 라이브러리 버전·컴포넌트 구성·측정 기준을 확인합니다. [Textarea 본문](https://seed-design.io/components/text-input)의 95px와 달리, [공식 원본 명세](https://github.com/daangn/seed-design/blob/5384a6aac818099539d4d50c6fde053f02ce3b0c/packages/rootage/components/text-input.yaml)는 Large 94px·Medium 82px입니다. 확인한 YAPP Figma의 Large 94와 원본 명세가 일치하며 이 값을 적용합니다. 기존 앱 글꼴은 아래 YAPP Figma의 Pretendard JP 결정이 적용되어 있습니다.
+
+공통 간격은 `YappSpacing`의 SEED dimension 스케일, 모서리는 `YappRadius`의 radius 스케일을 사용합니다. 필요한 컴포넌트가 이 기초 토큰을 참조하고, 화면에만 필요한 고유 치수는 해당 컴포넌트가 소유합니다. 기존 메트릭의 토큰 전환은 실제 값을 보존합니다.
+
+공통 중립·브랜드·위험 색상의 원본을 `YappColor`로 모으고 `YappMainColor`·`YappHomeColor`가 역할을 참조하도록 정리합니다. 라이트 Material 팔레트와 역할 색상의 연결·동적 색상 기본 비활성은 토큰·테마 PR의 구현 범위입니다. 다크 테마는 이번 Figma 검증 범위가 아닙니다.
 
 ## 색상
 

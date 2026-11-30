@@ -1,6 +1,7 @@
 package com.yapp.plus.core.designsystem.modifier
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.LocalRippleConfiguration
@@ -27,11 +28,14 @@ fun Modifier.noRippleClickable(
 fun Modifier.noRippleSelectable(
     selected: Boolean,
     role: Role,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit,
 ): Modifier =
     selectable(
         selected = selected,
-        interactionSource = null,
+        enabled = enabled,
+        interactionSource = interactionSource,
         indication = null,
         role = role,
         onClick = onClick,
@@ -41,11 +45,12 @@ fun Modifier.noRippleToggleable(
     value: Boolean,
     enabled: Boolean,
     role: Role,
+    interactionSource: MutableInteractionSource? = null,
     onValueChange: (Boolean) -> Unit,
 ): Modifier =
     toggleable(
         value = value,
-        interactionSource = null,
+        interactionSource = interactionSource,
         indication = null,
         enabled = enabled,
         role = role,

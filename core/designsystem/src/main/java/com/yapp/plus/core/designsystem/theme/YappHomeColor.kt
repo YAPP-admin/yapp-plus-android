@@ -15,8 +15,8 @@ object YappHomeColor {
     val disabledAction = YappColor.foregroundMuted.copy(alpha = 0.5f)
     val brand = YappColor.brand
     val reportBadge = Color(0xFFFFF0E5)
-    val error = Color(0xFFFA342C)
-    val session = Color(0xFF5E98FE)
+    val error = YappColor.critical
+    val session = YappMainColor.session
     val sessionWeak = Color(0xFFEFF6FF)
     val scrim = Color.Black.copy(alpha = 0.46f)
     val celebration = Color(0xFFFFCB31)

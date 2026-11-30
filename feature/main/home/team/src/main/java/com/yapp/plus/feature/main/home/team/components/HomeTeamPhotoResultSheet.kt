@@ -70,6 +70,7 @@ internal fun HomeTeamPhotoResultSheet(
             else -> null
         }
     val canRetry = state == UploadFailed || (state is Rejected && state.canRetry)
+    val showContact = state is ConfirmedAbsent || state is Rejected && state.showStaffContact
     YappBottomSheet(
         onDismissRequest = onDismiss,
         onConfirm = onConfirm,
@@ -111,7 +112,7 @@ internal fun HomeTeamPhotoResultSheet(
                     )
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (state is ConfirmedAbsent) {
+                if (showContact) {
                     YappButton(
                         text = stringResource(R.string.home_team_result_contact_staff),
                         onClick = onContactStaff,

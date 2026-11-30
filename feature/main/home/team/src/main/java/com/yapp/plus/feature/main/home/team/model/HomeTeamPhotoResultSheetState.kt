@@ -7,6 +7,7 @@ sealed interface HomeTeamPhotoResultSheetState {
         val retryDeadlineLabel: String?,
         val reason: String?,
         val canRetry: Boolean,
+        val showStaffContact: Boolean = false,
     ) : HomeTeamPhotoResultSheetState
 
     data class ConfirmedAbsent(

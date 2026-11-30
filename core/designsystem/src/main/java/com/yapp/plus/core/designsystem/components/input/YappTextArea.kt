@@ -45,6 +45,7 @@ fun YappTextArea(
     helperText: String? = null,
     errorText: String? = null,
     minHeight: Dp = if (size == YappTextAreaSize.Large) 94.dp else 82.dp,
+    characterCount: Int = value.length,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -77,7 +78,7 @@ fun YappTextArea(
             label = title,
             helperText = helperText,
             errorText = errorText,
-            characterCount = value.length.takeIf { maxLength != null },
+            characterCount = characterCount.takeIf { maxLength != null },
             maxLength = maxLength,
             invalid = isError,
         ) {

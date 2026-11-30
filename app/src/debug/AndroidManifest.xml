@@ -5,6 +5,7 @@
         <activity
             android:name=".testing.NavigationTestActivity"
             android:exported="false"
+            android:screenOrientation="fullSensor"
             android:theme="@style/Theme.YappAttendance.Preview"
             android:windowSoftInputMode="adjustResize" />
         <activity

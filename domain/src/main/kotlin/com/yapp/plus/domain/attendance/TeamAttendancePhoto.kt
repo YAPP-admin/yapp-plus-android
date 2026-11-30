@@ -15,4 +15,5 @@ data class TeamAttendancePhoto(
     val uploaderName: String?,
     val selectedMemberCount: Int,
     val rejectionReason: String? = null,
+    val selectedMe: Boolean? = null,
 )

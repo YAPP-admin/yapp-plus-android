@@ -10,4 +10,13 @@ interface AttendanceRepository {
         type: AttendanceReportType,
         reason: String,
     ): Long
+
+    suspend fun fetchCurrentReport(): CurrentAttendanceReport? =
+        throw UnsupportedOperationException("Attendance report lookup is not supported")
+
+    suspend fun saveReport(
+        reportId: Long?,
+        types: Set<AttendanceReportType>,
+        reason: String,
+    ): Long = throw UnsupportedOperationException("Attendance report replacement is not supported")
 }

@@ -13,4 +13,6 @@ data class CurrentWeekSession(
     val locationDetails: SessionLocationDetails? = null,
     val endTime: LocalTime? = null,
     val type: SessionType? = null,
+    val endDate: LocalDate = date,
+    val canSubmitTeamPhoto: Boolean? = null,
 )

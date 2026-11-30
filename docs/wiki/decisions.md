@@ -842,3 +842,13 @@ last_verified: 2026-11-30
 - 반영: [디자인시스템](design-system.md#seed-사용-기준과-현재-적용-상태), [공통 입력과 선택](design-system-components.md#seed-공통-입력과-선택), Core 입력·테마·메트릭과 Home 보고 표현.
 - 적용 상태: 선행 PR #310과 토큰·라이트 테마 PR #312가 병합됐습니다. 입력·선택 PR은 최신 develop을 반영해 공통 변경의 중복을 제거하고 각각 검증합니다. 각 구현 상태는 공통 컴포넌트 문서의 적용 현황과 해당 PR의 검증 결과를 따릅니다. 분리 전 통합 빌드·lint·ktlint, Home 단위 26개·UI 11개를 통과했고 Figma Footer의 글꼴·색상·패딩·간격을 확인했습니다. Pretendard JP·기존 계약을 유지하며 다크 테마·전체 상태·모션은 미검증입니다.
 - 대체한 결정: DEC-0103의 공통 정비 검토 상태를 승인된 구현 단계로 전환합니다.
+
+## DEC-0105 · 최신 iOS·서버 계약과 Android 정합성
+
+- 기록일: 2026-11-30
+- 결정: 사용자 확인에 따라 iOS 비교 저장소는 `yapp-plus-frontend`입니다. 최신 계약의 보고 조회·수정·복수 선택·원문 검증, 종료 날짜·TEAM 상태·제출 가능 여부, 알림 목적지, 인증 거절 후 로그인 복귀와 기존 장소 행 지도 이동을 반영합니다.
+- 이유: 이전 사유 검증·단일 제출·새 상태 및 목적지 누락이 서버와 달라 제출 거절이나 홈 조회·이동 실패를 일으킬 수 있습니다.
+- 근거: 사용자 요청과 iOS 주소 정정, [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/tree/04309b992259ced3ab064559e4eabb20688105fd), [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/tree/e361b49205503c8067a197ef3b61fb6e84603ae1), [이슈 #315](https://github.com/YAPP-admin/yapp-plus-android/issues/315).
+- 반영: [제품 정책](product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
+- 적용 상태: Domain 계약을 먼저 제출하며 Data·UI·기능 연결은 후속 PR에서 적용합니다. 분리 전 통합본의 검증 결과는 비교 기록과 구분합니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
+- 대체한 결정: DEC-0102의 단일 유형·후속 복수 선택 적용 상태와 이전 사유 길이·공백 제거 기준을 최신 계약으로 갱신합니다. 기존 Figma 배치와 Checkmark 기준은 유지합니다.

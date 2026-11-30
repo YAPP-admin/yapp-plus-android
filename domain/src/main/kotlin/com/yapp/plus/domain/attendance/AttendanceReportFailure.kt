@@ -6,6 +6,8 @@ enum class AttendanceReportFailure {
     UNAVAILABLE,
     SESSION_CHANGED,
     INVALID_REPORT,
+    ALREADY_EXISTS,
+    NOT_FOUND,
     UNKNOWN,
     ;
 
@@ -17,6 +19,8 @@ enum class AttendanceReportFailure {
                 "ATTENDANCE_REPORT_UNAVAILABLE" -> UNAVAILABLE
                 "ATTENDANCE_REPORT_SESSION_CHANGED", "ATTENDANCE_REPORT_SESSION_CONFLICT" -> SESSION_CHANGED
                 "INVALID_ATTENDANCE_REPORT" -> INVALID_REPORT
+                "ATTENDANCE_REPORT_ALREADY_EXISTS" -> ALREADY_EXISTS
+                "ATTENDANCE_REPORT_NOT_FOUND" -> NOT_FOUND
                 null -> null
                 else -> UNKNOWN
             }

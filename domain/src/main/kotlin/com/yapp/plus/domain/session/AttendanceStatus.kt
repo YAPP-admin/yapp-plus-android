@@ -6,4 +6,6 @@ enum class AttendanceStatus {
     AVAILABLE,
     CHECKED_IN,
     PENDING_APPROVAL,
+    ABSENT,
+    REJECTED,
 }

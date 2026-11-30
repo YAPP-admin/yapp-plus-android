@@ -119,7 +119,7 @@ YAPP 서버의 출석 인증·보고 계약을 따르며 홈에서 코드 출석
 ## 출석 인증과 사전 보고 API 계약
 
 - `POST /api/attendance-verifications`는 `sessionId`와 정수 `code`를 받습니다. 서버 응답의 `verified`와 `checkedInAt`으로 검증 성공을 판정하며 출석의 최종 확정과 점수 계산은 서버가 담당합니다.
-- `POST /api/attendance-reports`는 `LATE`, `EARLY_LEAVE`, `ABSENT` 중 하나와 선택적 30자 이내 사유를 받습니다. 응답의 `sessionId`와 `submittedAt`으로 서버의 제출 결과를 확인합니다.
+- `POST /api/attendance-reports`는 `types` 배열로 지각·조퇴의 복수 선택 또는 단독 결석과 필수 2~30 코드포인트 사유를 받습니다. 응답의 `sessionId`와 `submittedAt`으로 서버의 제출 결과를 확인합니다.
 - 사전 보고 Data는 서버 오류 코드를 Domain 오류로 전달하며 `LATE`와 선택적 사유 계약을 검증합니다. 팀 사진은 SHA-256 체크섬으로 presign을 요청한 뒤 서명된 헤더를 붙여 별도 미인증 client로 업로드·제출합니다. 푸시 기기 등록·해제 Data 어댑터는 `ANDROID`를 사용합니다. Android 푸시는 로그인 상태와 기기 알림 권한을 확인해 등록합니다.
 - Domain은 출석 코드 검증·사전 보고 Repository 계약과 보고 종류·코드 오류 표현을 정의합니다. Data의 DTO·YAPP API 어댑터와 App 연결은 구현됐으며 홈의 출석 코드 제출은 이 경로를 사용합니다. 홈의 보고 UI도 같은 경로를 사용합니다.
 
@@ -267,10 +267,15 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 ## 사전 보고 사유 검증
 
-- Android의 지각·조퇴·결석 사전 보고는 30자 이내의 사유가 필수입니다. 빈 값과 공백만 입력한 값은 확인 버튼을 비활성화하고 제출 시에도 차단합니다. 입력 길이는 기존 Kotlin `String.length` 기준으로 제한하고 서버에 보낼 때 양끝 공백을 제거합니다.
+**분리 적용 상태:** 이번 PR은 Domain 계약 단계입니다. 조회·수정·복수 선택과 세션·알림·인증의 전체 연결은 후속 Data·UI·기능 PR 완료 후 적용됩니다. 아래는 통합 작업에서 확인한 목표 계약입니다.
+
+- 최신 기준은 [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/blob/04309b992259ced3ab064559e4eabb20688105fd/APIDOC.md)와 [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/blob/e361b49205503c8067a197ef3b61fb6e84603ae1/apps/web/src/pages/home/model/attendance-report.ts)입니다. 아래 이전 서버 링크는 당시 계약의 확인 기록입니다.
+- 보고를 열 때 `GET /api/attendance-reports/current-week`로 기존 유형·사유·ID를 조회합니다. 미제출은 POST, 기존 보고는 `PUT /api/attendance-reports/{reportId}`로 전체 교체합니다. 조회 실패를 미제출로 간주하지 않으며 닫고 다시 열어 조회합니다. 시작 후에도 조회는 가능하지만 제출·수정은 시작 전에만 허용하고 서버의 최종 판정을 따릅니다.
+
+- Android의 지각·조퇴·결석 사전 보고는 2~30 Unicode 코드포인트의 사유가 필수입니다. 빈 값·공백만·1자·NUL·단독 surrogate는 제출하지 않습니다. 이모지도 코드포인트로 세며 앞뒤 공백·개행을 포함한 원문을 전송합니다.
 - 사유는 여러 줄 입력란으로 표시하고 글자 수는 테두리 바깥 아래 오른쪽에 표시합니다. 기본 최소 높이 94dp, 좌우 여백 16dp, 위아래 여백 14dp, 모서리 12dp를 적용합니다. 확인 버튼은 비활성일 때 회색 배경·회색 글자를 사용합니다. [Figma 사유 입력](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=652-5653), [QA 후속 수정 #309](https://github.com/YAPP-admin/yapp-plus-android/issues/309)
-- 유형 선택 표시는 디자이너의 최종 공통 요청에 따라 Checkmark를 사용합니다. 현재 서버 계약은 유형 하나만 받으므로 이번 UI 수정은 다중 선택 계약의 구현 완료를 의미하지 않습니다. [최종 디자인 요청](https://discord.com/channels/1017275030180212916/1575141225298796634/threads/1576597121686306916)
-- 서버의 `POST /api/attendance-reports`는 기존 선택적 `reason` 계약을 제공합니다. Android 홈에 필수 입력 정책을 적용합니다. [기존 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/0f2ddbdf0c9aa6a8b754225d9c6938ab70097322/APIDOC.md#L251-L253), [iOS 회원 사전 보고 명세](https://github.com/YAPP-admin/yapp-plus-frontend/blob/cc90b35ed70b9c1cca466f1d256fd20739017aef/specs/020-member-attendance-submit/spec.md), [Android 이슈 #222](https://github.com/YAPP-admin/yapp-plus-android/issues/222)
+- 유형 선택 표시는 디자이너의 최종 공통 요청에 따라 Checkmark를 사용합니다. 최신 서버의 `types` 배열로 지각·조퇴를 함께 선택하며 결석은 단독입니다. 선택 항목을 다시 누르면 해제합니다. [최종 디자인 요청](https://discord.com/channels/1017275030180212916/1575141225298796634/threads/1576597121686306916)
+- 이전 서버의 선택적 `reason` 계약은 위의 최신 필수 사유 계약으로 대체합니다. [기존 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/0f2ddbdf0c9aa6a8b754225d9c6938ab70097322/APIDOC.md#L251-L253), [iOS 회원 사전 보고 명세](https://github.com/YAPP-admin/yapp-plus-frontend/blob/cc90b35ed70b9c1cca466f1d256fd20739017aef/specs/020-member-attendance-submit/spec.md), [Android 이슈 #222](https://github.com/YAPP-admin/yapp-plus-android/issues/222)
 
 ## 사용자 팀 출석 조회
 
@@ -299,3 +304,15 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 - 커뮤니티에서 `뒤풀이`와 `모임`을 선택할 수 있습니다. 모임 탭을 처음 열면 `소모임`을 선택하고 `전체·소모임·번개` 필터를 제공합니다. 탭을 오갈 때 각 화면의 선택 상태를 유지합니다. [Figma 모임 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-40688)
 - 사용자 모임 목록 API가 연결되기 전에는 모임 목록이 준비 중이라고 안내합니다. [Android 이슈 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268)
+
+## 최신 서버 계약 정합성 (2026-11-30)
+
+**분리 적용 상태:** Domain 계약을 우선 반영하며 아래 앱 연결은 후속 PR에서 적용합니다.
+
+- 세션의 `endDate`는 한국 시간 종료 날짜입니다. 구버전 응답에 없으면 시작일을 사용하고 일정의 종료·팀 사진 제출 시간창을 종료 날짜와 함께 비교합니다. 일정의 현재 시각은 Asia/Seoul 기준입니다.
+- TEAM의 `ABSENT`·`REJECTED`를 조회 실패 없이 보존합니다. `canSubmitTeamPhoto=false`면 재업로드를 허용하지 않으며 true여도 시작 이상·종료 미만 조건을 확인합니다. 구버전 응답에 필드가 없으면 기존 출석 상태 판정을 사용합니다.
+- 새 세션 알림의 `HOME`은 홈으로, `SESSION_SCHEDULE`은 일정으로 이동합니다. 일반 푸시의 `NOTIFICATION_LIST`는 알림함으로 이동하며 로그인 복원 뒤 처리합니다.
+- refresh token 거절로 저장 세션이 삭제되면 App이 이를 관찰해 로그인 화면으로 이동합니다. 네트워크·서버·저장 실패 시 세션 보존 기준은 유지합니다.
+- 정규 홈 카드의 기존 장소 행은 유효한 도로명 주소·좌표가 있을 때 카카오맵 HTTPS 검색을 엽니다. 주소나 좌표가 없으면 이동을 제공하지 않으며 열기에 실패하면 안내하고 홈을 유지합니다.
+- 사용자 확인에 따라 팀 결과의 서버 반려 사유 표시와 메인 내비게이션 확인 기록을 유지합니다. iOS의 고정 반려 문구·기기 저장·지난 세션 자동 결과 안내는 적용하지 않습니다.
+- 비교 근거와 검증 범위는 [정합성 기록](../qa/2026-11-30-api-consistency.md), [이슈 #315](https://github.com/YAPP-admin/yapp-plus-android/issues/315)를 따릅니다.

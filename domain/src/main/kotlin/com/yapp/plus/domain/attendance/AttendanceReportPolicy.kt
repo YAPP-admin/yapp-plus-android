@@ -8,7 +8,19 @@ import java.time.ZoneId
 object AttendanceReportPolicy {
     const val MAX_REASON_LENGTH = 30
 
-    fun isReasonValid(text: String): Boolean = text.length <= MAX_REASON_LENGTH && text.isNotBlank()
+    const val MIN_REASON_LENGTH = 2
+
+    fun reasonLength(text: String): Int = text.codePointCount(0, text.length)
+
+    fun truncateReason(text: String): String =
+        text.substring(0, text.offsetByCodePoints(0, minOf(reasonLength(text), MAX_REASON_LENGTH)))
+
+    fun isReasonValid(text: String): Boolean =
+        reasonLength(text) in MIN_REASON_LENGTH..MAX_REASON_LENGTH &&
+            text.isNotBlank() &&
+            text.codePoints().noneMatch {
+                it == 0 || it in 0xD800..0xDFFF
+            }
 
     fun canSubmit(
         sessionDate: LocalDate?,

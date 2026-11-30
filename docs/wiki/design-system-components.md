@@ -95,7 +95,7 @@ YappText(
 
 ### 선택
 
-- 선택 적용 상태: 공통 Checkmark Select Box 전환 승인. 이 브랜치는 기존 Home 전용 선택 UI를 유지합니다.
+- 선택 적용 상태: 공통 `YappSelectBox`와 Home 선택 UI를 연결했습니다. Checkmark·레이블·선택적 설명, 선택/미선택/비활성/눌림과 전체 터치 대상을 제공합니다. 기본 Checkbox와 Home 단일 유형의 RadioButton semantics를 구분하고 눌림은 검정 7/255 알파를 흰 표면에 합성하며 리플은 없습니다. Radiomark·None·다중 열·축소 모션은 미지원입니다. 개별 Preview는 `SelectBoxPreview.kt`입니다.
 
 ### 토큰·테마
 

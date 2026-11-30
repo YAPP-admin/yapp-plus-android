@@ -1,30 +1,21 @@
 package com.yapp.plus.feature.main.home.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
+import com.yapp.plus.core.designsystem.components.input.YappSelectBox
 import com.yapp.plus.core.designsystem.components.text.YappText
-import com.yapp.plus.core.designsystem.modifier.noRippleSelectable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.AttendanceReportType
@@ -116,37 +107,12 @@ internal fun HomeReportOption(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val borderColor = if (selected) YappMainColor.textPrimary else YappMainColor.border
-
-    Surface(
-        color = YappMainColor.surface,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .noRippleSelectable(
-                    selected,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                ).padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            YappText(
-                stringResource(reportLabel(type)),
-                YappTypography.scaleT5Medium,
-                YappMainColor.textPrimary,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_home_team_photo_guide_check),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = if (selected) YappMainColor.textPrimary else YappMainColor.textFaint,
-            )
-        }
-    }
+    YappSelectBox(
+        label = stringResource(reportLabel(type)),
+        selected = selected,
+        onClick = onClick,
+        selectionRole = Role.RadioButton,
+    )
 }
 
 private fun reportLabel(type: AttendanceReportType): Int =

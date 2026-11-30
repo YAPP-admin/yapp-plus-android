@@ -87,7 +87,7 @@ YappText(
 
 ## SEED 공통 입력과 선택
 
-기초 토큰은 `YappSpacing`·`YappRadius`, 눌림 색은 `YappMainColor.transparentPressed`, 설명의 Regular 스타일은 `YappTypography.scaleT3Regular`로 제공합니다. 세 PR은 이 기초 커밋을 각각 포함하며 다른 PR의 병합 없이 검증할 수 있습니다. 적용 상태는 아래 범위별로 구분합니다. 근거·통합 캡처와 미검증 범위는 [SEED 대조 기록](../qa/2026-11-30-seed-designsystem.md)을 따릅니다.
+기초 토큰은 `YappSpacing`·`YappRadius`, 눌림 색은 `YappMainColor.transparentPressed`, 설명의 Regular 스타일은 `YappTypography.scaleT3Regular`로 제공합니다. 기초 토큰·테마는 PR #312에 반영했습니다. 입력과 선택 PR은 이를 포함한 develop을 기준으로 각각 검증합니다. 적용 상태는 아래 범위별로 구분합니다. 근거·통합 캡처와 미검증 범위는 [SEED 대조 기록](../qa/2026-11-30-seed-designsystem.md)을 따릅니다.
 
 ### 입력·Field
 
@@ -99,4 +99,4 @@ YappText(
 
 ### 토큰·테마
 
-- 토큰·테마 적용 상태: 공통 색상 별칭·메트릭·라이트 Material 테마 전환 승인. 이 브랜치는 기초 토큰 추가까지 반영했습니다.
+- 토큰·테마 적용 상태: 공통 중립·브랜드·위험 색을 `YappColor` 역할 별칭으로 통합했습니다. Button/Input 메트릭의 실제 값을 보존해 간격·모서리 토큰을 참조하며 라이트 Material 팔레트를 연결하고 dynamicColor 기본값을 false로 바꿨습니다. 다크 팔레트·기존 Auth 색·Pretendard JP는 유지합니다.

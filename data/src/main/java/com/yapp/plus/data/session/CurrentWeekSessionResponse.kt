@@ -16,4 +16,6 @@ internal data class CurrentWeekSessionResponse(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val detailAddress: String? = null,
+    val endDate: String? = null,
+    val canSubmitTeamPhoto: Boolean? = null,
 )

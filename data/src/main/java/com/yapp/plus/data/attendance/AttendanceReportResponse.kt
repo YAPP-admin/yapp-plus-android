@@ -6,4 +6,5 @@ import kotlinx.serialization.Serializable
 internal class AttendanceReportResponse(
     val sessionId: Long,
     val submittedAt: String,
+    val reportId: Long? = null,
 )

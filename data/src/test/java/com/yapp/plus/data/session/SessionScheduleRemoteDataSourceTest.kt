@@ -28,6 +28,32 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class SessionScheduleRemoteDataSourceTest {
+    @org.junit.Test
+    fun `weekly session preserves server end date and photo submission flag`() =
+        kotlinx.coroutines.test.runTest {
+            val response =
+                CurrentWeekScheduleResponse(
+                    "2026-11-29",
+                    "2026-12-05",
+                    CurrentWeekSessionResponse(
+                        42,
+                        "팀 세션",
+                        "2026-11-30",
+                        "23:00",
+                        "02:00",
+                        "TEAM",
+                        null,
+                        "REJECTED",
+                        endDate = "2026-12-01",
+                        canSubmitTeamPhoto = true,
+                    ),
+                )
+            val session =
+                requireNotNull(CurrentWeekScheduleMapper.toDomain(CurrentWeekScheduleMapper.toData(response)).session)
+            assertEquals(java.time.LocalDate.of(2026, 12, 1), session.endDate)
+            assertEquals(true, session.canSubmitTeamPhoto)
+        }
+
     @Test
     fun `weekly request maps dates status and optional session from YAPP response`() =
         runTest {

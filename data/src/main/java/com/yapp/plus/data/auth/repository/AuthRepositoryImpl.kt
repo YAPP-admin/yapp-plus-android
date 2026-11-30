@@ -45,6 +45,8 @@ class AuthRepositoryImpl(
             )
         }
 
+    override fun observeSessionPresence() = tokenStore.sessionPresence
+
     override suspend fun hasStoredSession(): Boolean = tokenStore.currentTokens() != null
 
     override suspend fun logout(): AuthOperationResult =

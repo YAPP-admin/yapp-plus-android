@@ -18,6 +18,40 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class AttendanceReportApiTest {
+    @Test
+    fun fetchesExistingTypesAndReplacesReportWithOriginalUnicodeReason() =
+        runTest {
+            val reason = " 😀".repeat(10)
+            val methods = mutableListOf<String>()
+            apiTestClient(
+                MockEngine { request ->
+                    methods += request.method.value
+                    if (request.method.value == "GET") {
+                        assertEquals("/api/attendance-reports/current-week", request.url.encodedPath)
+                        respond(
+                            """{"reportId":123,"types":["LATE","EARLY_LEAVE"],"reason":null,"submittedAt":"2026-11-30T01:00:00Z"}""",
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    } else {
+                        assertEquals("/api/attendance-reports/123", request.url.encodedPath)
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        assertEquals(reason, body.getValue("reason").jsonPrimitive.content)
+                        assertFalse("type" in body)
+                        assertEquals(2, (body.getValue("types") as kotlinx.serialization.json.JsonArray).size)
+                        respond(
+                            """{"reportId":123,"sessionId":42,"submittedAt":"2026-11-30T02:00:00Z"}""",
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    }
+                },
+            ).use { client ->
+                val repository = AttendanceRepositoryImpl(AttendanceRemoteDataSource(client))
+                val report = requireNotNull(repository.fetchCurrentReport())
+                assertEquals(42L, repository.saveReport(report.reportId, report.types, reason))
+                assertEquals(listOf("GET", "PUT"), methods)
+            }
+        }
+
     @Test fun lateUsesCurrentServerEnumAndConflictKeepsMachineReadableCode() =
         runTest {
             var requests = 0

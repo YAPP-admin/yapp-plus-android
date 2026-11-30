@@ -36,6 +36,18 @@ data class NotificationData(
             } else {
                 null
             }
-        return Notification(id, content, LocalDate.parse(sentDate), postId, sessionId = scheduleId, settlement = target)
+        return Notification(
+            id,
+            content,
+            LocalDate.parse(sentDate),
+            postId,
+            sessionId = scheduleId,
+            settlement = target,
+            opensHome =
+                type == "SESSION_REMINDER" &&
+                    navigationTarget == "HOME" &&
+                    sessionId != null &&
+                    sessionId > 0,
+        )
     }
 }

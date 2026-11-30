@@ -46,6 +46,7 @@ object YappTypography {
     val scaleT1Bold = yappTextStyle(FontWeight.Bold, 11.sp, 15.sp, 0.sp)
     val scaleT2Medium = yappTextStyle(FontWeight.Medium, 12.sp, 16.sp, 0.sp)
     val scaleT2Bold = yappTextStyle(FontWeight.Bold, 12.sp, 16.sp, 0.sp)
+    val scaleT3Regular = yappTextStyle(FontWeight.Normal, 13.sp, 18.sp, 0.sp)
     val scaleT3Medium = yappTextStyle(FontWeight.Medium, 13.sp, 18.sp, 0.sp)
     val scaleT4Medium = yappTextStyle(FontWeight.Medium, 14.sp, 19.sp, 0.sp)
     val scaleT4Regular = yappTextStyle(FontWeight.Normal, 14.sp, 19.sp, 0.sp)

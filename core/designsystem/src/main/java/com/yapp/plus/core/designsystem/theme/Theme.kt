@@ -19,16 +19,48 @@ private val DarkColorScheme =
 
 private val LightColorScheme =
     lightColorScheme(
-        primary = Purple40,
-        secondary = PurpleGrey40,
-        tertiary = Pink40,
+        primary = YappColor.brand,
+        onPrimary = YappColor.white,
+        primaryContainer = YappColor.brandWeak,
+        onPrimaryContainer = YappColor.brandContrast,
+        secondary = YappColor.neutralSolid,
+        onSecondary = YappColor.white,
+        secondaryContainer = YappColor.backgroundBasement,
+        onSecondaryContainer = YappColor.foregroundNeutral,
+        tertiary = YappColor.brandContrast,
+        onTertiary = YappColor.white,
+        tertiaryContainer = YappColor.brandWeakSurface,
+        onTertiaryContainer = YappColor.brandContrast,
+        background = YappColor.backgroundCanvas,
+        onBackground = YappColor.foregroundNeutral,
+        surface = YappColor.white,
+        onSurface = YappColor.foregroundNeutral,
+        surfaceTint = YappColor.brand,
+        surfaceDim = YappColor.backgroundBasement,
+        surfaceBright = YappColor.white,
+        surfaceContainerLowest = YappColor.white,
+        surfaceContainerLow = YappColor.layerFill,
+        surfaceContainer = YappColor.backgroundBasement,
+        surfaceContainerHigh = YappColor.backgroundBasement,
+        surfaceContainerHighest = YappColor.strokeNeutralWeak,
+        surfaceVariant = YappColor.layerFill,
+        onSurfaceVariant = YappColor.foregroundMuted,
+        outline = YappColor.strokeNeutralWeak,
+        outlineVariant = YappColor.strokeNeutralWeak,
+        inverseSurface = YappColor.neutralSolid,
+        inverseOnSurface = YappColor.white,
+        inversePrimary = YappColor.brandWeak,
+        error = YappColor.critical,
+        onError = YappColor.white,
+        errorContainer = YappColor.criticalWeak,
+        onErrorContainer = YappColor.critical,
+        scrim = YappColor.black,
     )
 
 @Composable
 fun YappTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme =

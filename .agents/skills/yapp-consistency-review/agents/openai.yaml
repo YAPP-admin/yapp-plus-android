@@ -1,0 +1,4 @@
+interface:
+  display_name: "YAPP 정합성 검토"
+  short_description: "Figma·iOS·서버·API 문서·Notion과 Android 구현 대조"
+  default_prompt: "$yapp-consistency-review로 홈의 사전 보고 수정 흐름이 다섯 출처와 일치하는지 확인해줘."

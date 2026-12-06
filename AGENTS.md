@@ -28,6 +28,7 @@
 | Kotlin·Gradle Kotlin 작성·리뷰 | [yapp-coding-conventions](.agents/skills/yapp-coding-conventions/SKILL.md) |
 | 화면·상태·요청·Repository·객체 조립·화면 이동 | [yapp-design-patterns](.agents/skills/yapp-design-patterns/SKILL.md) |
 | 파일 배치·패키지·모듈 추가·이동 | [yapp-module-structure](.agents/skills/yapp-module-structure/SKILL.md) |
+| Figma·iOS·서버·API 문서·Notion과 Android 정합성 검토 | [yapp-consistency-review](.agents/skills/yapp-consistency-review/SKILL.md) |
 
 - Kotlin 변경에는 [코딩 컨벤션](docs/wiki/coding-conventions.md)을 항상 적용한다. 서식 기준은 `.editorconfig`에도 기록한다.
 - 승인된 모듈 상태·의존성·파일 배치는 [모듈 구조](docs/wiki/module-structure.md), 화면·데이터 구현은 [설계 패턴](docs/wiki/design-patterns.md)을 따른다.

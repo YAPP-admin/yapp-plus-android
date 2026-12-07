@@ -5,4 +5,5 @@ data class UserMembership(
     val generationId: Long,
     val generationNumber: Int,
     val position: UserPosition?,
+    val teamName: String? = null,
 )

@@ -6,7 +6,6 @@ import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.attendance.AttendanceResultStatus
 import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
 import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
 import com.yapp.plus.domain.attendance.TeamAttendanceRepository
@@ -220,7 +219,7 @@ internal class HomeTeamAttendanceViewModel
                     target.attendanceStatus == AttendanceStatusUiModel.Absent ||
                         needsHistory &&
                         history.fetchHistory().items.any {
-                            it.sessionId == target.sessionId && it.status == AttendanceResultStatus.ABSENT
+                            it.sessionId == target.sessionId && it.isAbsent
                         }
                 currentCoroutineContext().ensureActive()
                 mutableState.update { it.copy(latest = AttendanceUiState.Content(photo), isAbsent = isAbsent) }

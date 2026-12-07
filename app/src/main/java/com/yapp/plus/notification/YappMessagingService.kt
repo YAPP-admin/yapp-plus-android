@@ -59,8 +59,8 @@ class YappMessagingService : FirebaseMessagingService() {
                         .appendPath(tag)
                         .build()
                 when (message.data[PUSH_SOURCE]) {
-                    "GENERAL" -> {
-                        putExtra(PUSH_SOURCE, "GENERAL")
+                    PUSH_GENERAL -> {
+                        putExtra(PUSH_SOURCE, PUSH_GENERAL)
                         putExtra(PUSH_NAVIGATION_TARGET, message.data[PUSH_NAVIGATION_TARGET])
                     }
                     PUSH_POST -> {

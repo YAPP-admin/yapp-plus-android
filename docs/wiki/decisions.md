@@ -6,7 +6,7 @@ last_verified: 2026-11-30
 
 # 결정 기록
 
-확정된 정책의 변경 이유를 날짜순으로 남깁니다. 현재 적용 규칙은 분야별 문서에서 읽습니다. 새 결정에는 다음 `DEC-0105`부터 순서대로 ID를 부여하고, 이전 결정을 대체하면 해당 ID를 기록합니다. 이전 항목은 삭제하거나 현재 규칙처럼 수정하지 않습니다.
+확정된 정책의 변경 이유를 날짜순으로 남깁니다. 현재 적용 규칙은 분야별 문서에서 읽습니다. 새 결정에는 다음 `DEC-0108`부터 순서대로 ID를 부여하고, 이전 결정을 대체하면 해당 ID를 기록합니다. 이전 항목은 삭제하거나 현재 규칙처럼 수정하지 않습니다.
 
 ## DEC-0001 · 기존 승인 규칙을 Wiki의 초기 기준으로 이전
 
@@ -852,3 +852,20 @@ last_verified: 2026-11-30
 - 반영: [제품 정책](product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
 - 적용 상태: 영역별 연결 PR의 마지막 기능 연결에서 전체 적용을 완료합니다. 이번 작업의 연결 PR 방식은 사용자 승인에 따른 예외이며 일반 병합 정책을 변경하지 않습니다. 검증 결과는 비교 기록을 따릅니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
 - 대체한 결정: DEC-0102의 단일 유형·후속 복수 선택 적용 상태와 이전 사유 길이·공백 제거 기준을 최신 계약으로 갱신합니다. 기존 Figma 배치와 Checkmark 기준은 유지합니다.
+
+## DEC-0106 · Android 출석 이력 상세·소속 팀·팀 사진 승인 알림 반영
+
+- 기록일: 2026-12-08
+- 결정: 출석 이력은 서버 상세 출결을 표시하고 지각과 조퇴가 함께 있으면 각각 표시합니다. 이전 운영 API의 단일 출결 응답도 읽습니다. My는 선택된 기수 옆에 배정된 팀명을 표시합니다. 팀 사진 승인 알림은 푸시와 알림함에서 홈을 엽니다.
+- 이유: 서버에서 제공한 출결 구분, 소속 팀, 알림 이동을 Android 사용자에게 전달하면서 서버·앱의 배포 시차를 지원합니다.
+- 근거: [사용자 앱 서버 변경 공지](https://discord.com/channels/1017275030180212916/1546139043920744448/1579158296449912993), [백엔드 dev 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md), [Figma 출결](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2032641956), [Figma 소속 팀](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2028976214), [YAP-7](https://linear.app/yappplus/issue/YAP-7), [YAP-8](https://linear.app/yappplus/issue/YAP-8), [YAP-10](https://linear.app/yappplus/issue/YAP-10).
+- 반영: [제품 정책](product-policy.md#figma-기준-my와-설정-2026-10-29), [회원·역할 정책](membership-policy.md#my-프로필의-회원-구분과-직군).
+- 적용 상태: Android 작업 브랜치에 반영했습니다. 강제 업데이트는 [YAP-53](https://linear.app/yappplus/issue/YAP-53)의 서버 계약 확인을 기다립니다.
+
+## DEC-0107 · Android Linear 서브 이슈와 GitHub 작업 연결
+
+- 기록일: 2026-12-08
+- 결정: 플랫폼 담당자가 다른 공통 요구사항은 Android 서브 이슈에 GitHub 이슈와 영역별 PR을 연결합니다. GitHub → Linear 동기화로 생성된 이슈를 재사용하고 담당자·완료 기준·검증을 기록합니다.
+- 근거: 사용자의 이번 Android 서브 이슈·PR 작성 및 작업 스킬 조정 요청, [작업 이슈 #328](https://github.com/YAPP-admin/yapp-plus-android/issues/328).
+- 반영: AGENTS.md의 작업 단계, yapp-consistency-review 스킬과 이슈·PR 프롬프트.
+- 적용 상태: Android 저장소 동기화를 사용합니다. 이번 의존 PR은 사용자 요청의 구현 전체를 리뷰할 수 있도록 선행 브랜치를 기준으로 제출하고 선행 병합 후 develop으로 전환해 재검증합니다. 일반 작업의 develop 기준·영역별·800줄 정책은 유지합니다.

@@ -1,6 +1,6 @@
 package com.yapp.plus.data.attendance.read
 
-import com.yapp.plus.domain.attendance.AttendanceResultStatus
+import com.yapp.plus.domain.attendance.AttendanceDetail
 import com.yapp.plus.domain.attendance.AttendanceStaffDecision
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -62,11 +62,15 @@ class AttendanceReadRepositoryTest {
     @Test
     fun historyUsesOpaqueCursorAndPreservesEveryStatus() =
         runTest {
+            val details =
+                AttendanceDetail.entries.filterNot {
+                    it == AttendanceDetail.LATE || it == AttendanceDetail.EARLY_LEAVE
+                }
             val items =
-                AttendanceResultStatus.entries
+                details
                     .mapIndexed { index, status ->
                         """{"sessionId":${index + 1},"sessionName":"세션",
-                "attendanceStatus":"${status.name}","staffDecisionStatus":null}"""
+                        "attendanceDetails":["${status.name}"],"staffDecisionStatus":null}"""
                     }.joinToString(",")
             val engine =
                 MockEngine { request ->
@@ -88,7 +92,7 @@ class AttendanceReadRepositoryTest {
                 val page = repository(it).fetchHistory("opaque_-cursor")
                 assertEquals(12, page.totalSessionCount)
                 assertEquals(7, page.startedSessionCount)
-                assertEquals(AttendanceResultStatus.entries, page.items.map { item -> item.status })
+                assertEquals(details.map(::listOf), page.items.map { it.details })
                 assertNull(page.nextCursor)
             }
         }
@@ -118,9 +122,38 @@ class AttendanceReadRepositoryTest {
             for (decision in AttendanceStaffDecision.entries) {
                 client(historyBody("UNDECIDED", "\"$decision\"")).use {
                     val entry = repository(it).fetchHistory().items.single()
-                    assertEquals(AttendanceResultStatus.UNDECIDED, entry.status)
+                    assertEquals(listOf(AttendanceDetail.UNDECIDED), entry.details)
                     assertEquals(decision, entry.staffDecision)
                 }
+            }
+        }
+
+    @Test
+    fun detailsTakePrecedenceAndLegacyCombinedStatusPreservesBothEvents() =
+        runTest {
+            val legacyBody = historyBody("LATE_AND_EARLY_LEAVE")
+            val newBody =
+                legacyBody.replace(
+                    """"attendanceStatus":"LATE_AND_EARLY_LEAVE",""",
+                    """"attendanceStatus":"LATE_AND_EARLY_LEAVE",
+                    "attendanceDetails":["UNEXCUSED_LATE_ONE_HOUR","EARLY_LEAVE_THREE_HOUR"],""",
+                )
+            client(legacyBody).use {
+                val entry = repository(it).fetchHistory().items.single()
+                assertEquals(
+                    listOf(AttendanceDetail.LATE, AttendanceDetail.EARLY_LEAVE),
+                    entry.details,
+                )
+            }
+            client(newBody).use {
+                val entry = repository(it).fetchHistory().items.single()
+                assertEquals(
+                    listOf(
+                        AttendanceDetail.UNEXCUSED_LATE_ONE_HOUR,
+                        AttendanceDetail.EARLY_LEAVE_THREE_HOUR,
+                    ),
+                    entry.details,
+                )
             }
         }
 

@@ -12,6 +12,7 @@ data class UserProfileData(
     val generationId: Long?,
     val generationNumber: Int?,
     val position: String?,
+    val teamName: String? = null,
 ) {
     fun toDomain(): UserProfile = UserProfile(userId, name, toMembership())
 
@@ -30,6 +31,7 @@ data class UserProfileData(
                 position?.let { value ->
                     UserPosition.entries.firstOrNull { it.name == value } ?: UserPosition.UNKNOWN
                 },
+            teamName = teamName?.takeIf(String::isNotBlank),
         )
     }
 }

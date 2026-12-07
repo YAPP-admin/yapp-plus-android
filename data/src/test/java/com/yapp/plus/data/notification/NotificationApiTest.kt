@@ -42,6 +42,23 @@ class NotificationApiTest {
     }
 
     @Test
+    fun teamPhotoApprovalUsesHomeDestinationWithoutOpeningSchedule() {
+        val item =
+            NotificationData(
+                id = 9,
+                content = "팀 세션 출석이 확인됐어요",
+                sentDate = "2026-12-07",
+                type = "GENERAL",
+                postId = null,
+                sessionId = 42,
+                navigationTarget = "HOME",
+            ).toDomain()
+
+        org.junit.Assert.assertTrue(item.opensHome)
+        assertNull(item.sessionId)
+    }
+
+    @Test
     fun mapsSettlementDestinationWhileKeepingUnlinkedNotifications() =
         runTest {
             apiTestClient(

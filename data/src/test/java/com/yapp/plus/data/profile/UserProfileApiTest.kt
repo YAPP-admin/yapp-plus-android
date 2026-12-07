@@ -34,6 +34,18 @@ class UserProfileApiTest {
         }
 
     @Test
+    fun mapsTeamOfSelectedMembershipAndAcceptsAnUnassignedTeam() =
+        runTest {
+            val profile =
+                """{"userId":1,"name":"회원","membershipStatus":"PLAYER",
+                "generationId":12,"generationNumber":29,"position":"WEB","team":%s}"""
+            val team = """{"teamId":3,"teamName":"Web 4팀"}"""
+
+            assertEquals("Web 4팀", fetchProfile(profile.format(team)).membership?.teamName)
+            assertEquals(null, fetchProfile(profile.format("null")).membership?.teamName)
+        }
+
+    @Test
     fun mapsStaffMembershipSelectedByServer() =
         runTest {
             val profile =

@@ -36,6 +36,13 @@ data class NotificationData(
             } else {
                 null
             }
+        val opensHome =
+            navigationTarget == "HOME" &&
+                when (type) {
+                    "GENERAL" -> true
+                    "SESSION_REMINDER" -> sessionId != null && sessionId > 0
+                    else -> false
+                }
         return Notification(
             id,
             content,
@@ -43,11 +50,7 @@ data class NotificationData(
             postId,
             sessionId = scheduleId,
             settlement = target,
-            opensHome =
-                type == "SESSION_REMINDER" &&
-                    navigationTarget == "HOME" &&
-                    sessionId != null &&
-                    sessionId > 0,
+            opensHome = opensHome,
         )
     }
 }

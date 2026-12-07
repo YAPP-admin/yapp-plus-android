@@ -68,6 +68,14 @@ internal fun MyProfile(
     modifier: Modifier = Modifier,
 ) {
     val emptyValue = stringResource(R.string.my_empty_value)
+    val generation = profile?.generation?.let { stringResource(R.string.my_profile_generation, it) }
+    val teamName = profile?.teamName
+    val affiliation =
+        if (generation != null && teamName != null) {
+            stringResource(R.string.my_profile_generation_team, generation, teamName)
+        } else {
+            generation ?: emptyValue
+        }
     Row(
         modifier = modifier.padding(horizontal = 20.dp, vertical = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -104,10 +112,10 @@ internal fun MyProfile(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 YappText(
-                    profile?.generation?.let { stringResource(R.string.my_profile_generation, it) }
-                        ?: emptyValue,
-                    YappTypography.scaleT4Medium,
-                    YappMainColor.textSecondary,
+                    text = affiliation,
+                    style = YappTypography.scaleT4Medium,
+                    color = YappMainColor.textSecondary,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(
                     Modifier.width(1.dp).height(10.dp).background(YappMainColor.textSecondary),

@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.main.my
 
 import androidx.lifecycle.viewModelScope
+import com.yapp.plus.domain.attendance.AttendanceDetail
 import com.yapp.plus.domain.attendance.AttendanceHistoryEntry
 import com.yapp.plus.domain.attendance.AttendanceHistoryPage
-import com.yapp.plus.domain.attendance.AttendanceResultStatus
 import com.yapp.plus.domain.attendance.AttendanceStaffDecision
 import com.yapp.plus.domain.auth.UserProfileRepository
 import com.yapp.plus.domain.profile.MembershipStatus
@@ -131,7 +131,14 @@ class MyViewModelTest {
                     UserProfile(
                         userId = 1,
                         name = "서버 이름",
-                        membership = UserMembership(MembershipStatus.DEFERRED, 12, 29, UserPosition.IOS),
+                        membership =
+                            UserMembership(
+                                MembershipStatus.DEFERRED,
+                                12,
+                                29,
+                                UserPosition.IOS,
+                                teamName = "앱 4팀",
+                            ),
                     )
                 }
             val model = MyViewModel(repository, UserProfileRepository { "저장 이름" }, remote)
@@ -141,7 +148,13 @@ class MyViewModelTest {
 
             assertEquals(
                 MyProfileUiState.Content(
-                    MyProfileUiModel("서버 이름", MembershipStatus.DEFERRED, 29, UserPosition.IOS),
+                    MyProfileUiModel(
+                        "서버 이름",
+                        MembershipStatus.DEFERRED,
+                        29,
+                        UserPosition.IOS,
+                        teamName = "앱 4팀",
+                    ),
                 ),
                 model.uiState.value.profile,
             )
@@ -391,26 +404,37 @@ class MyViewModelTest {
                 AttendanceHistoryEntry(
                     1,
                     "검토",
-                    AttendanceResultStatus.UNDECIDED,
+                    listOf(AttendanceDetail.UNDECIDED),
                     AttendanceStaffDecision.PENDING,
                 ),
                 AttendanceHistoryEntry(
                     2,
                     "정정",
-                    AttendanceResultStatus.PRESENT,
+                    listOf(AttendanceDetail.PRESENT),
                     AttendanceStaffDecision.REJECTED,
                 ),
-                AttendanceHistoryEntry(3, "복합", AttendanceResultStatus.LATE_AND_EARLY_LEAVE, null),
+                AttendanceHistoryEntry(
+                    3,
+                    "복합",
+                    listOf(
+                        AttendanceDetail.UNEXCUSED_LATE_ONE_HOUR,
+                        AttendanceDetail.EARLY_LEAVE_THREE_HOUR,
+                    ),
+                    null,
+                ),
             )
         val state = AttendanceHistoryPage(12, 7, entries, null).toUiState()
         assertEquals(5, state.summary.remainingSessionCount)
         assertEquals(
             listOf(
-                MyAttendanceStatus.Pending,
-                MyAttendanceStatus.Present,
-                MyAttendanceStatus.LateAndEarlyLeave,
+                listOf(MyAttendanceStatus.Pending),
+                listOf(MyAttendanceStatus.Present),
+                listOf(
+                    MyAttendanceStatus.UnexcusedLateOneHour,
+                    MyAttendanceStatus.EarlyLeaveThreeHours,
+                ),
             ),
-            state.items.map { it.status },
+            state.items.map { it.statuses },
         )
     }
 
@@ -425,7 +449,12 @@ class MyViewModelTest {
         startedSessionCount = 6,
         items =
             ids.map {
-                AttendanceHistoryEntry(it.toLong(), "세션 $it", AttendanceResultStatus.PRESENT, null)
+                AttendanceHistoryEntry(
+                    it.toLong(),
+                    "세션 $it",
+                    listOf(AttendanceDetail.PRESENT),
+                    null,
+                )
             },
         nextCursor = nextCursor,
     )

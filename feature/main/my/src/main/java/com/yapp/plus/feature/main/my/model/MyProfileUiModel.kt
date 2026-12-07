@@ -9,6 +9,7 @@ data class MyProfileUiModel(
     val role: MembershipStatus? = null,
     val generation: Int? = null,
     val position: UserPosition? = null,
+    val teamName: String? = null,
 ) {
     internal companion object {
         fun from(profile: UserProfile): MyProfileUiModel =
@@ -17,6 +18,7 @@ data class MyProfileUiModel(
                 role = profile.membership?.status,
                 generation = profile.membership?.generationNumber,
                 position = profile.membership?.position,
+                teamName = profile.membership?.teamName,
             )
     }
 }

@@ -113,7 +113,12 @@ internal fun MyHistoryRow(item: MyAttendanceHistoryItem) {
             color = YappMainColor.textPrimary,
             modifier = Modifier.weight(1f),
         )
-        MyAttendanceBadge(item.status)
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            for (status in item.statuses) MyAttendanceBadge(status)
+        }
     }
 }
 

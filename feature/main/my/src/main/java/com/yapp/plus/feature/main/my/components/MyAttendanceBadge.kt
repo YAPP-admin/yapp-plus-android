@@ -14,25 +14,26 @@ import com.yapp.plus.feature.main.my.model.MyAttendanceStatus
 
 @Composable
 internal fun MyAttendanceBadge(status: MyAttendanceStatus) {
-    val isCritical = status == MyAttendanceStatus.Absent || status == MyAttendanceStatus.Rejected
-    val isWarning =
-        status in
-            listOf(
-                MyAttendanceStatus.Late,
-                MyAttendanceStatus.EarlyLeave,
-                MyAttendanceStatus.LateAndEarlyLeave,
-            )
-    val background =
-        when {
-            isCritical -> YappMainColor.criticalWeak
-            isWarning -> YappMainColor.warningWeak
-            else -> YappMainColor.basement
-        }
-    val foreground =
-        when {
-            isCritical -> YappMainColor.critical
-            isWarning -> YappMainColor.warning
-            else -> YappMainColor.textSecondary
+    val (background, foreground) =
+        when (status) {
+            MyAttendanceStatus.Absent,
+            MyAttendanceStatus.UnexcusedAbsence,
+            MyAttendanceStatus.UnexcusedLateOneHour,
+            MyAttendanceStatus.UnexcusedLateThreeHours,
+            MyAttendanceStatus.UnexcusedEarlyLeaveOneHour,
+            MyAttendanceStatus.UnexcusedEarlyLeaveThreeHours,
+            MyAttendanceStatus.Rejected,
+            -> YappMainColor.criticalWeak to YappMainColor.critical
+
+            MyAttendanceStatus.Late,
+            MyAttendanceStatus.LateOneHour,
+            MyAttendanceStatus.LateThreeHours,
+            MyAttendanceStatus.EarlyLeave,
+            MyAttendanceStatus.EarlyLeaveOneHour,
+            MyAttendanceStatus.EarlyLeaveThreeHours,
+            -> YappMainColor.warningWeak to YappMainColor.warning
+
+            else -> YappMainColor.basement to YappMainColor.textSecondary
         }
     Surface(color = background, shape = RoundedCornerShape(4.dp)) {
         YappText(

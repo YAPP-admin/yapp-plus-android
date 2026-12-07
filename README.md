@@ -115,7 +115,7 @@ OpenAI Docs는 사용자 정의 프롬프트를 더 이상 권장하지 않지�
 | [$yapp-coding-conventions](.agents/skills/yapp-coding-conventions/SKILL.md) | Kotlin 서식·가시성·함수·이름·리소스 |
 | [$yapp-design-patterns](.agents/skills/yapp-design-patterns/SKILL.md) | Route/Content·상태·요청·Repository·화면 이동 |
 | [$yapp-module-structure](.agents/skills/yapp-module-structure/SKILL.md) | 파일·패키지 배치와 모듈 추가·검증 |
-| [$yapp-consistency-review](.agents/skills/yapp-consistency-review/SKILL.md) | Figma·iOS·서버·API 문서·Notion과 Android의 기능별 정합성 검토 |
+| [$yapp-consistency-review](.agents/skills/yapp-consistency-review/SKILL.md) | Figma·iOS·서버·API 문서·Notion·Linear와 Android의 기능별 정합성 검토 |
 
 [.editorconfig](.editorconfig)에 기본 서식과 Kotlin 최대 줄 길이 100자를 기록했습니다.
 포맷터와 정적 분석 플러그인은 별도로 선택합니다.

@@ -10,6 +10,7 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(libs.markwon.core)
+    implementation(libs.markwon.image)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(project(":core:designsystem"))

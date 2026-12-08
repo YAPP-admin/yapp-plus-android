@@ -15,13 +15,20 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import io.noties.markwon.Markwon
+import io.noties.markwon.image.ImagesPlugin
 import java.net.URI
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun BoardMarkdown(markdown: String) {
     val context = LocalContext.current
-    val renderer = remember(context) { Markwon.create(context) }
+    val renderer =
+        remember(context) {
+            Markwon
+                .builder(context)
+                .usePlugin(ImagesPlugin.create())
+                .build()
+        }
     AndroidView(
         modifier = Modifier.fillMaxWidth(),
         factory = {
@@ -48,7 +55,7 @@ internal fun BoardMarkdown(markdown: String) {
                 val scheme = runCatching { URI(link.url).scheme }.getOrNull()
                 if (scheme !in setOf("http", "https")) text.removeSpan(link)
             }
-            view.text = text
+            renderer.setParsedMarkdown(view, text)
         },
     )
 }

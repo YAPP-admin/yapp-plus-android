@@ -13,6 +13,7 @@ import com.yapp.plus.R
 import com.yapp.plus.domain.notification.SettlementNotificationTarget
 
 internal const val PUSH_SOURCE = "source"
+internal const val PUSH_GENERAL = "GENERAL"
 internal const val PUSH_POST = "POST"
 internal const val PUSH_POST_ID = "postId"
 internal const val PUSH_SESSION_REMINDER = "SESSION_REMINDER"
@@ -62,8 +63,10 @@ internal object PushNotifications {
             intent.getStringExtra(PUSH_SOURCE) == PUSH_SESSION_REMINDER &&
                 intent.getStringExtra(PUSH_NAVIGATION_TARGET) == "HOME" &&
                 intent.getStringExtra(PUSH_SESSION_ID)?.toLongOrNull()?.let { it > 0 } == true -> "HOME"
-            intent.getStringExtra(PUSH_SOURCE) == "GENERAL" &&
-                intent.getStringExtra(PUSH_NAVIGATION_TARGET) == "NOTIFICATION_LIST" -> "NOTIFICATION_LIST"
+            intent.getStringExtra(PUSH_SOURCE) == PUSH_GENERAL ->
+                intent.getStringExtra(PUSH_NAVIGATION_TARGET)?.takeIf {
+                    it == "HOME" || it == "NOTIFICATION_LIST"
+                }
             else -> null
         }
 

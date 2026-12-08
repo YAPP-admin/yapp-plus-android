@@ -10,6 +10,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PushTargetContractTest {
     @Test
+    fun teamPhotoApprovalGeneralPushOpensHomeWithoutSessionId() {
+        val intent =
+            Intent()
+                .putExtra(PUSH_SOURCE, PUSH_GENERAL)
+                .putExtra(PUSH_NAVIGATION_TARGET, "HOME")
+
+        assertEquals("HOME", PushNotifications.parseMainTarget(intent))
+        assertNull(PushNotifications.parseSessionId(intent))
+        assertNull(PushNotifications.parseMainTarget(intent.putExtra(PUSH_SOURCE, PUSH_POST)))
+    }
+
+    @Test
     fun homeReminderAndGeneralListHaveDistinctTargets() {
         val intent =
             Intent()

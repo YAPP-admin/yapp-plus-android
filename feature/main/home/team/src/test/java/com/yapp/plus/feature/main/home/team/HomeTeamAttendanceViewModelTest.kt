@@ -2,6 +2,8 @@ package com.yapp.plus.feature.main.home.team
 
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
+import com.yapp.plus.domain.attendance.AttendanceDetail
+import com.yapp.plus.domain.attendance.AttendanceHistoryEntry
 import com.yapp.plus.domain.attendance.AttendanceHistoryPage
 import com.yapp.plus.domain.attendance.AttendanceReadRepository
 import com.yapp.plus.domain.attendance.TeamAttendanceMember
@@ -177,6 +179,26 @@ class HomeTeamAttendanceViewModelTest {
     }
 
     @Test
+    fun recognizesUnexcusedAbsenceFromDetailedHistory() {
+        val repository =
+            FakeTeamAttendance().apply {
+                latestPhoto =
+                    photo(1, Instant.MAX).copy(status = TeamAttendancePhotoStatus.APPROVED)
+                historyEntries =
+                    listOf(
+                        AttendanceHistoryEntry(
+                            sessionId = session.sessionId,
+                            sessionName = "팀 세션",
+                            details = listOf(AttendanceDetail.UNEXCUSED_ABSENT),
+                            staffDecision = null,
+                        ),
+                    )
+            }
+
+        assertTrue(home(repository).state.value.isAbsent)
+    }
+
+    @Test
     fun refreshesExpiredPhotoLinkWhenViewerIsReopened() {
         val expiredPhoto = photo(1, Instant.EPOCH)
         val repository = FakeTeamAttendance().apply { latestPhoto = expiredPhoto }
@@ -310,6 +332,7 @@ internal class FakeTeamAttendance(
     var latestPhoto: TeamAttendancePhoto? = null
     var photoResponse: CompletableDeferred<TeamAttendancePhoto?>? = null
     var photoReads = 0
+    var historyEntries: List<AttendanceHistoryEntry> = emptyList()
 
     override suspend fun fetchLatestPhoto(sessionId: Long): TeamAttendancePhoto? {
         photoReads++
@@ -349,5 +372,6 @@ internal class FakeTeamAttendance(
 
     override suspend fun fetchScore() = null
 
-    override suspend fun fetchHistory(cursor: String?) = AttendanceHistoryPage(0, 0, emptyList(), null)
+    override suspend fun fetchHistory(cursor: String?) =
+        AttendanceHistoryPage(historyEntries.size, historyEntries.size, historyEntries, null)
 }

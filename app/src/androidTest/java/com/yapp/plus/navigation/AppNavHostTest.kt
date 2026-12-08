@@ -128,7 +128,7 @@ class AppNavHostTest {
 
     @Test
     fun opensInboxFromHomeAndReturnsToItFromTheNoticeDetail() {
-        withInboxFixtures {
+        withServerFixtures {
             openInbox()
             navigateRepeatedly(AppNavigationDestination.NotificationPost(postId = 42))
             assertCurrentRoute<AppNavigationDestination.NotificationPost>()
@@ -145,7 +145,7 @@ class AppNavHostTest {
 
     @Test
     fun opensTheMatchingScheduleSessionAndReturnsToTheInbox() {
-        withInboxFixtures {
+        withServerFixtures {
             openInbox()
             waitForText("이번 주 세션 알림")
             composeRule.onNodeWithText("이번 주 세션 알림").performClick()
@@ -154,6 +154,32 @@ class AppNavHostTest {
             composeRule.onNodeWithText("테스트 세션 71").assertIsDisplayed()
             popAndAssert<AppNavigationDestination.Notifications>()
             waitForText("이번 주 세션 알림")
+        }
+    }
+
+    @Test
+    fun teamPhotoApprovalOpensHomeFromInbox() {
+        withServerFixtures {
+            openInbox()
+            waitForText("팀 세션 출석이 확인됐어요")
+            composeRule.onNodeWithText("팀 세션 출석이 확인됐어요").performClick()
+            assertCurrentRoute<AppNavigationDestination.Main>()
+        }
+    }
+
+    @Test
+    fun myShowsTeamAndBothDetailedAttendanceBadges() {
+        withServerFixtures {
+            composeRule.runOnIdle { authenticated.value = true }
+            assertCurrentRoute<AppNavigationDestination.Main>()
+            composeRule.onNodeWithText("MY").performClick()
+            waitForText("29기 Web 4팀")
+            composeRule.onNodeWithText("29기 Web 4팀").assertIsDisplayed()
+            waitForText("출석 내역")
+            composeRule.onNodeWithText("출석 내역").performClick()
+            waitForText("1시간 무단 지각")
+            composeRule.onNodeWithText("1시간 무단 지각").assertIsDisplayed()
+            composeRule.onNodeWithText("3시간 조퇴").assertIsDisplayed()
         }
     }
 
@@ -171,23 +197,46 @@ class AppNavHostTest {
         composeRule.waitUntil(10_000) { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun withInboxFixtures(block: () -> Unit) {
+    private fun withServerFixtures(block: () -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val entryPoint = EntryPointAccessors.fromApplication(context, AuthE2ETestEntryPoint::class.java)
         val engine =
             MockEngine { request ->
                 val body =
-                    when (request.url.encodedPath.substringAfterLast('/')) {
-                        "current-week" ->
+                    when (request.url.encodedPath.removePrefix("/api/")) {
+                        "sessions/current-week" ->
                             """{"weekStartDate":"2026-11-22","weekEndDate":"2026-11-28","session":null}"""
                         "posts" -> """{"totalPostCount":0,"items":[],"nextCursor":null}"""
-                        "notifications" ->
+                        "users/me/notifications" ->
                             """
                             {"items":[{"id":7,"content":"이번 주 세션 알림","sentDate":"2026-11-25",
                              "type":"SESSION_REMINDER","sessionId":71,"postId":null,
-                             "navigationTarget":"SESSION_SCHEDULE"}],"nextCursor":null}
+                             "navigationTarget":"SESSION_SCHEDULE"},
+                             {"id":8,"content":"팀 세션 출석이 확인됐어요","sentDate":"2026-12-07",
+                             "type":"GENERAL","sessionId":71,"postId":null,
+                             "navigationTarget":"HOME"}],"nextCursor":null}
                             """.trimIndent()
-                        "sessions" -> scheduleFixture()
+                        "generations/current/sessions" -> scheduleFixture()
+                        "users/me" ->
+                            """
+                            {"userId":1,"name":"김야뿌","membershipStatus":"PLAYER","generationId":31,
+                             "generationNumber":29,"position":"DESIGN",
+                             "team":{"teamId":4,"teamName":"Web 4팀"}}
+                            """.trimIndent()
+                        "attendance-scores/me" ->
+                            """
+                            {"generationId":31,"totalScore":92,"attendanceCount":1,
+                             "lateCount":1,"absentCount":0,"earlyLeaveCount":1}
+                            """.trimIndent()
+                        "attendance-history" ->
+                            """
+                            {"summary":{"totalSessionCount":1,"startedSessionCount":1},
+                             "items":[{"sessionId":71,"sessionName":"정규 세션",
+                             "staffDecisionStatus":null,
+                             "attendanceDetails":["UNEXCUSED_LATE_ONE_HOUR",
+                                                  "EARLY_LEAVE_THREE_HOUR"]}],
+                             "nextCursor":null}
+                            """.trimIndent()
                         else -> "{}"
                     }
                 respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))

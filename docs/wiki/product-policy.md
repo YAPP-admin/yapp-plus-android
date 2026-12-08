@@ -74,10 +74,10 @@ Google 인증의 `SIGNED_IN` 응답은 access/refresh token 쌍을 암호화 저
 | 회원가입 | `POST /api/users`; registration token·이름·E.164 전화번호 제출, 성공 응답 세션 저장 |
 | 로그아웃 | `DELETE /api/auth/sessions/current`; 현재 refresh token을 전달하고 성공 응답 뒤 로컬 token 쌍을 삭제해 로그인 화면으로 이동. 실패하면 세션을 유지하고 다시 시도 |
 | My 출석 점수 | `GET /api/attendance-scores/me`; 확정 점수·출석/지각/결석 횟수 표시. 자격 없음·현재 기수 없음은 값 없는 요약(`—`) |
-| My 출석 이력 | `GET /api/attendance-history`; 총/시작 세션 수와 최종 출석 상태·TEAM 검토 상태·cursor 연결 |
+| My 출석 이력 | `GET /api/attendance-history`; 총/시작 세션 수와 상세 출결·TEAM 검토 상태·cursor 연결 |
 | 공지 | `GET /api/posts`, `GET /api/posts/{id}`, `PUT /api/posts/{id}/read`; 분류·커서·Markdown·첨부 이미지·과제·명시적 읽음 확인과 홈 주간 최대 3개 공지 연결 |
 | My 이름 | 인증·가입 성공 응답 `user.name`을 세션과 함께 암호화 저장·복원. 토큰 갱신 시 유지, 새 계정·로그아웃·탈퇴 시 제거. 기존 저장 세션은 다음 로그인 성공부터 이름을 표시 |
-| My 본인 프로필 | `GET /api/users/me`. 이름·회원 구분·기수·직군을 조회하며 실패 시 세션 이름과 오류 안내를 표시합니다. |
+| My 본인 프로필 | `GET /api/users/me`. 이름·회원 구분·기수·직군·소속 팀을 조회하며 실패 시 세션 이름과 오류 안내를 표시합니다. |
 | 팀 사진 출석 | `POST /api/sessions/{id}/team-attendance-photos/presign` → 서명 URL PUT → `POST /api/sessions/{id}/team-attendance-photos`; 홈에서 앨범·카메라 입력, 사진 미리보기, 본인 포함 팀원 선택과 제출을 연결합니다. 최종 제출 후 홈의 세션·사진 상태를 갱신합니다. |
 | 푸시 기기 | `PUT/DELETE /api/users/me/notification-devices/{installationId}`; ANDROID 기기 어댑터 구현. Firebase FID·FCM 토큰을 사용해 로그인한 Android 기기를 등록 |
 | 알림함 | `GET /api/users/me/notifications`. 목록·당겨서 새로고침·다음 페이지를 제공하고 공지 알림에서 상세로 이동합니다. |
@@ -199,6 +199,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 - 사용자가 [Figma 마이페이지 섹션](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40302)을 UI/UX 기준으로 지정했습니다. 별도 출석 내역 화면, 규칙 팝업, 설정·로그아웃·회원 탈퇴 확인을 적용합니다. 앱 버전, 탈퇴 문의 이메일·메뉴, 확장 안내는 제거합니다.
 - 출석 점수는 서버 확정 값을 그대로 보여 주며 클라이언트에서 계산하지 않습니다. `403 ATTENDANCE_SCORE_NOT_ELIGIBLE`과 `404 CURRENT_GENERATION_NOT_FOUND`는 값 없는 요약(`—`)으로 구분하고 그 외 실패에는 오류 안내를 표시하며 MY 재진입 시 다시 조회합니다. 지각 면제권을 조퇴 횟수로 대신 표시하지 않습니다.
 - 이력 API는 현재 기수 PLAYER의 시작된 세션을 최신순으로 20건씩 제공합니다. 총·시작 세션 수로 남은 세션 수를 표시하고, 진행률 산식은 확인 전까지 `—`로 표시합니다. 기수·자격이 없는 경우 서버의 빈 목록과 0/0 요약을 그대로 표시합니다. 최종 상태와 TEAM 검토 상태를 구분하며, 미확정 상태를 결석으로 재판정하지 않습니다.
+- 출석 이력은 `attendanceDetails`의 일반·무단과 1시간·3시간을 구분합니다. 지각과 조퇴가 함께 오면 같은 세션에 두 상태를 표시합니다. 기록마다 점수를 붙이지 않습니다. 이전 서버가 `attendanceStatus`만 보내면 일반 지각·조퇴처럼 서버가 확정한 범위까지만 표시합니다. [API 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L364-L371) · [Figma 상세 출결](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2032641956)
 - 지각 면제권 API는 확인 대기 중이며 Figma UI에서 `—`로 표시합니다. 알림 토글은 설치별 선택과 서버 기기 등록·해제에 연결했습니다. 해당 UI의 Preview 데이터는 debug에서만 사용합니다.
 - 출석 규칙의 설명·10회 결석 안내는 Figma 원문을 표시합니다. 규칙 팝업의 감점은 1시간 지각/조퇴 -4점(무단 -10), 3시간 -8점(무단 -14), 결석 -12점(무단 -20)입니다. 이 표현을 클라이언트 판정 로직으로 추가하거나 앞선 정관 정책의 의미를 임의로 바꾸지 않습니다.
 - 탈퇴 팝업은 “정말 탈퇴하시겠어요?”, “탈퇴하시면 모든 정보가 삭제돼요.”, “취소 / 탈퇴하기” 원문을 사용합니다. 서버의 비식별화·이력 보존과 문구가 다르다는 사실을 설명한 뒤 사용자가 Figma를 따르도록 명시했습니다. 이 UI 결정은 서버의 보존·삭제 계약 변경을 뜻하지 않습니다.
@@ -210,6 +211,8 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 - 알림함은 서버의 순서와 불투명 cursor를 사용합니다. 일반 알림은 내용과 날짜를 표시하고, 공지 알림은 공지 상세를 엽니다. `SESSION_REMINDER`에 `SESSION_SCHEDULE`과 양의 `sessionId`가 있으면 일정 탭을 열고 현재 목록에서 해당 세션으로 이동합니다. 뒤로 가면 알림함으로 돌아옵니다. [세션 자동 알림 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#세션-자동-알림과-일정-화면-이동)
 
+- 팀 사진 승인은 `type=GENERAL`, `navigationTarget=HOME`으로 내려오며 누르면 홈을 엽니다. 사진에 선택됐고 최종 출결이 인정된 해당 기수의 승인된 현재 PLAYER에게 서버가 알림을 생성합니다. 기기 등록이나 푸시 전송 결과와 무관하게 알림함에 남습니다. [팀 사진 승인 알림 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L360)
+
 ## Firebase 푸시
 
 - Android 설정 파일은 Debug에서 `yappplus-dev`의 `com.yapp.plus.debug` 앱, Release에서 `yappplus-prod`의 `com.yapp.plus` 앱을 사용합니다. Google OAuth Android 클라이언트도 각 패키지명과 서명 SHA-1에 맞게 등록합니다. App은 프로젝트, 로그인 세션, 저장된 수신 선택과 시스템 알림 권한을 확인해 기기를 등록합니다. 서버는 로그아웃 시 해당 세션의 기기 등록을 삭제합니다.
@@ -220,7 +223,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 ## My 본인 프로필 조회
 
-- `GET /api/users/me`는 Bearer access token으로 본인을 조회하며 요청 파라미터와 본문이 없습니다. 성공 시 `userId`(Long), `name`(String)을 반환합니다. 소속이 있으면 `membershipStatus`, `generationId`(Long), `generationNumber`(Int)가 함께 있고 `position`은 비어 있을 수 있습니다. 소속이 없으면 이 네 값은 모두 `null`입니다. 표시할 소속은 서버가 선택하며 앱은 `generationNumber`를 기수 번호로 사용합니다. [백엔드 프로필 조회 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c26950683839f46d6778c2ba0e651a77cec27146/APIDOC.md#L1235-L1258)
+- `GET /api/users/me`는 Bearer access token으로 본인을 조회하며 요청 파라미터와 본문이 없습니다. 성공 시 `userId`(Long), `name`(String)을 반환합니다. 소속이 있으면 `membershipStatus`, `generationId`(Long), `generationNumber`(Int)가 함께 있고 `position`은 비어 있을 수 있습니다. 소속이 없으면 이 네 값은 모두 `null`입니다. 표시할 소속은 서버가 선택합니다. `team`은 선택된 소속의 팀이며 미배정이면 `null`입니다. My는 `generationNumber` 옆에 팀명을 표시하고 팀이 없으면 기수만 표시합니다. [백엔드 프로필 조회 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1541-L1561) · [Figma 프로필](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40310)
 - My 진입·재진입 시 조회하고 성공 응답의 이름을 표시합니다. 조회 중이거나 실패하면 인증·가입 시 세션에 저장한 이름을 표시합니다. 정상 무소속은 조회 성공이며, 비어 있거나 앱이 모르는 필드의 표시는 회원·역할 정책을 따릅니다. [회원 구분·직군 표기](membership-policy.md#my-프로필의-회원-구분과-직군)
 - `401`은 기존 인증 client의 세션 갱신·한 번 재시도를 따릅니다. `409 ACTIVE_GENERATION_CONFLICT`와 `503 USER_PROFILE_UNAVAILABLE`는 조회 실패로 전달하며 My는 진입 시 프로필을 출석 점수와 독립적으로 요청합니다.
 - `UserProfileReadRepository`에 인증 HTTP 어댑터를 조립하고 My 진입·재진입에 연결했습니다. [이슈 #185](https://github.com/YAPP-admin/yapp-plus-android/issues/185)
@@ -247,6 +250,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 | 인증 만료 화면 처리 | 저장·갱신 및 Google 로그인·가입 세션 발급 구현 | refresh token 거절 뒤 앱 목적지·재로그인 안내 정책 |
 | 공지 UI 분류 | Figma의 전체·세션·과제·기타 필터와 과제·이미지·읽음 상세 UI와 API 상태 연결 반영 | 없음 |
 | 로컬 저장 | 미정 | 보존할 데이터와 기간, 동기화·삭제 규칙 |
+| 강제 업데이트 | 도입 논의 중 | 로그인 전 조회 경로, 버전 비교·오류 계약, 환경별 최소 지원 버전 운영. [Linear YAP-53](https://linear.app/yappplus/issue/YAP-53) |
 
 미확정 항목을 임의의 클라이언트 규칙이나 DTO로 구현하지 않습니다. 계약이 확정되면 이 표와 결정 기록을 함께 갱신합니다.
 
@@ -307,7 +311,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 
 - 세션의 `endDate`는 한국 시간 종료 날짜입니다. 구버전 응답에 없으면 시작일을 사용하고 일정의 종료·팀 사진 제출 시간창을 종료 날짜와 함께 비교합니다. 일정의 현재 시각은 Asia/Seoul 기준입니다.
 - TEAM의 `ABSENT`·`REJECTED`를 조회 실패 없이 보존합니다. `canSubmitTeamPhoto=false`면 재업로드를 허용하지 않으며 true여도 시작 이상·종료 미만 조건을 확인합니다. 구버전 응답에 필드가 없으면 기존 출석 상태 판정을 사용합니다.
-- 새 세션 알림의 `HOME`은 홈으로, `SESSION_SCHEDULE`은 일정으로 이동합니다. 일반 푸시의 `NOTIFICATION_LIST`는 알림함으로 이동하며 로그인 복원 뒤 처리합니다.
+- 새 세션 알림의 `HOME`은 홈으로, `SESSION_SCHEDULE`은 일정으로 이동합니다. 일반 푸시의 `NOTIFICATION_LIST`는 알림함을 열고, 팀 사진 승인 푸시의 `source=GENERAL`, `navigationTarget=HOME`은 홈을 엽니다. 이동은 로그인 복원 뒤 처리합니다.
 - refresh token 거절로 저장 세션이 삭제되면 App이 이를 관찰해 로그인 화면으로 이동합니다. 네트워크·서버·저장 실패 시 세션 보존 기준은 유지합니다.
 - 정규 홈 카드의 기존 장소 행은 유효한 도로명 주소·좌표가 있을 때 카카오맵 HTTPS 검색을 엽니다. 주소나 좌표가 없으면 이동을 제공하지 않으며 열기에 실패하면 안내하고 홈을 유지합니다.
 - 사용자 확인에 따라 팀 결과의 서버 반려 사유 표시와 메인 내비게이션 확인 기록을 유지합니다. iOS의 고정 반려 문구·기기 저장·지난 세션 자동 결과 안내는 적용하지 않습니다.

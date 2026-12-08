@@ -32,5 +32,7 @@ private fun MyProfileErrorPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun MyStaffProfilePreview() {
-    YappTheme { MyProfile(MyPreviewData.profile.copy(role = MembershipStatus.STAFF)) }
+    YappTheme {
+        MyProfile(MyPreviewData.profile.copy(role = MembershipStatus.STAFF, teamName = null))
+    }
 }

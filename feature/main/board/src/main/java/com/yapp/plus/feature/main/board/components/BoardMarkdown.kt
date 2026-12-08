@@ -24,7 +24,8 @@ internal fun BoardMarkdown(markdown: String) {
     val context = LocalContext.current
     val renderer =
         remember(context) {
-            Markwon.builder(context)
+            Markwon
+                .builder(context)
                 .usePlugin(ImagesPlugin.create())
                 .build()
         }

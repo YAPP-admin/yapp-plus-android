@@ -10,6 +10,7 @@ internal data class UserProfileResponse(
     val generationId: Long?,
     val generationNumber: Int?,
     val position: String?,
+    val team: UserProfileTeamResponse? = null,
 ) {
     fun toData(): UserProfileData =
         UserProfileData(
@@ -19,5 +20,6 @@ internal data class UserProfileResponse(
             generationId = generationId,
             generationNumber = generationNumber,
             position = position,
+            teamName = team?.teamName,
         )
 }

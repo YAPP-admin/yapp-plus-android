@@ -10,9 +10,10 @@ import com.yapp.plus.domain.session.SessionType
 import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 internal class FakeSessionScheduleRepository : SessionScheduleRepository {
-    private val date = LocalDate.now().plusDays(1)
+    private val date = LocalDate.now(ZoneId.of("Asia/Seoul")).plusDays(1)
     var generationSchedule =
         CurrentGenerationSchedule(
             generationId = 19,

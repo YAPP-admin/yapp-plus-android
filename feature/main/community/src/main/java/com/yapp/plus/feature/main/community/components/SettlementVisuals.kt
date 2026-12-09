@@ -55,6 +55,7 @@ internal fun SettlementEventInfo(
     detail: AfterpartyDetail,
     showDeadline: Boolean,
     @StringRes endedLabel: Int = R.string.community_ended,
+    proofContent: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -80,6 +81,7 @@ internal fun SettlementEventInfo(
             if (showDeadline) {
                 SettlementEventDate(R.string.community_settlement_deadline, detail.schedule.deadline)
             }
+            proofContent?.invoke()
         }
     }
 }

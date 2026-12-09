@@ -41,7 +41,6 @@ import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
 import com.yapp.plus.domain.afterparty.SettlementSummary
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.main.community.R
-import com.yapp.plus.feature.main.community.SettlementReceipts
 import com.yapp.plus.feature.main.community.SettlementScreenState
 import com.yapp.plus.feature.main.community.valueOrNull
 
@@ -58,7 +57,17 @@ internal fun SettlementOwner(
     val isLoading = state.summary == null || state.people == null
     LazyColumn(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         state.afterparty?.let { details ->
-            item { SettlementEventInfo(details, showDeadline = false, endedLabel = R.string.community_event_complete) }
+            item {
+                SettlementEventInfo(details, showDeadline = false, endedLabel = R.string.community_event_complete) {
+                    SettlementProofs(
+                        state.detail
+                            .valueOrNull()
+                            ?.photos
+                            .orEmpty(),
+                        onReload,
+                    )
+                }
+            }
             item { SettlementSectionDivider() }
         }
         item {
@@ -135,21 +144,6 @@ internal fun SettlementOwner(
                     Box(Modifier.padding(bottom = 12.dp)) {
                         SettlementRecipientRow(person, summary?.perPersonAmount, isPaidFilter)
                     }
-                }
-            }
-        }
-        val photos =
-            state.detail
-                .valueOrNull()
-                ?.photos
-                .orEmpty()
-        if (photos.isNotEmpty()) {
-            item {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SettlementReceipts(photos, onReload)
                 }
             }
         }

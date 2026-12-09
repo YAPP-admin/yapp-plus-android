@@ -39,6 +39,7 @@ import com.yapp.plus.feature.main.community.components.CommunityPerson
 import com.yapp.plus.feature.main.community.components.CommunityTitle
 import com.yapp.plus.feature.main.community.components.ProtectedPhoto
 import com.yapp.plus.feature.main.community.components.SettlementPayment
+import com.yapp.plus.feature.main.community.components.SettlementProofs
 import com.yapp.plus.feature.main.community.components.SettlementRow
 import com.yapp.plus.feature.main.community.components.SettlementTotals
 import com.yapp.plus.feature.main.community.components.afterpartyPreviewItems
@@ -400,3 +401,47 @@ private fun ProtectedPhotoPreview() = YappTheme { ProtectedPhoto(null, Modifier)
 private fun AfterpartyVoteEditWarningPreview() {
     YappTheme { AfterpartyVoteEditWarning() }
 }
+
+@Preview(showBackground = true, widthDp = 353)
+@Composable
+private fun SettlementProofsPreview() = YappTheme { SettlementProofs(proofPreviewPhotos) {} }
+
+@Preview(showBackground = true, widthDp = 280)
+@Composable
+private fun SettlementProofsNarrowPreview() = YappTheme { SettlementProofs(proofPreviewPhotos) {} }
+
+@Preview(showBackground = true, widthDp = 353)
+@Composable
+private fun SettlementProofsEmptyPreview() = YappTheme { SettlementProofs(emptyList()) {} }
+
+@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun SettlementOwnerProofsPreview() =
+    YappTheme {
+        SettlementScreen(
+            state =
+                SettlementScreenState(
+                    detail = YappResult.Success(settlement.copy(item = ownerRow, photos = proofPreviewPhotos)),
+                    afterparty = finishedParty,
+                    summary = YappResult.Success(ownerSummary),
+                    people = YappResult.Success(listOf(person)),
+                ),
+            onBack = {},
+            onEdit = {},
+            onFilter = {},
+            onPayment = { _, _ -> },
+            onReload = {},
+        )
+    }
+
+@Preview(showBackground = true)
+@Composable
+private fun SettlementReceiptViewerUnavailablePreview() =
+    YappTheme {
+        SettlementReceiptViewer(emptyList(), 1L) {}
+    }
+
+private val proofPreviewPhotos =
+    (1L..5L).map {
+        SettlementPhoto(it, "https://example.test/proof-$it.png", java.time.Instant.parse("2035-01-01T00:00:00Z"))
+    }

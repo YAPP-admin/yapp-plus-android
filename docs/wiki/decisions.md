@@ -911,3 +911,20 @@ last_verified: 2026-11-30
 - 근거: 사용자의 인증 흐름 분리 요청과 [작업 이슈 #347](https://github.com/YAPP-admin/yapp-plus-android/issues/347).
 - 반영: [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Splash·설정 모듈과 App의 내비게이션 연결.
 - 적용 상태: Android 구현에 반영했습니다. 설정 성공과 런타임 갱신 거절에는 동일한 백 스택 정리 함수를 사용합니다.
+
+## DEC-0116 · 커뮤니티 모임 탭의 준비중 화면
+
+- 기록일: 2026-12-09
+- 결정: 사용자 모임 목록 API를 연결하기 전에는 모임 탭에 필터를 표시하지 않고 회색 공사 일러스트와 `아직 준비 중이에요` 문구를 본문 중앙에 표시합니다. 뒤풀이 목록의 조회와 필터 복원은 유지합니다.
+- 근거: 사용자의 새 Figma 화면 구현 요청, [Figma 준비중](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2946-17412), [Android 이슈 #350](https://github.com/YAPP-admin/yapp-plus-android/issues/350).
+- 반영: [제품 정책](product-policy.md#커뮤니티-모임), Community 모임 탭·Preview·탭 전환 테스트.
+- 적용 상태: Android 작업 브랜치에서 구현·검증합니다. 모임 API 연결과 실제 목록 필터는 후속 범위입니다.
+- 대체한 결정: 기존 준비중 상태의 모임 필터 제공·선택 유지 표현을 새 Figma 기준으로 대체합니다. 뒤풀이와 정산 동작은 유지합니다.
+
+## DEC-0117 · 참여 여부 조사 최초 투표 확인
+
+- 기록일: 2026-12-09
+- 결정: 최초 참석·불참 제출 시 선택값에 맞는 투표 확인 창을 표시합니다. 확인 창의 `투표하기`를 눌렀을 때만 요청하며 취소·뒤로 가기는 선택을 유지하고 요청하지 않습니다. 기존 마감·중복 요청 방지와 응답 수정 흐름은 유지합니다.
+- 근거: 사용자의 참석·불참 투표 확인 구현 요청, [Figma 참석](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2908-35498), [Figma 불참](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2909-35657), [이슈 #351](https://github.com/YAPP-admin/yapp-plus-android/issues/351).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 최초 제출 UI·공통 확인 다이얼로그 variant·상태별 Preview·UI 테스트.
+- 적용 상태: 작업 브랜치에서 구현·검증합니다. 투표 API와 ViewModel 계약은 유지합니다.

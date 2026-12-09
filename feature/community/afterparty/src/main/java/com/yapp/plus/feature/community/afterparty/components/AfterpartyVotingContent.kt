@@ -107,6 +107,9 @@ internal fun AfterpartyContent(
     var selected by rememberSaveable(detail.id, detail.response, canVote) {
         mutableStateOf(detail.response)
     }
+    var pendingVote by rememberSaveable(detail.id, detail.response, canVote) {
+        mutableStateOf<AfterpartyResponse?>(null)
+    }
     val showChoices = canVote && detail.response == AfterpartyResponse.UNANSWERED
     val showEditSheet = canVote && editing && detail.response != AfterpartyResponse.UNANSWERED
     Column(
@@ -199,7 +202,7 @@ internal fun AfterpartyContent(
         if (showChoices) {
             SettlementEditorAction(
                 text = stringResource(if (submitting) R.string.community_sending else R.string.community_submit),
-                onClick = { onVote(selected) },
+                onClick = { pendingVote = selected },
                 enabled =
                     !submitting &&
                         selected != AfterpartyResponse.UNANSWERED &&
@@ -208,6 +211,18 @@ internal fun AfterpartyContent(
         } else {
             onAddSettlement?.let { AddSettlementAction(it) }
         }
+    }
+    pendingVote?.let { response ->
+        AfterpartyVoteConfirmationDialog(
+            response = response,
+            onConfirm = {
+                pendingVote?.let { confirmed ->
+                    pendingVote = null
+                    if (canVote && !submitting) onVote(confirmed)
+                }
+            },
+            onDismiss = { pendingVote = null },
+        )
     }
     if (showEditSheet) {
         AfterpartyVoteEditSheet(

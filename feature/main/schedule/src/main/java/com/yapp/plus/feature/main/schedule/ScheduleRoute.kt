@@ -23,5 +23,6 @@ fun ScheduleRoute(
         state = state,
         modifier = modifier,
         targetSessionId = targetSessionId,
+        onRetry = viewModel::retry,
     )
 }

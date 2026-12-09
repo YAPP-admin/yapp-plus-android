@@ -24,6 +24,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.main.board.R
 import com.yapp.plus.feature.main.board.model.BoardNoticeUiModel
 import com.yapp.plus.feature.main.board.model.NoticeUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun <T> BoardNoticeState(
@@ -84,12 +85,12 @@ internal fun BoardNoticeError() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         YappText(
-            stringResource(R.string.board_error_title),
+            stringResource(DesignSystemR.string.yapp_load_error_title),
             YappTypography.scaleT5Bold,
             YappMainColor.textPrimary,
         )
         YappText(
-            stringResource(R.string.board_error_description),
+            stringResource(DesignSystemR.string.yapp_load_error_description),
             YappTypography.body1NormalRegular,
             YappMainColor.textSecondary,
         )

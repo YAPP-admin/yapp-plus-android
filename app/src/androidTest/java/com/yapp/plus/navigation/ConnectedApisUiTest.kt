@@ -30,6 +30,8 @@ import com.yapp.plus.feature.main.my.MyScreen
 import com.yapp.plus.feature.main.my.model.MyProfileUiModel
 import com.yapp.plus.feature.main.my.model.MyProfileUiState
 import com.yapp.plus.feature.main.my.model.MyUiState
+import com.yapp.plus.feature.main.schedule.ScheduleScreen
+import com.yapp.plus.feature.main.schedule.model.ScheduleUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -81,13 +83,51 @@ class ConnectedApisUiTest {
         composeRule.onNodeWithText("다시 시도").assertDoesNotExist()
     }
 
+    @Test fun failedNoticeDetailShowsSharedErrorAndRetries() {
+        var retries = 0
+        composeRule.setContent {
+            YappTheme {
+                BoardScreen(
+                    detail = NoticeUiState.Error,
+                    detailCategory = BoardCategory.Assignment,
+                    onRetryDetail = { retries++ },
+                )
+            }
+        }
+        composeRule.onNodeWithText("과제").assertIsDisplayed()
+        composeRule.onNodeWithText("앗, 오류가 발생했어요!").assertIsDisplayed()
+        composeRule.onNodeWithText("잠시 후 다시 시도해 주세요.").assertIsDisplayed()
+        composeRule.onNodeWithText("다시 시도").assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertEquals(1, retries) }
+        screenshot("notice-detail-error")
+    }
+
+    @Test fun failedScheduleQueryShowsSharedErrorAndRetries() {
+        var retries = 0
+        composeRule.setContent {
+            YappTheme {
+                ScheduleScreen(
+                    state = ScheduleUiState.Error,
+                    onRetry = { retries++ },
+                )
+            }
+        }
+        composeRule.onNodeWithText("앗, 오류가 발생했어요!").assertIsDisplayed()
+        composeRule.onNodeWithText("잠시 후 다시 시도해 주세요.").assertIsDisplayed()
+        composeRule.onNodeWithText("다시 시도").assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertEquals(1, retries) }
+        screenshot("schedule-error")
+    }
+
     @Test fun failedHomeQueriesKeepSeparateErrorMessages() {
         composeRule.setContent {
             YappTheme {
                 HomeScreen(state = AttendanceUiState.Error, noticeState = HomeNoticeUiState.Error)
             }
         }
-        composeRule.onNodeWithText("이번 주 세션을 불러오지 못했어요").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("이번 주 세션을 불러오지 못했어요")
+            .assertIsDisplayed()
         composeRule.onNodeWithText("공지를 불러오지 못했어요").assertIsDisplayed()
         composeRule.onNodeWithText("다시 시도").assertDoesNotExist()
     }

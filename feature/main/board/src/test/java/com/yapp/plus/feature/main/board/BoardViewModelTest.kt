@@ -141,6 +141,20 @@ class BoardViewModelTest {
             assertTrue((viewModel.uiState.value.detail as NoticeUiState.Content).value.isRead)
         }
 
+    @Test fun detailFailureRetainsCategoryFromSelectedNotice() =
+        runTest {
+            val repository = FakeNoticeRepository()
+            repository.fetchDetail = { error("offline") }
+            val viewModel = BoardViewModel(SavedStateHandle(), repository)
+            advanceUntilIdle()
+
+            viewModel.showNotice(1)
+            advanceUntilIdle()
+
+            assertEquals(BoardCategory.Session, viewModel.uiState.value.detailCategory)
+            assertEquals(NoticeUiState.Error, viewModel.uiState.value.detail)
+        }
+
     @Test
     fun changingNoticeOrClearingViewModelPreventsALateReadFailureEvent() =
         runTest {

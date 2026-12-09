@@ -10,7 +10,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
@@ -156,7 +155,7 @@ class AfterpartyUiTest {
 
             compose.onNodeWithText("모임").performClick().assertIsSelected()
             compose.onNodeWithText("모임 목록을 준비 중이에요").assertIsDisplayed()
-            compose.onNodeWithText("소모임").assertIsSelected()
+            compose.onNodeWithText("전체").assertIsSelected()
             compose.onNodeWithText("지난 뒤풀이").assertDoesNotExist()
             compose.onNodeWithText("전체").performClick().assertIsSelected()
             compose.onNodeWithText("번개").performClick().assertIsSelected()
@@ -306,7 +305,7 @@ class AfterpartyUiTest {
             compose.onAllNodes(progress).assertCountEquals(1)
             sectionsResponse.complete(Unit)
             waitFor("테스트 참석자")
-            waitFor("테스트 정산자님 정산")
+            compose.onNodeWithText("테스트 정산자님 정산").assertDoesNotExist()
         }
     }
 

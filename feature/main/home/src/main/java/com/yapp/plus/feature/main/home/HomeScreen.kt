@@ -37,6 +37,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
+private val SessionCardHeaderOverlap = 12.dp
+
 @Composable
 fun HomeScreen(
     state: AttendanceUiState<CurrentWeekSessionUiModel>,
@@ -95,12 +97,16 @@ fun HomeScreen(
                         .padding(horizontal = 16.dp)
                         .padding(top = 14.dp, bottom = 14.dp),
                 ) {
-                    afterpartyBanner?.invoke()
-                    teamSessionCard?.invoke() ?: HomeSessionCard(
-                        state = state,
-                        now = now,
-                        onAttendanceClick = onAttendanceClick,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(-SessionCardHeaderOverlap)) {
+                        afterpartyBanner?.invoke()
+                        Box {
+                            teamSessionCard?.invoke() ?: HomeSessionCard(
+                                state = state,
+                                now = now,
+                                onAttendanceClick = onAttendanceClick,
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(10.dp))
                     HomeQuickActions(
                         onSessionsClick = onSessionsClick,

@@ -99,6 +99,25 @@ fun CommunityListPreview() =
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 690)
 @Composable
+fun CommunityListLoadingPreview() =
+    YappTheme {
+        CommunityList(
+            state =
+                CommunityListState(
+                    items = emptyList(),
+                    filter = AfterpartyFilter.ALL,
+                    loading = CommunityListState.LoadingIndicator.List,
+                ),
+            onFilter = {},
+            onRefresh = {},
+            onMore = {},
+            onAfterpartyClick = {},
+            now = afterpartyPreviewTime,
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 393, heightDp = 690)
+@Composable
 fun CommunityListEmptyOpenPreview() =
     YappTheme {
         CommunityList(
@@ -240,7 +259,7 @@ private fun AfterpartyInformationPreview() = YappTheme { AfterpartyInformation(p
 @Composable
 private fun AfterpartyContentPreview() = YappTheme { AfterpartyContent(party, false, {}) {} }
 
-@Preview(showBackground = true)
+@Preview(name = "Afterparty vote header", showBackground = true, widthDp = 361)
 @Composable
 private fun AfterpartyBannerPreview() = YappTheme { AfterpartyBannerContent(party.title) {} }
 

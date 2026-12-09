@@ -35,7 +35,6 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.afterparty.AfterpartyDetail
 import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartyState
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.main.community.components.CommunityCaption
 import com.yapp.plus.feature.main.community.components.CommunityError
@@ -83,6 +82,13 @@ internal fun AfterpartyScreen(
     settlementRecipientCount: Int? = null,
     onDismissSettlementNotice: () -> Unit = {},
 ) {
+    val detailForClock = state.detail.valueOrNull()
+    val currentTime by produceState(Instant.now(), detailForClock?.id, detailForClock?.schedule) {
+        while (true) {
+            value = Instant.now()
+            delay(1000)
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         CommunityHeader(stringResource(R.string.community_attendance), onBack)
         when (val result = state.detail) {
@@ -95,13 +101,13 @@ internal fun AfterpartyScreen(
                 val detail = result.value
                 val add =
                     onAddSettlement.takeIf {
-                        detail.response == AfterpartyResponse.ATTENDING && state.settlements is YappResult.Success
+                        detail.canShowSettlements(currentTime) && state.settlements is YappResult.Success
                     }
                 val notice =
                     settlementRecipientCount?.let {
                         stringResource(R.string.community_settlement_created, it)
                     }
-                if (detail.state == AfterpartyState.ENDED && detail.response == AfterpartyResponse.ATTENDING) {
+                if (detail.canShowSettlements(currentTime)) {
                     FinishedAfterpartySettlement(
                         detail,
                         state,

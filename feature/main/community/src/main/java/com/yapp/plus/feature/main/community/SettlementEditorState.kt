@@ -28,7 +28,7 @@ internal data class SettlementEditorState(
     val peopleCount: Int get() = selected.size + 1
 
     val amountText: String
-        get() = amountOverride ?: ((totalText.toLongOrNull() ?: 0) / peopleCount).toString()
+        get() = amountOverride ?: totalText.toLongOrNull()?.let { (it / peopleCount).toString() }.orEmpty()
 
     fun draft(imageIds: List<Long> = photos.map { it.id }): SettlementDraft? {
         val selectedBank = bank ?: return null

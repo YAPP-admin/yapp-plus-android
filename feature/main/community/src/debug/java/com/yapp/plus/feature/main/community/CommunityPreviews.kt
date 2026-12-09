@@ -26,6 +26,10 @@ import com.yapp.plus.domain.afterparty.SettlementPhoto
 import com.yapp.plus.domain.afterparty.SettlementSummary
 import com.yapp.plus.domain.profile.UserPosition
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.feature.main.community.components.AfterpartyResponseSummary
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteEditSheet
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteEditWarning
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteGuidance
 import com.yapp.plus.feature.main.community.components.CommunityCaption
 import com.yapp.plus.feature.main.community.components.CommunityError
 import com.yapp.plus.feature.main.community.components.CommunityFilters
@@ -306,6 +310,34 @@ fun MyReceivingSettlementsPreview() =
 @Composable
 private fun AfterpartyInformationPreview() = YappTheme { AfterpartyInformation(party) }
 
+@Preview(name = "Afterparty response edit", widthDp = 393, heightDp = 852)
+@Composable
+private fun AfterpartyVoteEditSheetPreview() {
+    YappTheme {
+        AfterpartyVoteEditSheet(
+            selected = AfterpartyResponse.NOT_ATTENDING,
+            currentResponse = AfterpartyResponse.ATTENDING,
+            submitting = false,
+            failure = null,
+            onSelected = {},
+            onSubmit = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(name = "Afterparty response summary", widthDp = 353)
+@Composable
+private fun AfterpartyResponseSummaryPreview() {
+    YappTheme { AfterpartyResponseSummary(AfterpartyResponse.ATTENDING) }
+}
+
+@Preview(name = "Afterparty voting guidance", widthDp = 353)
+@Composable
+private fun AfterpartyVoteGuidancePreview() {
+    YappTheme { AfterpartyVoteGuidance("기한이 지났어요. 변경은 운영진에게 문의해 주세요.") }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun AfterpartyContentPreview() = YappTheme { AfterpartyContent(party, false, {}) {} }
@@ -362,3 +394,9 @@ private fun CommunityTypographyPreview() =
 @Preview
 @Composable
 private fun ProtectedPhotoPreview() = YappTheme { ProtectedPhoto(null, Modifier) }
+
+@Preview(name = "Vote edit warning", widthDp = 337, showBackground = true)
+@Composable
+private fun AfterpartyVoteEditWarningPreview() {
+    YappTheme { AfterpartyVoteEditWarning() }
+}

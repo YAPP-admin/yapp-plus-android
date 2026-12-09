@@ -51,6 +51,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -102,7 +103,8 @@ class AfterpartyUiTest {
             waitFor("정산할 사람 3명")
             compose.onNodeWithText("정산 요청하기 (2명)").assertIsNotEnabled()
             compose.onNodeWithText("정산할 사람 3명").performClick()
-            compose.onNodeWithText("제외할 참석자").performClick()
+            saveSurveyCapture("settlement-roster")
+            compose.onNodeWithContentDescription("제외할 참석자 제외").performClick()
             compose.onNodeWithText("다음").performClick()
 
             compose.onNodeWithContentDescription("총 금액").performTextInput("100001")
@@ -153,7 +155,7 @@ class AfterpartyUiTest {
 
             compose.onNodeWithText("모임").performClick().assertIsSelected()
             compose.onNodeWithText("모임 목록을 준비 중이에요").assertIsDisplayed()
-            compose.onNodeWithText("소모임").assertIsSelected()
+            compose.onNodeWithText("전체").assertIsSelected()
             compose.onNodeWithText("지난 뒤풀이").assertDoesNotExist()
             compose.onNodeWithText("전체").performClick().assertIsSelected()
             compose.onNodeWithText("번개").performClick().assertIsSelected()
@@ -174,12 +176,17 @@ class AfterpartyUiTest {
             waitFor("테스트 뒤풀이")
             compose.onNodeWithText("테스트 뒤풀이").performClick()
             waitFor("제출하기")
+            saveSurveyCapture("survey-empty")
             assertEquals(0, fixtures.attendeeReads.get())
             compose.onNodeWithText("참석").performClick()
+            saveSurveyCapture("survey-selected")
             compose.onNodeWithText("제출하기").performClick()
             waitFor("테스트 참석자")
             compose.onNodeWithText("테스트 참석자").assertIsDisplayed()
             assertEquals(1, fixtures.votes.get())
+            compose.onNodeWithContentDescription("뒤로 가기").performClick()
+            fixtures.ended.set(true)
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
             waitFor("테스트 정산자님 정산")
             compose.onNodeWithText("테스트 정산자님 정산").performScrollTo().performClick()
             waitFor("0 / 2 완료")
@@ -194,6 +201,34 @@ class AfterpartyUiTest {
             compose.onNode(hasText("되돌리기") and hasAnyAncestor(isDialog())).performClick()
             waitFor("0 / 2 완료")
             assertEquals(2, fixtures.payments.get())
+        }
+    }
+
+    @Test
+    fun changesVoteInBottomSheetAndShowsDismissibleConfirmation() {
+        val fixtures = AfterpartyUiFixtures()
+        fixtures.votes.set(1)
+        openCommunity(fixtures) {
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("수정")
+            compose.onNodeWithText("수정").performClick()
+            waitFor("참석 여부 수정")
+
+            saveSurveyCapture("survey-edit")
+            val sheet = hasAnyAncestor(isDialog())
+            val save = compose.onNode(hasText("수정") and sheet)
+            save.assertIsNotEnabled()
+            compose.onNode(hasText("불참") and sheet).performClick().assertIsSelected()
+            assertEquals(1, fixtures.votes.get())
+
+            save.performClick()
+            waitFor("불참으로 제출했어요")
+            saveSurveyCapture("survey-answered")
+            compose.onNodeWithText("참석 여부 수정").assertDoesNotExist()
+            assertEquals(2, fixtures.votes.get())
+            compose.onNodeWithText("확인").performClick()
+            compose.onNodeWithText("불참으로 제출했어요").assertDoesNotExist()
         }
     }
 
@@ -270,7 +305,7 @@ class AfterpartyUiTest {
             compose.onAllNodes(progress).assertCountEquals(1)
             sectionsResponse.complete(Unit)
             waitFor("테스트 참석자")
-            waitFor("테스트 정산자님 정산")
+            compose.onNodeWithText("테스트 정산자님 정산").assertDoesNotExist()
         }
     }
 
@@ -282,6 +317,8 @@ class AfterpartyUiTest {
         val fixtures =
             AfterpartyUiFixtures(
                 isSettlementCreator = true,
+                ownerPaidCount = 1,
+                eventEnded = true,
                 awaitSettlementSummary = {
                     sectionsLoading.incrementAndGet()
                     summaryResponse.await()
@@ -311,10 +348,29 @@ class AfterpartyUiTest {
             waitFor("테스트 납부 대상자")
             compose.onAllNodes(progress).assertCountEquals(0)
             compose.onNodeWithText("송금 요청 알림을 자동으로 보내요.", substring = true).assertIsDisplayed()
-            val filter = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
-            val unpaid = compose.onNode(filter and hasText("미송금")).fetchSemanticsNode().boundsInRoot
-            val paid = compose.onNode(filter and hasText("송금 완료")).fetchSemanticsNode().boundsInRoot
+            val filter = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+            val unpaid = compose.onNode(filter and hasText("미송금", substring = true)).fetchSemanticsNode().boundsInRoot
+            val paid = compose.onNode(filter and hasText("송금 완료", substring = true)).fetchSemanticsNode().boundsInRoot
             assertTrue(unpaid.left < paid.left)
+            compose.onNodeWithText("미송금 1명").assertIsDisplayed()
+            saveSurveyCapture("settlement-status-unpaid")
+            compose.onNode(filter and hasText("송금 완료", substring = true)).performClick()
+            compose.onNode(filter and hasText("송금 완료", substring = true)).assertIsSelected()
+            waitFor("송금 완료 1명")
+            saveSurveyCapture("settlement-status-paid")
+        }
+    }
+
+    @Test
+    fun settlementOwnerShowsCompletedState() {
+        val fixtures = AfterpartyUiFixtures(isSettlementCreator = true, ownerPaidCount = 2, eventEnded = true)
+        openCommunity(fixtures, startInCommunity = false) {
+            openSettlementNotification()
+            waitFor("정산을 모두 받았어요")
+            compose.onNodeWithText("송금을 완료했어요!").assertIsDisplayed()
+            compose.onNodeWithText("미송금 0").assertIsSelected()
+            compose.onNodeWithText("송금 요청 알림을 자동으로 보내요.", substring = true).assertDoesNotExist()
+            saveSurveyCapture("settlement-status-complete")
         }
     }
 
@@ -392,6 +448,18 @@ class AfterpartyUiTest {
         }
     }
 
+    private fun saveSurveyCapture(name: String) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val folder = java.io.File(context.getExternalFilesDir(null), "survey-review")
+        folder.mkdirs()
+        compose.waitForIdle()
+        val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        java.io.File(folder, "$name.png").outputStream().use {
+            screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        screenshot.recycle()
+    }
+
     private fun waitFor(value: String) {
         compose.waitUntil(20_000) {
             compose.onAllNodesWithText(value).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
@@ -402,6 +470,7 @@ class AfterpartyUiTest {
 internal class AfterpartyUiFixtures(
     private val partyContent: String = "세션 뒤풀이 안내",
     private val isSettlementCreator: Boolean = false,
+    private val ownerPaidCount: Int = 0,
     private val awaitAfterpartySections: suspend () -> Unit = {},
     private val awaitSettlementSummary: suspend () -> Unit = {},
     private val awaitSettlementRecipients: suspend () -> Unit = {},
@@ -411,7 +480,9 @@ internal class AfterpartyUiFixtures(
     private val currentWeekSession: String = "null",
     private val awaitAfterparties: suspend () -> Unit = {},
 ) {
+    val ended = AtomicBoolean(eventEnded)
     val votes = AtomicInteger()
+    private val lastResponse = AtomicReference("ATTENDING")
     val attendeeReads = AtomicInteger()
     val payments = AtomicInteger()
     val createdSettlement = AtomicReference<JsonObject?>()
@@ -445,9 +516,16 @@ internal class AfterpartyUiFixtures(
                         }
                         path.endsWith("/afterparties/9/response") -> {
                             assertEquals(HttpMethod.Put, request.method)
-                            assertEquals("""{"response":"ATTENDING"}""", (request.body as TextContent).text)
+                            val response =
+                                Json
+                                    .parseToJsonElement((request.body as TextContent).text)
+                                    .jsonObject
+                                    .getValue("response")
+                                    .jsonPrimitive.content
+                            assertTrue(response in setOf("ATTENDING", "NOT_ATTENDING"))
+                            lastResponse.set(response)
                             votes.incrementAndGet()
-                            """{"response":"ATTENDING"}"""
+                            """{"response":"$response"}"""
                         }
                         path.endsWith("/afterparties/9/attendees") -> {
                             awaitAfterpartySections()
@@ -489,14 +567,18 @@ internal class AfterpartyUiFixtures(
                         }
                         path.endsWith("/afterparties/9/settlements/13/summary") -> {
                             awaitSettlementSummary()
-                            """{"expectedReceivableAmount":24000,"perPersonAmount":12000,"debtorCount":2,"paidCount":0}"""
+                            """{"expectedReceivableAmount":24000,"perPersonAmount":12000,"debtorCount":2,"paidCount":$ownerPaidCount}"""
                         }
                         path.endsWith("/afterparties/9/settlements/13/recipients") -> {
                             awaitSettlementRecipients()
-                            """
-                            {"items":[{"recipientId":31,"name":"테스트 납부 대상자","teamName":null,
-                              "position":null,"isMe":false}],"nextCursor":null}
-                            """.trimIndent()
+                            if (ownerPaidCount == 2 && request.url.parameters["paymentStatus"] == "UNPAID") {
+                                """{"items":[],"nextCursor":null}"""
+                            } else {
+                                """
+                                {"items":[{"recipientId":31,"name":"테스트 납부 대상자","teamName":null,
+                                  "position":null,"isMe":false}],"nextCursor":null}
+                                """.trimIndent()
+                            }
                         }
                         path.endsWith("/afterparties/9/settlements/13") -> settlementDetail()
                         path.endsWith("/afterparties/9/settlements/14") -> settlementDetail(additionalSettlementItem())
@@ -514,9 +596,14 @@ internal class AfterpartyUiFixtures(
         }
 
     private fun afterpartyDetail(): String {
-        val response = if (votes.get() == 0) "UNANSWERED" else "ATTENDING"
-        val count = if (votes.get() == 0) "null" else "1"
-        val state = if (eventEnded) "ENDED" else "OPEN"
+        val response = if (votes.get() == 0) "UNANSWERED" else lastResponse.get()
+        val count =
+            when (response) {
+                "UNANSWERED" -> "null"
+                "ATTENDING" -> "1"
+                else -> "0"
+            }
+        val state = if (ended.get()) "ENDED" else "OPEN"
         return """
             {"afterpartyId":9,"title":"테스트 뒤풀이","content":"$partyContent",$schedule,
              "state":"$state","response":"$response","attendingCount":$count}
@@ -566,11 +653,19 @@ internal class AfterpartyUiFixtures(
          "debtorCount":2,"paidCount":0,"recipientIds":[],"photos":[],"revision":0}
         """.trimIndent()
 
-    private val schedule =
-        """
-        "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"03.23 [토] 18:30",
-        "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"03.22 [금] 23:59"
-        """.trimIndent()
+    private val schedule: String
+        get() =
+            if (ended.get()) {
+                """
+                "startsAt":"2026-03-23T09:30:00Z","startsAtDisplay":"03.23 [월] 18:30",
+                "deadline":"2026-03-22T14:59:00Z","deadlineDisplay":"03.22 [일] 23:59"
+                """.trimIndent()
+            } else {
+                """
+                "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"03.23 [토] 18:30",
+                "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"03.22 [금] 23:59"
+                """.trimIndent()
+            }
 
     private val openAfterparty =
         """

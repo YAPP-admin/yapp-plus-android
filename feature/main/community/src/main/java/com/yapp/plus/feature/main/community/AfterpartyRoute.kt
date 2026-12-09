@@ -5,15 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -22,30 +23,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yapp.plus.core.designsystem.components.button.YappButton
-import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
+import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.afterparty.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.AfterpartyResponse
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.feature.main.community.components.CommunityCaption
+import com.yapp.plus.feature.main.community.components.AfterpartyResponseSummary
+import com.yapp.plus.feature.main.community.components.AfterpartySurveyRound
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteEditSheet
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteGuidance
+import com.yapp.plus.feature.main.community.components.AfterpartyVoteOptions
 import com.yapp.plus.feature.main.community.components.CommunityError
 import com.yapp.plus.feature.main.community.components.CommunityHeader
 import com.yapp.plus.feature.main.community.components.CommunityLoading
 import com.yapp.plus.feature.main.community.components.CommunityPerson
-import com.yapp.plus.feature.main.community.components.CommunityTitle
 import com.yapp.plus.feature.main.community.components.SettlementEditorAction
 import com.yapp.plus.feature.main.community.components.SettlementEventInfo
 import com.yapp.plus.feature.main.community.components.SettlementNotice
 import com.yapp.plus.feature.main.community.components.SettlementRow
+import com.yapp.plus.feature.main.community.components.label
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -69,6 +75,7 @@ fun AfterpartyRoute(
         { vm.vote(it) },
         settlementRecipientCount,
         onDismissSettlementNotice,
+        onDismissVoteConfirmation = vm::dismissVoteConfirmation,
     )
 }
 
@@ -81,6 +88,7 @@ internal fun AfterpartyScreen(
     onVote: (AfterpartyResponse) -> Unit,
     settlementRecipientCount: Int? = null,
     onDismissSettlementNotice: () -> Unit = {},
+    onDismissVoteConfirmation: () -> Unit = {},
 ) {
     val detailForClock = state.detail.valueOrNull()
     val currentTime by produceState(Instant.now(), detailForClock?.id, detailForClock?.schedule) {
@@ -89,7 +97,7 @@ internal fun AfterpartyScreen(
             delay(1000)
         }
     }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         CommunityHeader(stringResource(R.string.community_attendance), onBack)
         when (val result = state.detail) {
             null -> CommunityLoading()
@@ -99,15 +107,17 @@ internal fun AfterpartyScreen(
                 }
             is YappResult.Success -> {
                 val detail = result.value
+                val showSettlements = detail.canShowSettlements(currentTime)
                 val add =
                     onAddSettlement.takeIf {
-                        detail.canShowSettlements(currentTime) && state.settlements is YappResult.Success
+                        showSettlements &&
+                            state.settlements is YappResult.Success
                     }
                 val notice =
                     settlementRecipientCount?.let {
                         stringResource(R.string.community_settlement_created, it)
                     }
-                if (detail.canShowSettlements(currentTime)) {
+                if (showSettlements) {
                     FinishedAfterpartySettlement(
                         detail,
                         state,
@@ -117,8 +127,18 @@ internal fun AfterpartyScreen(
                         onSettlementClick,
                     )
                 } else {
-                    AfterpartyContent(detail, state.submitting, onVote, add, notice, onDismissSettlementNotice) {
-                        AfterpartySections(detail, state, onSettlementClick)
+                    AfterpartyContent(
+                        detail = detail,
+                        submitting = state.submitting,
+                        onVote = onVote,
+                        onAddSettlement = add,
+                        settlementNotice = notice,
+                        onDismissSettlementNotice = onDismissSettlementNotice,
+                        voteConfirmation = state.voteConfirmation,
+                        onDismissVoteConfirmation = onDismissVoteConfirmation,
+                        voteFailure = state.failure,
+                    ) {
+                        AfterpartySections(detail, state)
                     }
                 }
             }
@@ -167,18 +187,27 @@ private fun AddSettlementAction(onClick: () -> Unit) {
 private fun AfterpartySections(
     detail: AfterpartyDetail,
     state: AfterpartyScreenState,
-    onSettlementClick: (Long) -> Unit,
 ) {
-    val canShowAttendees = detail.response != AfterpartyResponse.UNANSWERED
-    if (canShowAttendees) {
-        detail.attendingCount?.let { CommunityTitle(stringResource(R.string.community_attendees, it)) }
-        when (val roster = state.attendees) {
-            null -> if (state.settlements != null) CommunityLoading() else Unit
-            is YappResult.Failure -> CommunityError(roster.reason)
-            is YappResult.Success -> roster.value.forEach { CommunityPerson(it) }
+    if (detail.response != AfterpartyResponse.UNANSWERED) {
+        Spacer(Modifier.height(8.dp).fillMaxWidth().background(YappMainColor.basement))
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            detail.attendingCount?.let {
+                YappText(
+                    stringResource(R.string.community_attendees, it),
+                    YappTypography.scaleT3Regular,
+                    YappMainColor.textSubtle,
+                )
+            }
+            when (val roster = state.attendees) {
+                null -> if (state.settlements != null) CommunityLoading() else Unit
+                is YappResult.Failure -> CommunityError(roster.reason)
+                is YappResult.Success -> roster.value.forEach { CommunityPerson(it) }
+            }
         }
     }
-    AfterpartySettlementSection(state, onSettlementClick, contentPadding = 0.dp)
 }
 
 @Composable
@@ -204,24 +233,29 @@ internal fun AfterpartySettlementSection(
             YappTypography.scaleT4Regular,
             YappMainColor.textSecondary,
         )
-        state.failure?.let { CommunityError(it, isRequest = true) }
         when (val settlements = state.settlements) {
             null -> CommunityLoading()
             is YappResult.Failure -> CommunityError(settlements.reason)
             is YappResult.Success -> {
                 if (settlements.value.isEmpty()) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 88.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 75.dp), contentAlignment = Alignment.Center) {
                         YappText(
                             stringResource(R.string.community_settlement_empty),
                             YappTypography.scaleT4Regular,
                             YappMainColor.textFaint,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
                         )
                     }
-                }
-                Column(Modifier.padding(top = 8.dp)) {
-                    settlements.value.forEachIndexed { index, row ->
-                        if (index > 0) HorizontalDivider(color = YappMainColor.dividerMuted)
-                        SettlementRow(row, state.ownerSummaries[row.id]?.perPersonAmount) { onSettlementClick(row.id) }
+                } else {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        settlements.value.forEachIndexed { index, row ->
+                            if (index > 0) HorizontalDivider(color = YappMainColor.dividerMuted)
+                            SettlementRow(
+                                row,
+                                state.ownerSummaries[row.id]?.perPersonAmount,
+                            ) { onSettlementClick(row.id) }
+                        }
                     }
                 }
             }
@@ -231,13 +265,7 @@ internal fun AfterpartySettlementSection(
 
 @Composable
 internal fun AfterpartyInformation(detail: AfterpartyDetail) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CommunityTitle(detail.title)
-        CommunityCaption(detail.content)
-        HorizontalDivider()
-        CommunityCaption("${stringResource(R.string.community_date)}    ${detail.schedule.startsAtDisplay}")
-        CommunityCaption("${stringResource(R.string.community_deadline)}    ${detail.schedule.deadlineDisplay}")
-    }
+    SettlementEventInfo(detail, showDeadline = true)
 }
 
 @Composable
@@ -248,98 +276,134 @@ internal fun AfterpartyContent(
     onAddSettlement: (() -> Unit)? = null,
     settlementNotice: String? = null,
     onDismissSettlementNotice: () -> Unit = {},
+    voteConfirmation: AfterpartyResponse? = null,
+    onDismissVoteConfirmation: () -> Unit = {},
+    voteFailure: AfterpartyFailure? = null,
     content: @Composable () -> Unit,
 ) {
-    var editing by rememberSaveable(detail.id) { mutableStateOf(false) }
-    var selected by rememberSaveable(detail.id) { mutableStateOf(detail.response) }
     val now by produceState(Instant.now(), detail.schedule.deadline) {
+        val currentTime = Instant.now()
+        value = currentTime
         delay(
             java.time.Duration
-                .between(value, detail.schedule.deadline)
+                .between(currentTime, detail.schedule.deadline)
                 .toMillis()
                 .coerceAtLeast(0),
         )
         value = detail.schedule.deadline
     }
-    LaunchedEffect(detail.response) {
-        selected = detail.response
-        editing = false
-    }
     val canVote = detail.canVote(now)
-    val showChoices = canVote && (editing || detail.response == AfterpartyResponse.UNANSWERED)
-    Column(Modifier.fillMaxSize()) {
+    var editing by rememberSaveable(detail.id, detail.response, canVote) { mutableStateOf(false) }
+    var selected by rememberSaveable(detail.id, detail.response, canVote) {
+        mutableStateOf(detail.response)
+    }
+    val showChoices = canVote && detail.response == AfterpartyResponse.UNANSWERED
+    val showEditSheet = canVote && editing && detail.response != AfterpartyResponse.UNANSWERED
+    Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
             AfterpartyInformation(detail)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HorizontalDivider()
-                CommunityTitle(stringResource(R.string.community_choice))
-                if (showChoices) {
-                    AfterpartyVoteOptions(selected, submitting) { selected = it }
-                } else {
-                    CommunityCaption(stringResource(detail.response.label()))
-                    if (canVote) {
-                        YappButton(
-                            stringResource(R.string.community_edit),
-                            onClick = { editing = true },
-                            variant = YappButtonVariant.OutlinedAssistive,
-                        )
-                    } else {
-                        CommunityCaption(stringResource(R.string.community_voting_closed))
+            Spacer(Modifier.height(8.dp).fillMaxWidth().background(YappMainColor.basement))
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    YappText(
+                        stringResource(R.string.community_choice),
+                        YappTypography.scaleT5Bold,
+                        YappMainColor.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (canVote && !showChoices) {
+                        YappClickableSurface(
+                            onClick = {
+                                selected = detail.response
+                                editing = true
+                            },
+                            color = YappMainColor.surface,
+                        ) {
+                            YappText(
+                                stringResource(R.string.community_edit_response),
+                                YappTypography.scaleT3Regular,
+                                YappMainColor.textSubtle,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
                     }
+                }
+                if (showChoices) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AfterpartySurveyRound(detail.schedule.startsAt)
+                        AfterpartyVoteOptions(selected, submitting, onSelected = { selected = it })
+                    }
+                    AfterpartyVoteGuidance(stringResource(R.string.community_edit_response_body))
+                } else {
+                    if (detail.response != AfterpartyResponse.UNANSWERED) {
+                        AfterpartyResponseSummary(detail.response)
+                    }
+                    val guidance =
+                        if (canVote) {
+                            R.string.community_response_change_guide
+                        } else {
+                            R.string.community_voting_closed
+                        }
+                    AfterpartyVoteGuidance(stringResource(guidance))
                 }
             }
             content()
         }
-        settlementNotice?.let { SettlementNotice(it, onDismissSettlementNotice) }
+        if (!showEditSheet) {
+            voteFailure?.let { failure ->
+                Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                    CommunityError(failure, isRequest = true)
+                }
+            }
+        }
+        val confirmationText =
+            voteConfirmation?.let {
+                stringResource(R.string.community_vote_submitted, stringResource(it.label()))
+            }
+        if (settlementNotice != null) {
+            SettlementNotice(settlementNotice, onDismissSettlementNotice)
+        } else if (confirmationText != null) {
+            SettlementNotice(confirmationText, onDismissVoteConfirmation)
+        }
         if (showChoices) {
-            YappButton(
+            SettlementEditorAction(
                 text = stringResource(if (submitting) R.string.community_sending else R.string.community_submit),
                 onClick = { onVote(selected) },
                 enabled =
                     !submitting &&
                         selected != AfterpartyResponse.UNANSWERED &&
                         selected != detail.response,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             )
         } else {
             onAddSettlement?.let { AddSettlementAction(it) }
         }
     }
-}
-
-@Composable
-private fun AfterpartyVoteOptions(
-    selected: AfterpartyResponse,
-    submitting: Boolean,
-    onSelected: (AfterpartyResponse) -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (option in listOf(AfterpartyResponse.NOT_ATTENDING, AfterpartyResponse.ATTENDING)) {
-            YappButton(
-                text = stringResource(option.label()),
-                onClick = { onSelected(option) },
-                enabled = !submitting,
-                modifier = Modifier.weight(1f),
-                variant =
-                    if (selected == option) {
-                        YappButtonVariant.OutlinedPrimary
-                    } else {
-                        YappButtonVariant.OutlinedAssistive
-                    },
-            )
-        }
+    if (showEditSheet) {
+        AfterpartyVoteEditSheet(
+            selected = selected,
+            currentResponse = detail.response,
+            startsAt = detail.schedule.startsAt,
+            submitting = submitting,
+            failure = voteFailure,
+            onSelected = { selected = it },
+            onSubmit = { onVote(selected) },
+            onDismiss = {
+                if (!submitting) {
+                    editing = false
+                    selected = detail.response
+                }
+            },
+        )
     }
 }
-
-private fun AfterpartyResponse.label(): Int =
-    when (this) {
-        AfterpartyResponse.ATTENDING -> R.string.community_attending
-        AfterpartyResponse.NOT_ATTENDING -> R.string.community_absent
-        AfterpartyResponse.UNANSWERED -> R.string.community_unanswered
-    }

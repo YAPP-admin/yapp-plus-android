@@ -58,8 +58,6 @@ internal class BoardViewModel
                         val page = repository.fetchNotices(category.toNoticeType())
                         if (uiState.value.category != category) return@launch
                         val items = page.items.distinctBy { it.id }.map { it.toUiModel() }
-                        val selectedNoticeCategory =
-                            items.firstOrNull { it.id == noticeId }?.category
                         updateState {
                             it.copy(
                                 notices =
@@ -69,7 +67,6 @@ internal class BoardViewModel
                                         NoticeUiState.Content(items)
                                     },
                                 nextCursor = page.nextCursor,
-                                detailCategory = it.detailCategory ?: selectedNoticeCategory,
                             )
                         }
                     } catch (exception: CancellationException) {
@@ -127,15 +124,9 @@ internal class BoardViewModel
             detailJob?.cancel()
             readJob?.cancel()
             noticeId = id
-            val detailCategory =
-                (uiState.value.notices as? NoticeUiState.Content)
-                    ?.value
-                    ?.firstOrNull { it.id == id }
-                    ?.category
             updateState {
                 it.copy(
                     detail = null,
-                    detailCategory = detailCategory,
                     isMarkingRead = false,
                 )
             }
@@ -155,12 +146,7 @@ internal class BoardViewModel
                     try {
                         val notice = repository.fetchNotice(id).toUiModel()
                         if (noticeId == id) {
-                            updateState {
-                                it.copy(
-                                    detail = NoticeUiState.Content(notice),
-                                    detailCategory = notice.category,
-                                )
-                            }
+                            updateState { it.copy(detail = NoticeUiState.Content(notice)) }
                         }
                     } catch (exception: CancellationException) {
                         throw exception

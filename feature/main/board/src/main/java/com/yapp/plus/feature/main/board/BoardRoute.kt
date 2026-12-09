@@ -39,7 +39,6 @@ fun BoardRoute(
             category = state.category,
             notices = state.notices,
             detail = if (noticeId == null) null else state.detail ?: NoticeUiState.Loading,
-            detailCategory = state.detailCategory,
             onCategorySelected = viewModel::selectCategory,
             onNoticeClick = onNoticeClick,
             onBack = onBack,
@@ -49,7 +48,6 @@ fun BoardRoute(
             onLoadMore = viewModel::fetchNextPage,
             isMarkingRead = state.isMarkingRead,
             onMarkRead = viewModel::markRead,
-            onRetryDetail = viewModel::retry,
         )
         YappToastHost(toastManager = toastManager)
     }

@@ -35,7 +35,6 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.afterparty.AfterpartyDetail
 import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartyState
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.main.community.components.CommunityCaption
 import com.yapp.plus.feature.main.community.components.CommunityError

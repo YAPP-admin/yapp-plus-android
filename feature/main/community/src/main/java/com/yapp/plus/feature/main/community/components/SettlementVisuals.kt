@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.main.community.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ internal fun settlementListDate(
 internal fun SettlementEventInfo(
     detail: AfterpartyDetail,
     showDeadline: Boolean,
+    @StringRes endedLabel: Int = R.string.community_ended,
 ) {
     Column(
         modifier =
@@ -64,7 +66,7 @@ internal fun SettlementEventInfo(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (detail.state == AfterpartyState.ENDED) {
-                SettlementBadge(stringResource(R.string.community_ended))
+                SettlementBadge(stringResource(endedLabel))
             }
             if (detail.state == AfterpartyState.CLOSED) {
                 SettlementBadge(stringResource(R.string.community_closed))
@@ -138,7 +140,7 @@ internal fun SettlementCallout(text: String) {
                 .fillMaxWidth()
                 .heightIn(min = 50.dp)
                 .background(YappMainColor.basement, RoundedCornerShape(10.dp))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

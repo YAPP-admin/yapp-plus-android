@@ -15,15 +15,16 @@ import com.yapp.plus.feature.main.community.components.SettlementAccountFields
 import com.yapp.plus.feature.main.community.components.SettlementBankField
 import com.yapp.plus.feature.main.community.components.SettlementBankSheet
 import com.yapp.plus.feature.main.community.components.SettlementCandidateContent
-import com.yapp.plus.feature.main.community.components.SettlementCandidateFilters
+import com.yapp.plus.feature.main.community.components.SettlementCandidateHeader
 import com.yapp.plus.feature.main.community.components.SettlementCandidateRow
 import com.yapp.plus.feature.main.community.components.SettlementEditorAction
 import com.yapp.plus.feature.main.community.components.SettlementEditorPhotos
 import com.yapp.plus.feature.main.community.components.SettlementPerPersonField
 import com.yapp.plus.feature.main.community.components.SettlementPhotoTile
 import com.yapp.plus.feature.main.community.components.SettlementPhotoTrigger
-import com.yapp.plus.feature.main.community.components.SettlementRosterFilter
 import com.yapp.plus.feature.main.community.components.SettlementRosterSummary
+import com.yapp.plus.feature.main.community.components.SettlementSelectedPeople
+import com.yapp.plus.feature.main.community.components.SettlementSelectedPerson
 import com.yapp.plus.feature.main.community.components.SettlementSplitSummary
 import com.yapp.plus.feature.main.community.components.SettlementTotalField
 
@@ -89,7 +90,11 @@ private fun SettlementPerPersonFieldPreview() = YappTheme { SettlementPerPersonF
 
 @Preview(showBackground = true, widthDp = 361)
 @Composable
-private fun SettlementSplitSummaryPreview() =
+private fun SettlementSplitSummaryPreview() = YappTheme { SettlementSplitSummary(editor, showsDecimal = false) }
+
+@Preview(showBackground = true, widthDp = 361)
+@Composable
+private fun SettlementDecimalSplitSummaryPreview() =
     YappTheme { SettlementSplitSummary(editor.copy(totalText = "102001"), showsDecimal = true) }
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)
@@ -98,8 +103,7 @@ private fun SettlementCandidateContentPreview() = YappTheme { SettlementCandidat
 
 @Preview(showBackground = true, widthDp = 393)
 @Composable
-private fun SettlementCandidateFiltersPreview() =
-    YappTheme { SettlementCandidateFilters("", SettlementRosterFilter.All, 3, 2, {}, {}) }
+private fun SettlementCandidateHeaderPreview() = YappTheme { SettlementCandidateHeader(editor, "", {}, {}) }
 
 @Preview(showBackground = true, widthDp = 361)
 @Composable
@@ -135,3 +139,11 @@ private fun SettlementPhotoTriggerPreview() = YappTheme { SettlementPhotoTrigger
 private fun SettlementPhotoTilePreview() {
     YappTheme { SettlementPhotoTile(null, isCover = true, editable = true) {} }
 }
+
+@Preview(showBackground = true, widthDp = 361)
+@Composable
+private fun SettlementSelectedPeoplePreview() = YappTheme { SettlementSelectedPeople(editor) {} }
+
+@Preview(showBackground = true)
+@Composable
+private fun SettlementSelectedPersonPreview() = YappTheme { SettlementSelectedPerson("최야뿌", UserPosition.DESIGN) {} }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.main.YappIconLabel
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
@@ -81,6 +82,7 @@ internal fun CommunityTab(
     label: String,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
     Box(
@@ -94,7 +96,7 @@ internal fun CommunityTab(
             text = label,
             style = YappTypography.scaleT5Bold,
             color = if (isSelected) YappMainColor.textPrimary else YappMainColor.textSubtle,
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 10.dp),
         )
         if (isSelected) {
             HorizontalDivider(

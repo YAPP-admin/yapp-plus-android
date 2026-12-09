@@ -146,6 +146,16 @@ fun CommunityListEmptyClosedPreview() =
 
 @Preview(showBackground = true)
 @Composable
+private fun AfterpartyEmptySettlementSectionPreview() =
+    YappTheme {
+        AfterpartySettlementSection(
+            state = AfterpartyScreenState(settlements = YappResult.Success(emptyList())),
+            onSettlementClick = {},
+        )
+    }
+
+@Preview(showBackground = true)
+@Composable
 fun AfterpartyScreenPreview() =
     YappTheme {
         AfterpartyScreen(
@@ -206,6 +216,47 @@ fun SettlementOwnerPreview() =
                     afterparty = finishedParty,
                     summary = YappResult.Success(ownerSummary),
                     people = YappResult.Success(listOf(person.copy(position = UserPosition.DESIGN))),
+                ),
+            onBack = {},
+            onEdit = {},
+            onFilter = {},
+            onPayment = { _, _ -> },
+            onReload = {},
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun SettlementOwnerPaidPreview() =
+    YappTheme {
+        SettlementScreen(
+            state =
+                SettlementScreenState(
+                    detail = YappResult.Success(settlement.copy(item = ownerRow)),
+                    afterparty = finishedParty,
+                    summary = YappResult.Success(ownerSummary),
+                    people = YappResult.Success(listOf(person)),
+                    filter = SettlementPaymentStatus.PAID,
+                ),
+            onBack = {},
+            onEdit = {},
+            onFilter = {},
+            onPayment = { _, _ -> },
+            onReload = {},
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun SettlementOwnerCompletePreview() =
+    YappTheme {
+        SettlementScreen(
+            state =
+                SettlementScreenState(
+                    detail = YappResult.Success(settlement.copy(item = ownerRow)),
+                    afterparty = finishedParty,
+                    summary = YappResult.Success(ownerSummary.copy(paidCount = ownerSummary.debtorCount)),
+                    people = YappResult.Success(emptyList()),
                 ),
             onBack = {},
             onEdit = {},

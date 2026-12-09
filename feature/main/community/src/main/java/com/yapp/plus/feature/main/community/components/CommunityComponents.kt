@@ -1,6 +1,7 @@
 package com.yapp.plus.feature.main.community.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -134,12 +135,34 @@ internal fun CommunityPerson(
     person: AfterpartyPerson,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            CommunityTitle(person.name)
-            if (person.isMe) CommunityCaption(stringResource(R.string.community_myself))
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painterResource(settlementAvatar(person.position)),
+            contentDescription = null,
+            modifier = Modifier.size(40.dp),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            YappText(person.name, YappTypography.scaleT4Bold, YappMainColor.textPrimary)
+            val details = listOfNotNull(person.teamName, positionLabel(person.position))
+            if (details.isNotEmpty()) {
+                YappText(
+                    details.joinToString("  |  "),
+                    YappTypography.scaleT2Medium,
+                    YappMainColor.textSubtle,
+                )
+            }
         }
-        val details = listOfNotNull(person.teamName, person.position?.takeUnless { it.name == "UNKNOWN" }?.name)
-        if (details.isNotEmpty()) CommunityCaption(details.joinToString(" · "))
+        if (person.isMe) {
+            YappText(
+                stringResource(R.string.community_myself),
+                YappTypography.scaleT2Medium,
+                YappMainColor.textSecondary,
+                Modifier.background(YappMainColor.basement).padding(horizontal = 4.dp, vertical = 2.dp),
+            )
+        }
     }
 }

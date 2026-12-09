@@ -15,6 +15,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -25,9 +27,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.di.AuthE2ETestEntryPoint
@@ -342,6 +346,7 @@ class AfterpartyUiTest {
 
             summaryResponse.complete(Unit)
             waitFor("받을 금액")
+            compose.onNodeWithText("증빙").assertDoesNotExist()
             compose.onAllNodes(progress).assertCountEquals(1)
 
             recipientsResponse.complete(Unit)
@@ -363,14 +368,78 @@ class AfterpartyUiTest {
 
     @Test
     fun settlementOwnerShowsCompletedState() {
-        val fixtures = AfterpartyUiFixtures(isSettlementCreator = true, ownerPaidCount = 2, eventEnded = true)
+        val fixtures =
+            AfterpartyUiFixtures(
+                isSettlementCreator = true,
+                ownerPaidCount = 2,
+                eventEnded = true,
+                settlementPhotos = { proofPhotos(2) },
+            )
         openCommunity(fixtures, startInCommunity = false) {
             openSettlementNotification()
             waitFor("정산을 모두 받았어요")
             compose.onNodeWithText("송금을 완료했어요!").assertIsDisplayed()
             compose.onNodeWithText("미송금 0").assertIsSelected()
             compose.onNodeWithText("송금 요청 알림을 자동으로 보내요.", substring = true).assertDoesNotExist()
+            compose.onNodeWithText("증빙").assertIsDisplayed()
             saveSurveyCapture("settlement-status-complete")
+        }
+    }
+
+    @Test
+    fun ownerProofsAppearBelowDateAndOpenFromEitherPaymentTab() {
+        val fixtures =
+            AfterpartyUiFixtures(
+                isSettlementCreator = true,
+                ownerPaidCount = 1,
+                eventEnded = true,
+                settlementPhotos = { proofPhotos(5) },
+            )
+        openCommunity(fixtures, startInCommunity = false) {
+            openSettlementNotification()
+            waitFor("증빙")
+            val photo = compose.onNodeWithContentDescription("증빙 사진 1 보기")
+            val bounds = photo.fetchSemanticsNode().boundsInRoot
+            val date = compose.onNodeWithText("회식 날짜").fetchSemanticsNode().boundsInRoot
+            val heading = compose.onNodeWithText("내 정산").fetchSemanticsNode().boundsInRoot
+            assertTrue(date.bottom < bounds.top)
+            assertTrue(bounds.bottom < heading.top)
+            val expectedSize = with(compose.density) { 48.dp.toPx() }
+            assertEquals(expectedSize, bounds.width, 1f)
+            assertEquals(expectedSize, bounds.height, 1f)
+            compose
+                .onNode(
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and
+                        hasAnyDescendant(hasContentDescription("증빙 사진 1 보기")),
+                ).performScrollToIndex(4)
+            compose.onNodeWithContentDescription("증빙 사진 5 보기").assertIsDisplayed().performClick()
+            compose.onNode(isDialog()).assertIsDisplayed()
+            compose.onNodeWithText("확인").performClick()
+            val tab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+            compose.onNode(tab and hasText("송금 완료", substring = true)).performClick()
+            compose.onNodeWithText("증빙").assertIsDisplayed()
+            compose.onNodeWithContentDescription("증빙 사진 5 보기").assertIsDisplayed()
+            saveSurveyCapture("settlement-proofs")
+        }
+    }
+
+    @Test
+    fun expiredOwnerProofReloadsDetailBeforeOpeningAgain() {
+        val fixtures =
+            AfterpartyUiFixtures(
+                isSettlementCreator = true,
+                eventEnded = true,
+                settlementPhotos = { reads -> proofPhotos(1, expired = reads == 1) },
+            )
+        openCommunity(fixtures, startInCommunity = false) {
+            openSettlementNotification()
+            waitFor("증빙")
+            compose.onNodeWithContentDescription("증빙 사진 1 보기").performClick()
+            compose.waitUntil(10_000) { fixtures.settlementReads.get() >= 2 }
+            compose.waitForIdle()
+            compose.onNode(isDialog()).assertIsDisplayed()
+            compose.onNodeWithText("정보를 불러오지 못했어요.").assertDoesNotExist()
+            compose.onNodeWithText("확인").performClick()
         }
     }
 
@@ -448,6 +517,16 @@ class AfterpartyUiTest {
         }
     }
 
+    private fun proofPhotos(
+        count: Int,
+        expired: Boolean = false,
+    ): String {
+        val expiresAt = if (expired) "2020-01-01T00:00:00Z" else "2035-01-01T00:00:00Z"
+        return (1..count).joinToString(prefix = "[", postfix = "]") {
+            """{"imageId":$it,"readUrl":"https://example.test/proof-$it.png","expiresAt":"$expiresAt"}"""
+        }
+    }
+
     private fun saveSurveyCapture(name: String) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val folder = java.io.File(context.getExternalFilesDir(null), "survey-review")
@@ -471,6 +550,7 @@ internal class AfterpartyUiFixtures(
     private val partyContent: String = "세션 뒤풀이 안내",
     private val isSettlementCreator: Boolean = false,
     private val ownerPaidCount: Int = 0,
+    private val settlementPhotos: (Int) -> String = { "[]" },
     private val awaitAfterpartySections: suspend () -> Unit = {},
     private val awaitSettlementSummary: suspend () -> Unit = {},
     private val awaitSettlementRecipients: suspend () -> Unit = {},
@@ -480,6 +560,7 @@ internal class AfterpartyUiFixtures(
     private val currentWeekSession: String = "null",
     private val awaitAfterparties: suspend () -> Unit = {},
 ) {
+    val settlementReads = AtomicInteger()
     val ended = AtomicBoolean(eventEnded)
     val votes = AtomicInteger()
     private val lastResponse = AtomicReference("ATTENDING")
@@ -580,7 +661,10 @@ internal class AfterpartyUiFixtures(
                                 """.trimIndent()
                             }
                         }
-                        path.endsWith("/afterparties/9/settlements/13") -> settlementDetail()
+                        path.endsWith("/afterparties/9/settlements/13") -> {
+                            settlementReads.incrementAndGet()
+                            settlementDetail()
+                        }
                         path.endsWith("/afterparties/9/settlements/14") -> settlementDetail(additionalSettlementItem())
                         path.endsWith("/afterparties/9") -> afterpartyDetail()
                         else -> error("Unexpected mock path $path")
@@ -650,7 +734,9 @@ internal class AfterpartyUiFixtures(
         """
         ${item.dropLast(1)},"totalAmount":36000,"perPersonAmount":12000,
          "bank":"TOSS","accountNumber":"001-234","accountHolder":"테스트 정산자",
-         "debtorCount":2,"paidCount":0,"recipientIds":[],"photos":[],"revision":0}
+         "debtorCount":2,"paidCount":0,"recipientIds":[],"photos":${settlementPhotos(
+            settlementReads.get(),
+        )},"revision":0}
         """.trimIndent()
 
     private val schedule: String

@@ -154,4 +154,6 @@
     <string name="community_payment_list_count">%1$s %2$d명</string>
     <string name="community_event_complete">완료</string>
     <string name="community_owner_edit">수정</string>
+    <string name="community_proof_label">증빙</string>
+    <string name="community_open_proof">증빙 사진 %1$d 보기</string>
 </resources>

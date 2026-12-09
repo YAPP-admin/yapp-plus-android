@@ -886,3 +886,11 @@ last_verified: 2026-11-30
 - 근거: 사용자가 [Discord 화면 렌더링 조건](https://discord.com/channels/1017275030180212916/1580069770445979648)을 확인해 반영하도록 요청했습니다.
 - 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), Domain 날짜 경계와 Android 상세 화면 분기.
 - 적용 상태: 작업 브랜치에 반영했습니다. 실제 정산 요청의 권한과 성공 여부는 서버가 판정합니다.
+
+## DEC-0110 · 받을 돈 정산 현황의 증빙 사진 표시
+
+- 기록일: 2026-12-09
+- 결정: 받을 돈의 정산 현황에서 회식 날짜 아래에 증빙 사진 행을 표시합니다. 미송금·송금 완료·전체 완료 상태에 동일한 위치를 사용하고 사진이 없으면 행을 생략합니다. 기존 사진 보기와 만료 URL 재조회 동작을 재사용합니다.
+- 근거: 사용자의 Figma 변경 반영 요청, [Figma 정산 현황](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1805-19959), 공통 [YAP-73](https://linear.app/yappplus/issue/YAP-73), Android [YAP-74](https://linear.app/yappplus/issue/YAP-74).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), Community의 정산 현황·공통 사진 보기 UI.
+- 적용 상태: Android 작업 브랜치에 반영합니다. 기존 정산 상세 photos 계약을 사용하며 서버와 iOS의 검토·적용은 공통 부모 이슈에서 별도로 추적합니다.

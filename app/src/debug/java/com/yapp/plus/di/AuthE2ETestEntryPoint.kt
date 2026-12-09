@@ -1,5 +1,6 @@
 package com.yapp.plus.di
 
+import com.yapp.plus.core.network.NetworkClientNames
 import com.yapp.plus.core.network.auth.TokenStore
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -10,7 +11,7 @@ import javax.inject.Named
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface AuthE2ETestEntryPoint {
-    @Named("unauthenticated")
+    @Named(NetworkClientNames.UNAUTHENTICATED)
     fun unauthenticatedClient(): HttpClient
 
     fun authenticatedClient(): HttpClient

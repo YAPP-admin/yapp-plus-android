@@ -7,6 +7,7 @@ import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Home", widthDp = 393, heightDp = 692)
 @Preview(name = "Tall home", widthDp = 393, heightDp = 852)
@@ -16,9 +17,9 @@ private fun HomeScreenPreview() {
     val state =
         AttendanceUiState.Content(
             CurrentWeekSessionUiModel(
-                name = stringResource(R.string.attendance_home_demo_session_name),
-                startTimeLabel = stringResource(R.string.attendance_home_demo_session_time),
-                location = stringResource(R.string.attendance_home_demo_session_location),
+                name = stringResource(DesignSystemR.string.attendance_home_demo_session_name),
+                startTimeLabel = stringResource(DesignSystemR.string.attendance_home_demo_session_time),
+                location = stringResource(DesignSystemR.string.attendance_home_demo_session_location),
                 attendanceStatus = AttendanceStatusUiModel.Available,
                 sessionId = 42,
                 weekStartDate = java.time.LocalDate.of(2026, 10, 18),

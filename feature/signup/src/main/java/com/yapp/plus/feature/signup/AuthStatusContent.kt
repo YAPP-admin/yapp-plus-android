@@ -27,6 +27,7 @@ import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.signup.model.AuthStatus
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun AuthStatusContent(
@@ -90,7 +91,7 @@ internal fun AuthStatusAction(
     when (status) {
         AuthStatus.Pending -> Unit
         AuthStatus.Complete ->
-            AuthPrimaryAction(stringResource(R.string.auth_start), onAction, isEnabled)
+            AuthPrimaryAction(stringResource(DesignSystemR.string.auth_start), onAction, isEnabled)
         AuthStatus.Problem ->
             Column(
                 modifier =
@@ -103,7 +104,7 @@ internal fun AuthStatusAction(
                 WithoutRipple {
                     TextButton(onClick = onAction, enabled = isEnabled) {
                         YappText(
-                            text = stringResource(R.string.auth_contact),
+                            text = stringResource(DesignSystemR.string.auth_contact),
                             style =
                                 YappTypography.scaleT6Bold,
                             color = YappMainColor.textSubtle,

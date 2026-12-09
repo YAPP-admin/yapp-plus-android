@@ -35,6 +35,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.feature.home.R
 import java.time.LocalDate
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val standardCalendarDayHeight = 54.dp
 private val attendedCalendarDayHeight = 58.dp
@@ -135,7 +136,7 @@ private fun HomeAttendedDate(dayOfMonth: Int) {
         YappText(dayOfMonth.toString(), YappTypography.scaleT2Medium, YappHomeColor.surface)
     }
     YappText(
-        text = stringResource(R.string.home_attendance_marker),
+        text = stringResource(DesignSystemR.string.home_attendance_marker),
         style = YappHomeTypography.day,
         color = YappHomeColor.brand,
         modifier =

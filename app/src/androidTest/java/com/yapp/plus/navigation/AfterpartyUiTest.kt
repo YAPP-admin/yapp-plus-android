@@ -95,7 +95,12 @@ class AfterpartyUiTest {
     }
 
     @Test
-    fun settlementEditorKeepsDecimalPreviewOutOfTheSubmittedAmount() {
+    fun settlementEditorKeepsDecimalPreviewOutOfTheSubmittedAmount() = createSettlementAndVerifySnackbar(confirm = true)
+
+    @Test
+    fun settlementCreatedSnackbarTimesOutWithoutReplaying() = createSettlementAndVerifySnackbar(confirm = false)
+
+    private fun createSettlementAndVerifySnackbar(confirm: Boolean) {
         val fixtures = AfterpartyUiFixtures(eventEnded = true)
         fixtures.votes.set(1)
         openCommunity(fixtures) {
@@ -127,9 +132,21 @@ class AfterpartyUiTest {
                  "totalAmount":100001,"perPersonAmount":50000,"recipientIds":[31],"imageIds":[]}
                 """.trimIndent()
             assertEquals(Json.parseToJsonElement(expected), fixtures.createdSettlement.get())
-            waitFor("1명에게 정산을 요청했어요")
-            compose.onNodeWithText("확인").performClick()
-            compose.onNodeWithText("1명에게 정산을 요청했어요").assertDoesNotExist()
+            val message = "1명에게 정산을 요청했어요"
+            waitFor(message)
+            compose.onNodeWithText("확인").assertIsDisplayed()
+            if (confirm) {
+                compose.onNodeWithText("확인").performClick()
+            }
+            compose.waitUntil(if (confirm) 2_000 else 15_000) {
+                compose.onAllNodesWithText(message).fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithText(message).assertDoesNotExist()
+            compose.onNodeWithContentDescription("뒤로 가기").performClick()
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("정산 추가하기")
+            compose.onNodeWithText(message).assertDoesNotExist()
         }
     }
 

@@ -26,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeInteractionViewModelTest {
@@ -89,7 +90,7 @@ class HomeInteractionViewModelTest {
             viewModel.updateCode("12")
 
             assertFalse(viewModel.confirmAttendance(session, hasPrecisePermission = false))
-            assertEquals(R.string.home_code_required, viewModel.uiState.value.errorResource)
+            assertEquals(DesignSystemR.string.home_code_required, viewModel.uiState.value.errorResource)
             assertTrue(viewModel.uiState.value.isInvalidCode)
             assertEquals("12", viewModel.uiState.value.code)
             viewModel.dismissSheet()
@@ -119,7 +120,7 @@ class HomeInteractionViewModelTest {
             viewModel.confirmAttendance(session, hasPrecisePermission = true)
             advanceUntilIdle()
 
-            assertEquals(R.string.home_code_invalid, viewModel.uiState.value.errorResource)
+            assertEquals(DesignSystemR.string.home_code_invalid, viewModel.uiState.value.errorResource)
             assertTrue(viewModel.uiState.value.isInvalidCode)
             assertEquals("1234", viewModel.uiState.value.code)
             assertNull(viewModel.uiState.value.verifiedSessionId)
@@ -129,7 +130,7 @@ class HomeInteractionViewModelTest {
             viewModel.confirmAttendance(session, hasPrecisePermission = true)
             advanceUntilIdle()
 
-            assertEquals(R.string.home_submit_error, viewModel.uiState.value.errorResource)
+            assertEquals(DesignSystemR.string.home_submit_error, viewModel.uiState.value.errorResource)
             assertFalse(viewModel.uiState.value.isInvalidCode)
             assertEquals("2345", viewModel.uiState.value.code)
             assertEquals(HomeSheet.AttendanceCode, viewModel.uiState.value.sheet)

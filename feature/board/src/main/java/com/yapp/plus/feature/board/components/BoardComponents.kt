@@ -27,7 +27,6 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleSelectable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.feature.board.R
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
@@ -91,7 +90,7 @@ fun BoardCategoryChip(
 @Composable
 fun BoardEmptyState(
     modifier: Modifier = Modifier,
-    @StringRes message: Int = R.string.board_empty,
+    @StringRes message: Int = DesignSystemR.string.board_empty,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),

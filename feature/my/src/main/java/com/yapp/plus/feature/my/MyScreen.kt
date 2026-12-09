@@ -39,9 +39,9 @@ fun MyScreen(
     var showRules by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappMainHeader(
-            title = stringResource(R.string.my_title),
+            title = stringResource(DesignSystemR.string.my_title),
             iconResource = DesignSystemR.drawable.ic_settings,
-            iconDescription = stringResource(R.string.my_settings),
+            iconDescription = stringResource(DesignSystemR.string.my_settings),
             onIconClick = onSettingsClick,
             iconTint = YappMainColor.textSubtle,
         )
@@ -65,15 +65,15 @@ fun MyScreen(
                 }
                 item {
                     MyMenuRow(
-                        title = stringResource(R.string.my_attendance_history_title),
+                        title = stringResource(DesignSystemR.string.my_attendance_history_title),
                         onClick = onAttendanceHistoryClick,
                     )
                 }
                 if (onSettlementsClick != null) {
-                    item { MyMenuRow(stringResource(R.string.my_settlements), onSettlementsClick) }
+                    item { MyMenuRow(stringResource(DesignSystemR.string.my_settlements), onSettlementsClick) }
                 }
                 item {
-                    MyMenuRow(stringResource(R.string.my_contact), onContactClick)
+                    MyMenuRow(stringResource(DesignSystemR.string.my_contact), onContactClick)
                 }
             }
         }

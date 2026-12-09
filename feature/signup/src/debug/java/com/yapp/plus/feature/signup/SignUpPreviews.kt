@@ -18,6 +18,7 @@ import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.preview.TextInputPreviewFixture
 import com.yapp.plus.feature.signup.model.AuthStatus
 import com.yapp.plus.feature.signup.model.SignUpStep
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Signup input", widthDp = 393, heightDp = 756)
 @Composable
@@ -27,7 +28,7 @@ private fun SignUpContentPreview(
 ) {
     val (step, fixture) = preview
     val resource =
-        if (step == SignUpStep.Name) R.string.auth_preview_name else R.string.auth_preview_phone
+        if (step == SignUpStep.Name) DesignSystemR.string.auth_preview_name else DesignSystemR.string.auth_preview_phone
     val value = if (fixture.value.isEmpty()) "" else stringResource(resource)
     var previewValue by remember(step, fixture) { mutableStateOf(value) }
     val inputState =
@@ -55,9 +56,9 @@ private fun SignUpContentPreview(
                     if (fixture.hasError) {
                         stringResource(
                             if (step == SignUpStep.Name) {
-                                R.string.auth_name_too_long
+                                DesignSystemR.string.auth_name_too_long
                             } else {
-                                R.string.auth_phone_invalid
+                                DesignSystemR.string.auth_phone_invalid
                             },
                         )
                     } else {
@@ -75,7 +76,7 @@ private fun SignUpNameCorrectionPreview() {
         Scaffold(containerColor = YappMainColor.surface) { padding ->
             SignUpContent(
                 step = SignUpStep.Name,
-                value = stringResource(R.string.auth_preview_name),
+                value = stringResource(DesignSystemR.string.auth_preview_name),
                 onValueChange = {},
                 isNextEnabled = false,
                 onNext = {},
@@ -84,9 +85,9 @@ private fun SignUpNameCorrectionPreview() {
                     Modifier
                         .padding(padding)
                         .consumeWindowInsets(padding),
-                actionText = stringResource(R.string.auth_signup_submit),
+                actionText = stringResource(DesignSystemR.string.auth_signup_submit),
                 inputState = YappInputState.Error,
-                supportingText = stringResource(R.string.auth_name_too_long),
+                supportingText = stringResource(DesignSystemR.string.auth_name_too_long),
             )
         }
     }

@@ -8,6 +8,7 @@ import com.yapp.plus.domain.notice.NoticeSummary
 import com.yapp.plus.domain.notice.NoticeType
 import com.yapp.plus.domain.session.AttendanceStatus
 import com.yapp.plus.domain.session.ScheduleFailure
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -187,7 +187,7 @@ class HomeViewModelTest {
     @Test
     fun weeklyNoticesFilterToCurrentWeekAndRetryAfterFailure() =
         runTest(mainDispatcherRule.dispatcher) {
-            val today = LocalDate.now(ZoneId.of("Asia/Seoul"))
+            val today = LocalDate.now(SEOUL_ZONE)
             val noticeRepository =
                 FakeHomeNoticeRepository().apply {
                     noticeError = IllegalStateException("temporary failure")

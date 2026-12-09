@@ -10,6 +10,7 @@ import com.yapp.plus.domain.afterparty.AfterpartyFilter
 import com.yapp.plus.domain.afterparty.AfterpartySchedule
 import com.yapp.plus.domain.afterparty.AfterpartyState
 import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.feature.community.model.CommunityTab
 import java.time.Instant
 
 internal val afterpartyPreviewTime: Instant = Instant.parse("2026-03-19T09:30:00Z")
@@ -24,7 +25,7 @@ internal val afterpartyPreviewItems =
 @Composable
 private fun CommunityAfterpartyTabsPreview() =
     YappTheme {
-        CommunityTabs(selectedSection = CommunitySection.Afterparties, onSelect = {})
+        CommunityTabs(selectedSection = CommunityTab.Afterparties, onSelect = {})
     }
 
 @Preview(showBackground = true, widthDp = 393)

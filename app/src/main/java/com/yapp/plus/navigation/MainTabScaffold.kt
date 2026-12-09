@@ -17,13 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.ViewModelStoreOwner
-import com.yapp.plus.R
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.board.BoardRoute
-import com.yapp.plus.feature.community.AfterpartyBanner
 import com.yapp.plus.feature.community.CommunityRoute
+import com.yapp.plus.feature.community.afterparty.AfterpartyBanner
 import com.yapp.plus.feature.home.HomeRoute
 import com.yapp.plus.feature.my.MyRoute
 import com.yapp.plus.feature.schedule.ScheduleRoute
@@ -38,18 +37,10 @@ internal fun MainTabScaffold(
     onHomeEntered: () -> Unit = {},
     onAttendanceComplete: () -> Unit = {},
     onNotificationsClick: (() -> Unit)? = null,
-    onLogout: (() -> Unit)? = null,
-    isLoggingOut: Boolean = false,
-    hasLogoutError: Boolean = false,
-    onLogoutErrorDismissed: () -> Unit = {},
-    onDeleteAccount: (() -> Unit)? = null,
-    isDeletingAccount: Boolean = false,
-    hasDeleteAccountError: Boolean = false,
-    onDeleteAccountErrorDismissed: () -> Unit = {},
+    settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     scheduleSessionId: Long? = null,
     onAfterpartyClick: ((Long) -> Unit)? = null,
     onSettlementsClick: (() -> Unit)? = null,
-    teamApprovalViewModelStoreOwner: ViewModelStoreOwner? = null,
 ) {
     val toastManager = remember { YappToastManager() }
     val uriHandler = LocalUriHandler.current
@@ -109,7 +100,6 @@ internal fun MainTabScaffold(
                 MainTab.Home ->
                     HomeRoute(
                         toastManager = toastManager,
-                        teamApprovalViewModelStoreOwner = teamApprovalViewModelStoreOwner,
                         onNotificationsClick = onNotificationsClick,
                         afterpartyBanner = onAfterpartyClick?.let { navigate -> { AfterpartyBanner(navigate) } },
                         onSessionsClick = { selectedTab = MainTab.Schedule },
@@ -131,18 +121,16 @@ internal fun MainTabScaffold(
                 MainTab.Community -> CommunityRoute { onAfterpartyClick?.invoke(it) }
                 MainTab.My ->
                     if (isSettingsVisible) {
-                        SettingsScreen(
-                            onBack = { isSettingsVisible = false },
-                            onLogout = onLogout,
-                            isLoggingOut = isLoggingOut,
-                            hasLogoutError = hasLogoutError,
-                            onLogoutErrorDismissed = onLogoutErrorDismissed,
-                            onDeleteAccount = onDeleteAccount,
-                            isDeletingAccount = isDeletingAccount,
-                            hasDeleteAccountError = hasDeleteAccountError,
-                            onDeleteAccountErrorDismissed = onDeleteAccountErrorDismissed,
-                            notificationSettings = { NotificationSettingsRoute() },
-                        )
+                        val onSettingsBack = { isSettingsVisible = false }
+                        if (settingsScreen != null) {
+                            settingsScreen(onSettingsBack)
+                        } else {
+                            SettingsScreen(
+                                onBack = onSettingsBack,
+                                onLogout = null,
+                                notificationSettings = { NotificationSettingsRoute() },
+                            )
+                        }
                     } else {
                         MyRoute(
                             onSettingsClick = { isSettingsVisible = true },

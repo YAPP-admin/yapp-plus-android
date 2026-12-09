@@ -11,6 +11,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.my.components.MyAttendanceHistory
 import com.yapp.plus.feature.my.components.MyRequestState
 import com.yapp.plus.feature.my.model.MyAttendanceHistoryState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun MyAttendanceHistoryScreen(
@@ -23,20 +24,20 @@ fun MyAttendanceHistoryScreen(
 ) {
     Column(modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappDetailHeader(
-            title = stringResource(R.string.my_attendance_history_title),
-            backDescription = stringResource(R.string.my_back),
+            title = stringResource(DesignSystemR.string.my_attendance_history_title),
+            backDescription = stringResource(DesignSystemR.string.my_back),
             onBack = onBack,
         )
         val visibleState = if (isScreenLoading) MyAttendanceHistoryState.Loading else state
         when (visibleState) {
             MyAttendanceHistoryState.NotRequested, MyAttendanceHistoryState.Loading ->
                 MyRequestState(
-                    message = stringResource(R.string.my_attendance_history_loading),
+                    message = stringResource(DesignSystemR.string.my_attendance_history_loading),
                     isLoading = true,
                 )
             MyAttendanceHistoryState.Error ->
                 MyRequestState(
-                    message = stringResource(R.string.my_attendance_history_error),
+                    message = stringResource(DesignSystemR.string.my_attendance_history_error),
                 )
             is MyAttendanceHistoryState.Content ->
                 MyAttendanceHistory(

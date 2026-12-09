@@ -39,12 +39,11 @@ import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.homeSessionStartFormat
-import com.yapp.plus.feature.home.R
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.mapUrl
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -52,7 +51,7 @@ fun HomeSessionCard(
     state: AttendanceUiState<CurrentWeekSessionUiModel>,
     modifier: Modifier = Modifier,
     onAttendanceClick: () -> Unit = {},
-    now: LocalDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul")),
+    now: LocalDateTime = LocalDateTime.now(SEOUL_ZONE),
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -71,14 +70,14 @@ fun HomeSessionCard(
                     ) { CircularProgressIndicator(color = YappHomeColor.brand) }
                 AttendanceUiState.Inactive ->
                     YappText(
-                        stringResource(R.string.session_inactive),
+                        stringResource(DesignSystemR.string.session_inactive),
                         YappHomeTypography.title,
                         YappHomeColor.text,
                         Modifier.padding(vertical = 24.dp),
                     )
                 AttendanceUiState.Empty ->
                     YappText(
-                        stringResource(R.string.attendance_home_session_empty),
+                        stringResource(DesignSystemR.string.attendance_home_session_empty),
                         YappHomeTypography.title,
                         YappHomeColor.text,
                         Modifier.padding(vertical = 24.dp),
@@ -97,7 +96,7 @@ fun HomeSessionCard(
 
 @Composable
 internal fun HomeSessionError(
-    @StringRes messageResource: Int = R.string.attendance_home_session_error,
+    @StringRes messageResource: Int = DesignSystemR.string.attendance_home_session_error,
 ) {
     YappText(
         stringResource(messageResource),
@@ -124,16 +123,21 @@ internal fun HomeSessionContent(
                 mapUrl?.let { url ->
                     {
                         runCatching { uriHandler.openUri(url) }.onFailure {
-                            Toast.makeText(context, R.string.home_map_unavailable, Toast.LENGTH_SHORT).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    DesignSystemR.string.home_map_unavailable,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         }
                     }
                 },
         )
         val titleResource =
             if (session.sessionDate == now.toLocalDate()) {
-                R.string.home_today_title
+                DesignSystemR.string.home_today_title
             } else {
-                R.string.home_week_title
+                DesignSystemR.string.home_week_title
             }
         YappText(
             stringResource(titleResource, session.name.removeSuffix("세션").trim()),
@@ -174,7 +178,7 @@ internal fun HomeSessionVenue(
         modifier =
             onClick?.let {
                 Modifier.noRippleClickable(
-                    onClickLabel = stringResource(R.string.home_open_map),
+                    onClickLabel = stringResource(DesignSystemR.string.home_open_map),
                     role = Role.Button,
                     onClick = it,
                 )
@@ -203,7 +207,7 @@ private fun attendanceButtonText(
     now: LocalDateTime,
 ): String =
     when (val status = session.attendanceStatus) {
-        AttendanceStatusUiModel.Available -> stringResource(R.string.attendance_home_session_action)
+        AttendanceStatusUiModel.Available -> stringResource(DesignSystemR.string.attendance_home_session_action)
         AttendanceStatusUiModel.NotOpen -> attendanceNotOpenText(session, now)
         AttendanceStatusUiModel.CheckedIn,
         AttendanceStatusUiModel.NotEligible,
@@ -223,16 +227,16 @@ private fun attendanceNotOpenText(
     return when {
         sessionDate?.isAfter(now.toLocalDate()) == true ->
             stringResource(
-                R.string.home_session_starts,
+                DesignSystemR.string.home_session_starts,
                 startTime?.let { sessionDate.atTime(it).format(homeSessionStartFormat) }
                     ?: "${sessionDate.dayOfMonth}일 ${session.startTimeLabel}",
             )
         sessionDate == now.toLocalDate() && startTime?.isAfter(now.toLocalTime()) == true ->
             stringResource(
-                R.string.home_attendance_opens,
+                DesignSystemR.string.home_attendance_opens,
                 startTime.format(AppDateFormatter.timeHourMinute),
             )
-        else -> stringResource(R.string.attendance_status_not_open)
+        else -> stringResource(DesignSystemR.string.attendance_status_not_open)
     }
 }
 

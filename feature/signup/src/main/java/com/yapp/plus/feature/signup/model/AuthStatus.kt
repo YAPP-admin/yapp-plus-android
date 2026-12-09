@@ -2,7 +2,6 @@ package com.yapp.plus.feature.signup.model
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.yapp.plus.feature.signup.R
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 enum class AuthStatus(
@@ -11,18 +10,18 @@ enum class AuthStatus(
     @param:DrawableRes val graphicResource: Int,
 ) {
     Pending(
-        titleResource = R.string.auth_pending_title,
-        descriptionResource = R.string.auth_pending_description,
+        titleResource = DesignSystemR.string.auth_pending_title,
+        descriptionResource = DesignSystemR.string.auth_pending_description,
         graphicResource = DesignSystemR.drawable.graphic_auth_pending,
     ),
     Complete(
-        titleResource = R.string.auth_complete_title,
-        descriptionResource = R.string.auth_complete_description,
+        titleResource = DesignSystemR.string.auth_complete_title,
+        descriptionResource = DesignSystemR.string.auth_complete_description,
         graphicResource = DesignSystemR.drawable.graphic_auth_complete,
     ),
     Problem(
-        titleResource = R.string.auth_problem_title,
-        descriptionResource = R.string.auth_problem_description,
+        titleResource = DesignSystemR.string.auth_problem_title,
+        descriptionResource = DesignSystemR.string.auth_problem_description,
         graphicResource = DesignSystemR.drawable.graphic_auth_problem,
     ),
 }

@@ -2,11 +2,11 @@ package com.yapp.plus.feature.board.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.chip.YappChip
 import com.yapp.plus.core.designsystem.components.chip.YappChipColor
 import com.yapp.plus.core.designsystem.components.chip.YappChipSize
 import com.yapp.plus.core.designsystem.components.chip.YappChipStyle
-import com.yapp.plus.feature.board.R
 
 @Composable
 internal fun BoardDeadlineBadge(days: Long) {

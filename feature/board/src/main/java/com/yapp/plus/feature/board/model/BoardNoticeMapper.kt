@@ -4,8 +4,8 @@ import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.domain.notice.NoticeDetail
 import com.yapp.plus.domain.notice.NoticeSummary
 import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 internal object BoardNoticeMapper {
@@ -28,7 +28,7 @@ internal object BoardNoticeMapper {
             date = detail.createdDate.toNoticeLabel(),
             daysUntilDeadline =
                 detail.assignment?.let {
-                    ChronoUnit.DAYS.between(LocalDate.now(ZoneId.of("Asia/Seoul")), it.deadlineDate)
+                    ChronoUnit.DAYS.between(LocalDate.now(SEOUL_ZONE), it.deadlineDate)
                 },
             assignment = detail.assignment,
             images = detail.images,

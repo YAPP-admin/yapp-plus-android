@@ -12,6 +12,7 @@ import com.yapp.plus.MainActivity
 import com.yapp.plus.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @AndroidEntryPoint
 class YappMessagingService : FirebaseMessagingService() {
@@ -29,9 +30,9 @@ class YappMessagingService : FirebaseMessagingService() {
         val tag = message.notificationTag()
         val notification =
             NotificationCompat
-                .Builder(this, getString(R.string.push_notification_channel_id))
+                .Builder(this, getString(DesignSystemR.string.push_notification_channel_id))
                 .setSmallIcon(R.drawable.ic_push_notification)
-                .setContentTitle(payload.title ?: getString(R.string.app_name))
+                .setContentTitle(payload.title ?: getString(DesignSystemR.string.app_name))
                 .setContentText(payload.body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(payload.body))
                 .setAutoCancel(true)

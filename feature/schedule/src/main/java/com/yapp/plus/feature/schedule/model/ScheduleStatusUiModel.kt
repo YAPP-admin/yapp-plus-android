@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.schedule.model
 
 import androidx.annotation.StringRes
-import com.yapp.plus.feature.schedule.R
+import com.yapp.plus.core.designsystem.R
 
 enum class ScheduleStatusUiModel(
     @param:StringRes val labelResource: Int?,

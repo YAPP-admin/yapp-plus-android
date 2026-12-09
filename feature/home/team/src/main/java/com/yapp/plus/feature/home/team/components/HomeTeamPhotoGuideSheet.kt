@@ -27,6 +27,7 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.team.R
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val GuideIllustrationWidth = 337.dp
 private const val GUIDE_ILLUSTRATION_ASPECT_RATIO = 337f / 158f
@@ -83,13 +84,13 @@ internal fun HomeTeamPhotoGuideContent(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             YappText(
-                text = stringResource(R.string.home_team_photo_guide_title),
+                text = stringResource(DesignSystemR.string.home_team_photo_guide_title),
                 style = YappTypography.scaleT7Bold,
                 color = YappHomeColor.text,
                 modifier = Modifier.semantics { heading() },
             )
             YappText(
-                text = stringResource(R.string.home_team_photo_guide_description),
+                text = stringResource(DesignSystemR.string.home_team_photo_guide_description),
                 style = YappTypography.scaleT4Medium,
                 color = YappHomeColor.muted,
             )
@@ -108,13 +109,13 @@ internal fun HomeTeamPhotoGuideContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             HomeTeamPhotoGuideInstruction(
-                text = stringResource(R.string.home_team_photo_guide_members),
+                text = stringResource(DesignSystemR.string.home_team_photo_guide_members),
             )
             HomeTeamPhotoGuideInstruction(
-                text = stringResource(R.string.home_team_photo_guide_time, sessionTimeLabel),
+                text = stringResource(DesignSystemR.string.home_team_photo_guide_time, sessionTimeLabel),
             )
             HomeTeamPhotoGuideInstruction(
-                text = stringResource(R.string.home_team_photo_guide_review),
+                text = stringResource(DesignSystemR.string.home_team_photo_guide_review),
             )
         }
         errorResource?.let { HomeSubmissionError(stringResource(it)) }
@@ -144,14 +145,14 @@ internal fun HomeTeamPhotoGuideActions(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         YappButton(
-            text = stringResource(R.string.home_team_photo_choose_from_album),
+            text = stringResource(DesignSystemR.string.home_team_photo_choose_from_album),
             onClick = onChooseFromAlbum,
             modifier = Modifier.fillMaxWidth(),
             variant = YappButtonVariant.SolidNeutralWeak,
             size = YappButtonSize.MainAction,
         )
         YappButton(
-            text = stringResource(R.string.home_team_photo_take_photo),
+            text = stringResource(DesignSystemR.string.home_team_photo_take_photo),
             onClick = onTakePhoto,
             modifier = Modifier.fillMaxWidth(),
             variant = YappButtonVariant.SolidBrand,

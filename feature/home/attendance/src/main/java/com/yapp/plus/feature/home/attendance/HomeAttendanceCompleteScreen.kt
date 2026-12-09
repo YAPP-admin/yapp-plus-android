@@ -24,6 +24,7 @@ import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.feature.home.attendance.components.HomeCompletionGraphic
 import com.yapp.plus.feature.home.attendance.components.HomeTopBar
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun HomeAttendanceCompleteScreen(
@@ -42,13 +43,13 @@ fun HomeAttendanceCompleteScreen(
                     .padding(top = 20.dp),
             ) {
                 YappText(
-                    stringResource(R.string.home_code_complete),
+                    stringResource(DesignSystemR.string.home_code_complete),
                     YappHomeTypography.completion,
                     YappHomeColor.text,
                 )
                 Spacer(Modifier.height(10.dp))
                 YappText(
-                    stringResource(R.string.home_code_complete_description),
+                    stringResource(DesignSystemR.string.home_code_complete_description),
                     YappHomeTypography.bodyLarge,
                     YappHomeColor.muted,
                 )
@@ -57,7 +58,7 @@ fun HomeAttendanceCompleteScreen(
             }
         }
         YappButton(
-            text = stringResource(R.string.home_confirm),
+            text = stringResource(DesignSystemR.string.home_confirm),
             onClick = onConfirm,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             variant = YappButtonVariant.SolidBrand,

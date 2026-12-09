@@ -21,7 +21,6 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.feature.board.R
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import com.yapp.plus.feature.board.model.NoticeUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -39,7 +38,7 @@ internal fun <T> BoardNoticeState(
             if (state is NoticeUiState.Content) Alignment.TopStart else Alignment.Center,
     ) {
         when (state) {
-            NoticeUiState.Unavailable -> BoardEmptyState(message = R.string.board_preparing)
+            NoticeUiState.Unavailable -> BoardEmptyState(message = DesignSystemR.string.board_preparing)
             NoticeUiState.Loading -> CircularProgressIndicator(color = YappMainColor.brand)
             NoticeUiState.Empty -> BoardEmptyState(message = emptyMessage)
             NoticeUiState.Error -> BoardNoticeError()

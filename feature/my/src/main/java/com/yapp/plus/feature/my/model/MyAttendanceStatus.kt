@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.my.model
 
 import androidx.annotation.StringRes
-import com.yapp.plus.feature.my.R
+import com.yapp.plus.core.designsystem.R
 
 enum class MyAttendanceStatus(
     @param:StringRes val label: Int,

@@ -14,6 +14,8 @@ class TokenStore(
     private val mutex = Mutex()
     private val mutableSessionPresence = MutableStateFlow(initialTokens != null)
     val sessionPresence = mutableSessionPresence.asStateFlow()
+    private val mutableRefreshRejected = MutableStateFlow(false)
+    val refreshRejected = mutableRefreshRejected.asStateFlow()
     private var cachedTokens: Tokens? = initialTokens
     private var isInitialized = initialTokens != null
 
@@ -30,11 +32,20 @@ class TokenStore(
     suspend fun replaceTokens(
         expected: Tokens,
         updated: Tokens?,
+    ): Boolean = replaceTokens(expected, updated, isRefreshRejected = false)
+
+    internal suspend fun rejectRefresh(expected: Tokens): Boolean =
+        replaceTokens(expected, updated = null, isRefreshRejected = true)
+
+    private suspend fun replaceTokens(
+        expected: Tokens,
+        updated: Tokens?,
+        isRefreshRejected: Boolean,
     ): Boolean =
         mutex.withLock {
             ensureInitialized()
             if (cachedTokens !== expected) return false
-            persistTokens(updated)
+            persistTokens(updated, isRefreshRejected)
             true
         }
 
@@ -45,11 +56,15 @@ class TokenStore(
         isInitialized = true
     }
 
-    private suspend fun persistTokens(updated: Tokens?) {
+    private suspend fun persistTokens(
+        updated: Tokens?,
+        isRefreshRejected: Boolean = false,
+    ) {
         withContext(NonCancellable) {
             persistence?.updateTokens(updated)
             cachedTokens = updated
             mutableSessionPresence.value = updated != null
+            mutableRefreshRejected.value = isRefreshRejected
             isInitialized = true
         }
     }

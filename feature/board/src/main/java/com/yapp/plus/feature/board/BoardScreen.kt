@@ -30,6 +30,7 @@ import com.yapp.plus.feature.board.components.BoardNoticeState
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import com.yapp.plus.feature.board.model.NoticeUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun BoardScreen(
@@ -64,16 +65,16 @@ fun BoardScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             if (detail == null) {
-                YappMainHeader(title = stringResource(R.string.board_title))
+                YappMainHeader(title = stringResource(DesignSystemR.string.board_title))
             } else {
                 val resolvedDetailCategory =
                     (detail as? NoticeUiState.Content)?.value?.category ?: detailCategory
                 YappDetailHeader(
                     title =
                         stringResource(
-                            resolvedDetailCategory?.labelResource ?: R.string.board_title,
+                            resolvedDetailCategory?.labelResource ?: DesignSystemR.string.board_title,
                         ),
-                    backDescription = stringResource(R.string.board_back),
+                    backDescription = stringResource(DesignSystemR.string.board_back),
                     onBack = onBack,
                     modifier = if (isDetailError) Modifier.height(51.dp) else Modifier,
                 )
@@ -91,14 +92,14 @@ fun BoardScreen(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else if (detail != null) {
-                    BoardNoticeState(detail, R.string.board_missing, Modifier.weight(1f)) {
+                    BoardNoticeState(detail, DesignSystemR.string.board_missing, Modifier.weight(1f)) {
                         key(it.id) {
                             BoardNoticeDetail(it, onMarkRead, isMarkingRead)
                         }
                     }
                 } else {
                     BoardCategorySelector(category, onCategorySelected)
-                    BoardNoticeState(notices, R.string.board_empty, Modifier.weight(1f)) {
+                    BoardNoticeState(notices, DesignSystemR.string.board_empty, Modifier.weight(1f)) {
                         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                             items(it, key = { notice -> notice.id }) { notice ->
                                 BoardNoticeCard(notice, { onNoticeClick(notice.id) })

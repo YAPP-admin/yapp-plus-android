@@ -29,12 +29,12 @@ import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.components.HomeNoticeContent
 import com.yapp.plus.feature.home.components.HomeQuickActions
 import com.yapp.plus.feature.home.components.HomeSessionCard
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import java.time.LocalDateTime
-import java.time.ZoneId
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val SessionCardHeaderOverlap = 12.dp
@@ -49,7 +49,7 @@ fun HomeScreen(
     onReportClick: () -> Unit = {},
     onNoticeClick: (Long) -> Unit = {},
     noticeState: HomeNoticeUiState = HomeNoticeUiState.Empty,
-    now: LocalDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul")),
+    now: LocalDateTime = LocalDateTime.now(SEOUL_ZONE),
     isLoading: Boolean = false,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
@@ -69,16 +69,16 @@ fun HomeScreen(
     }
     Column(modifier.fillMaxSize().background(YappHomeColor.background)) {
         YappMainHeader(
-            title = stringResource(R.string.attendance_home_title),
+            title = stringResource(DesignSystemR.string.attendance_home_title),
             iconResource = onNotificationsClick?.let { DesignSystemR.drawable.ic_notification },
-            iconDescription = stringResource(R.string.attendance_home_notifications),
+            iconDescription = stringResource(DesignSystemR.string.attendance_home_notifications),
             onIconClick = onNotificationsClick ?: {},
             horizontalPadding = 16.dp,
             iconTint = YappHomeColor.subtle,
             leadingContent = {
                 Image(
                     painterResource(DesignSystemR.drawable.graphic_yapp_logo),
-                    stringResource(R.string.attendance_home_title),
+                    stringResource(DesignSystemR.string.attendance_home_title),
                     Modifier.size(width = 80.dp, height = 30.dp),
                 )
             },
@@ -121,7 +121,7 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             YappText(
-                                stringResource(R.string.home_week_notices),
+                                stringResource(DesignSystemR.string.home_week_notices),
                                 YappHomeTypography.heading,
                                 YappHomeColor.text,
                             )

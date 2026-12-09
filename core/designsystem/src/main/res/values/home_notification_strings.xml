@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_home_back">뒤로 가기</string>
+    <string name="home_notifications_empty">아직 알림이 없어요</string>
+    <string name="home_notifications_load_error">알림을 불러오지 못했어요</string>
+    <string name="home_notifications_load_more">더 보기</string>
+    <string name="home_notifications_open_post">공지 상세 보기</string>
+    <string name="home_notifications_open_settlement">정산 상세 보기</string>
+    <string name="home_notifications_open_schedule">세션 일정 보기</string>
+    <string name="home_notifications_open_home">홈 출석 확인하기</string>
+</resources>

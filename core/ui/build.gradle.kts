@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:designsystem"))
     api(project(":domain"))
     api(libs.androidx.core.ktx)
     api(platform(libs.androidx.compose.bom))

@@ -1,7 +1,7 @@
 package com.yapp.plus.domain.afterparty
 
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
-import java.time.ZoneId
 
 data class AfterpartyDetail(
     val id: Long,
@@ -14,10 +14,10 @@ data class AfterpartyDetail(
 ) {
     fun settlementAvailableAt(): Instant =
         schedule.startsAt
-            .atZone(ZoneId.of("Asia/Seoul"))
+            .atZone(SEOUL_ZONE)
             .toLocalDate()
             .plusDays(1)
-            .atStartOfDay(ZoneId.of("Asia/Seoul"))
+            .atStartOfDay(SEOUL_ZONE)
             .toInstant()
 
     fun canShowSettlements(now: Instant): Boolean = !now.isBefore(settlementAvailableAt())

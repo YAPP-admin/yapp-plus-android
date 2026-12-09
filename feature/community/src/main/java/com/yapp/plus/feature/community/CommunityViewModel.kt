@@ -1,17 +1,12 @@
 package com.yapp.plus.feature.community
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.domain.afterparty.AfterpartyFilter
 import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.feature.community.CommunityListState.LoadingIndicator
+import com.yapp.plus.feature.community.model.CommunityListState
+import com.yapp.plus.feature.community.model.LoadingIndicator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,22 +14,19 @@ internal class CommunityViewModel
     @Inject
     constructor(
         private val repository: AfterpartyRepository,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(CommunityListState())
-        val state = mutableState.asStateFlow()
+    ) : BaseViewModel<CommunityListState, Nothing>(CommunityListState()) {
         private var load: Job? = null
-        private val cursors = mutableSetOf<String>()
 
         init {
             refresh()
         }
 
-        fun refresh(filter: AfterpartyFilter = state.value.filter) {
+        fun refresh(filter: AfterpartyFilter = uiState.value.filter) {
             reload(filter, LoadingIndicator.List)
         }
 
         fun pullToRefresh() {
-            reload(state.value.filter, LoadingIndicator.PullToRefresh)
+            reload(uiState.value.filter, LoadingIndicator.PullToRefresh)
         }
 
         private fun reload(
@@ -42,22 +34,21 @@ internal class CommunityViewModel
             indicator: LoadingIndicator,
         ) {
             load?.cancel()
-            cursors.clear()
-            val previous = state.value
-            mutableState.value =
+            updateState { previous ->
                 if (previous.filter == filter) {
-                    previous.copy(loading = indicator, hasError = false)
+                    previous.copy(loading = indicator, hasError = false, seenCursors = emptySet())
                 } else {
                     CommunityListState(filter = filter, loading = indicator)
                 }
+            }
             request(filter, cursor = null)
         }
 
         fun loadMore() {
-            val current = state.value
+            val current = uiState.value
             val cursor = current.nextCursor ?: return
-            if (load?.isActive == true || current.hasError) return
-            mutableState.value = current.copy(loading = LoadingIndicator.List)
+            if (current.loading != null || current.hasError) return
+            updateState { it.copy(loading = LoadingIndicator.List) }
             request(current.filter, cursor)
         }
 
@@ -66,26 +57,22 @@ internal class CommunityViewModel
             cursor: String?,
         ) {
             load =
-                viewModelScope.launch {
-                    val result = repository.fetchAfterparties(filter, cursor)
-                    ensureActive()
-                    val current = state.value
-                    when (result) {
-                        is YappResult.Failure -> mutableState.value = current.copy(loading = null, hasError = true)
-                        is YappResult.Success -> {
-                            val page = result.value
-                            val next = page.nextCursor
-                            val repeating = next != null && !cursors.add(next)
-                            val previous = if (cursor != null) current.items else emptyList()
-                            mutableState.value =
-                                current.copy(
-                                    items = (previous + page.items).distinctBy { it.id },
-                                    nextCursor = next.takeUnless { repeating },
-                                    loading = null,
-                                    hasError = repeating,
-                                )
-                        }
-                    }
-                }
+                launchRequest(
+                    request = { repository.fetchAfterparties(filter, cursor) },
+                    onStart = { it },
+                    onSuccess = { current, page ->
+                        val next = page.nextCursor
+                        val repeating = next != null && next in current.seenCursors
+                        val previous = if (cursor != null) current.items else emptyList()
+                        current.copy(
+                            items = (previous + page.items).distinctBy { it.id },
+                            nextCursor = next.takeUnless { repeating },
+                            seenCursors = if (next == null || repeating) current.seenCursors else current.seenCursors + next,
+                            loading = null,
+                            hasError = repeating,
+                        )
+                    },
+                    onFailure = { current, _ -> current.copy(loading = null, hasError = true) },
+                )
         }
     }

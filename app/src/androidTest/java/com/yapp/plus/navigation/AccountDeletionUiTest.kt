@@ -13,6 +13,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -98,11 +99,11 @@ class AccountDeletionUiTest {
         }
         composeRule.onNodeWithText("회원 탈퇴").performClick()
         composeRule.onNodeWithText("탈퇴하기").performClick()
-        composeRule.onNodeWithText("탈퇴 처리 중이에요").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("탈퇴 처리 중이에요").assertIsDisplayed()
         composeRule.onNodeWithText("탈퇴하기").assertDoesNotExist()
         composeRule.onNodeWithText("로그아웃").assertIsNotEnabled()
         Espresso.pressBack()
-        composeRule.onNodeWithText("탈퇴 처리 중이에요").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("탈퇴 처리 중이에요").assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(1, requests) }
     }
 

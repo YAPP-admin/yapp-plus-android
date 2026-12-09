@@ -9,3 +9,6 @@ sealed interface YappResult<out T, out E : Any> {
         val reason: E,
     ) : YappResult<Nothing, E>
 }
+
+/** Returns the value of a success, or null if the result failed or is absent. */
+fun <T> YappResult<T, *>?.valueOrNull(): T? = (this as? YappResult.Success)?.value

@@ -16,6 +16,7 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastType
 import com.yapp.plus.core.ui.ObserveAsEvents
 import com.yapp.plus.feature.board.model.BoardEvent
 import com.yapp.plus.feature.board.model.NoticeUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun BoardRoute(
@@ -27,7 +28,7 @@ fun BoardRoute(
 ) {
     val viewModel: BoardViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val readErrorMessage = stringResource(R.string.board_read_error)
+    val readErrorMessage = stringResource(DesignSystemR.string.board_read_error)
     LaunchedEffect(noticeId) {
         viewModel.showNotice(noticeId)
         if (noticeId == null && viewModel.uiState.value.notices == NoticeUiState.Error) {

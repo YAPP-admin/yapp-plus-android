@@ -39,7 +39,7 @@ fun LoginContent(
                     .padding(horizontal = 20.dp)
                     .padding(top = 14.dp, bottom = 24.dp),
         ) {
-            AuthHeading(stringResource(R.string.auth_login_title))
+            AuthHeading(stringResource(DesignSystemR.string.auth_login_title))
             Spacer(Modifier.height(84.dp))
             AuthGraphic(
                 resource = DesignSystemR.drawable.graphic_login,
@@ -47,7 +47,7 @@ fun LoginContent(
             )
             Spacer(Modifier.height(104.dp))
             YappButton(
-                text = stringResource(R.string.auth_google_continue),
+                text = stringResource(DesignSystemR.string.auth_google_continue),
                 onClick = onGoogleLogin,
                 modifier = Modifier.fillMaxWidth(),
                 variant = YappButtonVariant.OutlinedAssistive,

@@ -32,6 +32,7 @@ import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.attendance.components.HomeCodeInput
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun HomeSheetContent(
@@ -82,9 +83,9 @@ internal fun HomeSheetContent(
             text =
                 stringResource(
                     when {
-                        isCheckingLocation -> R.string.home_distance_loading
-                        state.isSubmitting -> R.string.home_submitting
-                        else -> R.string.home_confirm
+                        isCheckingLocation -> DesignSystemR.string.home_distance_loading
+                        state.isSubmitting -> DesignSystemR.string.home_submitting
+                        else -> DesignSystemR.string.home_confirm
                     },
                 ),
             onClick = onConfirm,
@@ -103,12 +104,12 @@ internal fun HomeSheetContent(
 internal fun HomeSheetHeading() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         YappText(
-            stringResource(R.string.home_code_title),
+            stringResource(DesignSystemR.string.home_code_title),
             YappHomeTypography.title,
             YappHomeColor.text,
         )
         YappText(
-            stringResource(R.string.home_code_description),
+            stringResource(DesignSystemR.string.home_code_description),
             YappHomeTypography.body,
             YappHomeColor.muted,
         )

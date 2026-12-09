@@ -34,6 +34,7 @@ import com.yapp.plus.core.designsystem.components.input.YappInputState
 import com.yapp.plus.core.designsystem.components.input.YappTextField
 import com.yapp.plus.core.designsystem.components.input.YappTextFieldVariant
 import com.yapp.plus.feature.signup.model.SignUpStep
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -52,8 +53,8 @@ fun SignUpContent(
 ) {
     check(step != SignUpStep.Complete)
     val isName = step == SignUpStep.Name
-    val title = if (isName) R.string.auth_name_title else R.string.auth_phone_title
-    val hint = if (isName) R.string.auth_name_hint else R.string.auth_phone_hint
+    val title = if (isName) DesignSystemR.string.auth_name_title else DesignSystemR.string.auth_phone_title
+    val hint = if (isName) DesignSystemR.string.auth_name_hint else DesignSystemR.string.auth_phone_hint
     val focusManager = LocalFocusManager.current
     var hasInputFocus by remember(step) { mutableStateOf(false) }
     val isImeVisible = WindowInsets.isImeVisible
@@ -63,7 +64,7 @@ fun SignUpContent(
         bottom = {
             if (!isImeVisible) {
                 AuthPrimaryAction(
-                    text = actionText ?: stringResource(R.string.auth_next),
+                    text = actionText ?: stringResource(DesignSystemR.string.auth_next),
                     onClick = onNext,
                     isEnabled = isNextEnabled,
                 )

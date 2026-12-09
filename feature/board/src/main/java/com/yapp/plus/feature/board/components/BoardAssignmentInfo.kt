@@ -23,7 +23,6 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.domain.notice.NoticeAssignment
-import com.yapp.plus.feature.board.R
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -34,21 +33,21 @@ internal fun BoardAssignmentInfo(assignment: NoticeAssignment) {
             Modifier.fillMaxWidth().padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            BoardAssignmentRow(stringResource(R.string.board_assignment_deadline)) {
+            BoardAssignmentRow(stringResource(DesignSystemR.string.board_assignment_deadline)) {
                 YappText(
                     assignment.deadlineDate.format(AppDateFormatter.yearMonthDayKoreanDayOfWeek),
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
             }
-            BoardAssignmentRow(stringResource(R.string.board_assignment_positions)) {
+            BoardAssignmentRow(stringResource(DesignSystemR.string.board_assignment_positions)) {
                 YappText(
                     assignment.positions.joinToString(", ") { positionLabel(it) },
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
             }
-            BoardAssignmentRow(stringResource(R.string.board_assignment_method)) {
+            BoardAssignmentRow(stringResource(DesignSystemR.string.board_assignment_method)) {
                 Row(
                     Modifier.noRippleClickable {
                         runCatching {

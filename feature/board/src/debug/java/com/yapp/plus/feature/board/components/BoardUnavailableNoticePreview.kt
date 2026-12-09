@@ -2,8 +2,8 @@ package com.yapp.plus.feature.board.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.feature.board.R
 import com.yapp.plus.feature.board.model.NoticeUiState
 
 @Preview(name = "Board preparing", showBackground = true, widthDp = 393)

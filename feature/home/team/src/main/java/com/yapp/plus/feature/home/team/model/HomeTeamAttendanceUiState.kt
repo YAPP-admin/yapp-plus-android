@@ -7,6 +7,7 @@ import com.yapp.plus.domain.attendance.TeamAttendancePhoto
 import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
 import com.yapp.plus.domain.attendance.TeamAttendanceRoster
 import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDateTime
 
@@ -42,7 +43,7 @@ internal data class HomeTeamAttendanceUiState(
     ): HomeTeamPhotoSessionUiState {
         val photo = photo
         val status = session.attendanceStatus
-        val localNow = LocalDateTime.ofInstant(now, teamZone)
+        val localNow = LocalDateTime.ofInstant(now, SEOUL_ZONE)
         val start = session.startTime
         val sessionStart = start?.let { session.sessionDate?.atTime(it) }
         return when {

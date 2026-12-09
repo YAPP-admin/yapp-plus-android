@@ -1,6 +1,5 @@
 package com.yapp.plus.feature.community.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,15 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.yapp.plus.feature.community.R
-
-internal enum class CommunityGatheringFilter(
-    @StringRes val label: Int,
-) {
-    All(R.string.community_all),
-    SmallGroup(R.string.community_small_groups),
-    Meetup(R.string.community_meetups),
-}
+import com.yapp.plus.core.designsystem.R
+import com.yapp.plus.feature.community.model.CommunityGatheringFilter
 
 @Composable
 internal fun CommunityGatherings() {

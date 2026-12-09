@@ -13,6 +13,7 @@ import com.yapp.plus.feature.home.components.HomeSheetContent
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Attendance code sheet", widthDp = 393, heightDp = 790)
 @Composable
@@ -53,7 +54,7 @@ fun AttendanceCodeErrorModalPreview() {
             sheet = HomeSheet.AttendanceCode,
             code = "1234",
             isInvalidCode = true,
-            errorResource = R.string.home_code_invalid,
+            errorResource = DesignSystemR.string.home_code_invalid,
         ),
     )
 }

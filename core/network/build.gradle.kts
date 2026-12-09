@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     id("yapp.android.library")
+    id("yapp.hilt")
 }
 
 val localProperties =
@@ -57,6 +58,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.android)
     implementation(libs.ktor.client.logging)

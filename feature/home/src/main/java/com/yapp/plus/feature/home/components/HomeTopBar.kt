@@ -17,7 +17,6 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
-import com.yapp.plus.feature.home.R
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -34,7 +33,7 @@ internal fun HomeTopBar(
             ) {
                 Icon(
                     painterResource(DesignSystemR.drawable.ic_chevron_left),
-                    stringResource(R.string.home_back),
+                    stringResource(DesignSystemR.string.home_back),
                     Modifier.size(24.dp),
                     YappHomeColor.muted,
                 )

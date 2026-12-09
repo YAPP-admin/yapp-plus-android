@@ -19,7 +19,6 @@ import com.yapp.plus.core.designsystem.components.main.YappIconLabel
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.feature.schedule.R
 import com.yapp.plus.feature.schedule.model.ScheduleSessionUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleTypeUiModel
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -81,11 +80,10 @@ fun ScheduleItem(
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val venue = listOfNotNull(session.location, session.address).joinToString("\n")
                     YappIconLabel(
-                        text = venue.ifEmpty { stringResource(R.string.schedule_location_missing) },
+                        text = session.location ?: stringResource(DesignSystemR.string.schedule_location_missing),
                         iconResource = DesignSystemR.drawable.ic_map_pin,
-                        maxLines = if (session.address == null) 1 else Int.MAX_VALUE,
+                        maxLines = 1,
                     )
                     YappIconLabel(
                         text = session.timeLabel,

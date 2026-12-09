@@ -1,26 +1,24 @@
 package com.yapp.plus.domain.afterparty
 
+import com.yapp.plus.domain.result.YappResult
+
 interface SettlementRepository {
-    suspend fun fetchSettlements(
-        afterpartyId: Long,
-        cursor: String? = null,
-    ): AfterpartyResult<AfterpartyPage<SettlementItem>>
+    suspend fun fetchAllSettlements(afterpartyId: Long): YappResult<List<SettlementItem>, AfterpartyFailure>
 
     suspend fun fetchSettlement(
         afterpartyId: Long,
         settlementId: Long,
-    ): AfterpartyResult<SettlementDetail>
+    ): YappResult<SettlementDetail, AfterpartyFailure>
 
     suspend fun fetchEdit(
         afterpartyId: Long,
         settlementId: Long,
-    ): AfterpartyResult<SettlementDetail>
+    ): YappResult<SettlementDetail, AfterpartyFailure>
 
-    suspend fun fetchCandidates(
+    suspend fun fetchAllCandidates(
         afterpartyId: Long,
         settlementId: Long?,
-        cursor: String? = null,
-    ): AfterpartyResult<AfterpartyPage<AfterpartyPerson>>
+    ): YappResult<List<AfterpartyPerson>, AfterpartyFailure>
 
     suspend fun uploadPhoto(
         afterpartyId: Long,
@@ -28,35 +26,34 @@ interface SettlementRepository {
         filename: String,
         contentType: String,
         bytes: ByteArray,
-    ): AfterpartyResult<Long>
+    ): YappResult<Long, AfterpartyFailure>
 
     suspend fun createSettlement(
         afterpartyId: Long,
         draft: SettlementDraft,
-    ): AfterpartyResult<SettlementDetail>
+    ): YappResult<SettlementDetail, AfterpartyFailure>
 
     suspend fun updateSettlement(
         afterpartyId: Long,
         settlementId: Long,
         expectedRevision: Long,
         draft: SettlementDraft,
-    ): AfterpartyResult<SettlementDetail>
+    ): YappResult<SettlementDetail, AfterpartyFailure>
 
     suspend fun updatePayment(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-    ): AfterpartyResult<SettlementPaymentStatus>
+    ): YappResult<SettlementPaymentStatus, AfterpartyFailure>
 
     suspend fun fetchSummary(
         afterpartyId: Long,
         settlementId: Long,
-    ): AfterpartyResult<SettlementSummary>
+    ): YappResult<SettlementSummary, AfterpartyFailure>
 
-    suspend fun fetchRecipients(
+    suspend fun fetchAllRecipients(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-        cursor: String? = null,
-    ): AfterpartyResult<AfterpartyPage<AfterpartyPerson>>
+    ): YappResult<List<AfterpartyPerson>, AfterpartyFailure>
 }

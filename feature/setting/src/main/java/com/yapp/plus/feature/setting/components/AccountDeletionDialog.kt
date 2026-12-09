@@ -12,10 +12,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialog
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialogVariant
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.feature.setting.R
 
 @Composable
 internal fun AccountDeletionDialog(

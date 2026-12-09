@@ -10,6 +10,7 @@ import com.yapp.plus.domain.notice.NoticeType
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.session.ScheduleFailure
 import com.yapp.plus.domain.session.SessionScheduleRepository
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.CurrentWeekSessionUiMapper
 import com.yapp.plus.feature.home.model.HomeNoticeUiModel
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
@@ -22,7 +23,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
@@ -139,7 +139,7 @@ internal class HomeViewModel
             try {
                 val weekStart =
                     LocalDate
-                        .now(ZoneId.of("Asia/Seoul"))
+                        .now(SEOUL_ZONE)
                         .with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
                 val items =
                     noticeRepository

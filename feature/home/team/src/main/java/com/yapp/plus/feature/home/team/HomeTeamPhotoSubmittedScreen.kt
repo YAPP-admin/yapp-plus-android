@@ -28,6 +28,7 @@ import com.yapp.plus.feature.home.attendance.components.HomeCompletionGraphic
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoReceiptDetails
 import com.yapp.plus.feature.home.team.components.HomeTopBar
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoReceiptUiModel
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun HomeTeamPhotoSubmittedScreen(
@@ -54,13 +55,13 @@ internal fun HomeTeamPhotoSubmittedScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     YappText(
-                        text = stringResource(R.string.home_team_result_submitted_title),
+                        text = stringResource(DesignSystemR.string.home_team_result_submitted_title),
                         style = YappTypography.scaleT10Bold,
                         color = YappHomeColor.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     YappText(
-                        text = stringResource(R.string.home_team_result_submitted_description),
+                        text = stringResource(DesignSystemR.string.home_team_result_submitted_description),
                         style = YappTypography.scaleT5Regular,
                         color = YappHomeColor.muted,
                     )
@@ -70,7 +71,7 @@ internal fun HomeTeamPhotoSubmittedScreen(
             }
         }
         YappButton(
-            text = stringResource(R.string.home_confirm),
+            text = stringResource(DesignSystemR.string.home_confirm),
             onClick = onConfirm,
             modifier =
                 Modifier

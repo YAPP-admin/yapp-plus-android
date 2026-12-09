@@ -23,7 +23,6 @@ import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.modifier.noRippleToggleable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.feature.setting.R
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -32,8 +31,8 @@ fun SettingsHeader(
     modifier: Modifier = Modifier,
 ) {
     YappDetailHeader(
-        title = stringResource(R.string.settings_title),
-        backDescription = stringResource(R.string.settings_back),
+        title = stringResource(DesignSystemR.string.settings_title),
+        backDescription = stringResource(DesignSystemR.string.settings_back),
         onBack = onBackClick,
         modifier = modifier,
     )
@@ -61,7 +60,7 @@ fun SettingsNotificationRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         YappText(
-            text = stringResource(R.string.settings_notifications),
+            text = stringResource(DesignSystemR.string.settings_notifications),
             style = YappTypography.scaleT5Bold,
             color = YappMainColor.textPrimary,
         )

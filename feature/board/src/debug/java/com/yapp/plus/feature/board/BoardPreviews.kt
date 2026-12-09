@@ -18,6 +18,7 @@ import com.yapp.plus.feature.board.components.BoardNoticeState
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import com.yapp.plus.feature.board.model.NoticeUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Board", widthDp = 393, heightDp = 692)
 @Preview(name = "Tall board", widthDp = 393, heightDp = 852)
@@ -81,7 +82,7 @@ private fun BoardNoticeDetailPreview() {
 @Preview(widthDp = 353, heightDp = 240, showBackground = true)
 @Composable
 private fun BoardNoticeStatePreview() {
-    YappTheme { BoardNoticeState<Nothing>(NoticeUiState.Error, R.string.board_empty) {} }
+    YappTheme { BoardNoticeState<Nothing>(NoticeUiState.Error, DesignSystemR.string.board_empty) {} }
 }
 
 private fun previewNotice() =

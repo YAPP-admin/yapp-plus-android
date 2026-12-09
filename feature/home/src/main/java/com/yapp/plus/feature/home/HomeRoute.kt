@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +25,7 @@ import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.domain.attendance.AttendanceReportPolicy
 import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.approval.HomeTeamApprovalRoute
 import com.yapp.plus.feature.home.attendance.HomeAttendanceCodeRoute
 import com.yapp.plus.feature.home.components.HomeReportSheet
@@ -35,10 +35,10 @@ import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
 import com.yapp.plus.feature.home.model.shouldShowReportTip
-import com.yapp.plus.feature.home.model.teamZone
 import com.yapp.plus.feature.home.team.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
 import java.time.Instant
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun HomeRoute(
@@ -50,14 +50,13 @@ fun HomeRoute(
     onAttendanceComplete: () -> Unit = {},
     onContactStaff: () -> Unit = {},
     afterpartyBanner: (@Composable () -> Unit)? = null,
-    teamApprovalViewModelStoreOwner: ViewModelStoreOwner? = null,
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val interactionViewModel: HomeInteractionViewModel = hiltViewModel()
     val interaction by interactionViewModel.uiState.collectAsStateWithLifecycle()
 
-    val reportCompleteText = stringResource(R.string.home_report_complete)
+    val reportCompleteText = stringResource(DesignSystemR.string.home_report_complete)
     val session = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -79,13 +78,12 @@ fun HomeRoute(
     }
 
     LaunchedEffect(interaction.errorResource) {
-        if (interaction.errorResource == R.string.home_report_session_changed) {
+        if (interaction.errorResource == DesignSystemR.string.home_report_session_changed) {
             viewModel.retryCurrentWeekSchedule()
         }
     }
     HomeTeamApprovalRoute(
         sessionId = session?.takeIf { it.type == SessionType.TEAM }?.sessionId,
-        viewModelStoreOwner = teamApprovalViewModelStoreOwner,
     ) { isAcknowledged, onAcknowledgeApproval ->
         HomeTeamAttendanceRoute(
             schedule = state.currentWeekSchedule,
@@ -98,7 +96,7 @@ fun HomeRoute(
                 HomeWeekCalendar(
                     weekStartDate = checkNotNull(target.weekStartDate),
                     sessionDate = target.sessionDate,
-                    today = now.atZone(teamZone).toLocalDate(),
+                    today = now.atZone(SEOUL_ZONE).toLocalDate(),
                     isSessionAttended =
                         target.attendanceStatus == AttendanceStatusUiModel.CheckedIn,
                     dayHeight = 58.dp,
@@ -162,7 +160,7 @@ fun HomeRoute(
                     canSubmit = canReport,
                     selectedTypes = interaction.selectedReportTypes,
                     hasReportLoadError = interaction.hasReportLoadError,
-                    unavailableMessage = if (canReport) null else R.string.home_report_closed,
+                    unavailableMessage = if (canReport) null else DesignSystemR.string.home_report_closed,
                 )
             } else {
                 HomeAttendanceCodeRoute(

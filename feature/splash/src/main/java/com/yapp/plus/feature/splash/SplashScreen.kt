@@ -1,0 +1,76 @@
+package com.yapp.plus.feature.splash
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yapp.plus.core.designsystem.theme.YappMainColor
+
+@Composable
+fun SplashScreen(
+    onOpenMain: () -> Unit,
+    onOpenLogin: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: SplashViewModel = hiltViewModel()
+    val hasStoredSession by viewModel.hasStoredSession.collectAsStateWithLifecycle()
+
+    LaunchedEffect(hasStoredSession) {
+        when (hasStoredSession) {
+            true -> onOpenMain()
+            false -> onOpenLogin()
+            null -> Unit
+        }
+    }
+
+    SplashContent(modifier = modifier)
+}
+
+@Composable
+internal fun SplashContent(modifier: Modifier = Modifier) {
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(
+                    brush =
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    YappMainColor.brand,
+                                    YappMainColor.splashGradientEnd,
+                                ),
+                        ),
+                ),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.systemBars),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_yapp_splash_symbol),
+                contentDescription = null,
+                modifier = Modifier.size(width = 50.dp, height = 70.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
+    }
+}

@@ -24,6 +24,7 @@ import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeReportViewModelTest {
@@ -64,7 +65,7 @@ class HomeReportViewModelTest {
                     assertFalse(viewModel.uiState.value.isSubmitting)
                     assertEquals(reason, viewModel.uiState.value.reportReason)
                     assertEquals(
-                        R.string.home_report_reason_required,
+                        DesignSystemR.string.home_report_reason_required,
                         viewModel.uiState.value.errorResource,
                     )
                 }
@@ -141,7 +142,7 @@ class HomeReportViewModelTest {
             assertEquals("가".repeat(29) + "😀", viewModel.uiState.value.reportReason)
             viewModel.confirmReport(java.time.LocalDate.of(2099, 1, 1), java.time.LocalTime.NOON)
             assertEquals(
-                R.string.home_report_session_changed,
+                DesignSystemR.string.home_report_session_changed,
                 viewModel.uiState.value.errorResource,
             )
             assertEquals(HomeSheet.ReportReason, viewModel.uiState.value.sheet)
@@ -201,7 +202,7 @@ class HomeReportViewModelTest {
             advanceUntilIdle()
             assertEquals(0, requests)
             assertEquals("개인 사정", viewModel.uiState.value.reportReason)
-            assertEquals(R.string.home_report_closed, viewModel.uiState.value.errorResource)
+            assertEquals(DesignSystemR.string.home_report_closed, viewModel.uiState.value.errorResource)
             assertEquals(HomeSheet.ReportReason, viewModel.uiState.value.sheet)
         }
 

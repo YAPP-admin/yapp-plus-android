@@ -9,12 +9,12 @@ import com.yapp.plus.domain.attendance.AttendanceReadRepository
 import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
 import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
 import com.yapp.plus.domain.attendance.TeamAttendanceRepository
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.team.model.HomeTeamAttendanceUiState
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoInput
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoReceiptUiModel
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoViewerUiState
 import com.yapp.plus.feature.home.team.model.teamTimeFormat
-import com.yapp.plus.feature.home.team.model.teamZone
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @HiltViewModel
 internal class HomeTeamAttendanceViewModel
@@ -101,7 +102,7 @@ internal class HomeTeamAttendanceViewModel
                     preparing = false,
                     input = input,
                     guide = invalid,
-                    error = R.string.home_team_photo_invalid.takeIf { invalid },
+                    error = DesignSystemR.string.home_team_photo_invalid.takeIf { invalid },
                 )
             }
             if (input != null) loadRoster()
@@ -147,7 +148,7 @@ internal class HomeTeamAttendanceViewModel
             val input = draft.input ?: return
             if (draft.roster == null || operation?.isActive == true || draft.uncertain) return
             if (!target.canUploadTeamPhoto(clock.instant())) {
-                submissionFailed(uncertain = false, error = R.string.attendance_status_not_open)
+                submissionFailed(uncertain = false, error = DesignSystemR.string.attendance_status_not_open)
                 return
             }
             mutableState.update { it.copy(isSubmitting = true, uploadFailed = false, error = null) }
@@ -249,7 +250,7 @@ internal class HomeTeamAttendanceViewModel
                         )
                     currentCoroutineContext().ensureActive()
                     if (session?.canUploadTeamPhoto(clock.instant()) != true) {
-                        submissionFailed(uncertain = false, error = R.string.attendance_status_not_open)
+                        submissionFailed(uncertain = false, error = DesignSystemR.string.attendance_status_not_open)
                         return
                     }
                     requestedSubmission = true
@@ -259,7 +260,7 @@ internal class HomeTeamAttendanceViewModel
                 } catch (_: Exception) {
                     currentCoroutineContext().ensureActive()
                     if (requestedSubmission) {
-                        submissionFailed(uncertain = true, error = R.string.home_team_photo_uncertain)
+                        submissionFailed(uncertain = true, error = DesignSystemR.string.home_team_photo_uncertain)
                     } else {
                         mutableState.update { it.copy(isSubmitting = false, uploadFailed = true) }
                     }
@@ -271,7 +272,7 @@ internal class HomeTeamAttendanceViewModel
             val receipt =
                 HomeTeamPhotoReceiptUiModel(
                     teamName = roster.teamName,
-                    submittedTimeLabel = teamTimeFormat.format(result.submittedAt.atZone(teamZone)),
+                    submittedTimeLabel = teamTimeFormat.format(result.submittedAt.atZone(SEOUL_ZONE)),
                     attendeeCount = selected.size,
                     teamMemberCount = roster.members.size,
                     attendeeNamesLabel = selected.joinToString(", ") { it.name },

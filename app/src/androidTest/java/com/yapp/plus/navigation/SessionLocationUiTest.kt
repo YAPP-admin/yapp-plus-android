@@ -28,6 +28,7 @@ import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.di.AuthE2ETestEntryPoint
 import com.yapp.plus.domain.session.AttendanceStatus
 import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.testing.NavigationTestActivity
 import dagger.hilt.android.EntryPointAccessors
 import io.ktor.client.HttpClient
@@ -52,7 +53,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -118,7 +118,7 @@ class SessionLocationUiTest {
     fun existingSessionKeepsItsVenueAndCodeAttendance() {
         installApiFixtures(
             includeLocation = false,
-            weeklySessionDate = LocalDate.now(ZoneId.of("Asia/Seoul")).minusDays(1),
+            weeklySessionDate = LocalDate.now(SEOUL_ZONE).minusDays(1),
         ).use {
             composeRule.setContent {
                 YappTheme { MainTabScaffold() }
@@ -308,7 +308,6 @@ class SessionLocationUiTest {
                 YappTheme {
                     AppNavHost(
                         startDestination = AppNavigationDestination.Main,
-                        sessionAuthenticated = true,
                         onExit = {},
                         pushSessionId = pushSessionId.value,
                         onPushSessionOpened = { pushSessionId.value = null },
@@ -333,7 +332,7 @@ class SessionLocationUiTest {
         val reportBody = AtomicReference<String>()
         installApiFixtures(
             includeLocation = false,
-            weeklySessionDate = LocalDate.now(ZoneId.of("Asia/Seoul")).plusDays(1),
+            weeklySessionDate = LocalDate.now(SEOUL_ZONE).plusDays(1),
             onReport = reportBody::set,
         ).use {
             composeRule.setContent { YappTheme { MainTabScaffold() } }

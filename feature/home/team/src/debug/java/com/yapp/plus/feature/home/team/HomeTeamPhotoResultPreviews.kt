@@ -59,8 +59,8 @@ fun TeamPhotoRejectedPreview() =
     TeamPhotoHomePreview(
         sheet =
             HomeTeamPhotoResultSheetState.Rejected(
-                retryDeadlineLabel = stringResource(R.string.home_team_result_preview_deadline),
-                reason = stringResource(R.string.home_team_result_preview_reason),
+                retryDeadlineLabel = stringResource(DesignSystemR.string.home_team_result_preview_deadline),
+                reason = stringResource(DesignSystemR.string.home_team_result_preview_reason),
                 canRetry = true,
             ),
     )
@@ -68,7 +68,7 @@ fun TeamPhotoRejectedPreview() =
 @Preview(widthDp = 393, heightDp = 756)
 @Composable
 fun TeamPhotoNotSelectedPreview() {
-    val reason = stringResource(R.string.home_team_result_preview_reason)
+    val reason = stringResource(DesignSystemR.string.home_team_result_preview_reason)
     TeamPhotoHomePreview(sheet = HomeTeamPhotoResultSheetState.ConfirmedAbsent(reason))
 }
 
@@ -86,22 +86,22 @@ private fun TeamPhotoHomePreview(
     YappTheme(darkTheme = false, dynamicColor = false) {
         Column(backdrop.systemBarsPadding()) {
             YappMainHeader(
-                title = stringResource(R.string.attendance_home_title),
+                title = stringResource(DesignSystemR.string.attendance_home_title),
                 iconResource = DesignSystemR.drawable.ic_notification,
-                iconDescription = stringResource(R.string.attendance_home_notifications),
+                iconDescription = stringResource(DesignSystemR.string.attendance_home_notifications),
                 iconTint = YappHomeColor.subtle,
                 leadingContent = {
                     Image(
                         painterResource(DesignSystemR.drawable.graphic_yapp_logo),
-                        stringResource(R.string.attendance_home_title),
+                        stringResource(DesignSystemR.string.attendance_home_title),
                         Modifier.size(width = 80.dp, height = 30.dp),
                     )
                 },
             )
             HomeTeamPhotoSessionCard(
                 state = state,
-                sessionName = stringResource(R.string.home_team_result_preview_session_name),
-                sessionTimeLabel = stringResource(R.string.home_team_photo_preview_time),
+                sessionName = stringResource(DesignSystemR.string.home_team_result_preview_session_name),
+                sessionTimeLabel = stringResource(DesignSystemR.string.home_team_photo_preview_time),
                 weekCalendar = {},
                 onUpload = {},
                 onReviewResult = {},
@@ -125,19 +125,19 @@ private fun TeamPhotoHomePreview(
 @Composable
 internal fun teamPhotoPreviewReceipt() =
     HomeTeamPhotoReceiptUiModel(
-        teamName = stringResource(R.string.home_team_result_preview_team),
-        submittedTimeLabel = stringResource(R.string.home_team_result_preview_time),
-        uploadTimeLabel = stringResource(R.string.home_team_result_preview_time),
+        teamName = stringResource(DesignSystemR.string.home_team_result_preview_team),
+        submittedTimeLabel = stringResource(DesignSystemR.string.home_team_result_preview_time),
+        uploadTimeLabel = stringResource(DesignSystemR.string.home_team_result_preview_time),
         attendeeCount = 4,
         teamMemberCount = 5,
-        attendeeNamesLabel = stringResource(R.string.home_team_result_preview_members),
+        attendeeNamesLabel = stringResource(DesignSystemR.string.home_team_result_preview_members),
     )
 
 @Composable
 internal fun teamPhotoPreviewPending() =
     HomeTeamPhotoSessionUiState.Pending(
-        uploadTimeLabel = stringResource(R.string.home_team_result_preview_time),
-        uploaderName = stringResource(R.string.home_team_result_preview_uploader),
+        uploadTimeLabel = stringResource(DesignSystemR.string.home_team_result_preview_time),
+        uploaderName = stringResource(DesignSystemR.string.home_team_result_preview_uploader),
         attendeeCount = 4,
     )
 
@@ -160,7 +160,7 @@ fun TeamPhotoPendingDetailsPreview() {
 @Preview(widthDp = 337, showBackground = true)
 @Composable
 fun TeamPhotoResultNoticePreview() {
-    HomeTeamPhotoResultNotice(stringResource(R.string.home_team_result_size_notice))
+    HomeTeamPhotoResultNotice(stringResource(DesignSystemR.string.home_team_result_size_notice))
 }
 
 @Preview(widthDp = 353, showBackground = true)
@@ -169,8 +169,8 @@ fun TeamPhotoSessionCardPreview() {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeTeamPhotoSessionCard(
             state = HomeTeamPhotoSessionUiState.AwaitingPhoto,
-            sessionName = stringResource(R.string.home_team_result_preview_session_name),
-            sessionTimeLabel = stringResource(R.string.home_team_photo_preview_time),
+            sessionName = stringResource(DesignSystemR.string.home_team_result_preview_session_name),
+            sessionTimeLabel = stringResource(DesignSystemR.string.home_team_photo_preview_time),
             weekCalendar = {},
             onUpload = {},
             onReviewResult = {},
@@ -220,7 +220,7 @@ fun TeamPhotoRejectedAfterDeadlinePreview() =
         sheet =
             HomeTeamPhotoResultSheetState.Rejected(
                 retryDeadlineLabel = null,
-                reason = stringResource(R.string.home_team_result_preview_reason),
+                reason = stringResource(DesignSystemR.string.home_team_result_preview_reason),
                 canRetry = false,
                 showStaffContact = true,
             ),

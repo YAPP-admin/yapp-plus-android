@@ -2,6 +2,7 @@ package com.yapp.plus.core.ui.formatter
 
 import android.content.Context
 import androidx.annotation.StringRes
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -51,5 +52,9 @@ object AppDateFormatter {
 
     val monthDayDotDayOfWeek: DateTimeFormatter by lazy {
         DateTimeFormatter.ofPattern("M.d (E)", locale)
+    }
+
+    val seoulMonthDayDotDayOfWeekTime: DateTimeFormatter by lazy {
+        DateTimeFormatter.ofPattern("MM.dd (E) HH:mm", locale).withZone(SEOUL_ZONE)
     }
 }

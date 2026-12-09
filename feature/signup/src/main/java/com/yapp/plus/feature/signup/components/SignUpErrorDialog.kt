@@ -2,9 +2,9 @@ package com.yapp.plus.feature.signup.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialog
 import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.feature.signup.R
 
 @Composable
 internal fun SignUpErrorDialog(

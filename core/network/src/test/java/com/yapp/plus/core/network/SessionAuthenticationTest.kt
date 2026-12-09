@@ -22,6 +22,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -197,8 +198,18 @@ class SessionAuthenticationTest {
             createClient(engine) { RefreshResult.Rejected }.use { client ->
                 runCatching { client.get("resource") }
                 assertNull(store.currentTokens())
+                assertTrue(store.refreshRejected.value)
+                store.updateTokens(Tokens("new-login", "new-refresh"))
+                assertFalse(store.refreshRejected.value)
                 assertEquals(1, calls.get())
             }
+        }
+
+    @Test
+    fun `explicit token removal does not report a rejected refresh`() =
+        runTest {
+            store.updateTokens(null)
+            assertFalse(store.refreshRejected.value)
         }
 
     @Test

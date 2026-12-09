@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_title">일정</string>
+    <string name="schedule_date_second">9.19 (토)</string>
+    <string name="schedule_team">팀 세션</string>
+    <string name="schedule_planning">기획 세션</string>
+    <string name="schedule_place_second">ICT콤플렉스 6층 커뮤니티라운지</string>
+    <string name="schedule_time_second">오후 12시 ~ 오후 6시</string>
+    <string name="schedule_regular">정규 세션</string>
+    <string name="schedule_today">오늘</string>
+    <string name="schedule_upcoming">예정</string>
+    <string name="schedule_empty">등록된 세션 일정이 없어요</string>
+    <string name="schedule_location_missing">-</string>
+</resources>

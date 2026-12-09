@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position_pm">PM</string>
+    <string name="profile_position_designer">Designer</string>
+    <string name="profile_position_web">Web</string>
+    <string name="profile_position_mobile">Mobile</string>
+    <string name="profile_position_android">Android</string>
+    <string name="profile_position_ios">iOS</string>
+    <string name="profile_position_server">Server</string>
+    <string name="profile_position_ai_native">AI Native</string>
+</resources>

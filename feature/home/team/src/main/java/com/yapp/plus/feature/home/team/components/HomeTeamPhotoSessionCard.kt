@@ -76,12 +76,12 @@ internal fun HomeTeamPhotoSessionCard(
                         tint = YappHomeColor.placeholder,
                     )
                     val location =
-                        stringResource(R.string.home_team_result_session_location, sessionTimeLabel)
+                        stringResource(DesignSystemR.string.home_team_result_session_location, sessionTimeLabel)
                     YappText(location, YappTypography.scaleT3Medium, YappHomeColor.subtle)
                 }
                 val title =
                     stringResource(
-                        R.string.home_team_result_session_title,
+                        DesignSystemR.string.home_team_result_session_title,
                         sessionName.trim().removeSuffix("세션").trimEnd(),
                     )
                 YappText(title, YappTypography.scaleT7Bold, YappHomeColor.text)
@@ -115,18 +115,18 @@ internal fun HomeTeamPhotoSessionAction(
         return
     }
     if (state == LookupFailed) {
-        HomeTeamSessionError(R.string.home_team_result_lookup_error)
+        HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
         return
     }
     val label =
         when (state) {
-            AwaitingPhoto -> stringResource(R.string.home_team_result_upload)
-            is BeforeStart -> stringResource(R.string.home_session_starts, state.startTimeLabel)
-            Closed -> stringResource(R.string.attendance_status_not_open)
-            NotEligible -> stringResource(R.string.attendance_status_not_eligible)
-            Reviewing, is Pending -> stringResource(R.string.home_team_result_pending_action)
-            Approved -> stringResource(R.string.home_attended)
-            ResultAvailable -> stringResource(R.string.home_team_result_check)
+            AwaitingPhoto -> stringResource(DesignSystemR.string.home_team_result_upload)
+            is BeforeStart -> stringResource(DesignSystemR.string.home_session_starts, state.startTimeLabel)
+            Closed -> stringResource(DesignSystemR.string.attendance_status_not_open)
+            NotEligible -> stringResource(DesignSystemR.string.attendance_status_not_eligible)
+            Reviewing, is Pending -> stringResource(DesignSystemR.string.home_team_result_pending_action)
+            Approved -> stringResource(DesignSystemR.string.home_attended)
+            ResultAvailable -> stringResource(DesignSystemR.string.home_team_result_check)
             Loading, LookupFailed -> return
         }
     val action =
@@ -154,7 +154,7 @@ internal fun HomeTeamPhotoPendingDetails(
     val photoAction =
         onViewPhoto?.let {
             Modifier.noRippleClickable(
-                onClickLabel = stringResource(R.string.home_team_result_view_photo),
+                onClickLabel = stringResource(DesignSystemR.string.home_team_result_view_photo),
                 role = Role.Button,
                 onClick = it,
             )
@@ -172,19 +172,19 @@ internal fun HomeTeamPhotoPendingDetails(
     ) {
         thumbnail?.invoke(Modifier.size(41.dp).clip(RoundedCornerShape(6.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val title = stringResource(R.string.home_team_result_pending_title)
+            val title = stringResource(DesignSystemR.string.home_team_result_pending_title)
             YappText(title, YappTypography.scaleT4Bold, YappHomeColor.text)
             val uploader = state.uploaderName?.takeIf { it.isNotBlank() }
             val details =
                 if (uploader == null) {
                     stringResource(
-                        R.string.home_team_result_pending_details_without_uploader,
+                        DesignSystemR.string.home_team_result_pending_details_without_uploader,
                         state.uploadTimeLabel,
                         state.attendeeCount,
                     )
                 } else {
                     stringResource(
-                        R.string.home_team_result_pending_details,
+                        DesignSystemR.string.home_team_result_pending_details,
                         state.uploadTimeLabel,
                         uploader,
                         state.attendeeCount,

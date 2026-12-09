@@ -27,6 +27,7 @@ import com.yapp.plus.feature.setting.components.AccountDeletionDialog
 import com.yapp.plus.feature.setting.components.SettingsHeader
 import com.yapp.plus.feature.setting.components.SettingsLinkRow
 import com.yapp.plus.feature.setting.components.SettingsNotificationRow
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun SettingsScreen(
@@ -46,8 +47,8 @@ fun SettingsScreen(
 ) {
     var activeDialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     val uriHandler = LocalUriHandler.current
-    val privacyPolicyUri = stringResource(R.string.settings_privacy_policy_url)
-    val termsUri = stringResource(R.string.settings_terms_url)
+    val privacyPolicyUri = stringResource(DesignSystemR.string.settings_privacy_policy_url)
+    val termsUri = stringResource(DesignSystemR.string.settings_terms_url)
 
     Column(
         modifier =
@@ -59,15 +60,15 @@ fun SettingsScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             notificationSettings()
             SettingsLinkRow(
-                title = stringResource(R.string.settings_privacy_policy),
+                title = stringResource(DesignSystemR.string.settings_privacy_policy),
                 onClick = { runCatching { uriHandler.openUri(privacyPolicyUri) } },
             )
             SettingsLinkRow(
-                title = stringResource(R.string.settings_terms),
+                title = stringResource(DesignSystemR.string.settings_terms),
                 onClick = { runCatching { uriHandler.openUri(termsUri) } },
             )
             SettingsLinkRow(
-                title = stringResource(R.string.settings_account_withdrawal),
+                title = stringResource(DesignSystemR.string.settings_account_withdrawal),
                 onClick = { activeDialog = SettingsDialog.AccountWithdrawal },
                 enabled = onDeleteAccount != null && !isLoggingOut && !isDeletingAccount,
             )
@@ -76,7 +77,7 @@ fun SettingsScreen(
         YappButton(
             text =
                 stringResource(
-                    if (isLoggingOut) R.string.settings_logging_out else R.string.settings_logout,
+                    if (isLoggingOut) DesignSystemR.string.settings_logging_out else DesignSystemR.string.settings_logout,
                 ),
             onClick = { activeDialog = SettingsDialog.Logout },
             modifier =
@@ -113,9 +114,9 @@ fun SettingsScreen(
         hasLogoutError -> {
             YappAlertDialog(
                 onDismissRequest = onLogoutErrorDismissed,
-                title = stringResource(R.string.settings_logout_error_title),
-                body = stringResource(R.string.settings_logout_error_body),
-                confirmText = stringResource(R.string.settings_confirm),
+                title = stringResource(DesignSystemR.string.settings_logout_error_title),
+                body = stringResource(DesignSystemR.string.settings_logout_error_body),
+                confirmText = stringResource(DesignSystemR.string.settings_confirm),
                 dismissText = null,
                 onConfirm = onLogoutErrorDismissed,
                 onDismiss = onLogoutErrorDismissed,
@@ -125,12 +126,12 @@ fun SettingsScreen(
         activeDialog == SettingsDialog.Logout -> {
             YappAlertDialog(
                 onDismissRequest = { activeDialog = null },
-                title = stringResource(R.string.settings_logout_confirmation),
+                title = stringResource(DesignSystemR.string.settings_logout_confirmation),
                 body = null,
                 variant = YappAlertDialogVariant.Compact,
                 compactWidth = 272.dp,
-                confirmText = stringResource(R.string.settings_logout),
-                dismissText = stringResource(R.string.settings_cancel),
+                confirmText = stringResource(DesignSystemR.string.settings_logout),
+                dismissText = stringResource(DesignSystemR.string.settings_cancel),
                 onConfirm = {
                     activeDialog = null
                     onLogout?.invoke()

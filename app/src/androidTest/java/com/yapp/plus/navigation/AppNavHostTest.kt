@@ -54,7 +54,6 @@ class AppNavHostTest {
     private lateinit var navController: NavHostController
     private lateinit var restorationTester: StateRestorationTester
     private var hasExited = false
-    private val authenticated = mutableStateOf<Boolean?>(null)
     private val pushMainTarget = mutableStateOf<String?>(null)
     private val pushPostId = mutableStateOf<Long?>(null)
     private val pushSessionId = mutableStateOf<Long?>(null)
@@ -68,7 +67,6 @@ class AppNavHostTest {
                 AppNavHost(
                     onExit = { hasExited = true },
                     navController = navController,
-                    sessionAuthenticated = authenticated.value,
                     pushMainTarget = pushMainTarget.value,
                     onPushMainOpened = { pushMainTarget.value = null },
                     pushPostId = pushPostId.value,
@@ -170,7 +168,7 @@ class AppNavHostTest {
     @Test
     fun myShowsTeamAndBothDetailedAttendanceBadges() {
         withServerFixtures {
-            composeRule.runOnIdle { authenticated.value = true }
+            enterMain()
             assertCurrentRoute<AppNavigationDestination.Main>()
             composeRule.onNodeWithText("MY").performClick()
             waitForText("29기 Web 4팀")
@@ -183,8 +181,16 @@ class AppNavHostTest {
         }
     }
 
+    private fun enterMain() {
+        composeRule.runOnIdle {
+            navController.navigate(AppNavigationDestination.Main) {
+                popUpTo<AppNavigationDestination.Login> { inclusive = true }
+            }
+        }
+    }
+
     private fun openInbox() {
-        composeRule.runOnIdle { authenticated.value = true }
+        enterMain()
         assertCurrentRoute<AppNavigationDestination.Main>()
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithContentDescription("알림").fetchSemanticsNodes().isNotEmpty()
@@ -269,7 +275,7 @@ class AppNavHostTest {
 
     @Test
     fun homePushKeepsTheExistingMainEntryAndItsConfirmationState() {
-        composeRule.runOnIdle { authenticated.value = true }
+        enterMain()
         assertCurrentRoute<AppNavigationDestination.Main>()
         val original = AtomicReference<androidx.navigation.NavBackStackEntry>()
         composeRule.runOnIdle {
@@ -290,12 +296,11 @@ class AppNavHostTest {
     @Test
     fun waitsForLoginBeforeOpeningThePushNotice() {
         composeRule.runOnIdle {
-            authenticated.value = false
             pushPostId.value = 42
         }
         assertCurrentRoute<AppNavigationDestination.Login>()
 
-        composeRule.runOnIdle { authenticated.value = true }
+        enterMain()
 
         assertCurrentRoute<AppNavigationDestination.NotificationPost>()
         composeRule.runOnIdle {
@@ -311,12 +316,11 @@ class AppNavHostTest {
     @Test
     fun waitsForLoginBeforeOpeningThePushSchedule() {
         composeRule.runOnIdle {
-            authenticated.value = false
             pushSessionId.value = 71
         }
         assertCurrentRoute<AppNavigationDestination.Login>()
 
-        composeRule.runOnIdle { authenticated.value = true }
+        enterMain()
 
         assertCurrentRoute<AppNavigationDestination.NotificationSchedule>()
         composeRule.runOnIdle {

@@ -9,7 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.yapp.plus.R
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.domain.notification.SettlementNotificationTarget
 
 internal const val PUSH_SOURCE = "source"

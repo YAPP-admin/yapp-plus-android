@@ -13,13 +13,14 @@ import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoGuideSheet
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoMemberUiModel
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSelectionUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Team photo guide", widthDp = 393, heightDp = 756, showBackground = true)
 @Composable
 fun TeamPhotoGuidePreview() {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeTeamPhotoGuideSheet(
-            sessionTimeLabel = stringResource(R.string.home_team_photo_preview_time),
+            sessionTimeLabel = stringResource(DesignSystemR.string.home_team_photo_preview_time),
             onChooseFromAlbum = {},
             onTakePhoto = {},
             onDismiss = {},
@@ -63,7 +64,7 @@ fun TeamPhotoSubmittingPreview() {
 fun TeamPhotoSubmissionErrorPreview() {
     TeamPhotoSelectionStatePreview(
         initialMembers = teamPhotoPreviewMembers(),
-        errorResource = R.string.home_team_photo_invalid,
+        errorResource = DesignSystemR.string.home_team_photo_invalid,
     )
 }
 
@@ -105,20 +106,20 @@ internal fun teamPhotoPreviewMembers(): List<HomeTeamPhotoMemberUiModel> =
     listOf(
         HomeTeamPhotoMemberUiModel(
             membershipId = 10,
-            name = stringResource(R.string.home_team_photo_preview_ios_name),
+            name = stringResource(DesignSystemR.string.home_team_photo_preview_ios_name),
             roleLabel = "iOS",
             isCurrentUser = true,
             isSelected = true,
         ),
         HomeTeamPhotoMemberUiModel(
             membershipId = 11,
-            name = stringResource(R.string.home_team_photo_preview_android_name),
+            name = stringResource(DesignSystemR.string.home_team_photo_preview_android_name),
             roleLabel = "Android",
             isSelected = true,
         ),
         HomeTeamPhotoMemberUiModel(
             membershipId = 12,
-            name = stringResource(R.string.home_team_photo_preview_server_name),
+            name = stringResource(DesignSystemR.string.home_team_photo_preview_server_name),
             roleLabel = "Server",
         ),
     )

@@ -1,9 +1,9 @@
 package com.yapp.plus.domain.attendance
 
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 
 object AttendanceReportPolicy {
     const val MAX_REASON_LENGTH = 30
@@ -28,7 +28,7 @@ object AttendanceReportPolicy {
         now: Instant,
     ): Boolean {
         if (sessionDate == null || startTime == null) return false
-        val startsAt = sessionDate.atTime(startTime).atZone(ZoneId.of("Asia/Seoul")).toInstant()
+        val startsAt = sessionDate.atTime(startTime).atZone(SEOUL_ZONE).toInstant()
         return now.isBefore(startsAt)
     }
 }

@@ -1,5 +1,6 @@
 plugins {
     id("yapp.android.library")
+    id("yapp.hilt")
     id("yapp.kotlin.serialization")
 }
 
@@ -20,6 +21,8 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:datastore"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

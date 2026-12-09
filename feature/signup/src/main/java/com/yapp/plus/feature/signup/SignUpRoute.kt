@@ -15,6 +15,7 @@ import com.yapp.plus.feature.signup.components.SignUpErrorDialog
 import com.yapp.plus.feature.signup.model.AuthStatus
 import com.yapp.plus.feature.signup.model.SignUpStep
 import kotlinx.coroutines.launch
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun SignUpRoute(
@@ -82,9 +83,9 @@ fun SignUpRoute(
             actionText =
                 stringResource(
                     when {
-                        uiState.isSubmitting -> R.string.auth_signup_submitting
-                        isSubmissionStep -> R.string.auth_signup_submit
-                        else -> R.string.auth_next
+                        uiState.isSubmitting -> DesignSystemR.string.auth_signup_submitting
+                        isSubmissionStep -> DesignSystemR.string.auth_signup_submit
+                        else -> DesignSystemR.string.auth_next
                     },
                 ),
         )

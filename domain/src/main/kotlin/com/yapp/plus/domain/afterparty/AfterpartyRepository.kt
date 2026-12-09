@@ -1,20 +1,21 @@
 package com.yapp.plus.domain.afterparty
 
+import com.yapp.plus.domain.result.YappResult
+
 interface AfterpartyRepository {
     suspend fun fetchAfterparties(
         filter: AfterpartyFilter,
         cursor: String? = null,
-    ): AfterpartyResult<AfterpartyPage<AfterpartySummary>>
+    ): YappResult<AfterpartyPage<AfterpartySummary>, AfterpartyFailure>
 
-    suspend fun fetchAfterparty(id: Long): AfterpartyResult<AfterpartyDetail>
+    suspend fun fetchAllAfterparties(filter: AfterpartyFilter): YappResult<List<AfterpartySummary>, AfterpartyFailure>
 
-    suspend fun fetchAttendees(
-        id: Long,
-        cursor: String? = null,
-    ): AfterpartyResult<AfterpartyPage<AfterpartyPerson>>
+    suspend fun fetchAfterparty(id: Long): YappResult<AfterpartyDetail, AfterpartyFailure>
+
+    suspend fun fetchAllAttendees(id: Long): YappResult<List<AfterpartyPerson>, AfterpartyFailure>
 
     suspend fun updateResponse(
         id: Long,
         response: AfterpartyResponse,
-    ): AfterpartyResult<AfterpartyResponse>
+    ): YappResult<AfterpartyResponse, AfterpartyFailure>
 }

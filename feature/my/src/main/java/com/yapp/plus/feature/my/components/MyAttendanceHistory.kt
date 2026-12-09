@@ -55,22 +55,22 @@ internal fun MyAttendanceHistory(
         ) {
             item {
                 MyStatsCard(
-                    title = stringResource(R.string.my_session_summary),
-                    valueLabel = stringResource(R.string.my_progress),
+                    title = stringResource(DesignSystemR.string.my_session_summary),
+                    valueLabel = stringResource(DesignSystemR.string.my_progress),
                     value =
                         state.summary.progressPercent?.let {
-                            stringResource(R.string.my_percent, it)
-                        } ?: stringResource(R.string.my_empty_value),
+                            stringResource(DesignSystemR.string.my_percent, it)
+                        } ?: stringResource(DesignSystemR.string.my_empty_value),
                     entries =
                         listOf(
-                            stringResource(R.string.my_total_sessions) to
+                            stringResource(DesignSystemR.string.my_total_sessions) to
                                 stringResource(
-                                    R.string.my_session_count,
+                                    DesignSystemR.string.my_session_count,
                                     state.summary.totalSessionCount,
                                 ),
-                            stringResource(R.string.my_remaining_sessions) to
+                            stringResource(DesignSystemR.string.my_remaining_sessions) to
                                 stringResource(
-                                    R.string.my_session_count,
+                                    DesignSystemR.string.my_session_count,
                                     state.summary.remainingSessionCount,
                                 ),
                         ),
@@ -81,7 +81,7 @@ internal fun MyAttendanceHistory(
                 }
                 Spacer(Modifier.height(40.dp))
                 YappText(
-                    stringResource(R.string.my_session_history),
+                    stringResource(DesignSystemR.string.my_session_history),
                     YappTypography.scaleT6Bold,
                     YappMainColor.textPrimary,
                 )
@@ -138,7 +138,7 @@ internal fun MyHistoryEmpty(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(width = 90.dp, height = 74.dp),
             )
             YappText(
-                stringResource(R.string.my_attendance_history_empty),
+                stringResource(DesignSystemR.string.my_attendance_history_empty),
                 YappTypography.scaleT5Regular,
                 YappMainColor.textSubtle,
             )
@@ -163,7 +163,7 @@ internal fun MyAbsenceWarning() {
             modifier = Modifier.size(18.dp),
         )
         YappText(
-            stringResource(R.string.my_absence_warning),
+            stringResource(DesignSystemR.string.my_absence_warning),
             YappTypography.scaleT3Medium,
             YappMainColor.textSecondary,
         )
@@ -182,9 +182,9 @@ internal fun MyHistoryPagination(
         message =
             stringResource(
                 if (state.hasLoadMoreError) {
-                    R.string.my_more_error
+                    DesignSystemR.string.my_more_error
                 } else {
-                    R.string.my_attendance_history_loading
+                    DesignSystemR.string.my_attendance_history_loading
                 },
             ),
         isLoading = !state.hasLoadMoreError,

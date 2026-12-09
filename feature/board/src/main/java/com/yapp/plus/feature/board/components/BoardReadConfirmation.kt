@@ -21,6 +21,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.board.R
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun BoardReadConfirmation(
@@ -34,12 +35,12 @@ internal fun BoardReadConfirmation(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         YappText(
-            stringResource(R.string.board_read_title),
+            stringResource(DesignSystemR.string.board_read_title),
             YappTypography.scaleT5Bold,
             YappMainColor.textPrimary,
         )
         YappText(
-            stringResource(R.string.board_read_count, notice.readCount),
+            stringResource(DesignSystemR.string.board_read_count, notice.readCount),
             YappTypography.scaleT3Medium,
             YappMainColor.textSecondary,
         )
@@ -65,7 +66,7 @@ internal fun BoardReadConfirmation(
                 )
                 YappText(
                     stringResource(
-                        if (notice.isRead) R.string.board_read_done else R.string.board_read_action,
+                        if (notice.isRead) DesignSystemR.string.board_read_done else DesignSystemR.string.board_read_action,
                     ),
                     YappTypography.scaleT4Bold,
                     if (notice.isRead) YappMainColor.surface else YappMainColor.textSecondary,

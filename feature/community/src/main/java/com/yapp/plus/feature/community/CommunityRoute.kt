@@ -25,21 +25,23 @@ import com.yapp.plus.core.designsystem.components.main.YappMainHeader
 import com.yapp.plus.core.designsystem.components.refresh.YappPullToRefreshBox
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.feature.community.CommunityListState.LoadingIndicator
 import com.yapp.plus.feature.community.components.CommunityAfterpartyRow
 import com.yapp.plus.feature.community.components.CommunityEmptyState
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityGatherings
 import com.yapp.plus.feature.community.components.CommunityLoading
-import com.yapp.plus.feature.community.components.CommunitySection
 import com.yapp.plus.feature.community.components.CommunityTabs
 import com.yapp.plus.feature.community.components.CommunityVoteFilters
+import com.yapp.plus.feature.community.model.CommunityListState
+import com.yapp.plus.feature.community.model.LoadingIndicator
+import com.yapp.plus.feature.community.model.CommunityTab
 import java.time.Instant
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun CommunityRoute(onAfterpartyClick: (Long) -> Unit) {
     val viewModel: CommunityViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     CommunityList(
         state = state,
         onFilter = viewModel::refresh,
@@ -58,7 +60,7 @@ internal fun CommunityList(
     onAfterpartyClick: (Long) -> Unit,
     now: Instant = Instant.now(),
 ) {
-    var section by rememberSaveable { mutableStateOf(CommunitySection.Afterparties) }
+    var section by rememberSaveable { mutableStateOf(CommunityTab.Afterparties) }
     val sectionState = rememberSaveableStateHolder()
 
     Column(
@@ -66,11 +68,11 @@ internal fun CommunityList(
             .fillMaxSize()
             .background(YappMainColor.surface),
     ) {
-        YappMainHeader(title = stringResource(R.string.community_title))
+        YappMainHeader(title = stringResource(DesignSystemR.string.community_title))
         CommunityTabs(selectedSection = section, onSelect = { section = it })
         sectionState.SaveableStateProvider(section.name) {
             when (section) {
-                CommunitySection.Afterparties ->
+                CommunityTab.Afterparties ->
                     CommunityAfterpartyList(
                         state = state,
                         onFilter = onFilter,
@@ -79,7 +81,7 @@ internal fun CommunityList(
                         onAfterpartyClick = onAfterpartyClick,
                         now = now,
                     )
-                CommunitySection.Gatherings -> CommunityGatherings()
+                CommunityTab.Gatherings -> CommunityGatherings()
             }
         }
     }
@@ -108,8 +110,11 @@ private fun CommunityAfterpartyList(
         } else if (state.loading == null && !state.hasError && state.items.isEmpty()) {
             val emptyMessage =
                 when (state.filter) {
-                    AfterpartyFilter.ALL, AfterpartyFilter.OPEN -> stringResource(R.string.community_empty_open)
-                    AfterpartyFilter.CLOSED -> stringResource(R.string.community_empty_closed)
+                    AfterpartyFilter.ALL, AfterpartyFilter.OPEN ->
+                        stringResource(
+                            DesignSystemR.string.community_empty_open,
+                        )
+                    AfterpartyFilter.CLOSED -> stringResource(DesignSystemR.string.community_empty_closed)
                 }
             Box(
                 modifier =

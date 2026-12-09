@@ -8,6 +8,7 @@ import com.yapp.plus.feature.schedule.model.ScheduleSessionUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleStatusUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleTypeUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Schedule loading", widthDp = 393, heightDp = 692)
 @Composable
@@ -46,10 +47,10 @@ private fun ScheduleContentPreview() {
 @Composable
 private fun sampleScheduleSession() =
     ScheduleSessionUiModel(
-        dateLabel = stringResource(R.string.schedule_date_second),
-        name = stringResource(R.string.schedule_planning),
-        location = stringResource(R.string.schedule_place_second),
-        timeLabel = stringResource(R.string.schedule_time_second),
+        dateLabel = stringResource(DesignSystemR.string.schedule_date_second),
+        name = stringResource(DesignSystemR.string.schedule_planning),
+        location = stringResource(DesignSystemR.string.schedule_place_second),
+        timeLabel = stringResource(DesignSystemR.string.schedule_time_second),
         type = ScheduleTypeUiModel.Regular,
         status = ScheduleStatusUiModel.Upcoming,
     )

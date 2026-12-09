@@ -23,6 +23,7 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.feature.home.R
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val quickActionHeight = 70.dp
 private val teamPhotoTipOffset = (-15).dp
@@ -38,16 +39,16 @@ internal fun HomeQuickActions(
     Box(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeQuickAction(
-                title = stringResource(R.string.home_all_sessions),
-                description = stringResource(R.string.home_check),
+                title = stringResource(DesignSystemR.string.home_all_sessions),
+                description = stringResource(DesignSystemR.string.home_check),
                 image = R.drawable.home_action_sessions,
                 onClick = onSessionsClick,
                 modifier = Modifier.weight(1f),
             )
             Box(Modifier.weight(1f)) {
                 HomeQuickAction(
-                    title = stringResource(R.string.home_report),
-                    description = stringResource(R.string.home_report_before),
+                    title = stringResource(DesignSystemR.string.home_report),
+                    description = stringResource(DesignSystemR.string.home_report_before),
                     image = R.drawable.graphic_report,
                     onClick = onReportClick,
                     modifier = Modifier.fillMaxWidth(),
@@ -56,7 +57,7 @@ internal fun HomeQuickActions(
                 if (showReportTip) {
                     Box(Modifier.matchParentSize(), contentAlignment = Alignment.TopCenter) {
                         HomeTooltip(
-                            text = stringResource(R.string.home_report_tip),
+                            text = stringResource(DesignSystemR.string.home_report_tip),
                             modifier = Modifier.offset(y = quickActionHeight + 9.dp),
                         )
                     }
@@ -65,7 +66,7 @@ internal fun HomeQuickActions(
         }
         if (showTeamPhotoUploadTip) {
             HomeTooltip(
-                text = stringResource(R.string.home_team_photo_upload_tip),
+                text = stringResource(DesignSystemR.string.home_team_photo_upload_tip),
                 modifier = Modifier.align(Alignment.TopCenter).offset(y = teamPhotoTipOffset),
             )
         }

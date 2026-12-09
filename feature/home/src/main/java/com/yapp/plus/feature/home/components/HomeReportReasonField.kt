@@ -3,9 +3,9 @@ package com.yapp.plus.feature.home.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.input.YappTextArea
 import com.yapp.plus.domain.attendance.AttendanceReportPolicy
-import com.yapp.plus.feature.home.R
 
 @Composable
 internal fun HomeReportReasonField(

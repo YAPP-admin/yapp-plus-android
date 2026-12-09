@@ -31,7 +31,6 @@ import coil3.request.ImageRequest
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
 import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
-import com.yapp.plus.feature.home.team.R
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoViewerUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
@@ -84,7 +83,7 @@ internal fun HomeTeamSubmittedPhotoViewer(
             ) {
                 Icon(
                     painter = painterResource(DesignSystemR.drawable.ic_close),
-                    contentDescription = stringResource(R.string.home_team_result_close),
+                    contentDescription = stringResource(DesignSystemR.string.home_team_result_close),
                     tint = Color.White,
                 )
             }
@@ -105,13 +104,13 @@ private fun HomeTeamSubmittedPhotoContent(state: HomeTeamPhotoViewerUiState) {
                     ),
             )
         HomeTeamPhotoViewerUiState.Unavailable ->
-            Text(stringResource(R.string.home_team_result_image_unavailable), color = Color.White)
+            Text(stringResource(DesignSystemR.string.home_team_result_image_unavailable), color = Color.White)
         HomeTeamPhotoViewerUiState.Error ->
-            Text(stringResource(R.string.home_team_result_image_error), color = Color.White)
+            Text(stringResource(DesignSystemR.string.home_team_result_image_error), color = Color.White)
         is HomeTeamPhotoViewerUiState.Content ->
             SubcomposeAsyncImage(
                 model = rememberSubmittedPhotoRequest(state.image),
-                contentDescription = stringResource(R.string.home_team_result_submitted_photo),
+                contentDescription = stringResource(DesignSystemR.string.home_team_result_submitted_photo),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit,
                 loading = {
@@ -125,7 +124,7 @@ private fun HomeTeamSubmittedPhotoContent(state: HomeTeamPhotoViewerUiState) {
                     )
                 },
                 error = {
-                    Text(stringResource(R.string.home_team_result_image_error), color = Color.White)
+                    Text(stringResource(DesignSystemR.string.home_team_result_image_error), color = Color.White)
                 },
             )
     }

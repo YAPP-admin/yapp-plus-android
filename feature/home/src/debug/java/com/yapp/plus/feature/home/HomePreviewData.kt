@@ -9,6 +9,7 @@ import com.yapp.plus.feature.home.model.HomeNoticeUiModel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 internal object HomePreviewData {
     val now: LocalDateTime = LocalDateTime.of(2026, 11, 3, 12, 0)
@@ -16,9 +17,9 @@ internal object HomePreviewData {
     @Composable
     fun session(status: AttendanceStatusUiModel = AttendanceStatusUiModel.NotOpen) =
         CurrentWeekSessionUiModel(
-            name = stringResource(R.string.home_preview_session_name),
-            startTimeLabel = stringResource(R.string.attendance_home_demo_session_time),
-            location = stringResource(R.string.attendance_home_demo_session_location),
+            name = stringResource(DesignSystemR.string.home_preview_session_name),
+            startTimeLabel = stringResource(DesignSystemR.string.attendance_home_demo_session_time),
+            location = stringResource(DesignSystemR.string.attendance_home_demo_session_location),
             attendanceStatus = status,
             sessionId = 42,
             weekStartDate = LocalDate.of(2026, 11, 1),
@@ -35,17 +36,17 @@ internal object HomePreviewData {
         listOf(
             HomeNoticeUiModel(
                 1,
-                stringResource(R.string.home_preview_notice_session),
+                stringResource(DesignSystemR.string.home_preview_notice_session),
                 isSessionNotice = true,
             ),
             HomeNoticeUiModel(
                 2,
-                stringResource(R.string.home_preview_notice_survey),
+                stringResource(DesignSystemR.string.home_preview_notice_survey),
                 isSessionNotice = false,
             ),
             HomeNoticeUiModel(
                 3,
-                stringResource(R.string.home_preview_notice_staff),
+                stringResource(DesignSystemR.string.home_preview_notice_staff),
                 isSessionNotice = false,
             ),
         )

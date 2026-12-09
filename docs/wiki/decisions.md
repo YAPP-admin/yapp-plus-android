@@ -903,3 +903,11 @@ last_verified: 2026-11-30
 - 반영: [모듈 구조](module-structure.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [디자인시스템](design-system.md), AGENTS.md·README와 App·Feature의 등록·의존성·소스·테스트 경로.
 - 적용 상태: 최신 develop을 기준으로 한 작업 브랜치에서 일괄 변경하고 전체 모듈 연결을 검증합니다. Android 소스 세트 `src/main`과 MainActivity 등 경로 그룹과 무관한 이름은 유지합니다.
 - 대체한 결정: DEC-0016의 main 중간 경로만 대체합니다. App의 탭 셸·화면 이동 소유와 기존 Feature 경계는 유지합니다. 이전 결정·QA의 경로 설명은 당시 기록으로 보존하고 파일 링크는 현재 경로로 갱신합니다.
+
+## DEC-0115 · 앱 시작·설정·토큰 갱신 거절의 인증 이동 분리
+
+- 기록일: 2026-12-09
+- 결정: `SplashScreen`이 자체 ViewModel로 시작 시 저장된 로그인 정보를 확인하고 메인 또는 로그인 이동 콜백을 호출합니다. App은 콜백을 목적지에 연결합니다. 로그아웃·통합 탈퇴는 설정에서 요청하고 성공 콜백으로 로그인 화면에 복귀합니다. 앱 실행 중 토큰 갱신 거절은 `AppNavigationRoute`가 처리합니다.
+- 근거: 사용자의 인증 흐름 분리 요청과 [작업 이슈 #347](https://github.com/YAPP-admin/yapp-plus-android/issues/347).
+- 반영: [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Splash·설정 모듈과 App의 내비게이션 연결.
+- 적용 상태: Android 구현에 반영했습니다. 설정 성공과 런타임 갱신 거절에는 동일한 백 스택 정리 함수를 사용합니다.

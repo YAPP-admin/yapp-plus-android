@@ -23,8 +23,9 @@ import com.yapp.plus.core.designsystem.components.chip.YappChipStyle
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
+import com.yapp.plus.core.ui.mapper.positionLabelRes
+import com.yapp.plus.core.ui.mapper.profileAvatarRes
 import com.yapp.plus.domain.profile.MembershipStatus
-import com.yapp.plus.domain.profile.UserPosition
 import com.yapp.plus.feature.my.R
 import com.yapp.plus.feature.my.model.MyProfileUiModel
 import com.yapp.plus.feature.my.model.MyProfileUiState
@@ -50,12 +51,12 @@ internal fun MyProfileSection(
         when (state) {
             is MyProfileUiState.Loading ->
                 MyRequestState(
-                    message = stringResource(R.string.my_profile_loading),
+                    message = stringResource(DesignSystemR.string.my_profile_loading),
                     isLoading = true,
                 )
             is MyProfileUiState.Error ->
                 MyRequestState(
-                    message = stringResource(R.string.my_profile_error),
+                    message = stringResource(DesignSystemR.string.my_profile_error),
                 )
             MyProfileUiState.Unavailable, is MyProfileUiState.Content -> Unit
         }
@@ -67,12 +68,12 @@ internal fun MyProfile(
     profile: MyProfileUiModel?,
     modifier: Modifier = Modifier,
 ) {
-    val emptyValue = stringResource(R.string.my_empty_value)
-    val generation = profile?.generation?.let { stringResource(R.string.my_profile_generation, it) }
+    val emptyValue = stringResource(DesignSystemR.string.my_empty_value)
+    val generation = profile?.generation?.let { stringResource(DesignSystemR.string.my_profile_generation, it) }
     val teamName = profile?.teamName
     val affiliation =
         if (generation != null && teamName != null) {
-            stringResource(R.string.my_profile_generation_team, generation, teamName)
+            stringResource(DesignSystemR.string.my_profile_generation_team, generation, teamName)
         } else {
             generation ?: emptyValue
         }
@@ -82,7 +83,7 @@ internal fun MyProfile(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painter = painterResource(profileAvatarResource(profile?.position)),
+            painter = painterResource(profile?.position.profileAvatarRes() ?: R.drawable.graphic_user_profile),
             contentDescription = null,
             modifier = Modifier.size(66.dp),
         )
@@ -121,7 +122,7 @@ internal fun MyProfile(
                     Modifier.width(1.dp).height(10.dp).background(YappMainColor.textSecondary),
                 )
                 YappText(
-                    stringResource(profile?.position.labelResource()),
+                    profile?.position.positionLabelRes()?.let { stringResource(it) } ?: emptyValue,
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
@@ -130,39 +131,12 @@ internal fun MyProfile(
     }
 }
 
-private fun profileAvatarResource(position: UserPosition?): Int =
-    when (position) {
-        UserPosition.PM -> DesignSystemR.drawable.graphic_profile_avatar_pm
-        UserPosition.DESIGN -> DesignSystemR.drawable.graphic_profile_avatar_designer
-        UserPosition.WEB -> DesignSystemR.drawable.graphic_profile_avatar_web
-        UserPosition.MOBILE,
-        UserPosition.ANDROID,
-        UserPosition.IOS,
-        -> DesignSystemR.drawable.graphic_profile_avatar_mobile
-        UserPosition.SERVER -> DesignSystemR.drawable.graphic_profile_avatar_server
-        UserPosition.AI_NATIVE -> DesignSystemR.drawable.graphic_profile_avatar_ai
-        UserPosition.UNKNOWN, null -> R.drawable.graphic_user_profile
-    }
-
 private fun MembershipStatus?.labelResource(): Int =
     when (this) {
-        MembershipStatus.PLAYER -> R.string.my_profile_role_player
-        MembershipStatus.OB -> R.string.my_profile_role_ob
-        MembershipStatus.COMPLETED_MEMBER -> R.string.my_profile_role_completed
-        MembershipStatus.DEFERRED -> R.string.my_profile_role_deferred
-        MembershipStatus.STAFF -> R.string.my_profile_role_staff
-        MembershipStatus.UNKNOWN, null -> R.string.my_empty_value
-    }
-
-private fun UserPosition?.labelResource(): Int =
-    when (this) {
-        UserPosition.PM -> R.string.my_profile_position_pm
-        UserPosition.DESIGN -> R.string.my_profile_position_design
-        UserPosition.WEB -> R.string.my_profile_position_web
-        UserPosition.MOBILE -> R.string.my_profile_position_mobile
-        UserPosition.ANDROID -> R.string.my_profile_position_android
-        UserPosition.IOS -> R.string.my_profile_position_ios
-        UserPosition.SERVER -> R.string.my_profile_position_server
-        UserPosition.AI_NATIVE -> R.string.my_profile_position_ai_native
-        UserPosition.UNKNOWN, null -> R.string.my_empty_value
+        MembershipStatus.PLAYER -> DesignSystemR.string.my_profile_role_player
+        MembershipStatus.OB -> DesignSystemR.string.my_profile_role_ob
+        MembershipStatus.COMPLETED_MEMBER -> DesignSystemR.string.my_profile_role_completed
+        MembershipStatus.DEFERRED -> DesignSystemR.string.my_profile_role_deferred
+        MembershipStatus.STAFF -> DesignSystemR.string.my_profile_role_staff
+        MembershipStatus.UNKNOWN, null -> DesignSystemR.string.my_empty_value
     }

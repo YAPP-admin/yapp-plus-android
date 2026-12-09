@@ -9,9 +9,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToast
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
-import com.yapp.plus.feature.home.R
 
 @Composable
 internal fun HomeReportConfirmation(

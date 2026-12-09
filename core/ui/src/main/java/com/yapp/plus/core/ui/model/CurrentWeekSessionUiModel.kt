@@ -3,13 +3,12 @@ package com.yapp.plus.core.ui.model
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.domain.session.SessionCoordinates
 import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val teamZone: ZoneId = ZoneId.of("Asia/Seoul")
 private val teamTimeFormat: DateTimeFormatter get() = AppDateFormatter.timeHourMinute
 
 data class CurrentWeekSessionUiModel(
@@ -33,7 +32,7 @@ data class CurrentWeekSessionUiModel(
         val date = sessionDate ?: return false
         val start = startTime ?: return false
         val end = endTime ?: return false
-        val localNow = now.atZone(teamZone).toLocalDateTime()
+        val localNow = now.atZone(SEOUL_ZONE).toLocalDateTime()
         return (
             canSubmitTeamPhoto == true ||
                 attendanceStatus == AttendanceStatusUiModel.Available ||

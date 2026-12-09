@@ -30,6 +30,7 @@ import com.yapp.plus.feature.home.notification.components.HomeEmptyState
 import com.yapp.plus.feature.home.notification.components.HomeTopBar
 import com.yapp.plus.feature.home.notification.model.HomeNotificationUiModel
 import com.yapp.plus.feature.home.notification.model.HomeNotificationsUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun HomeNotificationsScreen(
@@ -44,7 +45,7 @@ internal fun HomeNotificationsScreen(
     onSettlementClick: (SettlementNotificationTarget) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().background(YappHomeColor.surface)) {
-        HomeTopBar(stringResource(R.string.attendance_home_notifications), onBack)
+        HomeTopBar(stringResource(DesignSystemR.string.attendance_home_notifications), onBack)
         when (state) {
             HomeNotificationsUiState.Loading ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -92,7 +93,7 @@ internal fun NotificationList(
             if (state.items.isEmpty() && state.nextCursor == null && !state.hasRefreshError) {
                 item {
                     HomeEmptyState(
-                        message = stringResource(R.string.home_notifications_empty),
+                        message = stringResource(DesignSystemR.string.home_notifications_empty),
                         modifier = Modifier.fillParentMaxSize(),
                         graphicWidth = 90.dp,
                         graphicHeight = 74.dp,
@@ -132,7 +133,7 @@ internal fun NotificationPagination(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (state.hasLoadMoreError) NotificationListError()
                     YappButton(
-                        text = stringResource(R.string.home_notifications_load_more),
+                        text = stringResource(DesignSystemR.string.home_notifications_load_more),
                         onClick = onLoadMore,
                         enabled = !state.isRefreshing,
                         variant = YappButtonVariant.SolidNeutral,
@@ -146,7 +147,7 @@ internal fun NotificationPagination(
 @Composable
 internal fun NotificationListError() {
     YappText(
-        stringResource(R.string.home_notifications_load_error),
+        stringResource(DesignSystemR.string.home_notifications_load_error),
         YappHomeTypography.body,
         YappHomeColor.muted,
         modifier = Modifier.padding(16.dp),
@@ -166,10 +167,10 @@ internal fun HomeNotificationItem(
                 onClickLabel =
                     stringResource(
                         when {
-                            notification.opensHome -> R.string.home_notifications_open_home
-                            notification.settlement != null -> R.string.home_notifications_open_settlement
-                            notification.sessionId != null -> R.string.home_notifications_open_schedule
-                            else -> R.string.home_notifications_open_post
+                            notification.opensHome -> DesignSystemR.string.home_notifications_open_home
+                            notification.settlement != null -> DesignSystemR.string.home_notifications_open_settlement
+                            notification.sessionId != null -> DesignSystemR.string.home_notifications_open_schedule
+                            else -> DesignSystemR.string.home_notifications_open_post
                         },
                     ),
                 role = Role.Button,

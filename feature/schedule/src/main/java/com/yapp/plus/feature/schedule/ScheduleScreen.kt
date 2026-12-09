@@ -30,6 +30,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.schedule.components.ScheduleItem
 import com.yapp.plus.feature.schedule.model.ScheduleSessionUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleUiState
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun ScheduleScreen(
@@ -44,17 +45,17 @@ fun ScheduleScreen(
                 .fillMaxSize()
                 .background(YappMainColor.surface),
     ) {
-        YappMainHeader(title = stringResource(R.string.schedule_title))
+        YappMainHeader(title = stringResource(DesignSystemR.string.schedule_title))
         when (state) {
             ScheduleUiState.Loading -> ScheduleLoading(modifier = Modifier.weight(1f))
             ScheduleUiState.Inactive ->
                 SchedulePlaceholder(
-                    messageResource = R.string.session_inactive,
+                    messageResource = DesignSystemR.string.session_inactive,
                     modifier = Modifier.weight(1f),
                 )
             ScheduleUiState.Empty ->
                 SchedulePlaceholder(
-                    messageResource = R.string.schedule_empty,
+                    messageResource = DesignSystemR.string.schedule_empty,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -67,7 +68,7 @@ fun ScheduleScreen(
             is ScheduleUiState.Content -> {
                 if (state.value.isEmpty()) {
                     SchedulePlaceholder(
-                        messageResource = R.string.schedule_empty,
+                        messageResource = DesignSystemR.string.schedule_empty,
                         modifier = Modifier.weight(1f),
                     )
                 } else {

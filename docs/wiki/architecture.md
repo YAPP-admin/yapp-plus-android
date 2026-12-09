@@ -25,7 +25,7 @@ Android DI는 Hilt를 사용하며 App이 `@HiltAndroidApp` 진입점을 소유�
 ```text
 :app → :feature:* / :data / :core:network / :core:designsystem
 :feature:* → :domain / :core:designsystem / 필요 시 :core:ui
-:core:ui → :domain / AndroidX Lifecycle / Coroutines
+:core:ui → :domain / :core:designsystem(문자열 리소스) / AndroidX Lifecycle / Coroutines
 :data → :domain / :core:network / 필요 시 :core:datastore
 :domain → Kotlin 및 필요한 순수 Kotlin 라이브러리
 ```
@@ -44,7 +44,7 @@ Android DI는 Hilt를 사용하며 App이 `@HiltAndroidApp` 진입점을 소유�
 - App Hilt는 인증에 `AuthRemoteDataSource`, 일정에 `SessionScheduleRemoteDataSource`, 출석 인증·보고에 `AttendanceRemoteDataSource`를 연결합니다. 인증 DataSource에는 로그인·가입·로그아웃용 미인증 client와 통합 탈퇴용 인증 client를 전달합니다. Fake는 같은 DataSource 계약을 구현하는 테스트 대역으로만 사용합니다.
 - Network는 Ktor HTTP client와 토큰 복원·401 갱신 조율을 소유하고 Data는 YAPP 갱신 API·DTO와 `TokenPersistence`의 로컬 구현을 제공합니다. 실제 암호화 저장은 `:core:datastore`가 담당합니다.
 - Login Feature는 Google Credential Manager 크레덴셜을 획득합니다. App은 메모리 콜백으로 받은 ID 토큰·원본 nonce를 Data의 `AuthRepository`에 전달하고, 인증 결과의 YAPP 토큰 쌍을 `TokenStore`에 저장합니다. Signup Feature는 일회용 가입 토큰·이름·E.164 전화번호를 서버에 제출합니다.
-- My 출석 조회는 `AttendanceReadRepository` → Data의 `AttendanceReadDataSource` → 인증 client를 사용하는 서버 어댑터로 연결합니다. 공지 목록·상세·읽음은 `NoticeRepository` → `NoticeDataSource`로 연결합니다. My 프로필은 `UserProfileReadRepository`로 서버에서 조회하고 로딩·실패 시 `UserProfileRepository`로 세션에 저장한 이름을 읽습니다. 설정의 로그아웃·통합 탈퇴 콜백은 App 인증 ViewModel이 Domain Repository를 호출하고 요청 상태·성공·오류를 소유합니다. 성공 시 세션 상태를 갱신해 App이 로그인 화면으로 이동하고, 실패 시 세션을 보존합니다.
+- My 출석 조회는 `AttendanceReadRepository` → Data의 `AttendanceReadDataSource` → 인증 client를 사용하는 서버 어댑터로 연결합니다. 공지 목록·상세·읽음은 `NoticeRepository` → `NoticeDataSource`로 연결합니다. My 프로필은 `UserProfileReadRepository`로 서버에서 조회하고 로딩·실패 시 `UserProfileRepository`로 세션에 저장한 이름을 읽습니다. 설정은 Domain Repository로 로그아웃·통합 탈퇴를 요청하고 진행·오류 상태를 처리합니다. 성공 시 설정의 완료 콜백으로 App이 로그인 화면을 엽니다. Splash 화면은 자체 ViewModel로 저장된 로그인 정보를 확인하고 결과에 맞는 화면 이동 콜백을 호출합니다. App은 그 콜백을 목적지에 연결합니다. 실행 중 토큰 갱신 거절에 따른 로그인 복귀는 `AppNavigationRoute`가 처리합니다.
 
 적용 상태: Google 네이티브 로그인·가입과 YAPP 세션 저장·복원·갱신, 로그아웃·통합 탈퇴, 일정·출석 검증·보고를 App에 조립했습니다. 팀 사진·푸시 기기 어댑터는 준비됐으며 실제 UI·Firebase 연결과 회원 조회 범위는 [제품 정책](product-policy.md#현재-서버-연결)을 따릅니다.
 

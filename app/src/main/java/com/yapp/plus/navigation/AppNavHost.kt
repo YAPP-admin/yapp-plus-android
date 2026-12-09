@@ -22,16 +22,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.yapp.plus.R
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.domain.auth.AuthResult
 import com.yapp.plus.domain.auth.GoogleLoginCredential
 import com.yapp.plus.domain.notification.SettlementNotificationTarget
 import com.yapp.plus.feature.board.BoardRoute
-import com.yapp.plus.feature.community.AfterpartyRoute
-import com.yapp.plus.feature.community.MySettlementsRoute
-import com.yapp.plus.feature.community.SettlementEditorRoute
-import com.yapp.plus.feature.community.SettlementRoute
+import com.yapp.plus.feature.community.afterparty.AfterpartyRoute
+import com.yapp.plus.feature.community.mysettlement.MySettlementsRoute
+import com.yapp.plus.feature.community.settlement.SettlementEditorRoute
+import com.yapp.plus.feature.community.settlement.SettlementRoute
 import com.yapp.plus.feature.home.attendance.HomeAttendanceCompleteScreen
 import com.yapp.plus.feature.home.notification.HomeNotificationsRoute
 import com.yapp.plus.feature.login.LoginRoute
@@ -47,16 +47,8 @@ internal fun AppNavHost(
     onGoogleCredentialReceived: suspend (GoogleLoginCredential) -> AuthResult = {
         AuthResult.Failed(com.yapp.plus.domain.auth.AuthFailure.Unavailable)
     },
-    onLogout: (() -> Unit)? = null,
-    isLoggingOut: Boolean = false,
-    hasLogoutError: Boolean = false,
-    onLogoutErrorDismissed: () -> Unit = {},
-    onDeleteAccount: (() -> Unit)? = null,
-    isDeletingAccount: Boolean = false,
-    hasDeleteAccountError: Boolean = false,
-    onDeleteAccountErrorDismissed: () -> Unit = {},
-    registrationToken: String? = null,
-    sessionAuthenticated: Boolean? = null,
+    settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    registrationToken: () -> String? = { null },
     onRegistrationCompleted: () -> Unit = {},
     modifier: Modifier = Modifier,
     startDestination: AppNavigationDestination = AppNavigationDestination.Login,
@@ -72,37 +64,9 @@ internal fun AppNavHost(
     onPushSettlementOpened: () -> Unit = {},
 ) {
     val currentEntry by navController.currentBackStackEntryAsState()
-    LaunchedEffect(sessionAuthenticated, registrationToken, currentEntry) {
-        val isAuthenticatedDestination =
-            currentEntry?.destination?.isAuthenticatedDestination() == true
-        when {
-            sessionAuthenticated == true && !isAuthenticatedDestination -> {
-                navController.navigate(AppNavigationDestination.Main) {
-                    popUpTo<AppNavigationDestination.Login> { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
-
-            sessionAuthenticated == false &&
-                registrationToken.isNullOrBlank() &&
-                currentEntry?.destination?.hasRoute<AppNavigationDestination.SignUp>() == true -> {
-                navController.navigate(AppNavigationDestination.Login) {
-                    popUpTo<AppNavigationDestination.SignUp> { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
-
-            sessionAuthenticated == false && isAuthenticatedDestination -> {
-                navController.navigate(AppNavigationDestination.Login) {
-                    popUpTo<AppNavigationDestination.Main> { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
-        }
-    }
-    LaunchedEffect(sessionAuthenticated, pushMainTarget, currentEntry) {
+    LaunchedEffect(pushMainTarget, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
-        if (sessionAuthenticated != true || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         when (pushMainTarget) {
             "HOME" -> navController.openNotificationHome()
             "NOTIFICATION_LIST" ->
@@ -113,9 +77,9 @@ internal fun AppNavHost(
         }
         onPushMainOpened()
     }
-    LaunchedEffect(sessionAuthenticated, pushPostId, currentEntry) {
+    LaunchedEffect(pushPostId, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
-        if (sessionAuthenticated != true || pushPostId == null) return@LaunchedEffect
+        if (pushPostId == null) return@LaunchedEffect
         if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.NotificationPost(pushPostId)
         val isAlreadyOpen =
@@ -126,9 +90,9 @@ internal fun AppNavHost(
         }
         onPushPostOpened()
     }
-    LaunchedEffect(sessionAuthenticated, pushSessionId, currentEntry) {
+    LaunchedEffect(pushSessionId, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
-        if (sessionAuthenticated != true || pushSessionId == null) return@LaunchedEffect
+        if (pushSessionId == null) return@LaunchedEffect
         if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.NotificationSchedule(pushSessionId)
         val isAlreadyOpen =
@@ -139,10 +103,10 @@ internal fun AppNavHost(
         }
         onPushSessionOpened()
     }
-    LaunchedEffect(sessionAuthenticated, pushSettlement, currentEntry) {
+    LaunchedEffect(pushSettlement, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
         val target = pushSettlement ?: return@LaunchedEffect
-        if (sessionAuthenticated != true || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.Settlement(target.afterpartyId, target.settlementId)
         val alreadyOpen =
             entry.destination.hasRoute<AppNavigationDestination.Settlement>() &&
@@ -160,18 +124,12 @@ internal fun AppNavHost(
         modifier = modifier.fillMaxSize(),
     ) {
         val mainContent: @Composable (NavBackStackEntry, Long?) -> Unit = { entry, sessionId ->
-            val teamApprovalOwner =
-                remember(entry) {
-                    runCatching { navController.getBackStackEntry<AppNavigationDestination.Main>() }
-                        .getOrDefault(entry)
-                }
             val homeNavigationRequest by entry.savedStateHandle
                 .getStateFlow("notificationHomeRequest", 0L)
                 .collectAsStateWithLifecycle()
             MainTabScaffold(
                 homeNavigationRequest = homeNavigationRequest,
                 initialTab = if (sessionId == null) MainTab.Home else MainTab.Schedule,
-                teamApprovalViewModelStoreOwner = teamApprovalOwner,
                 onHomeEntered = onHomeEntered,
                 scheduleSessionId = sessionId,
                 onAfterpartyClick = { navController.navigateFrom(entry, AppNavigationDestination.Afterparty(it)) },
@@ -182,14 +140,7 @@ internal fun AppNavHost(
                 onAttendanceComplete = {
                     navController.navigateFrom(entry, AppNavigationDestination.AttendanceComplete)
                 },
-                onLogout = onLogout,
-                isLoggingOut = isLoggingOut,
-                hasLogoutError = hasLogoutError,
-                onLogoutErrorDismissed = onLogoutErrorDismissed,
-                onDeleteAccount = onDeleteAccount,
-                isDeletingAccount = isDeletingAccount,
-                hasDeleteAccountError = hasDeleteAccountError,
-                onDeleteAccountErrorDismissed = onDeleteAccountErrorDismissed,
+                settingsScreen = settingsScreen,
             )
         }
         composable<AppNavigationDestination.Login> { entry ->
@@ -221,7 +172,7 @@ internal fun AppNavHost(
         composable<AppNavigationDestination.SignUp> { entry ->
             SignUpRoute(
                 onBack = { navController.navigateBackFromSignUp(entry, onExit) },
-                registrationToken = registrationToken,
+                registrationToken = registrationToken(),
                 onRegistrationCompleted = {
                     onRegistrationCompleted()
                     navController.navigateToAuthenticatedMain(entry)
@@ -264,7 +215,7 @@ internal fun AppNavHost(
             AfterpartyRoute(
                 id = id,
                 settlementRecipientCount = recipientCount,
-                onDismissSettlementNotice = {
+                onSettlementResultConsumed = {
                     entry.savedStateHandle[SETTLEMENT_CREATED_RECIPIENTS] = null
                 },
                 onBack = { navController.navigateBackFrom(entry, onExit) },
@@ -326,7 +277,7 @@ internal fun AppNavHost(
     }
 }
 
-private fun NavDestination.isAuthenticatedDestination(): Boolean =
+internal fun NavDestination.isAuthenticatedDestination(): Boolean =
     hasRoute<AppNavigationDestination.Main>() ||
         hasRoute<AppNavigationDestination.AttendanceComplete>() ||
         hasRoute<AppNavigationDestination.Notifications>() ||
@@ -338,7 +289,7 @@ private fun NavDestination.isAuthenticatedDestination(): Boolean =
         hasRoute<AppNavigationDestination.MySettlements>()
 
 private fun NavHostController.navigateToAuthenticatedMain(entry: NavBackStackEntry) {
-    if (!canNavigateFrom(entry)) return
+    if (currentBackStackEntry != entry) return
     navigate(AppNavigationDestination.Main) {
         popUpTo<AppNavigationDestination.Login> { inclusive = true }
         launchSingleTop = true

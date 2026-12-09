@@ -1,15 +1,14 @@
 package com.yapp.plus.feature.home.model
 
 import com.yapp.plus.domain.attendance.AttendanceReportPolicy
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
 private val reportTipStartTime = LocalTime.of(9, 0)
-private val seoulZone = ZoneId.of("Asia/Seoul")
 
 internal fun shouldShowReportTip(
     sessionDate: LocalDate?,
@@ -23,7 +22,7 @@ internal fun shouldShowReportTip(
         date
             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
             .atTime(reportTipStartTime)
-            .atZone(seoulZone)
+            .atZone(SEOUL_ZONE)
             .toInstant()
     return !now.isBefore(reportTipStartsAt)
 }

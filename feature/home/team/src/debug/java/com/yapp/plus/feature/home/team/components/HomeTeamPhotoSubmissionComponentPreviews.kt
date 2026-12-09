@@ -12,13 +12,14 @@ import com.yapp.plus.feature.home.team.HomeTeamPhotoSelectionActions
 import com.yapp.plus.feature.home.team.R
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSelectionUiState
 import com.yapp.plus.feature.home.team.teamPhotoPreviewMembers
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Preview(name = "Team photo guide content", widthDp = 373, showBackground = true)
 @Composable
 fun TeamPhotoGuideContentPreview() {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeTeamPhotoGuideContent(
-            sessionTimeLabel = stringResource(R.string.home_team_photo_preview_time),
+            sessionTimeLabel = stringResource(DesignSystemR.string.home_team_photo_preview_time),
             onChooseFromAlbum = {},
             onTakePhoto = {},
             modifier = Modifier.padding(18.dp),
@@ -31,7 +32,7 @@ fun TeamPhotoGuideContentPreview() {
 fun TeamPhotoGuideInstructionPreview() {
     YappTheme(darkTheme = false, dynamicColor = false) {
         HomeTeamPhotoGuideInstruction(
-            text = stringResource(R.string.home_team_photo_guide_members),
+            text = stringResource(DesignSystemR.string.home_team_photo_guide_members),
         )
     }
 }

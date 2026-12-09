@@ -4,15 +4,15 @@ import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.domain.session.CurrentGenerationSchedule
 import com.yapp.plus.domain.session.ScheduledSession
 import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
 
 internal object SessionScheduleUiMapper {
     fun toUiState(
         schedule: CurrentGenerationSchedule,
-        now: LocalDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul")),
+        now: LocalDateTime = LocalDateTime.now(SEOUL_ZONE),
     ): ScheduleUiState<List<ScheduleSessionUiModel>> {
         if (schedule.sessions.isEmpty()) return ScheduleUiState.Empty
 

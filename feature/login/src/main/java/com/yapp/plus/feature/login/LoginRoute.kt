@@ -16,6 +16,7 @@ import com.yapp.plus.domain.auth.GoogleLoginCredential
 import com.yapp.plus.feature.login.components.LoginErrorDialog
 import com.yapp.plus.feature.login.model.LoginUiState
 import kotlinx.coroutines.launch
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun LoginRoute(
@@ -27,7 +28,7 @@ fun LoginRoute(
     val viewModel: LoginViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
-    val serverClientId = stringResource(R.string.google_server_client_id)
+    val serverClientId = stringResource(DesignSystemR.string.google_server_client_id)
     val currentOnGoogleCredentialReceived by rememberUpdatedState(onGoogleCredentialReceived)
     var isAuthenticationInProgress by remember { mutableStateOf(false) }
 

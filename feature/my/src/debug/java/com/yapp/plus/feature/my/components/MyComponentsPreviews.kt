@@ -2,9 +2,9 @@ package com.yapp.plus.feature.my.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.feature.my.MyPreviewData
-import com.yapp.plus.feature.my.R
 import com.yapp.plus.feature.my.model.MyAttendanceStatus
 
 @Preview @Composable

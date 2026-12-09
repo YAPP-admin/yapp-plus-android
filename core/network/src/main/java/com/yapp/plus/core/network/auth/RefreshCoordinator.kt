@@ -26,12 +26,14 @@ internal class RefreshCoordinator(
         val current = tokenStore.currentTokens()
         if (current !== expired) return current?.takeIf { it.sessionId === expired.sessionId }
         val refreshToken = expired.refreshToken ?: return null
-        val updated =
-            when (val result = tokenRefresher.refresh(refreshToken)) {
-                is RefreshResult.Success -> expired.renewedWith(result.tokens)
-                RefreshResult.Rejected -> null
+        when (val result = tokenRefresher.refresh(refreshToken)) {
+            is RefreshResult.Success -> {
+                val updated = expired.renewedWith(result.tokens)
+                if (tokenStore.replaceTokens(expired, updated)) return updated
             }
-        if (tokenStore.replaceTokens(expired, updated)) return updated
+
+            RefreshResult.Rejected -> if (tokenStore.rejectRefresh(expired)) return null
+        }
         return tokenStore.currentTokens()?.takeIf { it.sessionId === expired.sessionId }
     }
 }

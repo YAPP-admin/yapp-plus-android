@@ -23,7 +23,6 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.model.HomeNoticeUiModel
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -36,20 +35,20 @@ internal fun HomeNoticeContent(
 ) {
     when (state) {
         HomeNoticeUiState.Unavailable ->
-            HomeEmptyState(stringResource(R.string.home_notices_preparing), modifier)
+            HomeEmptyState(stringResource(DesignSystemR.string.home_notices_preparing), modifier)
         HomeNoticeUiState.Loading ->
             Box(modifier, Alignment.Center) {
                 CircularProgressIndicator(color = YappHomeColor.session)
             }
         HomeNoticeUiState.Empty ->
             HomeEmptyState(
-                stringResource(R.string.home_notices_empty),
+                stringResource(DesignSystemR.string.home_notices_empty),
                 modifier,
             )
         HomeNoticeUiState.Error ->
             Box(modifier, Alignment.Center) {
                 YappText(
-                    stringResource(R.string.home_notices_error),
+                    stringResource(DesignSystemR.string.home_notices_error),
                     YappHomeTypography.body,
                     YappHomeColor.text,
                 )
@@ -84,11 +83,11 @@ internal fun HomeNoticeCard(
         }
     val chipLabel =
         if (notice.isAssignmentNotice) {
-            R.string.home_notice_assignment
+            DesignSystemR.string.home_notice_assignment
         } else if (notice.isSessionNotice) {
-            R.string.home_notice_session
+            DesignSystemR.string.home_notice_session
         } else {
-            R.string.home_notice_operation
+            DesignSystemR.string.home_notice_operation
         }
     YappClickableSurface(
         onClick = onClick,

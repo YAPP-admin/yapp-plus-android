@@ -1,12 +1,14 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-09
 ---
 
 # 모듈 구조
 
 실제 등록 여부는 [settings.gradle.kts](../../settings.gradle.kts)에서 확인합니다. 계층 경계는 [아키텍처](architecture.md)를 따릅니다.
+
+Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로를 사용합니다. 홈의 하위 모듈은 `feature/home/<기능>`에 유지하며, 중간 `main` 그룹은 두지 않습니다. [DEC-0111](decisions.md#dec-0111--feature-모듈의-main-중간-경로-제거).
 
 | 모듈 | 패키지 기준 | 현재 상태 또는 추가 시점 |
 | --- | --- | --- |
@@ -14,15 +16,15 @@ last_verified: 2026-11-30
 | `:core:designsystem` | `com.yapp.plus.core.designsystem` | 테마·공통 컴포넌트·인증 공통 표현·My와 커뮤니티가 공유하는 직군 프로필 아바타 구현됨 |
 | `:core:ui` | `com.yapp.plus.core.ui` | 홈·게시판·일정이 공유하는 `BaseViewModel`, 요청 실행·일회성 이벤트 Channel과 생명주기 기반 `ObserveAsEvents`, 날짜/시간 포맷터 패턴 문자열 리소스 및 공통 DateFormatter 구현됨 |
 | `:core:preview` | `com.yapp.plus.core.preview` | debug 전용 범용 Preview provider·입력 fixture 구현됨 |
-| `:feature:main:home` | `com.yapp.plus.feature.main.home` | 이번 주 세션·사전 보고·주간 공지 화면과 요청을 조율; 팀 사진 출석·팀 출석 완료 확인·코드 출석 모듈을 조립하고 초기 일정·공지 조회는 ViewModel 생애 동안 한 번 요청 |
-| `:feature:main:home:attendance` | `com.yapp.plus.feature.main.home.attendance` | 코드 출석 입력·위치 검증·완료 화면 및 애니메이션 컴포넌트 구현됨; Home 및 App에서 연결 |
-| `:feature:main:home:notification` | `com.yapp.plus.feature.main.home.notification` | 알림함 목록·페이지네이션·새로고침 및 세션/공지/정산 클릭 이동 ViewModel·UI 구현됨; App에서 연결 |
-| `:feature:main:home:team` | `com.yapp.plus.feature.main.home.team` | 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 완료 시트를 연결 |
-| `:feature:main:home:approval` | `com.yapp.plus.feature.main.home.approval` | 팀 출석 완료 시트의 `sessionId`별 확인 기록을 메인 내비게이션 범위에 저장하고 자체 Route로 홈에 제공 |
-| `:feature:main:schedule` | `com.yapp.plus.feature.main.schedule` | 현재 기수 일정 API Route·ViewModel·UI 매핑 및 일정 화면·모델 구현됨; App에서 연결 |
-| `:feature:main:board` | `com.yapp.plus.feature.main.board` | 공지 분류·커서 목록·Markdown 상세·과제·첨부 이미지·읽음 확인 API 연결 |
-| `:feature:main:community` | `com.yapp.plus.feature.main.community` | 뒤풀이 목록·참석 응답·참석자·정산 등록/수정/납부 및 MY 정산 화면 |
-| `:feature:main:my` | `com.yapp.plus.feature.main.my` | Figma 요약·규칙·별도 이력 UI, 출석 점수·커서 조회 ViewModel·오류 재시도; 본인 프로필 조회·세션 이름 대체 표시; 미확인 면제권 UI 유지; 이용 문의는 App에서 카카오톡 채널 연결 |
+| `:feature:home` | `com.yapp.plus.feature.home` | 이번 주 세션·사전 보고·주간 공지 화면과 요청을 조율; 팀 사진 출석·팀 출석 완료 확인·코드 출석 모듈을 조립하고 초기 일정·공지 조회는 ViewModel 생애 동안 한 번 요청 |
+| `:feature:home:attendance` | `com.yapp.plus.feature.home.attendance` | 코드 출석 입력·위치 검증·완료 화면 및 애니메이션 컴포넌트 구현됨; Home 및 App에서 연결 |
+| `:feature:home:notification` | `com.yapp.plus.feature.home.notification` | 알림함 목록·페이지네이션·새로고침 및 세션/공지/정산 클릭 이동 ViewModel·UI 구현됨; App에서 연결 |
+| `:feature:home:team` | `com.yapp.plus.feature.home.team` | 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 완료 시트를 연결 |
+| `:feature:home:approval` | `com.yapp.plus.feature.home.approval` | 팀 출석 완료 시트의 `sessionId`별 확인 기록을 메인 내비게이션 범위에 저장하고 자체 Route로 홈에 제공 |
+| `:feature:schedule` | `com.yapp.plus.feature.schedule` | 현재 기수 일정 API Route·ViewModel·UI 매핑 및 일정 화면·모델 구현됨; App에서 연결 |
+| `:feature:board` | `com.yapp.plus.feature.board` | 공지 분류·커서 목록·Markdown 상세·과제·첨부 이미지·읽음 확인 API 연결 |
+| `:feature:community` | `com.yapp.plus.feature.community` | 뒤풀이 목록·참석 응답·참석자·정산 등록/수정/납부 및 MY 정산 화면 |
+| `:feature:my` | `com.yapp.plus.feature.my` | Figma 요약·규칙·별도 이력 UI, 출석 점수·커서 조회 ViewModel·오류 재시도; 본인 프로필 조회·세션 이름 대체 표시; 미확인 면제권 UI 유지; 이용 문의는 App에서 카카오톡 채널 연결 |
 | `:feature:setting` | `com.yapp.plus.feature.setting` | 약관·기기별 알림 상태/오류/권한 안내 UI·Figma 로그아웃/회원 탈퇴 확인·진행·오류 재시도 UI; 앱 버전·확장 안내 제거; 인증 요청은 App 콜백 사용 |
 | `:feature:login` | `com.yapp.plus.feature.login` | Google Credential Manager ID 토큰·원본 nonce 획득, nonce 해시·취소·중복 요청·인증 오류 재시도 |
 | `:feature:signup` | `com.yapp.plus.feature.signup` | 가입 토큰을 받아 이름·휴대폰 입력·검증·서버 제출·완료 상태를 관리; 입력은 복원하고 토큰은 메모리 전용 |
@@ -34,7 +36,7 @@ last_verified: 2026-11-30
 
 20개 Gradle 모듈의 공통 설정은 `build-logic` convention plugin으로 관리합니다. App은 Hilt 진입점과 네트워크·Repository 객체 조립을 갖고, `:core:network`는 Ktor Android client, JSON 직렬화, 환경별 base URL과 인증·세션 갱신 조율을 제공합니다. `:data`는 Network의 영구 저장 계약을 `:core:datastore`에 연결하며 App이 singleton으로 조립합니다. 저장된 최신 토큰 쌍은 첫 인증 요청 전에 복원합니다. 세션 일정 조회의 Domain 계약, `:data`의 DataSource·DTO 매핑·Repository 구현, 홈·일정 Feature의 ViewModel·UI 변환이 연결되어 있습니다. Domain과 Data의 기능별 분리는 규모와 의존 관계에 따라 결정합니다.
 
-코드 출석의 위치 검증은 `:domain`의 `SessionDistanceRepository`와 `:data`의 Android 위치 어댑터를 App Hilt에서 연결합니다. `:feature:main:home`의 출석 코드 Route가 위치 권한과 화면 생명주기를 다루고 ViewModel이 현재 시도의 위치 조회와 코드 제출을 조율합니다.
+코드 출석의 위치 검증은 `:domain`의 `SessionDistanceRepository`와 `:data`의 Android 위치 어댑터를 App Hilt에서 연결합니다. `:feature:home`의 출석 코드 Route가 위치 권한과 화면 생명주기를 다루고 ViewModel이 현재 시도의 위치 조회와 코드 제출을 조율합니다.
 
 개발 버전은 YAPP 서버의 Google 네이티브 인증·회원가입·로그아웃·통합 탈퇴·일정·출석 인증·보고 어댑터를 App Hilt에 연결합니다. 서버에 확인된 계약만 DataSource·DTO로 구현합니다. My 출석 점수·이력 조회를 인증 client에 연결했습니다. 공지와 사전 보고 화면 및 인증 응답 이름을 연결했습니다. Firebase 푸시의 기기 등록·수신은 App에 연결했습니다. 팀 사진 업로드·제출 어댑터를 조립했습니다. 홈은 사용자용 팀원·사진 조회와 팀 사진 제출에 연결했습니다. My 본인 프로필과 문의 링크는 연결했으며 지각 면제권은 미확인 계약의 연결만 비워 둡니다. 기기별 알림 선택은 DataStore에 저장하고 App에서 Firebase 및 서버 기기 등록·해제와 연결합니다.
 

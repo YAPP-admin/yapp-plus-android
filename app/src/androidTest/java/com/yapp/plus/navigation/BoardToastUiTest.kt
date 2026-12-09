@@ -11,7 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.di.AuthE2ETestEntryPoint
-import com.yapp.plus.feature.main.board.BoardRoute
+import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.testing.NavigationTestActivity
 import dagger.hilt.android.EntryPointAccessors
 import io.ktor.client.HttpClient

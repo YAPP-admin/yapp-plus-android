@@ -21,12 +21,12 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.yapp.plus.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.feature.main.board.BoardRoute
-import com.yapp.plus.feature.main.community.AfterpartyBanner
-import com.yapp.plus.feature.main.community.CommunityRoute
-import com.yapp.plus.feature.main.home.HomeRoute
-import com.yapp.plus.feature.main.my.MyRoute
-import com.yapp.plus.feature.main.schedule.ScheduleRoute
+import com.yapp.plus.feature.board.BoardRoute
+import com.yapp.plus.feature.community.AfterpartyBanner
+import com.yapp.plus.feature.community.CommunityRoute
+import com.yapp.plus.feature.home.HomeRoute
+import com.yapp.plus.feature.my.MyRoute
+import com.yapp.plus.feature.schedule.ScheduleRoute
 import com.yapp.plus.feature.setting.SettingsScreen
 import com.yapp.plus.notification.NotificationSettingsRoute
 

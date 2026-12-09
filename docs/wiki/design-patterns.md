@@ -1,7 +1,7 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-09
 ---
 
 # 설계 패턴

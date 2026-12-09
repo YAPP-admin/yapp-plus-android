@@ -18,7 +18,19 @@ YAPP 작업 요청: $ARGUMENTS
 
 ## 승인 후 구현 단계
 
-1. 사용자가 제시된 계획을 명확히 승인한 뒤 현재 작업 트리와 사용자가 추가한 변경을 다시 확인합니다. 프로젝트 지침에 따라 중복 이슈를 확인해 기존 이슈를 연결하거나 필요한 이슈를 만들고, 최신 기준 브랜치에서 작업 브랜치를 준비합니다. 기존 변경을 보존합니다.
+1. 사용자가 제시된 계획을 명확히 승인한 뒤 현재 작업 트리와 사용자가 추가한 변경을 다시 확인합니다. 프로젝트 지침에 따라 중복 이슈를 확인해 기존 이슈를 연결하거나 필요한 이슈를 만들고, 최신 기준 브랜치에서 작업 브랜치를 준비합니다. 작업 worktree 경로는 `/Users/jeongchanho/Documents/Android/worktrees/<작업명>/YappAttendance`로 합니다. 필요한 상위 디렉터리를 준비한 뒤 기존 저장소 루트에서 `git worktree add`를 실행하고, 그 위치에서 기존 작업 트리의 `app/` 아래 모든 `google-services.json`을 같은 상대 경로로 복사합니다. 예를 들어 현재 설정은 `app/src/debug/google-services.json`과 `app/src/release/google-services.json`입니다. 다음처럼 존재하는 파일만 복사하고, `.gitignore` 대상이므로 복사 결과를 확인하되 커밋하지 않습니다. 설정 파일이 없으면 다른 기존 로컬 체크아웃에서 찾아 복사하고, 찾지 못하면 준비 누락을 보고합니다.
+
+   ```bash
+   source_root="$PWD"
+   worktree_path="/Users/jeongchanho/Documents/Android/worktrees/<작업명>/YappAttendance"
+   find "$source_root/app" -type d -name build -prune -o -type f -name google-services.json -print | while IFS= read -r config; do
+     relative_config="${config#"$source_root"/}"
+     mkdir -p "$worktree_path/$(dirname "$relative_config")"
+     cp -p "$config" "$worktree_path/$relative_config"
+   done
+   ```
+
+   기존 변경을 보존합니다.
 2. 계획이 승인된 범위 안에 있는지 확인한 뒤 `spawn_agent`로 구현 서브에이전트를 시작하고 `model: "gpt-6.1-sol"`, `reasoning_effort: "max"`를 지정합니다. 원 요청, 승인된 계획, 이슈·브랜치, 담당 파일·모듈, 계약, 완료 기준, 검증 명령, 관련 프로젝트 스킬·Wiki와 아래 구현 규칙을 명시적으로 전달합니다.
 3. 구현 에이전트는 할당된 범위만 구현하고 적절한 검증을 실행합니다. 기존 변경을 되돌리거나 덮어쓰지 않습니다. 필수 정보가 없거나 작업 범위가 바뀌면 추측하지 말고 중단해 조율자에게 알립니다. Astra 계획과 6.1 SOL 구현은 직렬로 진행하며 구현 파일을 편집하는 작업자를 병렬 실행하지 않습니다.
 4. 조율자가 결과를 통합하고 전체 diff를 리뷰합니다. 프로젝트 지침에 따라 Wiki 검사, 관련 테스트·빌드, `git diff --check`를 수행합니다. 커밋과 PR 생성·갱신은 사용자가 해당 작업을 명시적으로 요청한 경우에만 수행하고, 푸시는 PR 작업에 필요한 경우에만 합니다. 요청이 없으면 구현·검증 결과를 보고하고 종료합니다. 요청된 PR 작업은 영역과 800줄 한도를 확인합니다. 병합은 하지 않습니다.

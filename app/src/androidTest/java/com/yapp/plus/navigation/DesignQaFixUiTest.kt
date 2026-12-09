@@ -29,9 +29,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.domain.attendance.AttendanceReportType
-import com.yapp.plus.feature.main.home.components.HomeReportPreview
-import com.yapp.plus.feature.main.home.model.HomeInteractionUiState
-import com.yapp.plus.feature.main.home.model.HomeSheet
+import com.yapp.plus.feature.home.components.HomeReportPreview
+import com.yapp.plus.feature.home.model.HomeInteractionUiState
+import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.setting.SettingsScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

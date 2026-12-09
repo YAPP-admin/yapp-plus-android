@@ -12,7 +12,7 @@
 - Google Credential Manager의 ID 토큰·원본 nonce를 YAPP native-authentication API에 교환하고, `SIGNED_IN` 세션 저장과 `SIGNUP_REQUIRED` 가입 흐름을 연결했다. 회원가입은 `POST /api/users` 성공 세션을 저장한다. 로그아웃은 현재 refresh token으로 서버 세션을 종료하고, 통합 탈퇴는 인증된 `DELETE /api/users/me`로 모든 기수 소속·세션을 종료한다. 두 작업은 서버 성공 뒤에만 로컬 세션을 지우고 로그인 화면으로 이동하며, 실패하면 세션을 보존한다. ID 토큰·nonce·가입 토큰은 로그나 영구 저장소에 남기지 않는다. 회원 프로필 조회 범위는 [제품 정책](docs/wiki/product-policy.md#현재-서버-연결)을 따른다.
 - YAPP access/refresh token 쌍은 Data와 `:core:datastore`를 통해 암호화 저장·복원한다. 앱 시작 시 저장 세션을 복원해 메인 또는 로그인으로 이동하며, App singleton이 Data 저장소와 갱신 API를 Network에 연결한다. 인증 요청의 401은 세션 갱신 뒤 한 번 재시도한다.
 - 설정 UI는 Figma를 기준으로 앱 버전·확장 탈퇴 안내를 제거하고 확인 문구를 유지한다. 알림 토글은 Android 앱 알림 설정을 열고, 돌아온 뒤 시스템 권한 상태를 기기별 선택과 동기화한다. 푸시 기기 등록·해제는 백그라운드 동기화로 처리하며 설정 화면에 서버 실패 재시도를 표시하지 않는다. 서버의 통합 탈퇴·이력 보존 계약은 바꾸지 않는다.
-- 홈, 게시판, My, 일정 탭은 각각 `:feature:main:home`, `:feature:main:board`, `:feature:main:my`, `:feature:main:schedule`로 분리한다. 홈의 코드 출석·팀 사진 출석·팀 출석 완료 확인·알림함은 각각 `:feature:main:home:attendance`, `:feature:main:home:team`, `:feature:main:home:approval`, `:feature:main:home:notification` 하위 모듈에 둔다. 설정은 `:feature:setting`, 커뮤니티 뒤풀이·정산은 `:feature:main:community`에 두며 탭·정산·설정 화면 이동 상태는 App이 소유한다. 실제 모듈 현황은 [모듈 구조](docs/wiki/module-structure.md)에 기록한다.
+- 홈, 게시판, My, 일정 탭은 각각 `:feature:home`, `:feature:board`, `:feature:my`, `:feature:schedule`로 분리한다. 홈의 코드 출석·팀 사진 출석·팀 출석 완료 확인·알림함은 각각 `:feature:home:attendance`, `:feature:home:team`, `:feature:home:approval`, `:feature:home:notification` 하위 모듈에 둔다. 설정은 `:feature:setting`, 커뮤니티 뒤풀이·정산은 `:feature:community`에 두며 탭·정산·설정 화면 이동 상태는 App이 소유한다. 실제 모듈 현황은 [모듈 구조](docs/wiki/module-structure.md)에 기록한다.
 - 직군 프로필 아바타의 공용 VectorDrawable은 `:core:designsystem`이 소유하고 My·커뮤니티가 공유한다. `UserPosition`을 아바타 리소스로 바꾸는 매핑은 각 Feature가 소유한다.
 - 프로젝트 Codex 기본 모델은 `.codex/config.toml`의 `gpt-6-luna`, 추론 수준 `max`다. 사용자가 선택한 세션 모델은 존중한다.
 - 구현 요청은 필요한 이슈 작성, 구현, 검증과 리뷰까지 진행한다. 커밋과 PR 생성·갱신은 사용자가 해당 작업을 명시적으로 요청한 경우에만 수행한다. 푸시는 PR 생성·갱신 요청에 필요한 경우에만 한다. 사용자가 범위를 제한하면 그 범위를 따른다. 이미 승인된 작업을 다시 승인받지 않는다.
@@ -50,7 +50,8 @@
 - 이 흐름은 사용자가 `/yapp-work`를 직접 호출했을 때만 적용한다. 이 호출은 아래 두 모델 지정 서브에이전트를 순서대로 사용하는 명시적 요청이다. 다른 요청의 모델 선택과 기본 작업 흐름은 바꾸지 않는다.
 - 계획 단계에서는 `gpt-6-astra`, 추론 수준 `max`인 서브에이전트가 요청, 관련 이슈·PR, 현재 브랜치·diff, 코드와 Wiki를 조사하고 계획을 작성한다. 이 단계는 읽기 전용이다. 파일, 브랜치, 이슈, PR을 변경하지 않는다.
 - 조율자는 구현 범위, 파일·모듈, 영역 라벨, 계약, 의존 순서, PR 분리, 완료 기준과 검증을 포함한 계획을 사용자에게 제시하고 명시적 승인을 기다린다. 수정 요청은 계획만 갱신한다. 침묵이나 모호한 답변은 승인으로 간주하지 않는다.
-- 구현 요청의 계획이 승인된 뒤 조율자가 이슈를 재사용하거나 생성하고 최신 기준 브랜치에서 작업 브랜치를 만든다. 그다음 승인된 계획과 담당 파일·모듈, 계약, 검증 및 완료 기준을 포함해 `gpt-6.1-sol`, 추론 수준 `max`인 구현 서브에이전트를 시작한다. 구현 단계는 직렬로 진행하며 동일 파일을 편집하는 에이전트를 병렬로 실행하지 않는다.
+- 구현 요청의 계획이 승인된 뒤 조율자가 이슈를 재사용하거나 생성하고 최신 기준 브랜치에서 작업 브랜치를 만든다. 작업 worktree는 `/Users/jeongchanho/Documents/Android/worktrees/<작업명>/YappAttendance` 아래에 만든다.
+- `git worktree add`는 Git 추적 파일만 체크아웃하므로, worktree 생성 직후 기존 작업 트리의 `app/` 아래 모든 로컬 `google-services.json`을 새 worktree의 같은 상대 경로로 복사한다. 현재 설정은 `app/src/debug/google-services.json`과 `app/src/release/google-services.json`이다. 파일은 `.gitignore` 대상이므로 복사 여부를 확인하고, 존재하는 로컬 설정 파일을 커밋하지 않는다. 그다음 승인된 계획과 담당 파일·모듈, 계약, 검증 및 완료 기준을 포함해 `gpt-6.1-sol`, 추론 수준 `max`인 구현 서브에이전트를 시작한다. 구현 단계는 직렬로 진행하며 동일 파일을 편집하는 에이전트를 병렬로 실행하지 않는다.
 - 구현 서브에이전트는 관련 프로젝트 스킬과 Wiki를 적용하고 기존 변경을 보존한다. 필수 정책·API 계약이 빠졌거나 계획 범위를 바꿔야 하면 임의로 결정하지 않고 중단해 조율자에게 알린다.
 - 조율자는 결과 통합, 전체 diff 리뷰와 필요한 검증을 책임진다. 커밋과 PR 생성·갱신은 사용자가 해당 작업을 명시적으로 요청한 경우에만 수행하고, 푸시는 PR 작업에 필요한 경우에만 한다. PR 전 Wiki 검사, 영역 라벨과 800줄 제한을 확인한다. 조사·설계 전용 요청이면 구현 승인 단계로 넘어가지 않는다.
 
@@ -62,7 +63,7 @@
 | --- | --- | --- |
 | 1. 확인 | 요청, 관련 이슈, 현재 브랜치·diff, 실제 모듈과 기존 구현을 읽는다 | 변경 목적과 완료 기준을 설명할 수 있음 |
 | 2. 계획 | 수정할 파일·모듈, 영역 라벨, 계약, 의존 순서와 PR 분리 계획을 정한다 | PR마다 한 개발 영역과 800줄 이하 범위가 정해짐 |
-| 3. 이슈·브랜치 | 중복 이슈·PR을 검색하고 기존 이슈를 연결하거나 템플릿에 맞춰 생성한다. 최신 기준 브랜치에서 작업 브랜치를 만든다 | 작업 범위와 이슈 번호가 연결됨 |
+| 3. 이슈·브랜치 | 중복 이슈·PR을 검색하고 기존 이슈를 연결하거나 템플릿에 맞춰 생성한다. 최신 기준 브랜치에서 `/Users/jeongchanho/Documents/Android/worktrees/<작업명>/YappAttendance`에 worktree를 만들고, 기존 작업 트리의 `app/` 아래 존재하는 로컬 `google-services.json`을 같은 상대 경로에 복사한다 | 작업 범위와 이슈 번호가 연결되고 필요한 로컬 Firebase 설정이 준비됨 |
 | 4. 구현 | 계약과 모듈 경계를 지키며 범위 안의 변경을 구현한다 | 해당 PR이 독립적으로 빌드·검증 가능함 |
 | 5. 검증·리뷰 | 필요한 검증을 실행하고 diff의 동작, 경계와 변경량을 확인한다 | 실패 해결 또는 미실행 사유와 영향 기록 |
 | 6. 요청된 커밋·PR | 사용자가 요청한 경우에만 관련 변경을 커밋하고, PR 생성·갱신 요청에는 필요한 푸시와 PR 절차를 수행한다. 요청이 없으면 구현·검증 결과를 보고하고 종료한다 | 요청된 작업의 링크와 실제 검증 결과를 보고할 수 있음 |

@@ -894,3 +894,12 @@ last_verified: 2026-11-30
 - 근거: 사용자의 Figma 변경 반영 요청, [Figma 정산 현황](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1805-19959), 공통 [YAP-73](https://linear.app/yappplus/issue/YAP-73), Android [YAP-74](https://linear.app/yappplus/issue/YAP-74).
 - 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), Community의 정산 현황·공통 사진 보기 UI.
 - 적용 상태: Android 작업 브랜치에 반영합니다. 기존 정산 상세 photos 계약을 사용하며 서버와 iOS의 검토·적용은 공통 부모 이슈에서 별도로 추적합니다.
+
+## DEC-0111 · Feature 모듈의 main 중간 경로 제거
+
+- 기록일: 2026-12-09
+- 결정: `feature/main` 아래의 모든 모듈을 `feature` 바로 아래로 옮깁니다. Gradle의 `:feature:main:<기능>`은 `:feature:<기능>`으로, namespace·Kotlin 패키지의 `com.yapp.plus.feature.main.<기능>`은 `com.yapp.plus.feature.<기능>`으로 변경합니다. 홈의 attendance·approval·notification·team 하위 구조와 모듈 책임·의존성 방향은 유지합니다.
+- 이유·근거: 사용자가 모든 하위 모듈의 main 경로 제거를 명시적으로 확인했습니다. [이슈 #346](https://github.com/YAPP-admin/yapp-plus-android/issues/346).
+- 반영: [모듈 구조](module-structure.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [디자인시스템](design-system.md), AGENTS.md·README와 App·Feature의 등록·의존성·소스·테스트 경로.
+- 적용 상태: 최신 develop을 기준으로 한 작업 브랜치에서 일괄 변경하고 전체 모듈 연결을 검증합니다. Android 소스 세트 `src/main`과 MainActivity 등 경로 그룹과 무관한 이름은 유지합니다.
+- 대체한 결정: DEC-0016의 main 중간 경로만 대체합니다. App의 탭 셸·화면 이동 소유와 기존 Feature 경계는 유지합니다. 이전 결정·QA의 경로 설명은 당시 기록으로 보존하고 파일 링크는 현재 경로로 갱신합니다.

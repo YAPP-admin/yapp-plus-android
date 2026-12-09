@@ -11,13 +11,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.ui.model.AttendanceUiState
-import com.yapp.plus.feature.main.home.HomeScreen
-import com.yapp.plus.feature.main.home.model.HomeNoticeUiState
-import com.yapp.plus.feature.main.my.MyAttendanceHistoryScreen
-import com.yapp.plus.feature.main.my.MyPreviewData
-import com.yapp.plus.feature.main.my.MyScreen
-import com.yapp.plus.feature.main.my.model.MyProfileUiState
-import com.yapp.plus.feature.main.my.model.MyUiState
+import com.yapp.plus.feature.home.HomeScreen
+import com.yapp.plus.feature.home.model.HomeNoticeUiState
+import com.yapp.plus.feature.my.MyAttendanceHistoryScreen
+import com.yapp.plus.feature.my.MyPreviewData
+import com.yapp.plus.feature.my.MyScreen
+import com.yapp.plus.feature.my.model.MyProfileUiState
+import com.yapp.plus.feature.my.model.MyUiState
 import org.junit.Rule
 import org.junit.Test
 

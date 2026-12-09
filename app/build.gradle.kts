@@ -37,14 +37,14 @@ android {
 }
 
 dependencies {
-    implementation(project(":feature:main:home"))
-    implementation(project(":feature:main:home:attendance"))
-    implementation(project(":feature:main:home:notification"))
-    implementation(project(":feature:main:board"))
-    implementation(project(":feature:main:community"))
-    implementation(project(":feature:main:my"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:home:attendance"))
+    implementation(project(":feature:home:notification"))
+    implementation(project(":feature:board"))
+    implementation(project(":feature:community"))
+    implementation(project(":feature:my"))
     implementation(project(":feature:setting"))
-    implementation(project(":feature:main:schedule"))
+    implementation(project(":feature:schedule"))
     implementation(project(":feature:login"))
     implementation(project(":feature:signup"))
     implementation(project(":domain"))

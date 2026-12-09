@@ -1,5 +1,6 @@
 package com.yapp.plus.navigation
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -59,6 +62,32 @@ import java.util.concurrent.atomic.AtomicReference
 @OptIn(ExperimentalTestApi::class)
 class AfterpartyUiTest {
     @get:Rule val compose = createAndroidComposeRule<NavigationTestActivity>()
+
+    @Test
+    fun homeVoteHeaderAttachesToSessionCardAndOpensAfterparty() {
+        val fixtures =
+            AfterpartyUiFixtures(
+                currentWeekSession =
+                    """
+                    {"sessionId":12,"name":"유저 플로우 리뷰 세션","date":"2026-11-28",
+                     "startTime":"14:00","endTime":"18:00","type":"REGULAR",
+                     "location":"DMC 첨단산업센터","attendanceStatus":"AVAILABLE"}
+                    """.trimIndent(),
+            )
+        openCommunity(fixtures, startInCommunity = false) {
+            waitFor("DMC 첨단산업센터")
+            waitFor("투표하기")
+            val action = compose.onNodeWithText("투표하기").assertIsDisplayed()
+            val header = action.captureToImage().asAndroidBitmap()
+            val centerX = header.width / 2
+            assertEquals(0xFFFF6600.toInt(), header.getPixel(centerX, 1))
+            assertEquals(0xFFFFFFFF.toInt(), header.getPixel(centerX, header.height - 2))
+
+            action.performTouchInput { click() }
+            waitFor("세션 뒤풀이 안내")
+            compose.onNodeWithText("세션 뒤풀이 안내").assertIsDisplayed()
+        }
+    }
 
     @Test
     fun settlementEditorKeepsDecimalPreviewOutOfTheSubmittedAmount() {
@@ -379,6 +408,7 @@ internal class AfterpartyUiFixtures(
     private val includeEndedAfterparty: Boolean = false,
     private val includeAnotherPayment: Boolean = false,
     private val eventEnded: Boolean = false,
+    private val currentWeekSession: String = "null",
     private val awaitAfterparties: suspend () -> Unit = {},
 ) {
     val votes = AtomicInteger()
@@ -396,7 +426,10 @@ internal class AfterpartyUiFixtures(
                 val body =
                     when {
                         path.endsWith("/current-week") ->
-                            """{"weekStartDate":"2026-11-22","weekEndDate":"2026-11-28","session":null}"""
+                            """
+                            {"weekStartDate":"2026-11-22","weekEndDate":"2026-11-28",
+                             "session":$currentWeekSession}
+                            """.trimIndent()
                         path.endsWith("/posts") ->
                             """{"totalPostCount":0,"items":[],"nextCursor":null}"""
                         path.endsWith("/notifications") ->

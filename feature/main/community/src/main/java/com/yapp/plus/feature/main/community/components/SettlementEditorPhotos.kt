@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -126,7 +127,8 @@ internal fun SettlementPhotoTile(
             Modifier
                 .matchParentSize()
                 .clip(RoundedCornerShape(12.dp))
-                .background(YappMainColor.basement),
+                .background(YappMainColor.basement)
+                .border(1.dp, YappMainColor.border, RoundedCornerShape(12.dp)),
         ) {
             if (data != null) ProtectedPhoto(data, Modifier.matchParentSize())
             if (isCover) {

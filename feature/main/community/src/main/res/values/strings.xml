@@ -39,7 +39,7 @@
     <string name="community_settlement">정산</string>
     <string name="community_my_settlements">뒤풀이 정산</string>
     <string name="community_receiving_settlements">회식 정산</string>
-    <string name="community_settlement_guide">계산한 사람이 직접 정산해요. 운영진이 아니어도 되고, 따로 계산한 사람이 있다면 각자 정산하면 돼요.</string>
+    <string name="community_settlement_guide">계산한 사람이 정산을 요청할 수 있어요.</string>
     <string name="community_settlement_empty">아직 정산이 없어요</string>
     <string name="community_settlement_add">정산 추가하기</string>
     <string name="community_settlement_title">%1$s님 정산</string>
@@ -67,10 +67,11 @@
     <string name="community_selected_count">총 정산 인원 %1$d명</string>
     <string name="community_roster_count">정산할 사람 %1$d명</string>
     <string name="community_selected_names">%1$s 외 %2$d명</string>
-    <string name="community_roster_guide">참석으로 답한 사람 중 정산할 사람을 선택해 주세요.</string>
-    <string name="community_roster_excluded">제외</string>
+    <string name="community_roster_guide">정산을 요청할 야뿌를 검색 후 선택해주세요</string>
+    <string name="community_roster_total">총 %1$d명</string>
+    <string name="community_remove_candidate">%1$s 제외</string>
     <string name="community_roster_next">다음</string>
-    <string name="community_search">이름으로 찾기</string>
+    <string name="community_search">이름으로 검색해서 추가하기</string>
     <string name="community_total_amount">총 금액</string>
     <string name="community_total_amount_placeholder">금액을 입력해 주세요</string>
     <string name="community_per_person">1인 당 금액</string>
@@ -142,4 +143,8 @@
     <string name="community_marked_paid">송금 완료로 표시했어요</string>
     <string name="community_undo_title">송금 완료를 되돌릴까요?</string>
     <string name="community_undo_guide">다시 미송금 상태로 바꿔요.</string>
+    <string name="community_payment_tab_count">%1$s %2$d</string>
+    <string name="community_payment_list_count">%1$s %2$d명</string>
+    <string name="community_event_complete">완료</string>
+    <string name="community_owner_edit">수정</string>
 </resources>

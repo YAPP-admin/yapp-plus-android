@@ -1,12 +1,11 @@
 package com.yapp.plus.feature.main.community.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,11 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,7 +34,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
-import com.yapp.plus.core.designsystem.modifier.noRippleSelectable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.afterparty.AfterpartyPerson
@@ -58,13 +58,13 @@ internal fun SettlementOwner(
     val isLoading = state.summary == null || state.people == null
     LazyColumn(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         state.afterparty?.let { details ->
-            item { SettlementEventInfo(details, showDeadline = false) }
+            item { SettlementEventInfo(details, showDeadline = false, endedLabel = R.string.community_event_complete) }
             item { SettlementSectionDivider() }
         }
         item {
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 SettlementOwnerHeading(onEdit)
                 when (val result = state.summary) {
@@ -77,15 +77,31 @@ internal fun SettlementOwner(
         }
         item { SettlementSectionDivider() }
         item {
+            Box(Modifier.padding(top = 10.dp)) {
+                SettlementOwnerFilters(state.filter, summary, onFilter)
+            }
+        }
+        item {
             Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                SettlementOwnerFilters(state.filter, summary, onFilter)
                 if (!isPaidFilter && summary != null && !isComplete) {
                     SettlementCallout(stringResource(R.string.community_reminder))
                 }
                 if (isLoading) CommunityLoading()
+                if (summary != null && state.people is YappResult.Success && state.people.value.isNotEmpty()) {
+                    val count = if (isPaidFilter) summary.paidCount else summary.debtorCount - summary.paidCount
+                    YappText(
+                        stringResource(
+                            R.string.community_payment_list_count,
+                            stringResource(state.filter.label()),
+                            count,
+                        ),
+                        YappTypography.scaleT4Medium,
+                        YappMainColor.textSubtle,
+                    )
+                }
             }
         }
         when (val people = state.people) {
@@ -116,7 +132,9 @@ internal fun SettlementOwner(
                     }
                 }
                 items(people.value, key = { it.recipientId }) { person ->
-                    SettlementRecipientRow(person, summary?.perPersonAmount, isPaidFilter)
+                    Box(Modifier.padding(bottom = 12.dp)) {
+                        SettlementRecipientRow(person, summary?.perPersonAmount, isPaidFilter)
+                    }
                 }
             }
         }
@@ -156,7 +174,7 @@ internal fun SettlementOwnerHeading(onEdit: () -> Unit) {
             YappMainColor.textPrimary,
         )
         YappText(
-            stringResource(R.string.community_edit),
+            stringResource(R.string.community_owner_edit),
             YappTypography.scaleT4Medium,
             YappMainColor.textSubtle,
             Modifier.noRippleClickable(role = Role.Button, onClick = onEdit),
@@ -226,9 +244,9 @@ private fun SettlementTile(
     modifier: Modifier,
     value: @Composable () -> Unit,
 ) {
-    Surface(modifier, color = YappMainColor.basement, shape = RoundedCornerShape(12.dp)) {
+    Surface(modifier, color = YappMainColor.basement, shape = RoundedCornerShape(10.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            YappText(label, YappTypography.scaleT2Medium, YappMainColor.textSubtle)
+            YappText(label, YappTypography.scaleT3Regular, YappMainColor.textSubtle)
             value()
         }
     }
@@ -240,47 +258,34 @@ internal fun SettlementOwnerFilters(
     summary: SettlementSummary?,
     onFilter: (SettlementPaymentStatus) -> Unit,
 ) {
-    FlowRow(
-        Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        listOf(SettlementPaymentStatus.UNPAID, SettlementPaymentStatus.PAID).forEach { status ->
-            val selected = filter == status
-            val count =
-                summary?.let {
-                    if (status == SettlementPaymentStatus.PAID) {
-                        it.paidCount
-                    } else {
-                        (it.debtorCount - it.paidCount).coerceAtLeast(0)
+    Box(Modifier.fillMaxWidth()) {
+        HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = YappMainColor.dividerMuted)
+        Row(Modifier.padding(horizontal = 16.dp).selectableGroup()) {
+            listOf(SettlementPaymentStatus.UNPAID, SettlementPaymentStatus.PAID).forEach { status ->
+                val label = stringResource(status.label())
+                val count =
+                    summary?.let {
+                        if (status ==
+                            SettlementPaymentStatus.PAID
+                        ) {
+                            it.paidCount
+                        } else {
+                            (it.debtorCount - it.paidCount).coerceAtLeast(0)
+                        }
                     }
-                }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (selected) YappMainColor.neutralSolid else YappMainColor.surface,
-                border = if (selected) null else BorderStroke(1.dp, YappMainColor.border),
-            ) {
-                Row(
-                    Modifier
-                        .heightIn(min = 36.dp)
-                        .noRippleSelectable(selected, Role.RadioButton) { onFilter(status) }
-                        .padding(horizontal = 14.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    YappText(
-                        stringResource(status.label()),
-                        YappTypography.scaleT4Medium,
-                        if (selected) YappMainColor.surface else YappMainColor.textPrimary,
-                    )
-                    count?.let {
-                        YappText(
-                            it.toString(),
-                            YappTypography.scaleT4Medium,
-                            if (selected) YappMainColor.textFaint else YappMainColor.textSubtle,
-                        )
-                    }
-                }
+                CommunityTab(
+                    label =
+                        if (count ==
+                            null
+                        ) {
+                            label
+                        } else {
+                            stringResource(R.string.community_payment_tab_count, label, count)
+                        },
+                    isSelected = filter == status,
+                    modifier = Modifier.width(IntrinsicSize.Max),
+                    horizontalPadding = 10.dp,
+                ) { onFilter(status) }
             }
         }
     }
@@ -296,8 +301,8 @@ internal fun SettlementRecipientRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                .heightIn(min = 40.dp)
+                .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -308,9 +313,16 @@ internal fun SettlementRecipientRow(
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             YappText(person.name, YappTypography.scaleT4Bold, YappMainColor.textPrimary)
-            val metadata = listOfNotNull(person.teamName, positionLabel(person.position))
-            if (metadata.isNotEmpty()) {
-                YappText(metadata.joinToString("  |  "), YappTypography.scaleT3Medium, YappMainColor.textSubtle)
+            val position = positionLabel(person.position)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                person.teamName?.let { YappText(it, YappTypography.scaleT3Medium, YappMainColor.textSubtle) }
+                if (person.teamName != null && position != null) {
+                    Box(Modifier.width(1.dp).height(10.dp).background(YappMainColor.border))
+                }
+                position?.let { YappText(it, YappTypography.scaleT3Medium, YappMainColor.textSubtle) }
             }
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -322,7 +334,7 @@ internal fun SettlementRecipientRow(
             if (isPaid) {
                 YappText(
                     stringResource(R.string.community_payment_done),
-                    YappTypography.scaleT2Medium,
+                    YappTypography.scaleT3Regular,
                     YappMainColor.textSubtle,
                 )
             }

@@ -5,7 +5,7 @@
     <string name="community_gatherings">모임</string>
     <string name="community_small_groups">소모임</string>
     <string name="community_meetups">번개</string>
-    <string name="community_gatherings_preparing">모임 목록을 준비 중이에요</string>
+    <string name="community_gatherings_preparing">아직 준비 중이에요</string>
     <string name="community_all">전체</string>
     <string name="community_open">진행 중</string>
     <string name="community_closed">투표 마감</string>
@@ -168,4 +168,6 @@
     <string name="community_owner_edit">수정</string>
     <string name="community_proof_label">증빙</string>
     <string name="community_open_proof">증빙 사진 %1$d 보기</string>
+    <string name="community_vote_confirmation_title">%1$s으로 투표할까요?</string>
+    <string name="community_vote_confirmation_body">기한 전까지 수정할 수 있어요.</string>
 </resources>

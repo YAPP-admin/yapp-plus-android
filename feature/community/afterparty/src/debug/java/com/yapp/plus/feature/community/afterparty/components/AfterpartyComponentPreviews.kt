@@ -143,3 +143,17 @@ private fun AfterpartyVoteGuidancePreview() {
 private fun AfterpartyVoteEditWarningPreview() {
     YappTheme { AfterpartyVoteEditWarning() }
 }
+
+@Preview(name = "Attending vote confirmation", widthDp = 393, heightDp = 852)
+@Composable
+private fun AttendingVoteConfirmationPreview() =
+    YappTheme {
+        AfterpartyVoteConfirmationDialog(AfterpartyResponse.ATTENDING, {}, {})
+    }
+
+@Preview(name = "Absent vote confirmation", widthDp = 393, heightDp = 852)
+@Composable
+private fun AbsentVoteConfirmationPreview() =
+    YappTheme {
+        AfterpartyVoteConfirmationDialog(AfterpartyResponse.NOT_ATTENDING, {}, {})
+    }

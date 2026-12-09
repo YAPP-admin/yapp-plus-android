@@ -175,18 +175,19 @@ class AfterpartyUiTest {
             compose.onNode(endedParty).assertIsDisplayed()
 
             compose.onNodeWithText("모임").performClick().assertIsSelected()
-            compose.onNodeWithText("모임 목록을 준비 중이에요").assertIsDisplayed()
-            compose.onNodeWithText("전체").assertIsSelected()
+            compose.onNodeWithText("아직 준비 중이에요").assertIsDisplayed()
+            compose.onNodeWithText("전체").assertDoesNotExist()
+            compose.onNodeWithText("소모임").assertDoesNotExist()
+            compose.onNodeWithText("번개").assertDoesNotExist()
+            saveSurveyCapture("community-gatherings-preparing")
             compose.onNodeWithText("지난 뒤풀이").assertDoesNotExist()
-            compose.onNodeWithText("전체").performClick().assertIsSelected()
-            compose.onNodeWithText("번개").performClick().assertIsSelected()
-
             compose.onNodeWithText("뒤풀이").performClick().assertIsSelected()
             closedFilter.assertIsSelected()
             compose.onNode(endedParty).assertIsDisplayed()
 
             compose.onNodeWithText("모임").performClick()
-            compose.onNodeWithText("번개").assertIsSelected()
+            compose.onNodeWithText("아직 준비 중이에요").assertIsDisplayed()
+            compose.onNodeWithText("전체").assertDoesNotExist()
         }
     }
 
@@ -202,6 +203,7 @@ class AfterpartyUiTest {
             compose.onNodeWithText("참석").performClick()
             saveSurveyCapture("survey-selected")
             compose.onNodeWithText("제출하기").performClick()
+            compose.onNodeWithText("투표하기").performClick()
             waitFor("테스트 참석자")
             compose.onNodeWithText("테스트 참석자").assertIsDisplayed()
             assertEquals(1, fixtures.votes.get())
@@ -222,6 +224,70 @@ class AfterpartyUiTest {
             compose.onNode(hasText("되돌리기") and hasAnyAncestor(isDialog())).performClick()
             waitFor("0 / 2 완료")
             assertEquals(2, fixtures.payments.get())
+        }
+    }
+
+    @Test
+    fun attendingVoteRequiresConfirmationAndPreservesSelectionWhenCancelled() {
+        verifyVoteConfirmation("참석", "attending")
+    }
+
+    @Test
+    fun absentVoteRequiresConfirmationAndPreservesSelectionWhenCancelled() {
+        verifyVoteConfirmation("불참", "absent")
+    }
+
+    private fun verifyVoteConfirmation(
+        response: String,
+        capture: String,
+    ) {
+        val fixtures = AfterpartyUiFixtures()
+        openCommunity(fixtures) {
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("제출하기")
+            compose.onNodeWithText(response).performClick().assertIsSelected()
+            compose.onNodeWithText("제출하기").performClick()
+            val title = "${response}으로 투표할까요?"
+            compose.onNodeWithText(title).assertIsDisplayed()
+            compose.onNodeWithText("기한 전까지 수정할 수 있어요.").assertIsDisplayed()
+            assertEquals(0, fixtures.votes.get())
+            val expectedWidth = with(compose.density) { 232.dp.toPx() }
+            assertEquals(
+                expectedWidth,
+                compose
+                    .onNodeWithText(title)
+                    .fetchSemanticsNode()
+                    .boundsInRoot.width,
+                1f,
+            )
+            val expectedHeight = with(compose.density) { 40.dp.toPx() }
+            assertEquals(
+                expectedHeight,
+                compose
+                    .onNodeWithText("투표하기")
+                    .fetchSemanticsNode()
+                    .boundsInRoot.height,
+                1f,
+            )
+            saveSurveyCapture("vote-confirm-$capture")
+            compose.onNodeWithText("취소").performClick()
+            compose.onNodeWithText(title).assertDoesNotExist()
+            compose.onNodeWithText(response).assertIsSelected()
+            assertEquals(0, fixtures.votes.get())
+
+            compose.onNodeWithText("제출하기").performClick()
+            androidx.test.espresso.Espresso
+                .pressBack()
+            compose.onNodeWithText(title).assertDoesNotExist()
+            compose.onNodeWithText(response).assertIsSelected()
+            assertEquals(0, fixtures.votes.get())
+
+            compose.onNodeWithText("제출하기").performClick()
+            compose.onNodeWithText("투표하기").performClick()
+            waitFor("${response}으로 제출했어요")
+            assertEquals(1, fixtures.votes.get())
+            compose.onNodeWithText(title).assertDoesNotExist()
         }
     }
 
@@ -322,6 +388,7 @@ class AfterpartyUiTest {
             waitFor("제출하기")
             compose.onNodeWithText("참석").performClick()
             compose.onNodeWithText("제출하기").performClick()
+            compose.onNodeWithText("투표하기").performClick()
             compose.waitUntil(10_000) { sectionsLoading.get() == 2 }
             compose.onAllNodes(progress).assertCountEquals(1)
             sectionsResponse.complete(Unit)

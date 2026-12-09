@@ -30,6 +30,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappColor
+import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
 private const val AUTH_ERROR_DIALOG_DIM_AMOUNT = 0.455f
@@ -60,21 +61,29 @@ fun YappAlertDialog(
     content: (@Composable () -> Unit)? = null,
 ) {
     val isCompact = variant.isCompact
-    val shape = RoundedCornerShape(if (isCompact) 16.dp else 20.dp)
+    val isConfirmation = variant == YappAlertDialogVariant.CompactConfirmation
+    val shape = RoundedCornerShape(if (isCompact && !isConfirmation) 16.dp else 20.dp)
     val elevation = if (isCompact) 0.dp else 36.dp
     val horizontalPadding = if (isCompact) 20.dp else 16.dp
     val widthModifier = if (isCompact) Modifier.widthIn(max = compactWidth) else Modifier
     val textAlign = if (isCompact) TextAlign.Start else TextAlign.Center
     val titleStyle =
         when {
+            isConfirmation -> YappTypography.scaleT7Bold
             variant == YappAlertDialogVariant.AuthError -> authErrorTitleStyle
             isCompact -> YappTypography.scaleT6Bold
             else -> YappTypography.headline1Bold
         }
     val titleColor = if (isCompact) YappColor.foregroundNeutral else YappColor.textPrimary
-    val bodyColor = if (isCompact) YappColor.foregroundMuted else YappColor.textSecondary
+    val bodyColor =
+        when {
+            isConfirmation -> YappColor.foregroundNeutral
+            isCompact -> YappColor.foregroundMuted
+            else -> YappColor.textSecondary
+        }
     val actionHeight =
         when {
+            isConfirmation -> 40.dp
             variant == YappAlertDialogVariant.AuthError -> 40.dp
             isCompact -> 44.dp
             buttonLayout == YappAlertButtonLayout.Horizontal -> 56.dp
@@ -82,6 +91,7 @@ fun YappAlertDialog(
         }
     val dimAmount =
         when (variant) {
+            YappAlertDialogVariant.CompactConfirmation -> 0.46f
             YappAlertDialogVariant.AuthError -> AUTH_ERROR_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.Compact,
             YappAlertDialogVariant.CompactCritical,
@@ -112,13 +122,22 @@ fun YappAlertDialog(
                         .shadow(elevation = elevation, shape = shape)
                         .clip(shape)
                         .background(YappColor.white)
-                        .padding(horizontal = horizontalPadding, vertical = 16.dp),
+                        .padding(horizontal = horizontalPadding, vertical = if (isConfirmation) 20.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (title != null || body != null) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(if (isCompact) 4.dp else 8.dp),
+                        verticalArrangement =
+                            Arrangement.spacedBy(
+                                if (isConfirmation) {
+                                    6.dp
+                                } else if (isCompact) {
+                                    4.dp
+                                } else {
+                                    8.dp
+                                },
+                            ),
                     ) {
                         title?.let {
                             YappText(
@@ -134,7 +153,9 @@ fun YappAlertDialog(
                                 text = it,
                                 modifier = Modifier.fillMaxWidth(),
                                 style =
-                                    if (isCompact) {
+                                    if (isConfirmation) {
+                                        YappTypography.scaleT5Regular
+                                    } else if (isCompact) {
                                         YappTypography.scaleT4Medium
                                     } else {
                                         YappTypography.body2NormalRegular.copy(
@@ -263,3 +284,20 @@ private fun YappAlertDialogProgressPreview() {
         },
     )
 }
+
+@Preview(name = "Compact confirmation", widthDp = 393, heightDp = 852)
+@Composable
+private fun YappCompactConfirmationPreview() =
+    YappTheme {
+        YappAlertDialog(
+            title = "참석으로 투표할까요?",
+            body = "기한 전까지 수정할 수 있어요.",
+            confirmText = "투표하기",
+            dismissText = "취소",
+            onDismissRequest = {},
+            onConfirm = {},
+            onDismiss = {},
+            variant = YappAlertDialogVariant.CompactConfirmation,
+            compactWidth = 272.dp,
+        )
+    }

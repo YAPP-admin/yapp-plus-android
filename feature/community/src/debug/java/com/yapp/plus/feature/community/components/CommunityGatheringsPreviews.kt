@@ -14,7 +14,8 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.feature.community.model.CommunityTab
 
-@Preview(name = "Community gatherings", widthDp = 393, heightDp = 756, showBackground = true)
+@Preview(name = "Community gatherings", widthDp = 393, heightDp = 692, showBackground = true)
+@Preview(name = "Community gatherings compact", widthDp = 320, heightDp = 520, showBackground = true)
 @Composable
 private fun CommunityGatheringsPreview() {
     YappTheme {

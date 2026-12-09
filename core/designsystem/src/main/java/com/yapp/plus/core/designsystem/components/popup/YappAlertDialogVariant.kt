@@ -6,5 +6,6 @@ enum class YappAlertDialogVariant(
     Default(isCompact = false),
     Compact(isCompact = true),
     CompactCritical(isCompact = true),
+    CompactConfirmation(isCompact = true),
     AuthError(isCompact = true),
 }

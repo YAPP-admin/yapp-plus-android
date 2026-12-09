@@ -34,6 +34,7 @@ internal fun YappPopupActionButton(
         }
     val containerColor =
         when {
+            primary && variant == YappAlertDialogVariant.CompactConfirmation -> YappMainColor.neutralSolid
             primary && variant == YappAlertDialogVariant.CompactCritical -> YappMainColor.critical
             isCompact && primary -> YappColor.brand
             isCompact -> YappColor.backgroundBasement
@@ -43,6 +44,7 @@ internal fun YappPopupActionButton(
     val contentColor =
         when {
             primary -> YappColor.white
+            variant == YappAlertDialogVariant.CompactConfirmation -> YappColor.foregroundNeutral
             variant == YappAlertDialogVariant.AuthError -> YappColor.foregroundNeutral
             isCompact -> YappColor.foregroundSubtle
             else -> YappColor.primary

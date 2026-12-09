@@ -20,11 +20,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.components.main.YappMainHeader
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.main.board.components.BoardCategorySelector
 import com.yapp.plus.feature.main.board.components.BoardNoticeCard
 import com.yapp.plus.feature.main.board.components.BoardNoticeDetail
-import com.yapp.plus.feature.main.board.components.BoardNoticeDetailError
 import com.yapp.plus.feature.main.board.components.BoardNoticeError
 import com.yapp.plus.feature.main.board.components.BoardNoticeState
 import com.yapp.plus.feature.main.board.model.BoardCategory
@@ -46,6 +46,8 @@ fun BoardScreen(
     onLoadMore: () -> Unit = {},
     isMarkingRead: Boolean = false,
     onMarkRead: () -> Unit = {},
+    detailCategory: BoardCategory? = null,
+    onRetryDetail: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val isDetailError = detail == NoticeUiState.Error
@@ -64,14 +66,13 @@ fun BoardScreen(
             if (detail == null) {
                 YappMainHeader(title = stringResource(R.string.board_title))
             } else {
-                val category = (detail as? NoticeUiState.Content)?.value?.category
+                val resolvedDetailCategory =
+                    (detail as? NoticeUiState.Content)?.value?.category ?: detailCategory
                 YappDetailHeader(
                     title =
-                        if (isDetailError) {
-                            ""
-                        } else {
-                            stringResource(category?.labelResource ?: R.string.board_title)
-                        },
+                        stringResource(
+                            resolvedDetailCategory?.labelResource ?: R.string.board_title,
+                        ),
                     backDescription = stringResource(R.string.board_back),
                     onBack = onBack,
                     modifier = if (isDetailError) Modifier.height(51.dp) else Modifier,
@@ -81,11 +82,14 @@ fun BoardScreen(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = 20.dp)
-                        .padding(top = if (isDetailError) 14.dp else 10.dp),
+                        .padding(horizontal = if (isDetailError) 0.dp else 20.dp)
+                        .padding(top = if (isDetailError) 0.dp else 10.dp),
             ) {
                 if (isDetailError) {
-                    BoardNoticeDetailError(Modifier.fillMaxSize())
+                    YappLoadError(
+                        onRetry = onRetryDetail,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 } else if (detail != null) {
                     BoardNoticeState(detail, R.string.board_missing, Modifier.weight(1f)) {
                         key(it.id) {

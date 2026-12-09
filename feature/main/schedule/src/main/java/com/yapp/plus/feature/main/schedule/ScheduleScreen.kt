@@ -1,14 +1,11 @@
 package com.yapp.plus.feature.main.schedule
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,24 +19,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.main.YappMainHeader
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.main.schedule.components.ScheduleItem
 import com.yapp.plus.feature.main.schedule.model.ScheduleSessionUiModel
 import com.yapp.plus.feature.main.schedule.model.ScheduleUiState
-import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun ScheduleScreen(
     state: ScheduleUiState<List<ScheduleSessionUiModel>>,
     modifier: Modifier = Modifier,
     targetSessionId: Long? = null,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -62,8 +59,8 @@ fun ScheduleScreen(
                 )
 
             ScheduleUiState.Error ->
-                SchedulePlaceholder(
-                    messageResource = R.string.schedule_error,
+                YappLoadError(
+                    onRetry = onRetry,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -105,12 +102,6 @@ private fun SchedulePlaceholder(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
-        Image(
-            painter = painterResource(DesignSystemR.drawable.graphic_none),
-            contentDescription = null,
-            modifier = Modifier.height(74.dp),
-        )
-        Spacer(Modifier.height(20.dp))
         YappText(
             text = stringResource(messageResource),
             style = YappTypography.body1NormalRegular,

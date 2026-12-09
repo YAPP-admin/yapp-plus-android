@@ -31,6 +31,10 @@ YappText(
 
 메인 탭에서 재사용하는 제목·선택 아이콘 표현은 `components/main/YappMainHeader.kt`에서 제공합니다. 제목, 선택 아이콘, leading 슬롯과 클릭 콜백을 받아 표시하며 App이나 Feature의 내비게이션 상태를 소유하지 않습니다. 개별 Preview는 `src/debug`에 둡니다.
 
+## 불러오기 오류 상태
+
+`components/state/YappLoadError.kt`의 `YappLoadError`는 일정·게시판 상세처럼 다시 불러오기 동작이 필요한 화면의 공통 오류 표현입니다. 350×170dp 오류 일러스트, `scaleT7Bold` 제목, `scaleT5Regular` 안내, 중립색 40dp 다시 시도 버튼을 표시합니다. 가로 여백 20dp와 본문 아래 52dp 여백을 유지합니다. 오류 문구와 버튼 텍스트는 디자인시스템 리소스를 공유합니다. 요청과 재시도 동작은 호출 Feature가 소유하고 `onRetry`로 연결합니다.
+
 ## 메인 아이콘 라벨
 
 `components/main/YappIconLabel.kt`의 `YappIconLabel`은 공통 아이콘과 한 줄 텍스트를 가로로 표시합니다. 아이콘 리소스와 텍스트를 받고 선택적으로 tint를 적용합니다. 아이콘 크기·간격·텍스트 스타일은 디자인시스템 토큰으로 고정하며, 화면별 문구와 아이콘 선택은 호출부가 소유합니다. 홈 세션과 일정 항목에서 함께 사용합니다.

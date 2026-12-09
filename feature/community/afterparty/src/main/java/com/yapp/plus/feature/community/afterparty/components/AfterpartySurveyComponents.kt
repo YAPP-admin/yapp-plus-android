@@ -107,7 +107,11 @@ internal fun AfterpartyVoteEditSheet(
         YappButton(
             text =
                 stringResource(
-                    if (submitting) DesignSystemR.string.community_sending else DesignSystemR.string.community_edit_response,
+                    if (submitting) {
+                        DesignSystemR.string.community_sending
+                    } else {
+                        DesignSystemR.string.community_edit_response
+                    },
                 ),
             onClick = onSubmit,
             enabled =

@@ -125,7 +125,11 @@ internal fun HomeTeamPhotoResultSheet(
                 YappButton(
                     text =
                         stringResource(
-                            if (canRetry) DesignSystemR.string.home_team_result_retry else DesignSystemR.string.home_confirm,
+                            if (canRetry) {
+                                DesignSystemR.string.home_team_result_retry
+                            } else {
+                                DesignSystemR.string.home_confirm
+                            },
                         ),
                     onClick = if (canRetry) onRetry else onConfirm,
                     modifier = Modifier.fillMaxWidth(),

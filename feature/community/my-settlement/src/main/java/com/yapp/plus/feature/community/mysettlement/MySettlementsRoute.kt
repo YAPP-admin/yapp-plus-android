@@ -72,7 +72,12 @@ internal fun MySettlementsScreen(
     var payingFilter by rememberSaveable { mutableStateOf<SettlementPaymentStatus?>(null) }
     var receivingFilter by rememberSaveable { mutableStateOf<SettlementPaymentStatus?>(null) }
     val filter = if (isReceiving) receivingFilter else payingFilter
-    val title = if (isReceiving) DesignSystemR.string.community_receiving_settlements else DesignSystemR.string.community_my_settlements
+    val title =
+        if (isReceiving) {
+            DesignSystemR.string.community_receiving_settlements
+        } else {
+            DesignSystemR.string.community_my_settlements
+        }
     Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappDetailHeader(stringResource(title), stringResource(DesignSystemR.string.community_back), onBack)
         SettlementListTabs(isReceiving) { isReceiving = it }

@@ -77,7 +77,11 @@ fun SettingsScreen(
         YappButton(
             text =
                 stringResource(
-                    if (isLoggingOut) DesignSystemR.string.settings_logging_out else DesignSystemR.string.settings_logout,
+                    if (isLoggingOut) {
+                        DesignSystemR.string.settings_logging_out
+                    } else {
+                        DesignSystemR.string.settings_logout
+                    },
                 ),
             onClick = { activeDialog = SettingsDialog.Logout },
             modifier =

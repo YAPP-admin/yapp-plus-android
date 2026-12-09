@@ -106,7 +106,11 @@ internal fun SettlementRosterSummary(
                 YappText(
                     text =
                         stringResource(
-                            if (isEmptyForm) DesignSystemR.string.community_roster_count else DesignSystemR.string.community_selected_count,
+                            if (isEmptyForm) {
+                                DesignSystemR.string.community_roster_count
+                            } else {
+                                DesignSystemR.string.community_selected_count
+                            },
                             state.peopleCount,
                         ),
                     style = YappTypography.scaleT5Bold,

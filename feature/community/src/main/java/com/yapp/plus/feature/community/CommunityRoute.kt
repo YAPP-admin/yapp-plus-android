@@ -33,8 +33,8 @@ import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.components.CommunityTabs
 import com.yapp.plus.feature.community.components.CommunityVoteFilters
 import com.yapp.plus.feature.community.model.CommunityListState
-import com.yapp.plus.feature.community.model.LoadingIndicator
 import com.yapp.plus.feature.community.model.CommunityTab
+import com.yapp.plus.feature.community.model.LoadingIndicator
 import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 

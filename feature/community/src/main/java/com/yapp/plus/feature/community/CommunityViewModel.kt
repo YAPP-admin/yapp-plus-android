@@ -67,7 +67,14 @@ internal class CommunityViewModel
                         current.copy(
                             items = (previous + page.items).distinctBy { it.id },
                             nextCursor = next.takeUnless { repeating },
-                            seenCursors = if (next == null || repeating) current.seenCursors else current.seenCursors + next,
+                            seenCursors =
+                                if (next == null ||
+                                    repeating
+                                ) {
+                                    current.seenCursors
+                                } else {
+                                    current.seenCursors + next
+                                },
                             loading = null,
                             hasError = repeating,
                         )

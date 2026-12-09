@@ -66,7 +66,11 @@ internal fun BoardReadConfirmation(
                 )
                 YappText(
                     stringResource(
-                        if (notice.isRead) DesignSystemR.string.board_read_done else DesignSystemR.string.board_read_action,
+                        if (notice.isRead) {
+                            DesignSystemR.string.board_read_done
+                        } else {
+                            DesignSystemR.string.board_read_action
+                        },
                     ),
                     YappTypography.scaleT4Bold,
                     if (notice.isRead) YappMainColor.surface else YappMainColor.textSecondary,

@@ -7,6 +7,7 @@ import com.yapp.plus.domain.afterparty.AfterpartyPage
 import com.yapp.plus.domain.afterparty.AfterpartyPerson
 import com.yapp.plus.domain.afterparty.AfterpartyRepository
 import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.AfterpartyResult
 import com.yapp.plus.domain.afterparty.AfterpartySchedule
 import com.yapp.plus.domain.afterparty.AfterpartyState
 import com.yapp.plus.domain.afterparty.AfterpartySummary
@@ -41,6 +42,32 @@ class AfterpartyViewModelTest {
                 ?.response,
         )
         assertEquals(1, parties.attendeeRequests)
+        assertEquals(AfterpartyResponse.NOT_ATTENDING, vm.state.value.voteConfirmation)
+
+        vm.dismissVoteConfirmation()
+        assertNull(vm.state.value.voteConfirmation)
+    }
+
+    @Test
+    fun showsFailureAndKeepsPreviousResponseIfChangeIsRejected() {
+        val parties =
+            FakeAfterparties().apply {
+                detail = detail.copy(response = AfterpartyResponse.ATTENDING)
+                voteFailure = AfterpartyFailure.Unavailable
+            }
+        val vm = AfterpartyViewModel(parties, EmptySettlements())
+        vm.load(9)
+
+        vm.vote(AfterpartyResponse.NOT_ATTENDING, Instant.parse("2030-10-01T00:00:00Z"))
+
+        assertEquals(
+            AfterpartyResponse.ATTENDING,
+            vm.state.value.detail
+                .valueOrNull()
+                ?.response,
+        )
+        assertEquals(AfterpartyFailure.Unavailable, vm.state.value.failure)
+        assertNull(vm.state.value.voteConfirmation)
     }
 
     @Test
@@ -52,6 +79,7 @@ class AfterpartyViewModelTest {
         vm.vote(AfterpartyResponse.ATTENDING, parties.detail.schedule.deadline)
 
         assertEquals(AfterpartyFailure.VotingClosed, vm.state.value.failure)
+        assertNull(vm.state.value.voteConfirmation)
         assertEquals(0, parties.votes)
     }
 }
@@ -75,6 +103,7 @@ internal class FakeAfterparties : AfterpartyRepository {
         )
     var attendeeRequests = 0
     var votes = 0
+    var voteFailure: AfterpartyFailure? = null
 
     override suspend fun fetchAfterparties(
         filter: AfterpartyFilter,
@@ -94,8 +123,9 @@ internal class FakeAfterparties : AfterpartyRepository {
     override suspend fun updateResponse(
         id: Long,
         response: AfterpartyResponse,
-    ): YappResult.Success<AfterpartyResponse> {
+    ): AfterpartyResult<AfterpartyResponse> {
         votes++
+        voteFailure?.let { return YappResult.Failure(it) }
         detail = detail.copy(response = response, attendingCount = 0)
         return YappResult.Success(response)
     }

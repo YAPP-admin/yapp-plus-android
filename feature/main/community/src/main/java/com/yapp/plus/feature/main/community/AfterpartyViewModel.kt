@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.yapp.plus.domain.afterparty.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.AfterpartyRepository
 import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartyState
 import com.yapp.plus.domain.afterparty.SettlementRepository
 import com.yapp.plus.domain.result.YappResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +31,10 @@ internal class AfterpartyViewModel
         val state = mutableState.asStateFlow()
         private var operation: Job? = null
 
+        fun dismissVoteConfirmation() {
+            mutableState.update { it.copy(voteConfirmation = null) }
+        }
+
         fun load(id: Long) {
             if (operation?.isActive == true) return
             operation = viewModelScope.launch { fetchDetail(id) }
@@ -49,7 +52,7 @@ internal class AfterpartyViewModel
                 return
             }
             operation?.cancel()
-            mutableState.update { it.copy(submitting = true, failure = null) }
+            mutableState.update { it.copy(submitting = true, failure = null, voteConfirmation = null) }
             operation =
                 viewModelScope.launch {
                     try {
@@ -58,6 +61,7 @@ internal class AfterpartyViewModel
                                 mutableState.update {
                                     it.copy(
                                         detail = YappResult.Success(detail.copy(response = result.value)),
+                                        voteConfirmation = result.value,
                                     )
                                 }
                                 fetchDetail(detail.id)
@@ -84,7 +88,7 @@ internal class AfterpartyViewModel
             mutableState.update { it.copy(detail = result) }
             val detail = result.valueOrNull() ?: return
             val showSettlementOnly =
-                detail.state == AfterpartyState.ENDED && detail.response == AfterpartyResponse.ATTENDING
+                detail.canShowSettlements(Instant.now())
             val canShowAttendees = detail.response != AfterpartyResponse.UNANSWERED && !showSettlementOnly
             if (!canShowAttendees) {
                 mutableState.update { it.copy(attendees = null) }

@@ -25,6 +25,10 @@ internal class CommunityViewModel
         private var load: Job? = null
         private val cursors = mutableSetOf<String>()
 
+        init {
+            refresh()
+        }
+
         fun refresh(filter: AfterpartyFilter = state.value.filter) {
             reload(filter, LoadingIndicator.List)
         }

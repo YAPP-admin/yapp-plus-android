@@ -20,8 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.main.YappMainHeader
 import com.yapp.plus.core.designsystem.components.refresh.YappPullToRefreshBox
@@ -42,7 +40,6 @@ import java.time.Instant
 fun CommunityRoute(onAfterpartyClick: (Long) -> Unit) {
     val viewModel: CommunityViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     CommunityList(
         state = state,
         onFilter = viewModel::refresh,
@@ -106,7 +103,9 @@ private fun CommunityAfterpartyList(
         onRefresh = onRefresh,
         showIndicator = !isListLoading,
     ) {
-        if (state.loading == null && !state.hasError && state.items.isEmpty()) {
+        if (isListLoading && state.items.isEmpty()) {
+            CommunityLoading()
+        } else if (state.loading == null && !state.hasError && state.items.isEmpty()) {
             val emptyMessage =
                 when (state.filter) {
                     AfterpartyFilter.ALL, AfterpartyFilter.OPEN -> stringResource(R.string.community_empty_open)

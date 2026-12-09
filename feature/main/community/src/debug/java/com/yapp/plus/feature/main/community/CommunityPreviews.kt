@@ -99,6 +99,25 @@ fun CommunityListPreview() =
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 690)
 @Composable
+fun CommunityListLoadingPreview() =
+    YappTheme {
+        CommunityList(
+            state =
+                CommunityListState(
+                    items = emptyList(),
+                    filter = AfterpartyFilter.ALL,
+                    loading = CommunityListState.LoadingIndicator.List,
+                ),
+            onFilter = {},
+            onRefresh = {},
+            onMore = {},
+            onAfterpartyClick = {},
+            now = afterpartyPreviewTime,
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 393, heightDp = 690)
+@Composable
 fun CommunityListEmptyOpenPreview() =
     YappTheme {
         CommunityList(

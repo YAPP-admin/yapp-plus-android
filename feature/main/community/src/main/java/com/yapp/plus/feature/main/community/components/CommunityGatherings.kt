@@ -30,7 +30,7 @@ internal enum class CommunityGatheringFilter(
 
 @Composable
 internal fun CommunityGatherings() {
-    var selectedFilter by rememberSaveable { mutableStateOf(CommunityGatheringFilter.SmallGroup) }
+    var selectedFilter by rememberSaveable { mutableStateOf(CommunityGatheringFilter.All) }
 
     Column(Modifier.fillMaxSize()) {
         FlowRow(

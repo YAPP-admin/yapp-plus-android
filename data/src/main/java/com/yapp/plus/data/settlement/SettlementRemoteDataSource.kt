@@ -45,11 +45,9 @@ internal class SettlementRemoteDataSource(
     override suspend fun fetchCandidates(
         afterpartyId: Long,
         settlementId: Long?,
-        cursor: String?,
-    ): CursorResponse<AfterpartyPersonResponse> =
+    ): CursorResponse<SettlementCandidateResponse> =
         client.afterpartyGet("afterparties/$afterpartyId/settlement-participants") {
             settlementId?.let { append(SETTLEMENT_ID_KEY, it.toString()) }
-            cursor?.let { append(CURSOR_QUERY_KEY, it) }
         }
 
     override suspend fun uploadPhoto(
@@ -96,7 +94,7 @@ internal class SettlementRemoteDataSource(
                 put("accountHolder", draft.account.holder)
                 put("totalAmount", draft.totalAmount)
                 put("perPersonAmount", draft.perPersonAmount)
-                putJsonArray("recipientIds") { draft.recipientIds.forEach { add(JsonPrimitive(it)) } }
+                putJsonArray("recipientUserIds") { draft.recipientUserIds.forEach { add(JsonPrimitive(it)) } }
                 putJsonArray("imageIds") { draft.imageIds.forEach { add(JsonPrimitive(it)) } }
                 expectedRevision?.let { put("expectedRevision", it) }
             }

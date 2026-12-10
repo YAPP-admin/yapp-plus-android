@@ -1,11 +1,11 @@
 package com.yapp.plus.data.settlement
 
 import com.yapp.plus.data.afterparty.AfterpartyPersonResponse
-import com.yapp.plus.data.afterparty.fetchAllPages
 import com.yapp.plus.data.afterparty.invokeAfterpartyRequest
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.media.PhotoMimeType
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.settlement.repository.SettlementRepository
@@ -13,12 +13,12 @@ import com.yapp.plus.domain.settlement.repository.SettlementRepository
 internal class SettlementRepositoryImpl(
     private val source: SettlementDataSource,
 ) : SettlementRepository {
-    override suspend fun fetchAllSettlements(afterpartyId: Long) =
-        fetchAllPages(idOf = { it.id }) { cursor ->
-            invokeAfterpartyRequest {
-                source.fetchSettlements(afterpartyId, cursor).toDomain(SettlementItemResponse::toDomain)
-            }
-        }
+    override suspend fun fetchSettlements(
+        afterpartyId: Long,
+        cursor: String?,
+    ) = invokeAfterpartyRequest {
+        source.fetchSettlements(afterpartyId, cursor).toDomain(SettlementItemResponse::toDomain)
+    }
 
     override suspend fun fetchSettlement(
         afterpartyId: Long,
@@ -30,12 +30,21 @@ internal class SettlementRepositoryImpl(
         settlementId: Long,
     ) = invokeAfterpartyRequest { source.fetchSettlement(afterpartyId, settlementId, edit = true).toDomain() }
 
-    override suspend fun fetchAllCandidates(
+    override suspend fun fetchCandidates(
         afterpartyId: Long,
         settlementId: Long?,
-    ) = fetchAllPages(idOf = { it.recipientId }) { cursor ->
-        invokeAfterpartyRequest {
-            source.fetchCandidates(afterpartyId, settlementId, cursor).toDomain(AfterpartyPersonResponse::toDomain)
+    ): YappResult<List<SettlementCandidate>, AfterpartyFailure> {
+        val result = invokeAfterpartyRequest { source.fetchCandidates(afterpartyId, settlementId) }
+        return when (result) {
+            is YappResult.Failure -> result
+            is YappResult.Success -> {
+                val response = result.value
+                if (response.nextCursor != null) {
+                    YappResult.Failure(AfterpartyFailure.Unavailable)
+                } else {
+                    YappResult.Success(response.items.map(SettlementCandidateResponse::toDomain))
+                }
+            }
         }
     }
 
@@ -90,20 +99,13 @@ internal class SettlementRepositoryImpl(
         settlementId: Long,
     ) = invokeAfterpartyRequest { source.fetchSummary(afterpartyId, settlementId).toDomain() }
 
-    override suspend fun fetchAllRecipients(
+    override suspend fun fetchRecipients(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-    ) = fetchAllPages(idOf = { it.recipientId }) { cursor ->
-        invokeAfterpartyRequest {
-            source
-                .fetchRecipients(
-                    afterpartyId,
-                    settlementId,
-                    status,
-                    cursor,
-                ).toDomain(AfterpartyPersonResponse::toDomain)
-        }
+        cursor: String?,
+    ) = invokeAfterpartyRequest {
+        source.fetchRecipients(afterpartyId, settlementId, status, cursor).toDomain(AfterpartyPersonResponse::toDomain)
     }
 
     private companion object {

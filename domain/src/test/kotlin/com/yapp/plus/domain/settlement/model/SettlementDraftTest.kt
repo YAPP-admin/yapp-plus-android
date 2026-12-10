@@ -10,7 +10,7 @@ class SettlementDraftTest {
             account = SettlementAccount(SettlementBank.TOSS, "001-234", "김야뿌"),
             totalAmount = 100_001,
             perPersonAmount = 33_333,
-            recipientIds = setOf(4, 5),
+            recipientUserIds = setOf(4, 5),
             imageIds = listOf(91, 92),
         )
 

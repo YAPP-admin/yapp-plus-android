@@ -20,8 +20,7 @@ internal interface SettlementDataSource {
     suspend fun fetchCandidates(
         afterpartyId: Long,
         settlementId: Long?,
-        cursor: String?,
-    ): CursorResponse<AfterpartyPersonResponse>
+    ): CursorResponse<SettlementCandidateResponse>
 
     suspend fun uploadPhoto(
         afterpartyId: Long,

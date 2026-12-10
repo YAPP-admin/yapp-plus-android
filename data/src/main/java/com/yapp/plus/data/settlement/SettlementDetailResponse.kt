@@ -23,7 +23,7 @@ internal data class SettlementDetailResponse(
     val paidCount: Int,
     val myAmount: Long,
     val paymentStatus: SettlementPaymentStatus?,
-    val recipientIds: Set<Long>,
+    val recipientUserIds: Set<Long>,
     val photos: List<SettlementPhotoResponse>,
     val revision: Long,
 ) {
@@ -44,7 +44,7 @@ internal data class SettlementDetailResponse(
             perPersonAmount = perPersonAmount,
             debtorCount = debtorCount,
             paidCount = paidCount,
-            recipientIds = recipientIds,
+            recipientUserIds = recipientUserIds,
             photos = photos.map(SettlementPhotoResponse::toDomain),
             revision = revision,
         )

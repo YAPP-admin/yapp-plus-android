@@ -2,6 +2,7 @@ package com.yapp.plus.domain.settlement.usecase
 
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
 import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
 import com.yapp.plus.domain.afterparty.model.AfterpartyState
@@ -48,7 +49,20 @@ class FetchMySettlementsUseCaseTest {
             assertEquals(listOf(1L, 2L, 3L), settlementRepository.parties)
             assertEquals(setOf(10L, 12L), settlementRepository.summaryRequests.toSet())
             assertEquals(
-                YappResult.Success(listOf(AfterpartySettlements(parties.last(), items, mapOf(10L to summary)))),
+                YappResult.Success(
+                    AfterpartyPage(
+                        listOf(
+                            AfterpartySettlements(
+                                parties.last(),
+                                items,
+                                mapOf(
+                                    10L to summary,
+                                ),
+                            ),
+                        ),
+                        null,
+                    ),
+                ),
                 result,
             )
         }
@@ -81,6 +95,28 @@ class FetchMySettlementsUseCaseTest {
             assertEquals(emptyList<Long>(), settlements.parties)
         }
 
+    @Test
+    fun requestsOnlyOneAfterpartyPageButKeepsTheWholePaymentGroup() =
+        runBlocking {
+            val party = party(3)
+            val items = listOf(item(11, isCreator = false), item(12, isCreator = false))
+            val afterparties = FakeAfterparties(YappResult.Success(listOf(party)), nextCursor = "next-party")
+            val settlements = FakeSettlements(mapOf(3L to YappResult.Success(items.take(1))))
+            settlements.firstSettlementCursor = "next-payment"
+            settlements.nextSettlementPage["next-payment"] = YappResult.Success(AfterpartyPage(items.drop(1), null))
+
+            val result = FetchMySettlementsUseCase(afterparties, settlements)("current-party")
+
+            assertEquals(listOf("current-party"), afterparties.requestedCursors)
+            assertEquals(listOf(3L, 3L), settlements.parties)
+            assertEquals(
+                YappResult.Success(
+                    AfterpartyPage(listOf(AfterpartySettlements(party, items, emptyMap())), "next-party"),
+                ),
+                result,
+            )
+        }
+
     private fun party(id: Long) =
         AfterpartySummary(id, "뒤풀이", AfterpartySchedule(Instant.EPOCH, "", Instant.EPOCH, ""), AfterpartyState.ENDED, 0)
 
@@ -91,24 +127,29 @@ class FetchMySettlementsUseCaseTest {
 
     private class FakeAfterparties(
         private val result: YappResult<List<AfterpartySummary>, AfterpartyFailure>,
+        private val nextCursor: String? = null,
     ) : AfterpartyRepository {
         val filters = mutableListOf<AfterpartyFilter>()
-
-        override suspend fun fetchAllAfterparties(
-            filter: AfterpartyFilter,
-        ): YappResult<List<AfterpartySummary>, AfterpartyFailure> {
-            filters.add(filter)
-            return result
-        }
+        val requestedCursors = mutableListOf<String?>()
 
         override suspend fun fetchAfterparties(
             filter: AfterpartyFilter,
             cursor: String?,
-        ): Nothing = unexpected()
+        ): YappResult<AfterpartyPage<AfterpartySummary>, AfterpartyFailure> {
+            filters.add(filter)
+            requestedCursors.add(cursor)
+            return when (result) {
+                is YappResult.Failure -> result
+                is YappResult.Success -> YappResult.Success(AfterpartyPage(result.value, nextCursor))
+            }
+        }
 
         override suspend fun fetchAfterparty(id: Long): Nothing = unexpected()
 
-        override suspend fun fetchAllAttendees(id: Long): Nothing = unexpected()
+        override suspend fun fetchAttendees(
+            id: Long,
+            cursor: String?,
+        ): Nothing = unexpected()
 
         override suspend fun updateResponse(
             id: Long,
@@ -120,14 +161,21 @@ class FetchMySettlementsUseCaseTest {
         private val byParty: Map<Long, YappResult<List<SettlementItem>, AfterpartyFailure>>,
         private val summaries: Map<Long, YappResult<SettlementSummary, AfterpartyFailure>> = emptyMap(),
     ) : SettlementRepository {
+        var firstSettlementCursor: String? = null
+        val nextSettlementPage = mutableMapOf<String, YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure>>()
         val parties = mutableListOf<Long>()
         val summaryRequests = mutableListOf<Long>()
 
-        override suspend fun fetchAllSettlements(
+        override suspend fun fetchSettlements(
             afterpartyId: Long,
-        ): YappResult<List<SettlementItem>, AfterpartyFailure> {
+            cursor: String?,
+        ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure> {
             parties.add(afterpartyId)
-            return byParty.getValue(afterpartyId)
+            if (cursor != null) return nextSettlementPage.getValue(cursor)
+            return when (val result = byParty.getValue(afterpartyId)) {
+                is YappResult.Failure -> result
+                is YappResult.Success -> YappResult.Success(AfterpartyPage(result.value, firstSettlementCursor))
+            }
         }
 
         override suspend fun fetchSummary(
@@ -148,7 +196,7 @@ class FetchMySettlementsUseCaseTest {
             settlementId: Long,
         ): Nothing = unexpected()
 
-        override suspend fun fetchAllCandidates(
+        override suspend fun fetchCandidates(
             afterpartyId: Long,
             settlementId: Long?,
         ): Nothing = unexpected()
@@ -179,10 +227,11 @@ class FetchMySettlementsUseCaseTest {
             status: SettlementPaymentStatus,
         ): Nothing = unexpected()
 
-        override suspend fun fetchAllRecipients(
+        override suspend fun fetchRecipients(
             afterpartyId: Long,
             settlementId: Long,
             status: SettlementPaymentStatus,
+            cursor: String?,
         ): Nothing = unexpected()
     }
 

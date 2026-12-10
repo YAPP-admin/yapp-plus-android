@@ -936,3 +936,11 @@ last_verified: 2026-11-30
 - 근거: 사용자의 참석·불참 투표 확인 구현 요청, [Figma 참석](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2908-35498), [Figma 불참](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2909-35657), [이슈 #351](https://github.com/YAPP-admin/yapp-plus-android/issues/351).
 - 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 최초 제출 UI·공통 확인 다이얼로그 variant·상태별 Preview·UI 테스트.
 - 적용 상태: 작업 브랜치에서 구현·검증합니다. 투표 API와 ViewModel 계약은 유지합니다.
+
+## DEC-0119 · 뒤풀이·정산 목록의 커서 페이징
+
+- 기록일: 2026-12-10
+- 결정: 목록 조회에서 Repository가 모든 페이지를 자동 순회하지 않습니다. 화면은 첫 페이지를 표시하고 목록 끝에 도달할 때 서버의 다음 커서를 전달합니다.
+- 근거: 사용자가 기존 전체 페이지 헬퍼를 제거하고 본래 의도대로 페이징을 적용하도록 요청했습니다. [서버 API 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#settlement--뒤풀이-정산).
+- 예외: 정산 작성 후보는 커서 없는 단일 응답을 사용하고, 정산 대상 선택·제출에는 후보의 사용자 ID를 사용합니다. 후보 전체를 자동 선택하지 않고 수정 시 기존 대상을 유지합니다. 내 정산의 뒤풀이별 합계는 해당 정산 그룹을 모두 확인한 후 계산합니다.
+- 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), Android 뒤풀이·정산 화면과 단일 페이지 Repository 계약.

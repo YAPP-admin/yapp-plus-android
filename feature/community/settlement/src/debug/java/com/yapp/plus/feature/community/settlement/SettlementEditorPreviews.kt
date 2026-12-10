@@ -7,9 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
 import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
 import com.yapp.plus.feature.community.settlement.components.SettlementBankField
@@ -29,12 +29,12 @@ import com.yapp.plus.feature.community.settlement.components.SettlementSplitSumm
 import com.yapp.plus.feature.community.settlement.components.SettlementTotalField
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 
-private val designer = AfterpartyPerson(2, "최야뿌", "2팀", UserPosition.DESIGN, false)
-private val planner = AfterpartyPerson(3, "박야뿌", "1팀", UserPosition.PM, false)
+private val designer = SettlementCandidate(2, "최야뿌", "2팀", UserPosition.DESIGN)
+private val planner = SettlementCandidate(3, "박야뿌", "1팀", UserPosition.PM)
 private val editor =
     SettlementEditorState(
         candidates = listOf(designer, planner),
-        selected = setOf(designer.recipientId, planner.recipientId),
+        selected = setOf(designer.userId, planner.userId),
         bank = SettlementBank.TOSS,
         number = "1000-1234-5678",
         holder = "이야뿌",

@@ -60,6 +60,7 @@ import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import com.yapp.plus.domain.settlement.policy.unpaidAmount
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -75,6 +76,7 @@ internal fun SettlementPaymentContent(
     onPayment: (Long, SettlementPaymentStatus) -> Unit,
     onReload: () -> Unit,
     onDismissPaymentNotice: () -> Unit,
+    onLoadMore: () -> Unit = {},
 ) {
     if (state.payments == null) {
         CommunityLoading()
@@ -93,7 +95,7 @@ internal fun SettlementPaymentContent(
     }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize()) {
-            item { SettlementPaymentSummary(loaded) }
+            item { SettlementPaymentSummary(loaded.takeIf { state.paymentPage.isComplete }) }
             if (loaded == null || state.failure != null) {
                 item {
                     Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -114,6 +116,9 @@ internal fun SettlementPaymentContent(
                     onReload = onReload,
                     onPayment = { onPayment(detail.item.id, it) },
                 )
+            }
+            if (!state.paymentPage.isComplete) {
+                item { CommunityPageFooter(state.paymentPage, onLoadMore, onRestart = onReload) }
             }
         }
         if (showCopied) {

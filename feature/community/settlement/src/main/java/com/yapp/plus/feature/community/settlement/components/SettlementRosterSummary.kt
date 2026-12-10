@@ -42,7 +42,7 @@ internal fun SettlementRosterSummary(
 ) {
     val selectedNames =
         state.candidates
-            .filter { it.recipientId in state.selected }
+            .filter { it.userId in state.selected }
             .take(MAX_RECIPIENT_PREVIEW_AVATARS)
             .map { it.name }
     val names = (listOf(stringResource(DesignSystemR.string.community_myself)) + selectedNames).joinToString(", ")

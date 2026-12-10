@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,9 @@ internal fun AfterpartyScreen(
     onAddSettlement: () -> Unit,
     onVote: (AfterpartyResponse) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onMoreAttendees: () -> Unit = {},
+    onMoreSettlements: () -> Unit = {},
+    onRestartPages: () -> Unit = {},
 ) {
     val detailForClock = state.detail.valueOrNull()
     val currentTime by produceState(Instant.now(), detailForClock?.id, detailForClock?.schedule) {
@@ -75,8 +79,11 @@ internal fun AfterpartyScreen(
                         onAddSettlement = add,
                         onSettlementClick = onSettlementClick,
                         snackbarHostState = snackbarHostState,
+                        onLoadMore = onMoreSettlements,
+                        onRestart = onRestartPages,
                     )
                 } else {
+                    val scroll = rememberScrollState()
                     AfterpartyContent(
                         detail = detail,
                         submitting = state.submitting,
@@ -84,8 +91,15 @@ internal fun AfterpartyScreen(
                         onAddSettlement = add,
                         snackbarHostState = snackbarHostState,
                         voteFailure = state.failure,
+                        scroll = scroll,
                     ) {
-                        AfterpartyAttendeesSection(detail, state)
+                        AfterpartyAttendeesSection(
+                            detail,
+                            state,
+                            onLoadMore = onMoreAttendees,
+                            onRestart = onRestartPages,
+                            reachedEnd = scroll.maxValue != Int.MAX_VALUE && !scroll.canScrollForward,
+                        )
                     }
                 }
             }

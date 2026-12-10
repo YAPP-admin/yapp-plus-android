@@ -1,14 +1,14 @@
 package com.yapp.plus.feature.community.settlement.model
 
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
 import com.yapp.plus.domain.settlement.model.SettlementAccount
 import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.domain.settlement.model.SettlementPhoto
 
 data class SettlementEditorState(
-    val candidates: List<AfterpartyPerson> = emptyList(),
+    val candidates: List<SettlementCandidate> = emptyList(),
     val selected: Set<Long> = emptySet(),
     val bank: SettlementBank? = null,
     val number: String = "",
@@ -36,7 +36,7 @@ data class SettlementEditorState(
             account = SettlementAccount(selectedBank, number.trim(), holder.trim()),
             totalAmount = totalText.toLongOrNull() ?: return null,
             perPersonAmount = amountText.toLongOrNull() ?: return null,
-            recipientIds = selected,
+            recipientUserIds = selected,
             imageIds = imageIds,
         ).takeIf(SettlementDraft::isValid)
     }

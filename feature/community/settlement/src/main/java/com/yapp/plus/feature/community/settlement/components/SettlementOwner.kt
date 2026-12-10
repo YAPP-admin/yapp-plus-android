@@ -46,6 +46,7 @@ import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.settlement.model.SettlementSummary
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.components.CommunityTab
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -56,6 +57,7 @@ internal fun SettlementOwner(
     onEdit: () -> Unit,
     onFilter: (SettlementPaymentStatus) -> Unit,
     onReload: () -> Unit,
+    onLoadMore: () -> Unit = {},
 ) {
     val summary = state.summary.valueOrNull()
     val isComplete = summary != null && summary.paidCount >= summary.debtorCount
@@ -126,7 +128,7 @@ internal fun SettlementOwner(
                     Box(Modifier.padding(horizontal = 20.dp)) { CommunityError(people.reason) }
                 }
             is YappResult.Success -> {
-                if (people.value.isEmpty() && !isLoading) {
+                if (people.value.isEmpty() && !isLoading && state.peoplePage.isComplete) {
                     item {
                         Box(
                             Modifier.fillMaxWidth().heightIn(min = 220.dp),
@@ -150,6 +152,9 @@ internal fun SettlementOwner(
                     Box(Modifier.padding(bottom = 12.dp)) {
                         SettlementRecipientRow(person, summary?.perPersonAmount, isPaidFilter)
                     }
+                }
+                if (!state.peoplePage.isComplete) {
+                    item { CommunityPageFooter(state.peoplePage, onLoadMore, onRestart = onReload) }
                 }
             }
         }

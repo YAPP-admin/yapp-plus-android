@@ -32,6 +32,7 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
+import com.yapp.plus.core.ui.pagination.CursorPageState
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.settlement.model.AfterpartySettlements
@@ -41,6 +42,7 @@ import com.yapp.plus.feature.community.components.CommunityEmptyState
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityFilterChip
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.components.CommunityTab
 import com.yapp.plus.feature.community.mysettlement.model.MySettlementRow
 import com.yapp.plus.feature.community.mysettlement.model.listRows
@@ -59,7 +61,7 @@ fun MySettlementsRoute(
     val vm: MySettlementsViewModel = hiltViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
-    MySettlementsScreen(state.result, onBack, onClick)
+    MySettlementsScreen(state.result, onBack, onClick, state.page, vm::loadMore, vm::refresh)
 }
 
 @Composable
@@ -67,6 +69,9 @@ internal fun MySettlementsScreen(
     state: YappResult<List<AfterpartySettlements>, AfterpartyFailure>?,
     onBack: () -> Unit,
     onClick: (Long, Long) -> Unit,
+    page: CursorPageState = CursorPageState(),
+    onLoadMore: () -> Unit = {},
+    onRestart: () -> Unit = onLoadMore,
 ) {
     var isReceiving by rememberSaveable { mutableStateOf(false) }
     var payingFilter by rememberSaveable { mutableStateOf<SettlementPaymentStatus?>(null) }
@@ -92,7 +97,7 @@ internal fun MySettlementsScreen(
                     state.value
                         .flatMap { it.listRows(isReceiving) }
                         .filter { filter == null || it.status == filter }
-                if (rows.isEmpty()) {
+                if (rows.isEmpty() && page.isComplete) {
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -107,6 +112,9 @@ internal fun MySettlementsScreen(
                             MySettlementListRow(row, isReceiving) {
                                 onClick(row.afterparty.id, row.settlementId)
                             }
+                        }
+                        if (!page.isComplete) {
+                            item { CommunityPageFooter(page, onLoadMore, onRestart = onRestart) }
                         }
                     }
                 }

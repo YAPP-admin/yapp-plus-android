@@ -2,6 +2,8 @@ package com.yapp.plus.feature.community.afterparty
 
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.core.ui.pagination.CursorPageState
+import com.yapp.plus.core.ui.pagination.mergePage
 import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
@@ -13,6 +15,7 @@ import com.yapp.plus.domain.settlement.repository.fetchOwnerSummaries
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyEvent
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -26,12 +29,18 @@ internal class AfterpartyViewModel
         private val afterpartyRepository: AfterpartyRepository,
         private val settlementRepository: SettlementRepository,
     ) : BaseViewModel<AfterpartyScreenState, AfterpartyEvent>(AfterpartyScreenState()) {
+        private var detailLoad: Job? = null
+        private var attendeeLoad: Job? = null
+        private var settlementLoad: Job? = null
+
         suspend fun onSettlementCreated(recipientCount: Int) {
             sendEvent(AfterpartyEvent.SettlementCreated(recipientCount))
         }
 
         fun load(id: Long) {
-            viewModelScope.launch { fetchDetail(id) }
+            if (uiState.value.submitting) return
+            detailLoad?.cancel()
+            detailLoad = viewModelScope.launch { fetchDetail(id) }
         }
 
         fun vote(
@@ -45,6 +54,7 @@ internal class AfterpartyViewModel
                 load(detail.id)
                 return
             }
+            detailLoad?.cancel()
             updateState { it.copy(submitting = true, failure = null) }
             viewModelScope.launch {
                 try {
@@ -74,6 +84,14 @@ internal class AfterpartyViewModel
         }
 
         private suspend fun fetchDetail(id: Long) {
+            attendeeLoad?.cancel()
+            settlementLoad?.cancel()
+            updateState {
+                it.copy(
+                    attendeePage = CursorPageState(isLoading = true),
+                    settlementPage = CursorPageState(isLoading = true),
+                )
+            }
             val result =
                 runRequest(
                     request = { afterpartyRepository.fetchAfterparty(id) },
@@ -82,7 +100,11 @@ internal class AfterpartyViewModel
                     },
                     onFailure = { state, reason -> detailFailureState(state, id, reason) },
                 )
-            val detail = result.valueOrNull() ?: return
+            val detail = result.valueOrNull()
+            if (detail == null) {
+                updateState { it.copy(attendeePage = CursorPageState(), settlementPage = CursorPageState()) }
+                return
+            }
             fetchRelatedData(detail)
         }
 
@@ -103,34 +125,93 @@ internal class AfterpartyViewModel
                     detail.response != AfterpartyResponse.UNANSWERED &&
                         !detail.canShowSettlements(Instant.now())
                 if (!canShowAttendees) {
-                    updateState { it.copy(attendees = null) }
+                    updateState { it.copy(attendees = null, attendeePage = CursorPageState()) }
                 }
                 val roster = async { if (canShowAttendees) fetchAttendees(detail.id) }
                 fetchSettlements(detail.id)
                 roster.await()
             }
 
-        private suspend fun fetchAttendees(id: Long) {
+        fun loadMoreAttendees() {
+            val state = uiState.value
+            val id = state.detail.valueOrNull()?.id ?: return
+            val cursor = state.attendeePage.nextCursor ?: return
+            if (!state.attendeePage.canLoad) return
+            updateState { it.copy(attendeePage = it.attendeePage.copy(isLoading = true)) }
+            attendeeLoad = viewModelScope.launch { fetchAttendees(id, cursor) }
+        }
+
+        fun loadMoreSettlements() {
+            val state = uiState.value
+            val id = state.detail.valueOrNull()?.id ?: return
+            val cursor = state.settlementPage.nextCursor ?: return
+            if (!state.settlementPage.canLoad) return
+            updateState { it.copy(settlementPage = it.settlementPage.copy(isLoading = true)) }
+            settlementLoad = viewModelScope.launch { fetchSettlements(id, cursor) }
+        }
+
+        private suspend fun fetchAttendees(
+            id: Long,
+            cursor: String? = null,
+        ) {
             runRequest(
-                request = { afterpartyRepository.fetchAllAttendees(id) },
-                onSuccess = { state, people -> state.copy(attendees = YappResult.Success(people)) },
-                onFailure = { state, reason -> state.copy(attendees = YappResult.Failure(reason)) },
+                request = { afterpartyRepository.fetchAttendees(id, cursor) },
+                onSuccess = { state, page ->
+                    val previous = if (cursor == null) emptyList() else state.attendees.valueOrNull().orEmpty()
+                    state.copy(
+                        attendees = YappResult.Success(mergePage(previous, page.items) { it.recipientId }),
+                        attendeePage = state.attendeePage.success(cursor, page.nextCursor),
+                    )
+                },
+                onFailure = { state, reason ->
+                    if (cursor == null) {
+                        state.copy(attendees = YappResult.Failure(reason), attendeePage = CursorPageState())
+                    } else {
+                        state.copy(attendeePage = state.attendeePage.failure())
+                    }
+                },
             )
         }
 
-        private suspend fun fetchSettlements(id: Long) {
-            val rows =
+        private suspend fun fetchSettlements(
+            id: Long,
+            cursor: String? = null,
+        ) {
+            val result =
                 runRequest(
-                    request = { settlementRepository.fetchAllSettlements(id) },
-                    onSuccess = { state, items ->
-                        state.copy(settlements = YappResult.Success(items))
+                    request = { settlementRepository.fetchSettlements(id, cursor) },
+                    onSuccess = { state, page ->
+                        val previous = if (cursor == null) emptyList() else state.settlements.valueOrNull().orEmpty()
+                        state.copy(
+                            settlements = YappResult.Success(mergePage(previous, page.items) { it.id }),
+                            settlementPage =
+                                state.settlementPage
+                                    .success(
+                                        cursor,
+                                        page.nextCursor,
+                                    ).copy(isLoading = true),
+                            ownerSummaries = if (cursor == null) emptyMap() else state.ownerSummaries,
+                        )
                     },
                     onFailure = { state, reason ->
-                        state.copy(settlements = YappResult.Failure(reason))
+                        if (cursor == null) {
+                            state.copy(
+                                settlements = YappResult.Failure(reason),
+                                settlementPage = CursorPageState(),
+                                ownerSummaries = emptyMap(),
+                            )
+                        } else {
+                            state.copy(settlementPage = state.settlementPage.failure())
+                        }
                     },
                 )
-            val summaries =
-                settlementRepository.fetchOwnerSummaries(id, rows.valueOrNull().orEmpty())
-            updateState { it.copy(ownerSummaries = summaries) }
+            val page = result.valueOrNull() ?: return
+            val summaries = settlementRepository.fetchOwnerSummaries(id, page.items)
+            updateState {
+                it.copy(
+                    ownerSummaries = it.ownerSummaries + summaries,
+                    settlementPage = it.settlementPage.copy(isLoading = false),
+                )
+            }
         }
     }

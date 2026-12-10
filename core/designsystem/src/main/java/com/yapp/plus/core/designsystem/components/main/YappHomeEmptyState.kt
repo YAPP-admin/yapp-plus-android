@@ -1,4 +1,4 @@
-package com.yapp.plus.feature.home.notification.components
+package com.yapp.plus.core.designsystem.components.main
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +18,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
-internal fun HomeEmptyState(
+fun YappHomeEmptyState(
     message: String,
     modifier: Modifier = Modifier,
     graphicWidth: Dp = 66.dp,

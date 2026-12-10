@@ -81,6 +81,7 @@ internal class GoogleCredentialManager
 
         internal companion object {
             private const val NONCE_BYTE_LENGTH = 32
+            private const val NONCE_HASH_ALGORITHM = "SHA-256"
             private val secureRandom = SecureRandom()
 
             fun generateNonce(): String {
@@ -90,7 +91,7 @@ internal class GoogleCredentialManager
             }
 
             fun hashNonce(rawNonce: String): String =
-                MessageDigest.getInstance("SHA-256").digest(rawNonce.toByteArray()).toHex()
+                MessageDigest.getInstance(NONCE_HASH_ALGORITHM).digest(rawNonce.toByteArray()).toHex()
 
             private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
         }

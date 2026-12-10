@@ -22,7 +22,6 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
-import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeReportSheet(
@@ -44,10 +43,10 @@ internal fun HomeReportSheet(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val title =
                 if (selecting) {
-                    stringResource(HomeFeatureR.string.home_report_title)
+                    stringResource(R.string.home_report_title)
                 } else {
                     stringResource(
-                        HomeFeatureR.string.home_report_reason_title,
+                        R.string.home_report_reason_title,
                         selectedTypes
                             .ifEmpty { setOf(AttendanceReportType.LATE) }
                             .map { stringResource(reportLabel(it)) }
@@ -57,7 +56,7 @@ internal fun HomeReportSheet(
             YappText(title, YappTypography.scaleT7Bold, YappMainColor.textPrimary)
             if (selecting) {
                 YappText(
-                    stringResource(HomeFeatureR.string.home_report_description),
+                    stringResource(R.string.home_report_description),
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
@@ -86,7 +85,7 @@ internal fun HomeReportSheet(
             }
             YappButton(
                 stringResource(
-                    if (state.isSubmitting) HomeFeatureR.string.home_submitting else R.string.home_confirm,
+                    if (state.isSubmitting) R.string.home_submitting else R.string.home_confirm,
                 ),
                 onConfirm,
                 modifier =
@@ -122,7 +121,7 @@ internal fun HomeReportOption(
 
 private fun reportLabel(type: AttendanceReportType): Int =
     when (type) {
-        AttendanceReportType.LATE -> HomeFeatureR.string.home_report_late
-        AttendanceReportType.EARLY_LEAVE -> HomeFeatureR.string.home_report_early_leave
-        AttendanceReportType.ABSENT -> HomeFeatureR.string.home_report_absent
+        AttendanceReportType.LATE -> R.string.home_report_late
+        AttendanceReportType.EARLY_LEAVE -> R.string.home_report_early_leave
+        AttendanceReportType.ABSENT -> R.string.home_report_absent
     }

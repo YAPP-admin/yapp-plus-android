@@ -26,7 +26,6 @@ import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @HiltViewModel
 internal class HomeTeamAttendanceViewModel
@@ -98,7 +97,7 @@ internal class HomeTeamAttendanceViewModel
                     preparing = false,
                     input = input,
                     guide = invalid,
-                    error = HomeFeatureR.string.home_team_photo_invalid.takeIf { invalid },
+                    error = DesignSystemR.string.home_team_photo_invalid.takeIf { invalid },
                 )
             }
             if (input != null) loadRoster()
@@ -256,7 +255,7 @@ internal class HomeTeamAttendanceViewModel
                 } catch (_: Exception) {
                     currentCoroutineContext().ensureActive()
                     if (requestedSubmission) {
-                        submissionFailed(uncertain = true, error = HomeFeatureR.string.home_team_photo_uncertain)
+                        submissionFailed(uncertain = true, error = DesignSystemR.string.home_team_photo_uncertain)
                     } else {
                         updateState { it.copy(isSubmitting = false, uploadFailed = true) }
                     }

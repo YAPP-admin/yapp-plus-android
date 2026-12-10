@@ -34,7 +34,7 @@ import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState
 import com.yapp.plus.feature.home.team.model.teamTimeFormat
 import java.time.Instant
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun HomeTeamAttendanceRoute(
@@ -204,7 +204,7 @@ private fun HomeTeamAttendanceOverlays(
                                 if (state.preparing) {
                                     CircularProgressIndicator()
                                 } else {
-                                    HomeTeamSessionError(HomeFeatureR.string.home_team_result_lookup_error)
+                                    HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
                                 }
                             }
                         }

@@ -38,9 +38,10 @@ import com.yapp.plus.feature.home.model.shouldShowReportTip
 import com.yapp.plus.feature.home.team.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
 import java.time.Instant
-import com.yapp.plus.feature.home.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private const val HOME_CLOCK_REFRESH_MILLIS = 1_000L
+private val teamCalendarDayHeight = 58.dp
 
 @Composable
 fun HomeRoute(
@@ -58,7 +59,7 @@ fun HomeRoute(
     val interactionViewModel: HomeInteractionViewModel = hiltViewModel()
     val interaction by interactionViewModel.uiState.collectAsStateWithLifecycle()
 
-    val reportCompleteText = stringResource(HomeFeatureR.string.home_report_complete)
+    val reportCompleteText = stringResource(DesignSystemR.string.home_report_complete)
     val session = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -80,7 +81,7 @@ fun HomeRoute(
     }
 
     LaunchedEffect(interaction.errorResource) {
-        if (interaction.errorResource == HomeFeatureR.string.home_report_session_changed) {
+        if (interaction.errorResource == DesignSystemR.string.home_report_session_changed) {
             viewModel.retryCurrentWeekSchedule()
         }
     }
@@ -101,7 +102,7 @@ fun HomeRoute(
                     today = now.atZone(SEOUL_ZONE).toLocalDate(),
                     isSessionAttended =
                         target.attendanceStatus == AttendanceStatusUiModel.CheckedIn,
-                    dayHeight = 58.dp,
+                    dayHeight = teamCalendarDayHeight,
                 )
             },
         ) { teamSessionCard, showTeamPhotoUploadTip, onRefreshTeam ->
@@ -162,7 +163,7 @@ fun HomeRoute(
                     canSubmit = canReport,
                     selectedTypes = interaction.selectedReportTypes,
                     hasReportLoadError = interaction.hasReportLoadError,
-                    unavailableMessage = if (canReport) null else HomeFeatureR.string.home_report_closed,
+                    unavailableMessage = if (canReport) null else DesignSystemR.string.home_report_closed,
                 )
             } else {
                 HomeAttendanceCodeRoute(

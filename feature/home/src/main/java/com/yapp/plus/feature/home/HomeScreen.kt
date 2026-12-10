@@ -36,7 +36,6 @@ import com.yapp.plus.feature.home.components.HomeSessionCard
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import java.time.LocalDateTime
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 fun HomeScreen(
@@ -120,7 +119,7 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             YappText(
-                                stringResource(HomeFeatureR.string.home_week_notices),
+                                stringResource(DesignSystemR.string.home_week_notices),
                                 YappTypography.scaleT6Bold,
                                 YappHomeColor.text,
                             )

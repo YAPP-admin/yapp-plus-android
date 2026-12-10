@@ -1,4 +1,4 @@
-package com.yapp.plus.feature.home.attendance.components
+package com.yapp.plus.core.designsystem.components.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +20,11 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
-internal fun HomeTopBar(
+fun YappHomeDetailHeader(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    backContentDescription: String = stringResource(DesignSystemR.string.home_back),
 ) {
     Box(modifier.fillMaxWidth().heightIn(min = 54.dp)) {
         WithoutRipple {
@@ -33,7 +34,7 @@ internal fun HomeTopBar(
             ) {
                 Icon(
                     painterResource(DesignSystemR.drawable.ic_chevron_left),
-                    stringResource(DesignSystemR.string.home_back),
+                    backContentDescription,
                     Modifier.size(24.dp),
                     YappHomeColor.muted,
                 )

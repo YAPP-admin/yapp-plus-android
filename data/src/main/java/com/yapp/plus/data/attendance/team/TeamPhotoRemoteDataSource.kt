@@ -28,7 +28,7 @@ class TeamPhotoRemoteDataSource(
         val checksum = MessageDigest.getInstance(UPLOAD_CHECKSUM_ALGORITHM).digest(bytes).encodeBase64()
         val reservation =
             client
-                .post("sessions/$sessionId/team-attendance-photos/presign") {
+                .post(TeamAttendancePaths.photoPresign(sessionId)) {
                     contentType(ContentType.Application.Json)
                     setBody(
                         TeamPhotoPresignRequest(
@@ -60,7 +60,7 @@ class TeamPhotoRemoteDataSource(
         membershipIds: Set<Long>,
     ): TeamPhotoSubmissionData {
         val response =
-            client.post("sessions/$sessionId/team-attendance-photos") {
+            client.post(TeamAttendancePaths.photos(sessionId)) {
                 contentType(ContentType.Application.Json)
                 setBody(TeamPhotoSubmitRequest(imageKey, membershipIds))
             }

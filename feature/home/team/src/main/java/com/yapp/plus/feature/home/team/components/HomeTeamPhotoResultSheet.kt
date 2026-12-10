@@ -37,7 +37,6 @@ import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState.Confi
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState.Rejected
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState.UploadFailed
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 internal fun HomeTeamPhotoResultSheet(
@@ -49,21 +48,21 @@ internal fun HomeTeamPhotoResultSheet(
 ) {
     val title =
         when (state) {
-            Approved -> HomeFeatureR.string.home_team_result_approved_title
-            is Rejected -> HomeFeatureR.string.home_team_result_rejected_title
-            is ConfirmedAbsent -> HomeFeatureR.string.home_team_result_absent_title
-            UploadFailed -> HomeFeatureR.string.home_team_result_upload_failed_title
+            Approved -> DesignSystemR.string.home_team_result_approved_title
+            is Rejected -> DesignSystemR.string.home_team_result_rejected_title
+            is ConfirmedAbsent -> DesignSystemR.string.home_team_result_absent_title
+            UploadFailed -> DesignSystemR.string.home_team_result_upload_failed_title
         }
     val description =
         when (state) {
-            Approved -> stringResource(HomeFeatureR.string.home_team_result_approved_description)
+            Approved -> stringResource(DesignSystemR.string.home_team_result_approved_description)
             is Rejected ->
                 state.retryDeadlineLabel?.takeIf { it.isNotBlank() }?.let {
-                    stringResource(HomeFeatureR.string.home_team_result_rejected_deadline, it)
-                } ?: stringResource(HomeFeatureR.string.home_team_result_rejected_description)
+                    stringResource(DesignSystemR.string.home_team_result_rejected_deadline, it)
+                } ?: stringResource(DesignSystemR.string.home_team_result_rejected_description)
                     .takeIf { state.canRetry }
-            is ConfirmedAbsent -> stringResource(HomeFeatureR.string.home_team_result_absent_description)
-            UploadFailed -> stringResource(HomeFeatureR.string.home_team_result_upload_failed_description)
+            is ConfirmedAbsent -> stringResource(DesignSystemR.string.home_team_result_absent_description)
+            UploadFailed -> stringResource(DesignSystemR.string.home_team_result_upload_failed_description)
         }
     val reason =
         when (state) {
@@ -107,16 +106,16 @@ internal fun HomeTeamPhotoResultSheet(
             when {
                 state == Approved -> HomeCompletionGraphic(Modifier.widthIn(max = 315.dp))
                 state == UploadFailed ->
-                    HomeTeamPhotoResultNotice(stringResource(HomeFeatureR.string.home_team_result_size_notice))
+                    HomeTeamPhotoResultNotice(stringResource(DesignSystemR.string.home_team_result_size_notice))
                 !reason.isNullOrBlank() ->
                     HomeTeamPhotoResultNotice(
-                        stringResource(HomeFeatureR.string.home_team_result_reason, reason),
+                        stringResource(DesignSystemR.string.home_team_result_reason, reason),
                     )
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showContact) {
                     YappButton(
-                        text = stringResource(HomeFeatureR.string.home_team_result_contact_staff),
+                        text = stringResource(DesignSystemR.string.home_team_result_contact_staff),
                         onClick = onContactStaff,
                         modifier = Modifier.fillMaxWidth(),
                         variant = YappButtonVariant.SolidNeutralWeak,
@@ -127,7 +126,7 @@ internal fun HomeTeamPhotoResultSheet(
                     text =
                         stringResource(
                             if (canRetry) {
-                                HomeFeatureR.string.home_team_result_retry
+                                DesignSystemR.string.home_team_result_retry
                             } else {
                                 DesignSystemR.string.home_confirm
                             },

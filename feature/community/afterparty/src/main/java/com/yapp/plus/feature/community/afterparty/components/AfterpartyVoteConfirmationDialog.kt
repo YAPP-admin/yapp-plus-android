@@ -2,11 +2,10 @@ package com.yapp.plus.feature.community.afterparty.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialog
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialogVariant
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 
 @Composable
 internal fun AfterpartyVoteConfirmationDialog(
@@ -33,6 +32,5 @@ internal fun AfterpartyVoteConfirmationDialog(
         onConfirm = onConfirm,
         onDismiss = onDismiss,
         variant = YappAlertDialogVariant.CompactConfirmation,
-        compactWidth = 272.dp,
     )
 }

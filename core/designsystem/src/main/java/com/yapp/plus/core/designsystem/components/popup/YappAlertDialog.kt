@@ -34,15 +34,24 @@ import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
 private const val AUTH_ERROR_DIALOG_DIM_AMOUNT = 0.455f
+private const val COMPACT_CONFIRMATION_DIALOG_DIM_AMOUNT = 0.46f
 private const val COMPACT_DIALOG_DIM_AMOUNT = 0.45f
 private const val DEFAULT_DIALOG_DIM_AMOUNT = 0.52f
 private val compactDialogMaxWidth = 285.dp
+private val compactConfirmationDialogMaxWidth = 272.dp
 
 // Android rounds glyph widths, which can wrap the auth title at the design width.
 private val authErrorTitleStyle =
     YappTypography.scaleT6Bold.copy(
         textGeometricTransform = TextGeometricTransform(scaleX = 0.99f),
     )
+
+private fun defaultCompactWidth(variant: YappAlertDialogVariant): Dp =
+    if (variant == YappAlertDialogVariant.CompactConfirmation) {
+        compactConfirmationDialogMaxWidth
+    } else {
+        compactDialogMaxWidth
+    }
 
 @Composable
 fun YappAlertDialog(
@@ -57,7 +66,7 @@ fun YappAlertDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     variant: YappAlertDialogVariant = YappAlertDialogVariant.Default,
-    compactWidth: Dp = compactDialogMaxWidth,
+    compactWidth: Dp = defaultCompactWidth(variant),
     content: (@Composable () -> Unit)? = null,
 ) {
     val isCompact = variant.isCompact
@@ -91,7 +100,7 @@ fun YappAlertDialog(
         }
     val dimAmount =
         when (variant) {
-            YappAlertDialogVariant.CompactConfirmation -> 0.46f
+            YappAlertDialogVariant.CompactConfirmation -> COMPACT_CONFIRMATION_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.AuthError -> AUTH_ERROR_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.Compact,
             YappAlertDialogVariant.CompactCritical,
@@ -298,6 +307,5 @@ private fun YappCompactConfirmationPreview() =
             onConfirm = {},
             onDismiss = {},
             variant = YappAlertDialogVariant.CompactConfirmation,
-            compactWidth = 272.dp,
         )
     }

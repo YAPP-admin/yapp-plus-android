@@ -161,7 +161,7 @@ fun TeamPhotoPendingDetailsPreview() {
 @Preview(widthDp = 337, showBackground = true)
 @Composable
 fun TeamPhotoResultNoticePreview() {
-    HomeTeamPhotoResultNotice(stringResource(HomeFeatureR.string.home_team_result_size_notice))
+    HomeTeamPhotoResultNotice(stringResource(DesignSystemR.string.home_team_result_size_notice))
 }
 
 @Preview(widthDp = 353, showBackground = true)

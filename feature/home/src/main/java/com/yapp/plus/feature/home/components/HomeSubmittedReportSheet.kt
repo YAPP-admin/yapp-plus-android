@@ -26,7 +26,6 @@ import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.AttendanceReportType
-import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeSubmittedReportSheet(
@@ -51,7 +50,7 @@ internal fun HomeSubmittedReportSheet(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         ) {
             YappText(
-                text = stringResource(HomeFeatureR.string.home_report_submitted_title),
+                text = stringResource(R.string.home_report_submitted_title),
                 style = YappTypography.scaleT7Bold,
                 color = YappMainColor.textPrimary,
             )
@@ -67,7 +66,7 @@ internal fun HomeSubmittedReportSheet(
             )
             Spacer(Modifier.height(10.dp))
             YappText(
-                text = reason ?: stringResource(HomeFeatureR.string.home_report_reason_missing),
+                text = reason ?: stringResource(R.string.home_report_reason_missing),
                 style = YappTypography.body2NormalRegular.copy(letterSpacing = 0.sp),
                 color = YappMainColor.textPrimary,
                 modifier =
@@ -91,7 +90,7 @@ internal fun HomeSubmittedReportSheet(
 
 private fun reportTypeLabel(type: AttendanceReportType): Int =
     when (type) {
-        AttendanceReportType.LATE -> HomeFeatureR.string.home_report_late
-        AttendanceReportType.EARLY_LEAVE -> HomeFeatureR.string.home_report_early_leave
-        AttendanceReportType.ABSENT -> HomeFeatureR.string.home_report_absent
+        AttendanceReportType.LATE -> R.string.home_report_late
+        AttendanceReportType.EARLY_LEAVE -> R.string.home_report_early_leave
+        AttendanceReportType.ABSENT -> R.string.home_report_absent
     }

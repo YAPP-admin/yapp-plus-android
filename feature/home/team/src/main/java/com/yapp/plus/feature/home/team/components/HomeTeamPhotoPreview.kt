@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun HomeTeamPhotoPreview(
@@ -20,7 +20,7 @@ internal fun HomeTeamPhotoPreview(
 ) {
     Image(
         painter = photo,
-        contentDescription = stringResource(HomeFeatureR.string.home_team_photo_preview_description),
+        contentDescription = stringResource(DesignSystemR.string.home_team_photo_preview_description),
         modifier =
             modifier
                 .fillMaxWidth()

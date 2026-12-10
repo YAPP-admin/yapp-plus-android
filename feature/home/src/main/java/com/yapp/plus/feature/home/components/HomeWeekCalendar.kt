@@ -34,10 +34,12 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.feature.home.R
 import java.time.LocalDate
-import com.yapp.plus.feature.home.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val standardCalendarDayHeight = 54.dp
 private val attendedCalendarDayHeight = 58.dp
+private val standardDateSpacing = 4.dp
+private val attendedDateSpacing = 2.dp
 private val attendedWeekdayStyle = YappTypography.scaleT1Regular.copy(fontWeight = FontWeight.Medium)
 
 @Composable
@@ -59,7 +61,7 @@ internal fun HomeWeekCalendar(
                 modifier = Modifier.weight(1f).height(dayHeight),
                 hasLeadingBorder = index == 0,
                 isAttended = isSessionAttended && date == sessionDate,
-                dateSpacing = if (isSessionAttended) 2.dp else 4.dp,
+                dateSpacing = if (isSessionAttended) attendedDateSpacing else standardDateSpacing,
             )
         }
     }
@@ -73,7 +75,7 @@ internal fun HomeCalendarDay(
     modifier: Modifier = Modifier,
     hasLeadingBorder: Boolean = false,
     isAttended: Boolean = false,
-    dateSpacing: Dp = if (isAttended) 2.dp else 4.dp,
+    dateSpacing: Dp = if (isAttended) attendedDateSpacing else standardDateSpacing,
 ) {
     val isToday = date == today
     val color =
@@ -135,7 +137,7 @@ private fun HomeAttendedDate(dayOfMonth: Int) {
         YappText(dayOfMonth.toString(), YappTypography.scaleT2Medium, YappHomeColor.surface)
     }
     YappText(
-        text = stringResource(HomeFeatureR.string.home_attendance_marker),
+        text = stringResource(DesignSystemR.string.home_attendance_marker),
         style = YappTypography.scaleT1Regular,
         color = YappHomeColor.brand,
         modifier =

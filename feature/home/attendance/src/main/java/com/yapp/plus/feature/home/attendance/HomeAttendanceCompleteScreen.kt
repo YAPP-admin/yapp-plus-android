@@ -19,13 +19,12 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
+import com.yapp.plus.core.designsystem.components.main.YappHomeDetailHeader
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.attendance.components.HomeCompletionGraphic
-import com.yapp.plus.feature.home.attendance.components.HomeTopBar
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.attendance.R as HomeFeatureR
 
 @Composable
 fun HomeAttendanceCompleteScreen(
@@ -33,7 +32,7 @@ fun HomeAttendanceCompleteScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().background(YappHomeColor.surface)) {
-        HomeTopBar(title = "", onBack = onConfirm)
+        YappHomeDetailHeader(title = "", onBack = onConfirm)
         BoxWithConstraints(Modifier.weight(1f)) {
             val availableHeight = maxHeight
             Column(
@@ -44,13 +43,13 @@ fun HomeAttendanceCompleteScreen(
                     .padding(top = 20.dp),
             ) {
                 YappText(
-                    stringResource(HomeFeatureR.string.home_code_complete),
+                    stringResource(DesignSystemR.string.home_code_complete),
                     YappTypography.scaleT10Bold,
                     YappHomeColor.text,
                 )
                 Spacer(Modifier.height(10.dp))
                 YappText(
-                    stringResource(HomeFeatureR.string.home_code_complete_description),
+                    stringResource(DesignSystemR.string.home_code_complete_description),
                     YappTypography.scaleT5Regular,
                     YappHomeColor.muted,
                 )

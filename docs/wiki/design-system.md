@@ -19,7 +19,7 @@ last_verified: 2026-12-09
 
 ## 공통 구현의 범위
 
-홈의 별도 `YappHomeTypography`는 같은 값의 `YappTypography.scaleT*`로 통합했습니다. 11/15sp Regular는 `scaleT1Regular`를 사용합니다. 홈 기본 버튼은 `CallToAction`과 같은 52dp·16/22sp 규격을 공유하며 서로 다른 높이·글자 규격은 유지합니다. 작은 시스템 글꼴에서도 홈 버튼의 기존 52dp 최소 높이를 유지하도록 호출부에 `heightIn`을 둡니다. 단일 홈 Feature에서 사용하는 문구 91개는 해당 모듈의 리소스로 이동하고, 여러 모듈에서 사용하는 기존 문구는 공통 리소스에 유지했습니다. [DEC-0116](decisions.md#dec-0116--디자인시스템-중복-토큰과-홈-전용-문구-정리)
+홈의 별도 `YappHomeTypography`는 같은 값의 `YappTypography.scaleT*`로 통합했습니다. 11/15sp Regular는 `scaleT1Regular`를 사용합니다. 홈 기본 버튼은 `CallToAction`과 같은 52dp·16/22sp 규격을 공유하며 서로 다른 높이·글자 규격은 유지합니다. 작은 시스템 글꼴에서도 홈 버튼의 기존 52dp 최소 높이를 유지하도록 호출부에 `heightIn`을 둡니다. 홈·출석·팀 출석 문자열은 `:core:designsystem`의 리소스로 통합합니다. 홈 계열 상세 헤더와 빈 상태는 `YappHomeDetailHeader`와 `YappHomeEmptyState`를 공유하고, 호출부별 문구와 접근성 설명은 유지합니다. [DEC-0116](decisions.md#dec-0116--디자인시스템-중복-토큰과-홈-전용-문구-정리)
 
 ## 색상
 

@@ -42,7 +42,6 @@ import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState.Pending
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState.ResultAvailable
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState.Reviewing
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 internal fun HomeTeamPhotoSessionCard(
@@ -77,7 +76,7 @@ internal fun HomeTeamPhotoSessionCard(
                         tint = YappHomeColor.placeholder,
                     )
                     val location =
-                        stringResource(HomeFeatureR.string.home_team_result_session_location, sessionTimeLabel)
+                        stringResource(DesignSystemR.string.home_team_result_session_location, sessionTimeLabel)
                     YappText(location, YappTypography.scaleT3Medium, YappHomeColor.subtle)
                 }
                 val sessionSuffix = stringResource(DesignSystemR.string.home_session_name_suffix)
@@ -117,18 +116,18 @@ internal fun HomeTeamPhotoSessionAction(
         return
     }
     if (state == LookupFailed) {
-        HomeTeamSessionError(HomeFeatureR.string.home_team_result_lookup_error)
+        HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
         return
     }
     val label =
         when (state) {
-            AwaitingPhoto -> stringResource(HomeFeatureR.string.home_team_result_upload)
+            AwaitingPhoto -> stringResource(DesignSystemR.string.home_team_result_upload)
             is BeforeStart -> stringResource(DesignSystemR.string.home_session_starts, state.startTimeLabel)
             Closed -> stringResource(DesignSystemR.string.attendance_status_not_open)
             NotEligible -> stringResource(DesignSystemR.string.attendance_status_not_eligible)
-            Reviewing, is Pending -> stringResource(HomeFeatureR.string.home_team_result_pending_action)
+            Reviewing, is Pending -> stringResource(DesignSystemR.string.home_team_result_pending_action)
             Approved -> stringResource(DesignSystemR.string.home_attended)
-            ResultAvailable -> stringResource(HomeFeatureR.string.home_team_result_check)
+            ResultAvailable -> stringResource(DesignSystemR.string.home_team_result_check)
             Loading, LookupFailed -> return
         }
     val action =
@@ -174,19 +173,19 @@ internal fun HomeTeamPhotoPendingDetails(
     ) {
         thumbnail?.invoke(Modifier.size(41.dp).clip(RoundedCornerShape(6.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val title = stringResource(HomeFeatureR.string.home_team_result_pending_title)
+            val title = stringResource(DesignSystemR.string.home_team_result_pending_title)
             YappText(title, YappTypography.scaleT4Bold, YappHomeColor.text)
             val uploader = state.uploaderName?.takeIf { it.isNotBlank() }
             val details =
                 if (uploader == null) {
                     stringResource(
-                        HomeFeatureR.string.home_team_result_pending_details_without_uploader,
+                        DesignSystemR.string.home_team_result_pending_details_without_uploader,
                         state.uploadTimeLabel,
                         state.attendeeCount,
                     )
                 } else {
                     stringResource(
-                        HomeFeatureR.string.home_team_result_pending_details,
+                        DesignSystemR.string.home_team_result_pending_details,
                         state.uploadTimeLabel,
                         uploader,
                         state.attendeeCount,

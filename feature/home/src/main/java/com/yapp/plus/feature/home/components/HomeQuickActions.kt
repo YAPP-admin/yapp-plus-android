@@ -23,9 +23,12 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.R
-import com.yapp.plus.feature.home.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 private val quickActionHeight = 70.dp
+private val sessionsImageWidth = 101.5.dp
+private val reportImageWidth = 102.dp
+private val reportTipSpacing = 9.dp
 private val teamPhotoTipOffset = (-26).dp
 
 @Composable
@@ -39,26 +42,26 @@ internal fun HomeQuickActions(
     Box(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeQuickAction(
-                title = stringResource(HomeFeatureR.string.home_all_sessions),
-                description = stringResource(HomeFeatureR.string.home_check),
+                title = stringResource(DesignSystemR.string.home_all_sessions),
+                description = stringResource(DesignSystemR.string.home_check),
                 image = R.drawable.home_action_sessions,
                 onClick = onSessionsClick,
                 modifier = Modifier.weight(1f),
             )
             Box(Modifier.weight(1f)) {
                 HomeQuickAction(
-                    title = stringResource(HomeFeatureR.string.home_report),
-                    description = stringResource(HomeFeatureR.string.home_report_before),
+                    title = stringResource(DesignSystemR.string.home_report),
+                    description = stringResource(DesignSystemR.string.home_report_before),
                     image = R.drawable.graphic_report,
                     onClick = onReportClick,
                     modifier = Modifier.fillMaxWidth(),
-                    imageModifier = Modifier.size(width = 102.dp, height = quickActionHeight),
+                    imageModifier = Modifier.size(width = reportImageWidth, height = quickActionHeight),
                 )
                 if (showReportTip) {
                     Box(Modifier.matchParentSize(), contentAlignment = Alignment.TopCenter) {
                         HomeTooltip(
-                            text = stringResource(HomeFeatureR.string.home_report_tip),
-                            modifier = Modifier.offset(y = quickActionHeight + 9.dp),
+                            text = stringResource(DesignSystemR.string.home_report_tip),
+                            modifier = Modifier.offset(y = quickActionHeight + reportTipSpacing),
                         )
                     }
                 }
@@ -66,7 +69,7 @@ internal fun HomeQuickActions(
         }
         if (showTeamPhotoUploadTip) {
             HomeTooltip(
-                text = stringResource(HomeFeatureR.string.home_team_photo_upload_tip),
+                text = stringResource(DesignSystemR.string.home_team_photo_upload_tip),
                 modifier = Modifier.align(Alignment.TopCenter).offset(y = teamPhotoTipOffset),
             )
         }
@@ -80,7 +83,7 @@ internal fun HomeQuickAction(
     image: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    imageModifier: Modifier = Modifier.size(width = 101.5.dp, height = 70.dp),
+    imageModifier: Modifier = Modifier.size(width = sessionsImageWidth, height = quickActionHeight),
     enabled: Boolean = true,
 ) {
     YappClickableSurface(

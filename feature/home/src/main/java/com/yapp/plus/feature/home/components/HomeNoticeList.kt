@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yapp.plus.core.designsystem.components.main.YappHomeEmptyState
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
@@ -26,7 +27,6 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.model.HomeNoticeUiModel
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeNoticeContent(
@@ -36,20 +36,20 @@ internal fun HomeNoticeContent(
 ) {
     when (state) {
         HomeNoticeUiState.Unavailable ->
-            HomeEmptyState(stringResource(HomeFeatureR.string.home_notices_preparing), modifier)
+            YappHomeEmptyState(stringResource(DesignSystemR.string.home_notices_preparing), modifier)
         HomeNoticeUiState.Loading ->
             Box(modifier, Alignment.Center) {
                 CircularProgressIndicator(color = YappHomeColor.session)
             }
         HomeNoticeUiState.Empty ->
-            HomeEmptyState(
-                stringResource(HomeFeatureR.string.home_notices_empty),
+            YappHomeEmptyState(
+                stringResource(DesignSystemR.string.home_notices_empty),
                 modifier,
             )
         HomeNoticeUiState.Error ->
             Box(modifier, Alignment.Center) {
                 YappText(
-                    stringResource(HomeFeatureR.string.home_notices_error),
+                    stringResource(DesignSystemR.string.home_notices_error),
                     YappTypography.scaleT4Medium,
                     YappHomeColor.text,
                 )
@@ -84,11 +84,11 @@ internal fun HomeNoticeCard(
         }
     val chipLabel =
         if (notice.isAssignmentNotice) {
-            HomeFeatureR.string.home_notice_assignment
+            DesignSystemR.string.home_notice_assignment
         } else if (notice.isSessionNotice) {
-            HomeFeatureR.string.home_notice_session
+            DesignSystemR.string.home_notice_session
         } else {
-            HomeFeatureR.string.home_notice_operation
+            DesignSystemR.string.home_notice_operation
         }
     YappClickableSurface(
         onClick = onClick,

@@ -32,7 +32,6 @@ import com.yapp.plus.feature.home.team.components.HomeTeamPhotoMemberRow
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoPreview
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSelectionUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 internal fun HomeTeamPhotoSelectionScreen(
@@ -50,7 +49,7 @@ internal fun HomeTeamPhotoSelectionScreen(
                 .background(YappHomeColor.surface),
     ) {
         YappDetailHeader(
-            title = stringResource(HomeFeatureR.string.home_team_photo_selection_title),
+            title = stringResource(DesignSystemR.string.home_team_photo_selection_title),
             backDescription = stringResource(DesignSystemR.string.home_back),
             onBack = onBack,
         )
@@ -71,13 +70,13 @@ internal fun HomeTeamPhotoSelectionScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     YappText(
-                        text = stringResource(HomeFeatureR.string.home_team_photo_members_title),
+                        text = stringResource(DesignSystemR.string.home_team_photo_members_title),
                         style = YappTypography.scaleT6Bold,
                         color = YappHomeColor.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     YappText(
-                        text = stringResource(HomeFeatureR.string.home_team_photo_members_description),
+                        text = stringResource(DesignSystemR.string.home_team_photo_members_description),
                         style = YappTypography.scaleT4Medium,
                         color = YappHomeColor.muted,
                     )
@@ -105,9 +104,9 @@ internal fun HomeTeamPhotoSelectionActions(
     val selectedCount = state.selectedCount
     val label =
         if (state.isSubmitting) {
-            stringResource(HomeFeatureR.string.home_team_photo_submitting)
+            stringResource(DesignSystemR.string.home_team_photo_submitting)
         } else {
-            stringResource(HomeFeatureR.string.home_team_photo_confirm, selectedCount)
+            stringResource(DesignSystemR.string.home_team_photo_confirm, selectedCount)
         }
     val progressIndicator: (@Composable () -> Unit)? =
         if (state.isSubmitting) {

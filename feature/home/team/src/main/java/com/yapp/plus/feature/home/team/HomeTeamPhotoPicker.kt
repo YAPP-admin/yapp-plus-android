@@ -10,17 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.yapp.plus.core.ui.extension.readNonEmptyBytesUpTo
 import com.yapp.plus.domain.attendance.policy.TeamAttendancePhotoPolicy
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStream
 
 private const val CAMERA_CAPTURE_PATH = "team-attendance-camera/capture.jpg"
 private const val CAMERA_PROVIDER_SUFFIX = "team-attendance-camera"
 private const val PREVIEW_SAMPLE_SCALE = 2
+private const val PREVIEW_MAX_EDGE_PX = 1_600
 
 @Composable
 internal fun rememberHomeTeamPhotoPicker(viewModel: HomeTeamAttendanceViewModel): (Boolean) -> Unit {
@@ -71,29 +72,19 @@ private fun loadTeamPhoto(
     uri: Uri,
 ): HomeTeamPhotoInput? =
     runCatching {
-        val bytes = context.contentResolver.openInputStream(uri)?.use(::readBounded) ?: return null
+        val bytes =
+            context.contentResolver.openInputStream(uri)?.use {
+                it.readNonEmptyBytesUpTo(TeamAttendancePhotoPolicy.MAX_PHOTO_BYTES)
+            } ?: return null
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         val mime = options.outMimeType ?: return null
         if (!TeamAttendancePhotoPolicy.supportsMimeType(mime)) return null
         options.inJustDecodeBounds = false
-        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize.coerceAtLeast(1) > PREVIEW_EDGE) {
+        val longestEdge = maxOf(options.outWidth, options.outHeight)
+        while (longestEdge / options.inSampleSize.coerceAtLeast(1) > PREVIEW_MAX_EDGE_PX) {
             options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * PREVIEW_SAMPLE_SCALE
         }
         val preview = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
         HomeTeamPhotoInput(bytes, mime, preview)
     }.getOrNull()
-
-private fun readBounded(stream: InputStream): ByteArray? {
-    val output = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    while (true) {
-        val count = stream.read(buffer)
-        if (count < 0) break
-        if (output.size() + count > TeamAttendancePhotoPolicy.MAX_PHOTO_BYTES) return null
-        output.write(buffer, 0, count)
-    }
-    return output.toByteArray().takeIf { it.isNotEmpty() }
-}
-
-private const val PREVIEW_EDGE = 1600

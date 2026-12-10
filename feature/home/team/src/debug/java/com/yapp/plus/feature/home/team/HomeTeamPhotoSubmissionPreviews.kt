@@ -65,7 +65,7 @@ fun TeamPhotoSubmittingPreview() {
 fun TeamPhotoSubmissionErrorPreview() {
     TeamPhotoSelectionStatePreview(
         initialMembers = teamPhotoPreviewMembers(),
-        errorResource = HomeFeatureR.string.home_team_photo_invalid,
+        errorResource = DesignSystemR.string.home_team_photo_invalid,
     )
 }
 

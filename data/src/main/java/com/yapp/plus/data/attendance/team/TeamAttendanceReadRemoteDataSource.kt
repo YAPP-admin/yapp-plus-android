@@ -8,11 +8,11 @@ class TeamAttendanceReadRemoteDataSource(
     private val client: HttpClient,
 ) : TeamAttendanceReadDataSource {
     override suspend fun fetchTeamRoster(sessionId: Long): TeamRosterData =
-        client.get("sessions/$sessionId/team-members").body<TeamRosterResponse>().toData()
+        client.get(TeamAttendancePaths.members(sessionId)).body<TeamRosterResponse>().toData()
 
     override suspend fun fetchLatestPhoto(sessionId: Long): TeamPhotoDetailsData? =
         client
-            .get("sessions/$sessionId/team-attendance-photos")
+            .get(TeamAttendancePaths.photos(sessionId))
             .body<TeamPhotoLookupResponse>()
             .photo
             ?.toData()

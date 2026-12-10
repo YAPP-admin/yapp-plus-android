@@ -21,13 +21,13 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
+import com.yapp.plus.core.designsystem.components.main.YappHomeDetailHeader
+import com.yapp.plus.core.designsystem.components.main.YappHomeEmptyState
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
-import com.yapp.plus.feature.home.notification.components.HomeEmptyState
-import com.yapp.plus.feature.home.notification.components.HomeTopBar
 import com.yapp.plus.feature.home.notification.model.HomeNotificationUiModel
 import com.yapp.plus.feature.home.notification.model.HomeNotificationsUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -45,7 +45,11 @@ internal fun HomeNotificationsScreen(
     onSettlementClick: (SettlementNotificationTarget) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().background(YappHomeColor.surface)) {
-        HomeTopBar(stringResource(DesignSystemR.string.attendance_home_notifications), onBack)
+        YappHomeDetailHeader(
+            title = stringResource(DesignSystemR.string.attendance_home_notifications),
+            onBack = onBack,
+            backContentDescription = stringResource(DesignSystemR.string.notification_home_back),
+        )
         when (state) {
             HomeNotificationsUiState.Loading ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -92,7 +96,7 @@ internal fun NotificationList(
             }
             if (state.items.isEmpty() && state.nextCursor == null && !state.hasRefreshError) {
                 item {
-                    HomeEmptyState(
+                    YappHomeEmptyState(
                         message = stringResource(DesignSystemR.string.home_notifications_empty),
                         modifier = Modifier.fillParentMaxSize(),
                         graphicWidth = 90.dp,

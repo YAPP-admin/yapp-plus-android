@@ -34,7 +34,7 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.policy.AttendanceCodePolicy
-import com.yapp.plus.feature.home.attendance.R as HomeFeatureR
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun HomeCodeInput(
@@ -47,7 +47,7 @@ fun HomeCodeInput(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val description = stringResource(HomeFeatureR.string.home_code_accessibility)
+    val description = stringResource(DesignSystemR.string.home_code_accessibility)
     BasicTextField(
         value = value,
         onValueChange = onValueChange,

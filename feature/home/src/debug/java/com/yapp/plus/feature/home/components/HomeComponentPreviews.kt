@@ -15,7 +15,6 @@ import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import com.yapp.plus.feature.home.model.HomeSheet
 import java.time.LocalDate
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Preview(widthDp = 321)
 @Composable
@@ -60,18 +59,12 @@ fun HomeQuickActionsPreview() {
 fun HomeQuickActionPreview() {
     YappTheme {
         HomeQuickAction(
-            stringResource(HomeFeatureR.string.home_all_sessions),
-            stringResource(HomeFeatureR.string.home_check),
+            stringResource(DesignSystemR.string.home_all_sessions),
+            stringResource(DesignSystemR.string.home_check),
             R.drawable.home_action_sessions,
             {},
         )
     }
-}
-
-@Preview(widthDp = 361, heightDp = 253)
-@Composable
-fun HomeEmptyStatePreview() {
-    YappTheme { HomeEmptyState(stringResource(HomeFeatureR.string.home_notices_empty)) }
 }
 
 @Preview(widthDp = 361)
@@ -92,12 +85,6 @@ fun HomeNoticeCardPreview() {
     YappTheme { HomeNoticeCard(HomePreviewData.notices().first(), {}) }
 }
 
-@Preview(widthDp = 393)
-@Composable
-fun HomeTopBarPreview() {
-    YappTheme { HomeTopBar(stringResource(DesignSystemR.string.attendance_home_notifications), {}) }
-}
-
 @Preview(widthDp = 373)
 @Composable
 fun HomeSheetPreview(
@@ -116,7 +103,7 @@ fun HomeSheetHeadingPreview() {
 @Preview
 @Composable
 fun HomeSubmissionErrorPreview() {
-    YappTheme { HomeSubmissionError(stringResource(HomeFeatureR.string.home_code_invalid)) }
+    YappTheme { HomeSubmissionError(stringResource(DesignSystemR.string.home_code_invalid)) }
 }
 
 @Preview(widthDp = 361)

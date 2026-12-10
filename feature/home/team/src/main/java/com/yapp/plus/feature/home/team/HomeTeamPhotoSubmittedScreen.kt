@@ -21,15 +21,14 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
+import com.yapp.plus.core.designsystem.components.main.YappHomeDetailHeader
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.attendance.components.HomeCompletionGraphic
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoReceiptDetails
-import com.yapp.plus.feature.home.team.components.HomeTopBar
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoReceiptUiModel
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 internal fun HomeTeamPhotoSubmittedScreen(
@@ -39,7 +38,7 @@ internal fun HomeTeamPhotoSubmittedScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().background(YappHomeColor.surface)) {
-        HomeTopBar(title = "", onBack = onBack, modifier = Modifier.height(51.dp))
+        YappHomeDetailHeader(title = "", onBack = onBack, modifier = Modifier.height(51.dp))
         BoxWithConstraints(Modifier.weight(1f)) {
             val availableHeight = maxHeight
             Column(
@@ -56,13 +55,13 @@ internal fun HomeTeamPhotoSubmittedScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     YappText(
-                        text = stringResource(HomeFeatureR.string.home_team_result_submitted_title),
+                        text = stringResource(DesignSystemR.string.home_team_result_submitted_title),
                         style = YappTypography.scaleT10Bold,
                         color = YappHomeColor.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     YappText(
-                        text = stringResource(HomeFeatureR.string.home_team_result_submitted_description),
+                        text = stringResource(DesignSystemR.string.home_team_result_submitted_description),
                         style = YappTypography.scaleT5Regular,
                         color = YappHomeColor.muted,
                     )

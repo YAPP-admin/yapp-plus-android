@@ -230,7 +230,7 @@ fun TeamPhotoRejectedAfterDeadlinePreview() =
 @Composable
 internal fun TeamPhotoPreviewThumbnail(modifier: Modifier) {
     Image(
-        painter = painterResource(R.drawable.home_team_result_thumbnail),
+        painter = painterResource(HomeFeatureR.drawable.home_team_result_thumbnail),
         contentDescription = null,
         modifier = modifier,
     )

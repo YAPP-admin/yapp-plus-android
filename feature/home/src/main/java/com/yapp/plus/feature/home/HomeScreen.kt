@@ -136,3 +136,5 @@ fun HomeScreen(
         }
     }
 }
+
+private val SessionCardHeaderOverlap = 16.dp

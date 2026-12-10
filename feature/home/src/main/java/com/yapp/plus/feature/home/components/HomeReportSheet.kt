@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.home.components
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -89,7 +89,10 @@ internal fun HomeReportSheet(
                     if (state.isSubmitting) HomeFeatureR.string.home_submitting else R.string.home_confirm,
                 ),
                 onConfirm,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
                 variant = YappButtonVariant.BrandAction,
                 size = YappButtonSize.CallToAction,
                 enabled =

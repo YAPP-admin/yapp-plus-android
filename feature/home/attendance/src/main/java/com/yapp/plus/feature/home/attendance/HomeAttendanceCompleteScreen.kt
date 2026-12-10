@@ -61,7 +61,11 @@ fun HomeAttendanceCompleteScreen(
         YappButton(
             text = stringResource(DesignSystemR.string.home_confirm),
             onClick = onConfirm,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 52.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .heightIn(min = 52.dp),
             variant = YappButtonVariant.SolidBrand,
             size = YappButtonSize.CallToAction,
         )

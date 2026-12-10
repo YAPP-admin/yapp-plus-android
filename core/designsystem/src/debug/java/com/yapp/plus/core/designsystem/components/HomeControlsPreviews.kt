@@ -1,9 +1,9 @@
 package com.yapp.plus.core.designsystem.components
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -46,9 +46,13 @@ private fun HomeHeaderVariantPreview() {
 private fun HomeButtonVariantsPreview() {
     YappTheme {
         Column {
-            YappButton(stringResource(R.string.yapp_preview_home_confirm), {
-            }, modifier = Modifier.heightIn(min = 52.dp),
-                variant = YappButtonVariant.SolidBrand, size = YappButtonSize.CallToAction)
+            YappButton(
+                text = stringResource(R.string.yapp_preview_home_confirm),
+                onClick = {},
+                modifier = Modifier.heightIn(min = 52.dp),
+                variant = YappButtonVariant.SolidBrand,
+                size = YappButtonSize.CallToAction,
+            )
             YappButton(stringResource(R.string.yapp_preview_home_check_in), {
             }, variant = YappButtonVariant.HomeAttendance, size = YappButtonSize.HomeSecondary)
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {

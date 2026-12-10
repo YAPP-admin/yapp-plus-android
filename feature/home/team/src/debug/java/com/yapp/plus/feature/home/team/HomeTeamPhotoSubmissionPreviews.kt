@@ -85,7 +85,7 @@ private fun TeamPhotoSelectionStatePreview(
                     isSubmitting = isSubmitting,
                     errorResource = errorResource,
                 ),
-            photo = painterResource(R.drawable.home_team_photo_preview_placeholder),
+            photo = painterResource(HomeFeatureR.drawable.home_team_photo_preview_placeholder),
             onBack = {},
             onMemberSelectionChange = { membershipId, isSelected ->
                 members =

@@ -25,6 +25,9 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.R as HomeFeatureR
 
+private val quickActionHeight = 70.dp
+private val teamPhotoTipOffset = (-26).dp
+
 @Composable
 internal fun HomeQuickActions(
     onSessionsClick: () -> Unit,

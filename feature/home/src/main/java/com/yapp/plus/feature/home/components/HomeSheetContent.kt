@@ -91,7 +91,11 @@ internal fun HomeSheetContent(
                     },
                 ),
             onClick = onConfirm,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             enabled =
                 state.code.length == AttendanceCodePolicy.LENGTH &&
                     !state.isSubmitting &&

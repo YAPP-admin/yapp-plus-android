@@ -1,9 +1,9 @@
 package com.yapp.plus.data.attendance
 
-import com.yapp.plus.domain.attendance.AttendanceException
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
-import com.yapp.plus.domain.attendance.AttendanceReportType
-import com.yapp.plus.domain.attendance.CurrentAttendanceReport
+import com.yapp.plus.domain.attendance.model.AttendanceException
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.CurrentAttendanceReport
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.expectSuccess
@@ -14,13 +14,19 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import java.time.Instant
+
+private const val ATTENDANCE_REPORTS_PATH = "attendance-reports"
+private const val ATTENDANCE_VERIFICATIONS_PATH = "attendance-verifications"
+
+private const val INVALID_ATTENDANCE_CODE = "INVALID_ATTENDANCE_CODE"
 
 class AttendanceRemoteDataSource(
     private val httpClient: HttpClient,
 ) : AttendanceDataSource {
     override suspend fun fetchCurrentReport(): CurrentAttendanceReport? {
-        val response = httpClient.get("attendance-reports/current-week") { expectSuccess = false }
+        val response = httpClient.get("${ATTENDANCE_REPORTS_PATH}/current-week") { expectSuccess = false }
         checkResponse(response)
         return response.body<CurrentAttendanceReportResponse>().toDomain()
     }
@@ -36,11 +42,11 @@ class AttendanceRemoteDataSource(
         val request = SaveAttendanceReportRequest(types.map { it.name }, reason)
         val response =
             if (reportId == null) {
-                post("attendance-reports", request)
+                post(ATTENDANCE_REPORTS_PATH, request)
             } else {
                 require(reportId > 0)
                 httpClient
-                    .put("attendance-reports/$reportId") {
+                    .put("${ATTENDANCE_REPORTS_PATH}/$reportId") {
                         expectSuccess = false
                         contentType(ContentType.Application.Json)
                         setBody(request)
@@ -58,7 +64,7 @@ class AttendanceRemoteDataSource(
         sessionId: Long,
         code: Int,
     ) {
-        val response = post("attendance-verifications", VerifyAttendanceRequest(sessionId, code))
+        val response = post(ATTENDANCE_VERIFICATIONS_PATH, VerifyAttendanceRequest(sessionId, code))
         val result = response.body<VerifyAttendanceResponse>()
         check(result.verified) { "Attendance verification was not confirmed" }
         Instant.parse(result.checkedInAt)
@@ -69,7 +75,7 @@ class AttendanceRemoteDataSource(
         reason: String,
     ): Long {
         val request = SubmitAttendanceReportRequest(type = type.name, reason = reason)
-        val response = post("attendance-reports", request)
+        val response = post(ATTENDANCE_REPORTS_PATH, request)
         val result = response.body<AttendanceReportResponse>()
         check(result.sessionId > 0) { "Missing attendance report confirmation" }
         Instant.parse(result.submittedAt)
@@ -91,10 +97,10 @@ class AttendanceRemoteDataSource(
     }
 
     private suspend fun checkResponse(response: HttpResponse) {
-        if (response.status.value !in 200..299) {
+        if (!response.status.isSuccess()) {
             val error = response.body<AttendanceErrorResponse>()
             throw AttendanceException(
-                isInvalidCode = error.code == "INVALID_ATTENDANCE_CODE",
+                isInvalidCode = error.code == INVALID_ATTENDANCE_CODE,
                 code = error.code,
             )
         }

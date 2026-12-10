@@ -10,7 +10,10 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.yapp.plus.core.designsystem.R
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
+
+internal const val PUSH_TARGET_HOME = "HOME"
+internal const val PUSH_TARGET_NOTIFICATION_LIST = "NOTIFICATION_LIST"
 
 internal const val PUSH_SOURCE = "source"
 internal const val PUSH_GENERAL = "GENERAL"
@@ -61,11 +64,11 @@ internal object PushNotifications {
     fun parseMainTarget(intent: Intent): String? =
         when {
             intent.getStringExtra(PUSH_SOURCE) == PUSH_SESSION_REMINDER &&
-                intent.getStringExtra(PUSH_NAVIGATION_TARGET) == "HOME" &&
-                intent.getStringExtra(PUSH_SESSION_ID)?.toLongOrNull()?.let { it > 0 } == true -> "HOME"
+                intent.getStringExtra(PUSH_NAVIGATION_TARGET) == PUSH_TARGET_HOME &&
+                intent.getStringExtra(PUSH_SESSION_ID)?.toLongOrNull()?.let { it > 0 } == true -> PUSH_TARGET_HOME
             intent.getStringExtra(PUSH_SOURCE) == PUSH_GENERAL ->
                 intent.getStringExtra(PUSH_NAVIGATION_TARGET)?.takeIf {
-                    it == "HOME" || it == "NOTIFICATION_LIST"
+                    it == PUSH_TARGET_HOME || it == PUSH_TARGET_NOTIFICATION_LIST
                 }
             else -> null
         }

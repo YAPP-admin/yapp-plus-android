@@ -9,7 +9,7 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import com.yapp.plus.domain.auth.GoogleLoginCredential
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.inject.Inject

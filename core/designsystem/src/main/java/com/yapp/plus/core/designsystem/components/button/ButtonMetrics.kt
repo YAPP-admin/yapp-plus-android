@@ -18,16 +18,6 @@ internal data class ButtonMetrics(
     companion object {
         fun from(size: YappButtonSize): ButtonMetrics =
             when (size) {
-                YappButtonSize.HomePrimary ->
-                    ButtonMetrics(
-                        YappSpacing.x5,
-                        15.dp,
-                        YappRadius.r3,
-                        YappSpacing.x2,
-                        YappSpacing.x6,
-                        Alignment.CenterHorizontally,
-                        52.dp,
-                    )
                 YappButtonSize.HomeSecondary ->
                     ButtonMetrics(
                         YappSpacing.x5,

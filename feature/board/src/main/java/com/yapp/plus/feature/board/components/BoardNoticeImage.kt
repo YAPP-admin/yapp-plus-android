@@ -12,7 +12,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
-import com.yapp.plus.domain.notice.NoticeImage
+import com.yapp.plus.domain.notice.model.NoticeImage
 
 @Composable
 internal fun BoardNoticeImage(image: NoticeImage) {

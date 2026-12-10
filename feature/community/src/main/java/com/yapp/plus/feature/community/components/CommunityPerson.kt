@@ -19,7 +19,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.mapper.positionLabelRes
 import com.yapp.plus.core.ui.mapper.profileAvatarRes
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable

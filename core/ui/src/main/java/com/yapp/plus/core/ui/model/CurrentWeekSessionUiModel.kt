@@ -1,8 +1,8 @@
 package com.yapp.plus.core.ui.model
 
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDate

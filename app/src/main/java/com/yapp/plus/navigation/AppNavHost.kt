@@ -24,9 +24,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyRoute
 import com.yapp.plus.feature.community.mysettlement.MySettlementsRoute
@@ -36,8 +36,12 @@ import com.yapp.plus.feature.home.attendance.HomeAttendanceCompleteScreen
 import com.yapp.plus.feature.home.notification.HomeNotificationsRoute
 import com.yapp.plus.feature.login.LoginRoute
 import com.yapp.plus.feature.signup.SignUpRoute
+import com.yapp.plus.notification.PUSH_TARGET_HOME
+import com.yapp.plus.notification.PUSH_TARGET_NOTIFICATION_LIST
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private const val NOTIFICATION_HOME_REQUEST_KEY = "notificationHomeRequest"
 
 private const val SETTLEMENT_CREATED_RECIPIENTS = "settlementCreatedRecipients"
 
@@ -45,7 +49,7 @@ private const val SETTLEMENT_CREATED_RECIPIENTS = "settlementCreatedRecipients"
 internal fun AppNavHost(
     onExit: () -> Unit,
     onGoogleCredentialReceived: suspend (GoogleLoginCredential) -> AuthResult = {
-        AuthResult.Failed(com.yapp.plus.domain.auth.AuthFailure.Unavailable)
+        AuthResult.Failed(com.yapp.plus.domain.auth.model.AuthFailure.Unavailable)
     },
     settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     registrationToken: () -> String? = { null },
@@ -68,8 +72,8 @@ internal fun AppNavHost(
         val entry = currentEntry ?: return@LaunchedEffect
         if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         when (pushMainTarget) {
-            "HOME" -> navController.openNotificationHome()
-            "NOTIFICATION_LIST" ->
+            PUSH_TARGET_HOME -> navController.openNotificationHome()
+            PUSH_TARGET_NOTIFICATION_LIST ->
                 navController.navigate(AppNavigationDestination.Notifications) {
                     launchSingleTop = true
                 }
@@ -125,7 +129,7 @@ internal fun AppNavHost(
     ) {
         val mainContent: @Composable (NavBackStackEntry, Long?) -> Unit = { entry, sessionId ->
             val homeNavigationRequest by entry.savedStateHandle
-                .getStateFlow("notificationHomeRequest", 0L)
+                .getStateFlow(NOTIFICATION_HOME_REQUEST_KEY, 0L)
                 .collectAsStateWithLifecycle()
             MainTabScaffold(
                 homeNavigationRequest = homeNavigationRequest,
@@ -338,7 +342,7 @@ private fun NavHostController.openNotificationHome() {
     val mainEntry = runCatching { getBackStackEntry<AppNavigationDestination.Main>() }.getOrNull()
     if (mainEntry != null) {
         val handle = mainEntry.savedStateHandle
-        handle["notificationHomeRequest"] = (handle.get<Long>("notificationHomeRequest") ?: 0) + 1
+        handle[NOTIFICATION_HOME_REQUEST_KEY] = (handle.get<Long>(NOTIFICATION_HOME_REQUEST_KEY) ?: 0) + 1
         if (currentBackStackEntry != mainEntry) {
             popBackStack<AppNavigationDestination.Main>(inclusive = false)
         }

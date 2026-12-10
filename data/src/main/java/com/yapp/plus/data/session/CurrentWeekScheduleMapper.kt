@@ -1,9 +1,9 @@
 package com.yapp.plus.data.session
 
-import com.yapp.plus.domain.session.AttendanceStatus
-import com.yapp.plus.domain.session.CurrentWeekSchedule
-import com.yapp.plus.domain.session.CurrentWeekSession
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.AttendanceStatus
+import com.yapp.plus.domain.session.model.CurrentWeekSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSession
+import com.yapp.plus.domain.session.model.SessionType
 import java.time.LocalDate
 import java.time.LocalTime
 

@@ -1,8 +1,8 @@
 package com.yapp.plus.data.attendance.team
 
-import com.yapp.plus.domain.attendance.TeamAttendancePhoto
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
 import java.net.URI
 import java.time.Instant
 import java.time.LocalTime

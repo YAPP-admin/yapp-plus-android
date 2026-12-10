@@ -1,6 +1,6 @@
 package com.yapp.plus.data.session
 
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.SessionType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime

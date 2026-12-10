@@ -39,11 +39,11 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.mapper.positionLabelRes
 import com.yapp.plus.core.ui.mapper.profileAvatarRes
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementSummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementSummary
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.components.CommunityTab

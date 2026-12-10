@@ -1,6 +1,6 @@
 package com.yapp.plus.data.notice
 
-import com.yapp.plus.domain.notice.NoticeImage
+import com.yapp.plus.domain.notice.model.NoticeImage
 import java.time.Instant
 
 data class NoticeImageData(

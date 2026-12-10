@@ -2,8 +2,8 @@ package com.yapp.plus.data.settlement
 
 import com.yapp.plus.data.afterparty.AfterpartyPersonResponse
 import com.yapp.plus.data.afterparty.CursorResponse
-import com.yapp.plus.domain.afterparty.SettlementDraft
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 
 internal interface SettlementDataSource {
     suspend fun fetchSettlements(

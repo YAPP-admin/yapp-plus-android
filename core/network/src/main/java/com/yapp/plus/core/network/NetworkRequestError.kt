@@ -6,24 +6,26 @@ import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 
 sealed interface NetworkRequestError {
+    val cause: Exception
+
     data class Http(
         val statusCode: Int,
-        val cause: ResponseException,
+        override val cause: ResponseException,
     ) : NetworkRequestError
 
     data class Timeout(
-        val cause: HttpRequestTimeoutException,
+        override val cause: HttpRequestTimeoutException,
     ) : NetworkRequestError
 
     data class Network(
-        val cause: IOException,
+        override val cause: IOException,
     ) : NetworkRequestError
 
     data class Serialization(
-        val cause: SerializationException,
+        override val cause: SerializationException,
     ) : NetworkRequestError
 
     data class Unknown(
-        val cause: Exception,
+        override val cause: Exception,
     ) : NetworkRequestError
 }

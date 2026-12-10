@@ -28,7 +28,8 @@ fun SplashScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: SplashViewModel = hiltViewModel()
-    val hasStoredSession by viewModel.hasStoredSession.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val hasStoredSession = state.hasStoredSession
 
     LaunchedEffect(hasStoredSession) {
         when (hasStoredSession) {

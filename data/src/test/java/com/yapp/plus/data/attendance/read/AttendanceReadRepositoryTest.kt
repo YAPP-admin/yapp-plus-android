@@ -1,7 +1,7 @@
 package com.yapp.plus.data.attendance.read
 
-import com.yapp.plus.domain.attendance.AttendanceDetail
-import com.yapp.plus.domain.attendance.AttendanceStaffDecision
+import com.yapp.plus.domain.attendance.model.AttendanceDetail
+import com.yapp.plus.domain.attendance.model.AttendanceStaffDecision
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

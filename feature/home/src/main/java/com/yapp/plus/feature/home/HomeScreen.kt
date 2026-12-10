@@ -26,7 +26,7 @@ import com.yapp.plus.core.designsystem.components.main.YappMainHeader
 import com.yapp.plus.core.designsystem.components.refresh.YappPullToRefreshBox
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.domain.time.SEOUL_ZONE
@@ -36,8 +36,7 @@ import com.yapp.plus.feature.home.components.HomeSessionCard
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import java.time.LocalDateTime
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-
-private val SessionCardHeaderOverlap = 12.dp
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 fun HomeScreen(
@@ -121,8 +120,8 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             YappText(
-                                stringResource(DesignSystemR.string.home_week_notices),
-                                YappHomeTypography.heading,
+                                stringResource(HomeFeatureR.string.home_week_notices),
+                                YappTypography.scaleT6Bold,
                                 YappHomeColor.text,
                             )
                             HomeNoticeContent(

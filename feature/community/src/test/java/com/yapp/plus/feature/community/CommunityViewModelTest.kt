@@ -1,13 +1,13 @@
 package com.yapp.plus.feature.community
 
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyPage
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.community.model.LoadingIndicator
 import kotlinx.coroutines.CompletableDeferred

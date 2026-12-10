@@ -1,6 +1,6 @@
 package com.yapp.plus.data.auth.model.response
 
-import com.yapp.plus.domain.auth.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
 import kotlinx.serialization.Serializable
 
 @Serializable

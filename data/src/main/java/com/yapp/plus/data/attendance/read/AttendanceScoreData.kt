@@ -1,6 +1,6 @@
 package com.yapp.plus.data.attendance.read
 
-import com.yapp.plus.domain.attendance.AttendanceScore
+import com.yapp.plus.domain.attendance.model.AttendanceScore
 
 data class AttendanceScoreData(
     val generationId: Long,

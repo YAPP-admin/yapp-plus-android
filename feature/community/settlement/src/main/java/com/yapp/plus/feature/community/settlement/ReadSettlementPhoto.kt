@@ -3,7 +3,8 @@ package com.yapp.plus.feature.community.settlement
 import android.content.ContentResolver
 import android.graphics.BitmapFactory
 import android.net.Uri
-import com.yapp.plus.domain.afterparty.SettlementDraft
+import com.yapp.plus.domain.media.PhotoMimeType
+import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.feature.community.settlement.model.SettlementPhotoInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,4 +44,4 @@ private fun readPhotoBytes(stream: InputStream): ByteArray? {
     return output.toByteArray().takeIf { it.isNotEmpty() }
 }
 
-private val photoTypes = setOf("image/jpeg", "image/png")
+private val photoTypes = setOf(PhotoMimeType.JPEG, PhotoMimeType.PNG)

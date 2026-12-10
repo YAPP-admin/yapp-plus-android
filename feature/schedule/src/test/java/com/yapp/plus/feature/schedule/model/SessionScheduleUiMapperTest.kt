@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.schedule.model
 
-import com.yapp.plus.domain.session.CurrentGenerationSchedule
-import com.yapp.plus.domain.session.ScheduledSession
-import com.yapp.plus.domain.session.SessionLocationDetails
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.model.ScheduledSession
+import com.yapp.plus.domain.session.model.SessionLocationDetails
+import com.yapp.plus.domain.session.model.SessionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

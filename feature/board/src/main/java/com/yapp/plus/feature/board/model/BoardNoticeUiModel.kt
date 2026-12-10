@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.board.model
 
-import com.yapp.plus.domain.notice.NoticeAssignment
-import com.yapp.plus.domain.notice.NoticeImage
+import com.yapp.plus.domain.notice.model.NoticeAssignment
+import com.yapp.plus.domain.notice.model.NoticeImage
 
 data class BoardNoticeUiModel(
     val id: Long,

@@ -1,13 +1,13 @@
 package com.yapp.plus.data.session
 
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.domain.session.AttendanceStatus
-import com.yapp.plus.domain.session.CurrentGenerationSchedule
-import com.yapp.plus.domain.session.CurrentWeekSchedule
-import com.yapp.plus.domain.session.CurrentWeekSession
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.ScheduledSession
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.AttendanceStatus
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSession
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.ScheduledSession
+import com.yapp.plus.domain.session.model.SessionType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

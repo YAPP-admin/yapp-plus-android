@@ -1,7 +1,9 @@
 package com.yapp.plus.data.attendance.team
 
-import com.yapp.plus.domain.attendance.TeamAttendanceRepository
-import com.yapp.plus.domain.attendance.TeamPhotoSubmission
+import com.yapp.plus.core.network.invokeRequestOrThrow
+import com.yapp.plus.domain.attendance.model.TeamPhotoSubmission
+import com.yapp.plus.domain.attendance.policy.TeamAttendancePhotoPolicy
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
 import java.time.Instant
 
 class TeamAttendanceRepositoryImpl(
@@ -14,8 +16,11 @@ class TeamAttendanceRepositoryImpl(
         bytes: ByteArray,
     ): String {
         require(sessionId > 0 && filename.isNotBlank())
-        require(contentType in setOf("image/jpeg", "image/png") && bytes.size in 1..MAX_PHOTO_BYTES)
-        return source.uploadPhoto(sessionId, filename, contentType, bytes.copyOf())
+        require(
+            TeamAttendancePhotoPolicy.supportsMimeType(contentType) &&
+                bytes.size in 1..TeamAttendancePhotoPolicy.MAX_PHOTO_BYTES,
+        )
+        return invokeRequestOrThrow { source.uploadPhoto(sessionId, filename, contentType, bytes.copyOf()) }
     }
 
     override suspend fun submitPhoto(
@@ -29,12 +34,10 @@ class TeamAttendanceRepositoryImpl(
                 membershipIds.isNotEmpty() &&
                 membershipIds.all { it > 0 },
         )
-        val result = source.submitPhoto(sessionId, imageKey, membershipIds)
-        check(result.photoId > 0 && result.status == "PENDING")
-        return TeamPhotoSubmission(result.photoId, Instant.parse(result.submittedAt))
-    }
-
-    private companion object {
-        const val MAX_PHOTO_BYTES = 10 * 1024 * 1024
+        return invokeRequestOrThrow {
+            val result = source.submitPhoto(sessionId, imageKey, membershipIds)
+            check(result.photoId > 0 && result.status == "PENDING")
+            TeamPhotoSubmission(result.photoId, Instant.parse(result.submittedAt))
+        }
     }
 }

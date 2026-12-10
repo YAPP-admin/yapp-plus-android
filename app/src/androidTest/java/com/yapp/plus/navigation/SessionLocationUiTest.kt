@@ -26,8 +26,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.di.AuthE2ETestEntryPoint
-import com.yapp.plus.domain.session.AttendanceStatus
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.AttendanceStatus
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.testing.NavigationTestActivity
 import dagger.hilt.android.EntryPointAccessors

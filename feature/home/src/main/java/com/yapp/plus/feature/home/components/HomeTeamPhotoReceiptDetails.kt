@@ -26,6 +26,8 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.model.HomeTeamPhotoReceiptUiModel
 
+private const val RECEIPT_VALUE_MAX_WIDTH_FRACTION = 0.65f
+
 @Composable
 internal fun HomeTeamPhotoReceiptDetails(receipt: HomeTeamPhotoReceiptUiModel) {
     val uploadTime = receipt.uploadTimeLabel
@@ -53,7 +55,7 @@ internal fun HomeTeamPhotoReceiptDetails(receipt: HomeTeamPhotoReceiptUiModel) {
             .background(YappMainColor.layerFill, RoundedCornerShape(8.dp))
             .padding(18.dp),
     ) {
-        val maxValueWidth = maxWidth * 0.65f
+        val maxValueWidth = maxWidth * RECEIPT_VALUE_MAX_WIDTH_FRACTION
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             for ((label, value) in facts) {
                 Row(

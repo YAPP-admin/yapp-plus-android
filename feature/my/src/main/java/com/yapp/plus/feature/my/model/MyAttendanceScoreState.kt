@@ -1,6 +1,6 @@
 package com.yapp.plus.feature.my.model
 
-import com.yapp.plus.domain.attendance.AttendanceScore
+import com.yapp.plus.domain.attendance.model.AttendanceScore
 
 sealed interface MyAttendanceScoreState {
     data object Loading : MyAttendanceScoreState

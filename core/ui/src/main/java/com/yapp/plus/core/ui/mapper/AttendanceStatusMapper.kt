@@ -1,7 +1,7 @@
 package com.yapp.plus.core.ui.mapper
 
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
-import com.yapp.plus.domain.session.AttendanceStatus
+import com.yapp.plus.domain.session.model.AttendanceStatus
 
 fun AttendanceStatus.toUiModel(): AttendanceStatusUiModel =
     when (this) {

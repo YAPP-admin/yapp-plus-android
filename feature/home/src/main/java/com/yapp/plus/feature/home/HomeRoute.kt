@@ -23,8 +23,8 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastType
 import com.yapp.plus.core.ui.ObserveAsEvents
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.approval.HomeTeamApprovalRoute
 import com.yapp.plus.feature.home.attendance.HomeAttendanceCodeRoute
@@ -38,7 +38,9 @@ import com.yapp.plus.feature.home.model.shouldShowReportTip
 import com.yapp.plus.feature.home.team.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
 import java.time.Instant
-import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.R as HomeFeatureR
+
+private const val HOME_CLOCK_REFRESH_MILLIS = 1_000L
 
 @Composable
 fun HomeRoute(
@@ -56,14 +58,14 @@ fun HomeRoute(
     val interactionViewModel: HomeInteractionViewModel = hiltViewModel()
     val interaction by interactionViewModel.uiState.collectAsStateWithLifecycle()
 
-    val reportCompleteText = stringResource(DesignSystemR.string.home_report_complete)
+    val reportCompleteText = stringResource(HomeFeatureR.string.home_report_complete)
     val session = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val now by produceState(Instant.now(), session?.sessionId) {
         while (true) {
             value = Instant.now()
-            delay(1000)
+            delay(HOME_CLOCK_REFRESH_MILLIS)
         }
     }
 
@@ -78,7 +80,7 @@ fun HomeRoute(
     }
 
     LaunchedEffect(interaction.errorResource) {
-        if (interaction.errorResource == DesignSystemR.string.home_report_session_changed) {
+        if (interaction.errorResource == HomeFeatureR.string.home_report_session_changed) {
             viewModel.retryCurrentWeekSchedule()
         }
     }
@@ -160,7 +162,7 @@ fun HomeRoute(
                     canSubmit = canReport,
                     selectedTypes = interaction.selectedReportTypes,
                     hasReportLoadError = interaction.hasReportLoadError,
-                    unavailableMessage = if (canReport) null else DesignSystemR.string.home_report_closed,
+                    unavailableMessage = if (canReport) null else HomeFeatureR.string.home_report_closed,
                 )
             } else {
                 HomeAttendanceCodeRoute(

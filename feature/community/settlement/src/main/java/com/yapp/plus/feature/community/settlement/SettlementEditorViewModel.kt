@@ -1,17 +1,15 @@
 package com.yapp.plus.feature.community.settlement
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.SettlementDraft
-import com.yapp.plus.domain.afterparty.SettlementRepository
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.SettlementDetail
+import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 import com.yapp.plus.feature.community.settlement.model.SettlementPhotoInput
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -20,9 +18,7 @@ internal class SettlementEditorViewModel
     @Inject
     constructor(
         private val repository: SettlementRepository,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(SettlementEditorState())
-        val state = mutableState.asStateFlow()
+    ) : BaseViewModel<SettlementEditorState, Nothing>(SettlementEditorState()) {
         private var opened = false
 
         fun load(
@@ -36,40 +32,42 @@ internal class SettlementEditorViewModel
                     if (settlementId == null) {
                         null
                     } else {
-                        when (val result = repository.fetchEdit(afterpartyId, settlementId)) {
-                            is YappResult.Failure -> {
-                                failLoading(result.reason)
-                                return@launch
-                            }
+                        val result =
+                            runRequest(
+                                request = { repository.fetchEdit(afterpartyId, settlementId) },
+                                onSuccess = { state, _ -> state },
+                                onFailure = { state, reason -> loadingFailure(state, reason) },
+                            )
+                        when (result) {
+                            is YappResult.Failure -> return@launch
                             is YappResult.Success -> result.value
                         }
                     }
-                val candidates = repository.fetchAllCandidates(afterpartyId, settlementId)
-                when (candidates) {
-                    is YappResult.Failure -> failLoading(candidates.reason)
-                    is YappResult.Success -> {
-                        val people = candidates.value.filterNot { it.isMe }
-                        mutableState.value =
-                            SettlementEditorState(
-                                candidates = people,
-                                selected = current?.recipientIds ?: people.map { it.recipientId }.toSet(),
-                                bank = current?.account?.bank,
-                                number = current?.account?.number.orEmpty(),
-                                holder = current?.account?.holder.orEmpty(),
-                                totalText = current?.totalAmount?.toString().orEmpty(),
-                                amountOverride = current?.perPersonAmount?.toString(),
-                                photos = current?.photos.orEmpty(),
-                                revision = current?.revision,
-                                financialLocked = (current?.paidCount ?: 0) > 0,
-                                loading = false,
-                            )
-                    }
-                }
+                runRequest(
+                    request = { repository.fetchAllCandidates(afterpartyId, settlementId) },
+                    onSuccess = { _, candidates ->
+                        val people = candidates.filterNot { it.isMe }
+                        SettlementEditorState(
+                            candidates = people,
+                            selected = current?.recipientIds ?: people.map { it.recipientId }.toSet(),
+                            bank = current?.account?.bank,
+                            number = current?.account?.number.orEmpty(),
+                            holder = current?.account?.holder.orEmpty(),
+                            totalText = current?.totalAmount?.toString().orEmpty(),
+                            amountOverride = current?.perPersonAmount?.toString(),
+                            photos = current?.photos.orEmpty(),
+                            revision = current?.revision,
+                            financialLocked = (current?.paidCount ?: 0) > 0,
+                            loading = false,
+                        )
+                    },
+                    onFailure = ::loadingFailure,
+                )
             }
         }
 
         fun edit(transform: (SettlementEditorState) -> SettlementEditorState) {
-            mutableState.update {
+            updateState {
                 if (it.loading || it.saving || it.blocked || it.financialLocked) {
                     it
                 } else {
@@ -79,7 +77,7 @@ internal class SettlementEditorViewModel
         }
 
         fun removePhoto(id: Long) {
-            mutableState.update {
+            updateState {
                 if (it.saving || it.blocked) it else it.copy(photos = it.photos.filterNot { photo -> photo.id == id })
             }
         }
@@ -89,37 +87,41 @@ internal class SettlementEditorViewModel
             settlementId: Long?,
             readPhotos: List<suspend () -> SettlementPhotoInput?>,
         ) {
-            val current = state.value
+            val current = uiState.value
             val draft = current.draft() ?: return
             if (current.loading || current.saving || current.blocked || current.savedId != null) return
             if (draft.imageIds.size + readPhotos.size > SettlementDraft.MAX_PHOTOS) return
-            mutableState.update { it.copy(saving = true, failure = null) }
+            updateState { it.copy(saving = true, failure = null) }
             viewModelScope.launch {
                 try {
                     val ids = uploadPhotos(afterpartyId, settlementId, draft.imageIds, readPhotos) ?: return@launch
                     val request = draft.copy(imageIds = ids)
-                    val result =
-                        if (settlementId == null) {
-                            repository.createSettlement(afterpartyId, request)
-                        } else {
-                            repository.updateSettlement(
-                                afterpartyId,
-                                settlementId,
-                                checkNotNull(current.revision),
-                                request,
-                            )
-                        }
-                    when (result) {
-                        is YappResult.Success ->
-                            mutableState.update {
-                                it.copy(savedId = result.value.item.id, savedRecipientCount = result.value.debtorCount)
-                            }
-                        is YappResult.Failure -> showSubmissionFailure(result.reason, settlementId == null)
-                    }
+                    submit(afterpartyId, settlementId, current.revision, request)
                 } finally {
-                    mutableState.update { it.copy(saving = false) }
+                    updateState { it.copy(saving = false) }
                 }
             }
+        }
+
+        private suspend fun submit(
+            afterpartyId: Long,
+            settlementId: Long?,
+            revision: Long?,
+            draft: SettlementDraft,
+        ) {
+            runRequest(
+                request = {
+                    if (settlementId == null) {
+                        repository.createSettlement(afterpartyId, draft)
+                    } else {
+                        repository.updateSettlement(afterpartyId, settlementId, checkNotNull(revision), draft)
+                    }
+                },
+                onSuccess = { state, detail: SettlementDetail ->
+                    state.copy(savedId = detail.item.id, savedRecipientCount = detail.debtorCount)
+                },
+                onFailure = { state, reason -> submissionFailure(state, reason, settlementId == null) },
+            )
         }
 
         private suspend fun uploadPhotos(
@@ -132,40 +134,45 @@ internal class SettlementEditorViewModel
             for (read in readers) {
                 val photo = read()
                 if (photo == null) {
-                    mutableState.update { it.copy(failure = AfterpartyFailure.InvalidRequest) }
+                    updateState { it.copy(failure = AfterpartyFailure.InvalidRequest) }
                     return null
                 }
                 val result =
-                    repository.uploadPhoto(
-                        afterpartyId,
-                        settlementId,
-                        photo.filename,
-                        photo.contentType,
-                        photo.bytes,
+                    runRequest(
+                        request = {
+                            repository.uploadPhoto(
+                                afterpartyId,
+                                settlementId,
+                                photo.filename,
+                                photo.contentType,
+                                photo.bytes,
+                            )
+                        },
+                        onSuccess = { state, _ -> state },
+                        onFailure = { state, reason -> state.copy(failure = reason) },
                     )
                 when (result) {
                     is YappResult.Success -> ids.add(result.value)
-                    is YappResult.Failure -> {
-                        mutableState.update { it.copy(failure = result.reason) }
-                        return null
-                    }
+                    is YappResult.Failure -> return null
                 }
             }
             return ids
         }
 
-        private fun showSubmissionFailure(
+        private fun submissionFailure(
+            state: SettlementEditorState,
             failure: AfterpartyFailure,
             creating: Boolean,
-        ) {
+        ): SettlementEditorState {
             val blocked =
                 failure == AfterpartyFailure.RevisionConflict ||
                     failure == AfterpartyFailure.FinancialEditLocked ||
                     (creating && failure == AfterpartyFailure.Unavailable)
-            mutableState.update { it.copy(failure = failure, blocked = blocked) }
+            return state.copy(failure = failure, blocked = blocked)
         }
 
-        private fun failLoading(failure: AfterpartyFailure) {
-            mutableState.update { it.copy(loading = false, failure = failure, blocked = true) }
-        }
+        private fun loadingFailure(
+            state: SettlementEditorState,
+            failure: AfterpartyFailure,
+        ): SettlementEditorState = state.copy(loading = false, failure = failure, blocked = true)
     }

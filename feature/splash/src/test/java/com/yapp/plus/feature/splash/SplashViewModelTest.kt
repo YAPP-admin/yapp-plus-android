@@ -35,10 +35,10 @@ class SplashViewModelTest {
                 val pending = CompletableDeferred<Boolean>()
                 val viewModel = SplashViewModel(FakeSplashAuthRepository { pending.await() })
                 runCurrent()
-                assertNull(viewModel.hasStoredSession.value)
+                assertNull(viewModel.uiState.value.hasStoredSession)
                 pending.complete(hasSession)
                 runCurrent()
-                assertEquals(hasSession, viewModel.hasStoredSession.value)
+                assertEquals(hasSession, viewModel.uiState.value.hasStoredSession)
             }
         }
 
@@ -47,6 +47,6 @@ class SplashViewModelTest {
         runTest(dispatcher) {
             val viewModel = SplashViewModel(FakeSplashAuthRepository { error("Unavailable") })
             runCurrent()
-            assertEquals(false, viewModel.hasStoredSession.value)
+            assertEquals(false, viewModel.uiState.value.hasStoredSession)
         }
 }

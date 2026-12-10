@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.login
 
 import android.app.Activity
-import com.yapp.plus.domain.auth.GoogleLoginCredential
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 
 internal class FakeGoogleLoginCredentialProvider : GoogleLoginCredentialProvider {
     var request: suspend () -> GoogleLoginCredential = {

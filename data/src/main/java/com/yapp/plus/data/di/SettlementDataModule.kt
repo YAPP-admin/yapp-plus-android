@@ -4,7 +4,7 @@ import com.yapp.plus.core.network.NetworkClientNames
 import com.yapp.plus.data.settlement.SettlementDataSource
 import com.yapp.plus.data.settlement.SettlementRemoteDataSource
 import com.yapp.plus.data.settlement.SettlementRepositoryImpl
-import com.yapp.plus.domain.afterparty.SettlementRepository
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.yapp.plus.domain.attendance.policy.TeamAttendancePhotoPolicy
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,11 +18,15 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
 
+private const val CAMERA_CAPTURE_PATH = "team-attendance-camera/capture.jpg"
+private const val CAMERA_PROVIDER_SUFFIX = "team-attendance-camera"
+private const val PREVIEW_SAMPLE_SCALE = 2
+
 @Composable
 internal fun rememberHomeTeamPhotoPicker(viewModel: HomeTeamAttendanceViewModel): (Boolean) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val capture = File(context.cacheDir, "team-attendance-camera/capture.jpg")
+    val capture = File(context.cacheDir, CAMERA_CAPTURE_PATH)
     val deliver: (Uri?, Boolean) -> Unit = { uri, fromCamera ->
         scope.launch {
             val photo =
@@ -49,7 +54,7 @@ internal fun rememberHomeTeamPhotoPicker(viewModel: HomeTeamAttendanceViewModel)
             if (takePhoto) {
                 capture.parentFile?.mkdirs()
                 capture.delete()
-                val uri = FileProvider.getUriForFile(context, "${context.packageName}.team-attendance-camera", capture)
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.$CAMERA_PROVIDER_SUFFIX", capture)
                 camera.launch(uri)
             } else {
                 gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -69,11 +74,11 @@ private fun loadTeamPhoto(
         val bytes = context.contentResolver.openInputStream(uri)?.use(::readBounded) ?: return null
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        val mime = options.outMimeType
-        if (mime != "image/jpeg" && mime != "image/png") return null
+        val mime = options.outMimeType ?: return null
+        if (!TeamAttendancePhotoPolicy.supportsMimeType(mime)) return null
         options.inJustDecodeBounds = false
         while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize.coerceAtLeast(1) > PREVIEW_EDGE) {
-            options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * 2
+            options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * PREVIEW_SAMPLE_SCALE
         }
         val preview = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
         HomeTeamPhotoInput(bytes, mime, preview)
@@ -85,11 +90,10 @@ private fun readBounded(stream: InputStream): ByteArray? {
     while (true) {
         val count = stream.read(buffer)
         if (count < 0) break
-        if (output.size() + count > MAX_PHOTO_BYTES) return null
+        if (output.size() + count > TeamAttendancePhotoPolicy.MAX_PHOTO_BYTES) return null
         output.write(buffer, 0, count)
     }
     return output.toByteArray().takeIf { it.isNotEmpty() }
 }
 
-private const val MAX_PHOTO_BYTES = 10 * 1024 * 1024
 private const val PREVIEW_EDGE = 1600

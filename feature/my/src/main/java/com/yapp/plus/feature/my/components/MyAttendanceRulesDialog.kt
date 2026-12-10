@@ -36,6 +36,8 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
+private const val ATTENDANCE_RULES_DIALOG_DIM_AMOUNT = 0.46f
+
 @Composable
 internal fun MyAttendanceRulesDialog(onDismiss: () -> Unit) {
     Dialog(
@@ -43,7 +45,7 @@ internal fun MyAttendanceRulesDialog(onDismiss: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0.46f) }
+        SideEffect { window?.setDimAmount(ATTENDANCE_RULES_DIALOG_DIM_AMOUNT) }
         Surface(
             modifier =
                 Modifier

@@ -1,26 +1,24 @@
 package com.yapp.plus.feature.community.settlement
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.SettlementDetail
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementRepository
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.model.SettlementDetail
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val RECIPIENT_REQUEST_BATCH_SIZE = 4
 
 @HiltViewModel
 internal class SettlementViewModel
@@ -28,9 +26,7 @@ internal class SettlementViewModel
     constructor(
         private val repository: SettlementRepository,
         private val parties: AfterpartyRepository,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(SettlementScreenState())
-        val state = mutableState.asStateFlow()
+    ) : BaseViewModel<SettlementScreenState, Nothing>(SettlementScreenState()) {
         private var operation: Job? = null
         private var peopleLoad: Job? = null
 
@@ -44,11 +40,11 @@ internal class SettlementViewModel
 
         fun selectFilter(filter: SettlementPaymentStatus) {
             val detail =
-                state.value.detail
+                uiState.value.detail
                     .valueOrNull()
                     ?.takeIf { it.item.isCreator } ?: return
-            if (state.value.filter == filter) return
-            mutableState.update { it.copy(filter = filter, people = null) }
+            if (uiState.value.filter == filter) return
+            updateState { it.copy(filter = filter, people = null) }
             loadPeople(detail, filter)
         }
 
@@ -56,7 +52,7 @@ internal class SettlementViewModel
             settlementId: Long,
             status: SettlementPaymentStatus,
         ) {
-            val current = state.value
+            val current = uiState.value
             if (current.submittingSettlementId != null) return
             val detail =
                 current.payments.valueOrNull()?.firstOrNull { it.item.id == settlementId }
@@ -66,14 +62,14 @@ internal class SettlementViewModel
             if (detail.item.isCreator || payment == null || payment == status) return
 
             operation?.cancel()
-            mutableState.update {
+            updateState {
                 it.copy(submittingSettlementId = settlementId, failure = null, paymentCompleted = false)
             }
             operation = viewModelScope.launch { submitPayment(detail, status) }
         }
 
         fun dismissPaymentNotice() {
-            mutableState.update { it.copy(paymentCompleted = false) }
+            updateState { it.copy(paymentCompleted = false) }
         }
 
         private suspend fun submitPayment(
@@ -82,39 +78,37 @@ internal class SettlementViewModel
         ) {
             val item = detail.item
             try {
-                when (val result = repository.updatePayment(item.afterpartyId, item.id, status)) {
-                    is YappResult.Failure -> mutableState.update { it.copy(failure = result.reason) }
-                    is YappResult.Success -> updatePaymentResult(detail, result.value)
-                }
+                runRequest(
+                    request = { repository.updatePayment(item.afterpartyId, item.id, status) },
+                    onSuccess = { state, payment -> applyPayment(state, detail, payment) },
+                    onFailure = { state, reason -> state.copy(failure = reason) },
+                )
             } finally {
-                mutableState.update { it.copy(submittingSettlementId = null) }
+                updateState { it.copy(submittingSettlementId = null) }
             }
         }
 
-        private fun updatePaymentResult(
+        private fun applyPayment(
+            current: SettlementScreenState,
             detail: SettlementDetail,
             status: SettlementPaymentStatus,
-        ) {
+        ): SettlementScreenState {
+            val id = detail.item.id
             val changed = detail.copy(item = detail.item.copy(paymentStatus = status))
-            mutableState.update { current ->
-                current.copy(
-                    detail =
-                        if (current.detail
-                                .valueOrNull()
-                                ?.item
-                                ?.id == detail.item.id
-                        ) {
-                            YappResult.Success(changed)
-                        } else {
-                            current.detail
-                        },
-                    payments =
-                        current.payments.valueOrNull()?.let { payments ->
-                            YappResult.Success(payments.map { if (it.item.id == detail.item.id) changed else it })
-                        } ?: current.payments,
-                    paymentCompleted = status == SettlementPaymentStatus.PAID,
-                )
-            }
+            val currentDetail = current.detail.valueOrNull()
+            return current.copy(
+                detail =
+                    if (currentDetail?.item?.id == id) {
+                        YappResult.Success(changed)
+                    } else {
+                        current.detail
+                    },
+                payments =
+                    current.payments.valueOrNull()?.let { payments ->
+                        YappResult.Success(payments.map { if (it.item.id == id) changed else it })
+                    } ?: current.payments,
+                paymentCompleted = status == SettlementPaymentStatus.PAID,
+            )
         }
 
         private suspend fun fetchDetail(
@@ -122,22 +116,30 @@ internal class SettlementViewModel
             settlementId: Long,
         ) = coroutineScope {
             val party = async { parties.fetchAfterparty(afterpartyId).valueOrNull() }
-            val result = repository.fetchSettlement(afterpartyId, settlementId)
-            ensureActive()
-            mutableState.update { it.copy(detail = result) }
-            val detail = result.valueOrNull()
+            val detail =
+                runRequest(
+                    request = { repository.fetchSettlement(afterpartyId, settlementId) },
+                    onSuccess = { state, value -> state.copy(detail = YappResult.Success(value)) },
+                    onFailure = { state, reason -> state.copy(detail = YappResult.Failure(reason)) },
+                ).valueOrNull()
             if (detail != null) {
                 if (detail.item.isCreator) {
-                    loadPeople(detail, state.value.filter)
-                    val summary = repository.fetchSummary(afterpartyId, settlementId)
-                    mutableState.update { it.copy(summary = summary) }
+                    loadPeople(detail, uiState.value.filter)
+                    runRequest(
+                        request = { repository.fetchSummary(afterpartyId, settlementId) },
+                        onSuccess = { state, value -> state.copy(summary = YappResult.Success(value)) },
+                        onFailure = { state, reason -> state.copy(summary = YappResult.Failure(reason)) },
+                    )
                 } else {
-                    val payments = loadPayments(detail)
-                    mutableState.update { it.copy(payments = payments) }
+                    runRequest(
+                        request = { loadPayments(detail) },
+                        onSuccess = { state, value -> state.copy(payments = YappResult.Success(value)) },
+                        onFailure = { state, reason -> state.copy(payments = YappResult.Failure(reason)) },
+                    )
                 }
             }
             val event = party.await()
-            mutableState.update { it.copy(afterparty = event) }
+            updateState { it.copy(afterparty = event) }
         }
 
         private suspend fun loadPayments(
@@ -152,7 +154,7 @@ internal class SettlementViewModel
                         is YappResult.Success -> result.value.filter { !it.isCreator && it.paymentStatus != null }
                     }
                 val details = mutableListOf<SettlementDetail>()
-                for (batch in items.chunked(4)) {
+                for (batch in items.chunked(RECIPIENT_REQUEST_BATCH_SIZE)) {
                     val results =
                         batch
                             .map { item ->
@@ -189,11 +191,12 @@ internal class SettlementViewModel
         ) {
             peopleLoad?.cancel()
             peopleLoad =
-                viewModelScope.launch {
-                    val result = repository.fetchAllRecipients(detail.item.afterpartyId, detail.item.id, filter)
-                    ensureActive()
-                    mutableState.update { it.copy(people = result) }
-                }
+                launchRequest(
+                    request = { repository.fetchAllRecipients(detail.item.afterpartyId, detail.item.id, filter) },
+                    onStart = { it },
+                    onSuccess = { state, value -> state.copy(people = YappResult.Success(value)) },
+                    onFailure = { state, reason -> state.copy(people = YappResult.Failure(reason)) },
+                )
         }
     }
 

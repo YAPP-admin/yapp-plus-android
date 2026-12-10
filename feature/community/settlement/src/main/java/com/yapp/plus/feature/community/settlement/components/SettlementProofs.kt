@@ -26,7 +26,7 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.SettlementPhoto
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import com.yapp.plus.feature.community.settlement.SettlementReceiptViewer
 import java.time.Instant
 

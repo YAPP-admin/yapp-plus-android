@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.home.model
 
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
-import com.yapp.plus.domain.attendance.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
 
 data class HomeInteractionUiState(
     val sheet: HomeSheet = HomeSheet.None,

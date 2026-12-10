@@ -1,7 +1,7 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
+import com.yapp.plus.domain.profile.model.UserPosition
 import kotlinx.serialization.Serializable
 
 @Serializable

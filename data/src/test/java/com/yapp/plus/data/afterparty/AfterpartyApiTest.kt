@@ -1,9 +1,9 @@
 package com.yapp.plus.data.afterparty
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.result.YappResult
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

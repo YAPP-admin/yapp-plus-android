@@ -1,7 +1,7 @@
 package com.yapp.plus.data.auth.datasource.auth
 
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
 
 sealed interface AuthResponseResult {
     class SignedIn(

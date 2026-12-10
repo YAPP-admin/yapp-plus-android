@@ -19,7 +19,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.setting.SettingsRoute
 import com.yapp.plus.feature.splash.SplashScreen
 import com.yapp.plus.notification.NotificationSettingsRoute
@@ -57,7 +57,7 @@ internal fun AppNavigationRoute(
     val currentEntry by navController.currentBackStackEntryAsState()
     var isNavigationReady by remember { mutableStateOf(false) }
     LaunchedEffect(navController) {
-        if (!authViewModel.hasValidatedRestoredDestination) {
+        if (!authViewModel.uiState.value.hasValidatedRestoredDestination) {
             val restoredDestination = navController.currentBackStackEntryFlow.first().destination
             navController.validateRestoredDestination(restoredDestination, startDestination)
             authViewModel.onRestoredDestinationValidated()

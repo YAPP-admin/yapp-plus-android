@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.home.components
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,9 +19,10 @@ import com.yapp.plus.core.designsystem.components.input.YappSelectBox
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.attendance.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeReportSheet(
@@ -42,10 +44,10 @@ internal fun HomeReportSheet(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val title =
                 if (selecting) {
-                    stringResource(R.string.home_report_title)
+                    stringResource(HomeFeatureR.string.home_report_title)
                 } else {
                     stringResource(
-                        R.string.home_report_reason_title,
+                        HomeFeatureR.string.home_report_reason_title,
                         selectedTypes
                             .ifEmpty { setOf(AttendanceReportType.LATE) }
                             .map { stringResource(reportLabel(it)) }
@@ -55,7 +57,7 @@ internal fun HomeReportSheet(
             YappText(title, YappTypography.scaleT7Bold, YappMainColor.textPrimary)
             if (selecting) {
                 YappText(
-                    stringResource(R.string.home_report_description),
+                    stringResource(HomeFeatureR.string.home_report_description),
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
@@ -84,12 +86,12 @@ internal fun HomeReportSheet(
             }
             YappButton(
                 stringResource(
-                    if (state.isSubmitting) R.string.home_submitting else R.string.home_confirm,
+                    if (state.isSubmitting) HomeFeatureR.string.home_submitting else R.string.home_confirm,
                 ),
                 onConfirm,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 variant = YappButtonVariant.BrandAction,
-                size = YappButtonSize.HomePrimary,
+                size = YappButtonSize.CallToAction,
                 enabled =
                     canSubmit &&
                         !state.isSubmitting &&
@@ -117,7 +119,7 @@ internal fun HomeReportOption(
 
 private fun reportLabel(type: AttendanceReportType): Int =
     when (type) {
-        AttendanceReportType.LATE -> R.string.home_report_late
-        AttendanceReportType.EARLY_LEAVE -> R.string.home_report_early_leave
-        AttendanceReportType.ABSENT -> R.string.home_report_absent
+        AttendanceReportType.LATE -> HomeFeatureR.string.home_report_late
+        AttendanceReportType.EARLY_LEAVE -> HomeFeatureR.string.home_report_early_leave
+        AttendanceReportType.ABSENT -> HomeFeatureR.string.home_report_absent
     }

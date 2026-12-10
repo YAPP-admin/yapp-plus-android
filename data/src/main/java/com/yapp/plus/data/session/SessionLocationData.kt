@@ -1,7 +1,7 @@
 package com.yapp.plus.data.session
 
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionLocationDetails
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionLocationDetails
 
 data class SessionLocationData(
     val roadAddress: String?,

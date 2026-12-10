@@ -3,7 +3,7 @@ package com.yapp.plus.data.di
 import com.yapp.plus.data.afterparty.AfterpartyDataSource
 import com.yapp.plus.data.afterparty.AfterpartyRemoteDataSource
 import com.yapp.plus.data.afterparty.AfterpartyRepositoryImpl
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

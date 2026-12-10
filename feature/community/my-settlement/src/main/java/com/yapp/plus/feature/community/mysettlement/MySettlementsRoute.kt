@@ -32,10 +32,10 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartySettlements
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.AfterpartySettlements
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.components.CommunityEmptyState
 import com.yapp.plus.feature.community.components.CommunityError

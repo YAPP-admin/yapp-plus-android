@@ -2,7 +2,7 @@ package com.yapp.plus.feature.board.model
 
 import androidx.annotation.StringRes
 import com.yapp.plus.core.designsystem.R
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeType
 
 enum class BoardCategory(
     @param:StringRes val labelResource: Int,

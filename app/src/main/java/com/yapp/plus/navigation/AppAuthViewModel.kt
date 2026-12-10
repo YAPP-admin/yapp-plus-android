@@ -1,10 +1,10 @@
 package com.yapp.plus.navigation
 
-import androidx.lifecycle.ViewModel
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.AuthRepository
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
@@ -14,11 +14,9 @@ internal class AppAuthViewModel
     @Inject
     constructor(
         private val authRepository: AuthRepository,
-    ) : ViewModel() {
+    ) : BaseViewModel<AppAuthUiState, Nothing>(AppAuthUiState()) {
         val refreshRejected = authRepository.observeRefreshRejection()
         var registrationToken: String? = null
-            private set
-        var hasValidatedRestoredDestination = false
             private set
 
         suspend fun authenticateWithGoogle(credential: GoogleLoginCredential): AuthResult {
@@ -39,6 +37,6 @@ internal class AppAuthViewModel
         }
 
         fun onRestoredDestinationValidated() {
-            hasValidatedRestoredDestination = true
+            updateState { it.copy(hasValidatedRestoredDestination = true) }
         }
     }

@@ -28,6 +28,7 @@ import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState.Uploa
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState
 import java.time.LocalDate
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Preview(widthDp = 393, heightDp = 756)
 @Composable
@@ -160,7 +161,7 @@ fun TeamPhotoPendingDetailsPreview() {
 @Preview(widthDp = 337, showBackground = true)
 @Composable
 fun TeamPhotoResultNoticePreview() {
-    HomeTeamPhotoResultNotice(stringResource(DesignSystemR.string.home_team_result_size_notice))
+    HomeTeamPhotoResultNotice(stringResource(HomeFeatureR.string.home_team_result_size_notice))
 }
 
 @Preview(widthDp = 353, showBackground = true)

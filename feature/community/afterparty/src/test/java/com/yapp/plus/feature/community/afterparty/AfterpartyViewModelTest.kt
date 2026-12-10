@@ -1,21 +1,21 @@
 package com.yapp.plus.feature.community.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyPage
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
-import com.yapp.plus.domain.afterparty.SettlementDraft
-import com.yapp.plus.domain.afterparty.SettlementItem
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementRepository
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyEvent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -46,49 +46,52 @@ class AfterpartyViewModelTest {
         }
 
     @Test
-    fun readsAttendeesOnlyAfterServerAcceptsAResponse() {
-        val parties = FakeAfterparties()
-        val vm = AfterpartyViewModel(parties, EmptySettlements())
-        vm.load(9)
-        assertNull(vm.uiState.value.attendees)
-        assertEquals(0, parties.attendeeRequests)
+    fun readsAttendeesOnlyAfterServerAcceptsAResponse() =
+        runTest {
+            val parties = FakeAfterparties()
+            val vm = AfterpartyViewModel(parties, EmptySettlements())
+            vm.load(9)
+            assertNull(vm.uiState.value.attendees)
+            assertEquals(0, parties.attendeeRequests)
 
-        vm.vote(AfterpartyResponse.NOT_ATTENDING, Instant.parse("2030-10-01T00:00:00Z"))
+            vm.vote(AfterpartyResponse.NOT_ATTENDING, Instant.parse("2030-10-01T00:00:00Z"))
 
-        assertEquals(
-            AfterpartyResponse.NOT_ATTENDING,
-            vm.uiState.value.detail
-                .valueOrNull()
-                ?.response,
-        )
-        assertEquals(1, parties.attendeeRequests)
-        assertEquals(AfterpartyResponse.NOT_ATTENDING, vm.uiState.value.voteConfirmation)
-
-        vm.dismissVoteConfirmation()
-        assertNull(vm.uiState.value.voteConfirmation)
-    }
+            assertEquals(
+                AfterpartyResponse.NOT_ATTENDING,
+                vm.uiState.value.detail
+                    .valueOrNull()
+                    ?.response,
+            )
+            assertEquals(1, parties.attendeeRequests)
+            assertEquals(
+                AfterpartyEvent.VoteSubmitted(AfterpartyResponse.NOT_ATTENDING),
+                withTimeoutOrNull(1000) { vm.events.first() },
+            )
+            assertNull(withTimeoutOrNull(1) { vm.events.first() })
+        }
 
     @Test
-    fun showsFailureAndKeepsPreviousResponseIfChangeIsRejected() {
-        val parties =
-            FakeAfterparties().apply {
-                detail = detail.copy(response = AfterpartyResponse.ATTENDING)
-                voteFailure = AfterpartyFailure.Unavailable
-            }
-        val vm = AfterpartyViewModel(parties, EmptySettlements())
-        vm.load(9)
+    fun showsFailureAndKeepsPreviousResponseIfChangeIsRejected() =
+        runTest {
+            val parties =
+                FakeAfterparties().apply {
+                    detail = detail.copy(response = AfterpartyResponse.ATTENDING)
+                    voteFailure = AfterpartyFailure.Unavailable
+                }
+            val vm = AfterpartyViewModel(parties, EmptySettlements())
+            vm.load(9)
 
-        vm.vote(AfterpartyResponse.NOT_ATTENDING, Instant.parse("2030-10-01T00:00:00Z"))
+            vm.vote(AfterpartyResponse.NOT_ATTENDING, Instant.parse("2030-10-01T00:00:00Z"))
 
-        assertEquals(
-            AfterpartyResponse.ATTENDING,
-            vm.uiState.value.detail
-                .valueOrNull()
-                ?.response,
-        )
-        assertEquals(AfterpartyFailure.Unavailable, vm.uiState.value.failure)
-        assertNull(vm.uiState.value.voteConfirmation)
-    }
+            assertEquals(
+                AfterpartyResponse.ATTENDING,
+                vm.uiState.value.detail
+                    .valueOrNull()
+                    ?.response,
+            )
+            assertEquals(AfterpartyFailure.Unavailable, vm.uiState.value.failure)
+            assertNull(withTimeoutOrNull(1) { vm.events.first() })
+        }
 
     @Test
     fun refreshFailureKeepsPreviouslyLoadedDetailForSameParty() {
@@ -108,17 +111,18 @@ class AfterpartyViewModelTest {
     }
 
     @Test
-    fun doesNotPutAVoteAtTheDeadline() {
-        val parties = FakeAfterparties()
-        val vm = AfterpartyViewModel(parties, EmptySettlements())
-        vm.load(9)
+    fun doesNotPutAVoteAtTheDeadline() =
+        runTest {
+            val parties = FakeAfterparties()
+            val vm = AfterpartyViewModel(parties, EmptySettlements())
+            vm.load(9)
 
-        vm.vote(AfterpartyResponse.ATTENDING, parties.detail.schedule.deadline)
+            vm.vote(AfterpartyResponse.ATTENDING, parties.detail.schedule.deadline)
 
-        assertEquals(AfterpartyFailure.VotingClosed, vm.uiState.value.failure)
-        assertNull(vm.uiState.value.voteConfirmation)
-        assertEquals(0, parties.votes)
-    }
+            assertEquals(AfterpartyFailure.VotingClosed, vm.uiState.value.failure)
+            assertNull(withTimeoutOrNull(1) { vm.events.first() })
+            assertEquals(0, parties.votes)
+        }
 }
 
 internal class FakeAfterparties : AfterpartyRepository {

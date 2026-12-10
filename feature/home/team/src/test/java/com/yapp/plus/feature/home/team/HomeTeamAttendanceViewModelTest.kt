@@ -2,19 +2,19 @@ package com.yapp.plus.feature.home.team
 
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.attendance.AttendanceDetail
-import com.yapp.plus.domain.attendance.AttendanceHistoryEntry
-import com.yapp.plus.domain.attendance.AttendanceHistoryPage
-import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceMember
-import com.yapp.plus.domain.attendance.TeamAttendancePhoto
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
-import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceRoster
-import com.yapp.plus.domain.attendance.TeamPhotoSubmission
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.attendance.model.AttendanceDetail
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryEntry
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryPage
+import com.yapp.plus.domain.attendance.model.TeamAttendanceMember
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
+import com.yapp.plus.domain.attendance.model.TeamPhotoSubmission
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoInput
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoViewerUiState
 import kotlinx.coroutines.CompletableDeferred
@@ -46,7 +46,7 @@ class HomeTeamAttendanceViewModelTest {
 
         viewModel.submit(Clock.fixed(open, ZoneOffset.UTC))
         assertEquals(setOf(11L, 12L), repository.selected)
-        assertNotNull(viewModel.state.value.receipt)
+        assertNotNull(viewModel.uiState.value.receipt)
     }
 
     @Test
@@ -55,30 +55,30 @@ class HomeTeamAttendanceViewModelTest {
         val viewModel = editing(repository)
         repeat(2) { viewModel.submit(Clock.fixed(open, ZoneOffset.UTC)) }
         assertEquals(1, repository.attempts)
-        assertTrue(viewModel.state.value.uncertain)
-        assertFalse(viewModel.state.value.uploadFailed)
+        assertTrue(viewModel.uiState.value.uncertain)
+        assertFalse(viewModel.uiState.value.uploadFailed)
     }
 
     @Test
     fun retriesUploadFailureWithTheSamePhotoAndMembers() {
         val repository = FakeTeamAttendance().apply { failUpload = true }
         val viewModel = editing(repository)
-        val photo = checkNotNull(viewModel.state.value.input)
+        val photo = checkNotNull(viewModel.uiState.value.input)
         viewModel.selectMember(12L, selected = true)
 
         viewModel.submit(Clock.fixed(open, ZoneOffset.UTC))
 
-        assertTrue(viewModel.state.value.uploadFailed)
-        assertEquals(photo, viewModel.state.value.input)
+        assertTrue(viewModel.uiState.value.uploadFailed)
+        assertEquals(photo, viewModel.uiState.value.input)
         assertEquals(0, repository.attempts)
 
         repository.failUpload = false
         viewModel.submit(Clock.fixed(open, ZoneOffset.UTC))
 
-        assertFalse(viewModel.state.value.uploadFailed)
+        assertFalse(viewModel.uiState.value.uploadFailed)
         assertEquals(2, repository.uploadAttempts)
         assertEquals(setOf(11L, 12L), repository.selected)
-        assertNotNull(viewModel.state.value.receipt)
+        assertNotNull(viewModel.uiState.value.receipt)
     }
 
     @Test
@@ -90,13 +90,13 @@ class HomeTeamAttendanceViewModelTest {
 
         viewModel.submit(Clock.fixed(open, ZoneOffset.UTC))
 
-        val receiptBeforeLookup = checkNotNull(viewModel.state.value.receipt)
+        val receiptBeforeLookup = checkNotNull(viewModel.uiState.value.receipt)
         assertEquals("14:00", receiptBeforeLookup.submittedTimeLabel)
         assertNull(receiptBeforeLookup.uploadTimeLabel)
 
         response.complete(photo(1L, Instant.MAX).copy(uploadedTime = LocalTime.of(13, 57)))
 
-        val receiptAfterLookup = checkNotNull(viewModel.state.value.receipt)
+        val receiptAfterLookup = checkNotNull(viewModel.uiState.value.receipt)
         assertEquals("13:57", receiptAfterLookup.uploadTimeLabel)
     }
 
@@ -108,7 +108,7 @@ class HomeTeamAttendanceViewModelTest {
 
         viewModel.submit(Clock.fixed(open, ZoneOffset.UTC))
 
-        val receipt = checkNotNull(viewModel.state.value.receipt)
+        val receipt = checkNotNull(viewModel.uiState.value.receipt)
         assertEquals("14:00", receipt.submittedTimeLabel)
         assertNull(receipt.uploadTimeLabel)
     }
@@ -120,13 +120,13 @@ class HomeTeamAttendanceViewModelTest {
                 latestPhoto = photo(1L, Instant.MAX).copy(status = TeamAttendancePhotoStatus.APPROVED)
             }
         val viewModel = home(repository)
-        assertFalse(viewModel.state.value.isCheckedIn(session))
+        assertFalse(viewModel.uiState.value.isCheckedIn(session))
 
         val approvedSession = session.copy(attendanceStatus = AttendanceStatusUiModel.CheckedIn)
         viewModel.updateSession(approvedSession)
 
-        assertTrue(viewModel.state.value.isCheckedIn(approvedSession))
-        assertFalse(viewModel.state.value.isCheckedIn(approvedSession.copy(sessionId = 43L)))
+        assertTrue(viewModel.uiState.value.isCheckedIn(approvedSession))
+        assertFalse(viewModel.uiState.value.isCheckedIn(approvedSession.copy(sessionId = 43L)))
     }
 
     @Test
@@ -146,7 +146,7 @@ class HomeTeamAttendanceViewModelTest {
         assertEquals(1, repository.photoReads)
         assertEquals(
             1L,
-            viewModel.state.value.photo
+            viewModel.uiState.value.photo
                 ?.photoId,
         )
     }
@@ -168,7 +168,7 @@ class HomeTeamAttendanceViewModelTest {
         assertEquals(2, repository.photoReads)
         assertEquals(
             2L,
-            viewModel.state.value.photo
+            viewModel.uiState.value.photo
                 ?.photoId,
         )
 
@@ -195,7 +195,7 @@ class HomeTeamAttendanceViewModelTest {
                     )
             }
 
-        assertTrue(home(repository).state.value.isAbsent)
+        assertTrue(home(repository).uiState.value.isAbsent)
     }
 
     @Test
@@ -205,7 +205,7 @@ class HomeTeamAttendanceViewModelTest {
         val viewModel = home(repository)
 
         viewModel.openSubmittedPhoto()
-        assertEquals(HomeTeamPhotoViewerUiState.Error, viewModel.state.value.photoViewer)
+        assertEquals(HomeTeamPhotoViewerUiState.Error, viewModel.uiState.value.photoViewer)
         assertEquals(2, repository.photoReads)
 
         val currentPhoto = photo(1, Instant.MAX)
@@ -214,12 +214,12 @@ class HomeTeamAttendanceViewModelTest {
         viewModel.openSubmittedPhoto()
         assertEquals(
             HomeTeamPhotoViewerUiState.Content(checkNotNull(currentPhoto.image)),
-            viewModel.state.value.photoViewer,
+            viewModel.uiState.value.photoViewer,
         )
         assertEquals(3, repository.photoReads)
 
         viewModel.closeSubmittedPhoto()
-        assertNull(viewModel.state.value.photoViewer)
+        assertNull(viewModel.uiState.value.photoViewer)
     }
 
     @Test
@@ -230,15 +230,15 @@ class HomeTeamAttendanceViewModelTest {
         repository.latestPhoto = previousPhoto.copy(image = null)
 
         viewModel.openSubmittedPhoto()
-        assertEquals(HomeTeamPhotoViewerUiState.Unavailable, viewModel.state.value.photoViewer)
+        assertEquals(HomeTeamPhotoViewerUiState.Unavailable, viewModel.uiState.value.photoViewer)
         assertNull(
-            viewModel.state.value.photo
+            viewModel.uiState.value.photo
                 ?.image,
         )
         viewModel.closeSubmittedPhoto()
 
         viewModel.openSubmittedPhoto()
-        assertNull(viewModel.state.value.photoViewer)
+        assertNull(viewModel.uiState.value.photoViewer)
         assertEquals(2, repository.photoReads)
     }
 
@@ -251,8 +251,8 @@ class HomeTeamAttendanceViewModelTest {
 
         viewModel.openSubmittedPhoto()
 
-        assertEquals(HomeTeamPhotoViewerUiState.Unavailable, viewModel.state.value.photoViewer)
-        assertEquals(replacement, viewModel.state.value.photo)
+        assertEquals(HomeTeamPhotoViewerUiState.Unavailable, viewModel.uiState.value.photoViewer)
+        assertEquals(replacement, viewModel.uiState.value.photo)
     }
 
     @Test
@@ -263,14 +263,14 @@ class HomeTeamAttendanceViewModelTest {
         repository.photoResponse = response
 
         viewModel.openSubmittedPhoto()
-        assertEquals(HomeTeamPhotoViewerUiState.Loading, viewModel.state.value.photoViewer)
+        assertEquals(HomeTeamPhotoViewerUiState.Loading, viewModel.uiState.value.photoViewer)
         viewModel.closeSubmittedPhoto()
         response.complete(photo(2, Instant.MAX))
 
-        assertNull(viewModel.state.value.photoViewer)
+        assertNull(viewModel.uiState.value.photoViewer)
         assertEquals(
             1L,
-            viewModel.state.value.photo
+            viewModel.uiState.value.photo
                 ?.photoId,
         )
     }

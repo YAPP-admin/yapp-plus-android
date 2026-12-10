@@ -11,7 +11,7 @@ import com.yapp.plus.data.auth.datasource.session.SessionProfileDataSource
 import com.yapp.plus.data.auth.datasource.session.SessionTokenLocalDataSource
 import com.yapp.plus.data.auth.datasource.session.SessionTokenRemoteDataSource
 import com.yapp.plus.data.auth.repository.AuthRepositoryImpl
-import com.yapp.plus.domain.auth.AuthRepository
+import com.yapp.plus.domain.auth.repository.AuthRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

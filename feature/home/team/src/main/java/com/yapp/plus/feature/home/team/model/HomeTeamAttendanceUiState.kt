@@ -3,10 +3,10 @@ package com.yapp.plus.feature.home.team.model
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.attendance.TeamAttendancePhoto
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
-import com.yapp.plus.domain.attendance.TeamAttendanceRoster
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDateTime

@@ -7,13 +7,13 @@ import com.yapp.plus.core.network.invokeRequest
 import com.yapp.plus.data.auth.datasource.auth.AuthDataSource
 import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
 import com.yapp.plus.data.auth.datasource.session.SessionProfileDataSource
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.AuthOperationResult
-import com.yapp.plus.domain.auth.AuthRepository
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthOperationResult
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.repository.AuthRepository
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import kotlinx.coroutines.CancellationException
 
 class AuthRepositoryImpl(

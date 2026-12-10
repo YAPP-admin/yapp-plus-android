@@ -17,7 +17,7 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
 import com.yapp.plus.feature.community.R
 import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DesignSystemR

@@ -3,15 +3,15 @@ package com.yapp.plus.feature.community.afterparty.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.SettlementItem
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementSummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementSummary
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import java.time.Instant
 
@@ -74,17 +74,6 @@ private fun FinishedAfterpartySettlementPreview() =
                 ),
             onAddSettlement = {},
             onSettlementClick = {},
-        )
-    }
-
-@Preview(showBackground = true)
-@Composable
-private fun SettlementCreatedSnackbarPreview() =
-    YappTheme {
-        SettlementCreatedSnackbar(
-            text = "31명에게 정산을 요청했어요",
-            actionText = "확인",
-            onConfirm = {},
         )
     }
 

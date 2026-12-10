@@ -1,8 +1,8 @@
 package com.yapp.plus.data.session
 
-import com.yapp.plus.domain.session.CurrentGenerationSchedule
-import com.yapp.plus.domain.session.ScheduledSession
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.model.ScheduledSession
+import com.yapp.plus.domain.session.model.SessionType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime

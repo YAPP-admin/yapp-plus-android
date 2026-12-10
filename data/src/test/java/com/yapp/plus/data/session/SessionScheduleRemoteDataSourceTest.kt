@@ -1,11 +1,11 @@
 package com.yapp.plus.data.session
 
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.domain.session.AttendanceStatus
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionLocationDetails
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.AttendanceStatus
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionLocationDetails
+import com.yapp.plus.domain.session.model.SessionType
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

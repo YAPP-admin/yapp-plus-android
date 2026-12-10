@@ -6,10 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
 import com.yapp.plus.feature.community.model.CommunityTab
 import java.time.Instant
 

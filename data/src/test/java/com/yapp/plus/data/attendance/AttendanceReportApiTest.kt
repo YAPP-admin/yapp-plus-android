@@ -1,8 +1,8 @@
 package com.yapp.plus.data.attendance
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.attendance.AttendanceException
-import com.yapp.plus.domain.attendance.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.AttendanceException
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders

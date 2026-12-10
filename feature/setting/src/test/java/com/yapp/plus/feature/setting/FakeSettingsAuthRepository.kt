@@ -1,11 +1,11 @@
 package com.yapp.plus.feature.setting
 
-import com.yapp.plus.domain.auth.AuthOperationResult
-import com.yapp.plus.domain.auth.AuthRepository
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.auth.model.AuthOperationResult
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.repository.AuthRepository
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 
 internal class FakeSettingsAuthRepository : AuthRepository {
     var logoutOperation: suspend () -> AuthOperationResult = { AuthOperationResult.Success }

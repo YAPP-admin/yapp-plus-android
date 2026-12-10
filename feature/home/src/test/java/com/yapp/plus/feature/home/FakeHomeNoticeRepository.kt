@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.home
 
-import com.yapp.plus.domain.notice.NoticeDetail
-import com.yapp.plus.domain.notice.NoticePage
-import com.yapp.plus.domain.notice.NoticeRepository
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeDetail
+import com.yapp.plus.domain.notice.model.NoticePage
+import com.yapp.plus.domain.notice.model.NoticeType
+import com.yapp.plus.domain.notice.repository.NoticeRepository
 import kotlinx.coroutines.CompletableDeferred
 
 internal class FakeHomeNoticeRepository : NoticeRepository {

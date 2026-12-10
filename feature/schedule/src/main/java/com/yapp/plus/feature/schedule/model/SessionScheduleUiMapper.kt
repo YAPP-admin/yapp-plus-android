@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.schedule.model
 
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
-import com.yapp.plus.domain.session.CurrentGenerationSchedule
-import com.yapp.plus.domain.session.ScheduledSession
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.model.ScheduledSession
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.LocalDateTime
 import java.time.format.TextStyle

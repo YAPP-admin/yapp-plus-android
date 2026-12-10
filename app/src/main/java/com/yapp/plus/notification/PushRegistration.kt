@@ -1,8 +1,8 @@
 package com.yapp.plus.notification
 
 import com.yapp.plus.core.network.auth.TokenStore
-import com.yapp.plus.domain.notification.NotificationDeviceRepository
-import com.yapp.plus.domain.notification.NotificationPreferenceRepository
+import com.yapp.plus.domain.notification.repository.NotificationDeviceRepository
+import com.yapp.plus.domain.notification.repository.NotificationPreferenceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -21,8 +21,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoGuideSheet
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoResultSheet
 import com.yapp.plus.feature.home.team.components.HomeTeamPhotoSessionCard
@@ -34,7 +34,7 @@ import com.yapp.plus.feature.home.team.model.HomeTeamPhotoResultSheetState
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSessionUiState
 import com.yapp.plus.feature.home.team.model.teamTimeFormat
 import java.time.Instant
-import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 fun HomeTeamAttendanceRoute(
@@ -52,7 +52,7 @@ fun HomeTeamAttendanceRoute(
     ) -> Unit,
 ) {
     val viewModel: HomeTeamAttendanceViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val session =
         (schedule as? AttendanceUiState.Content)?.value?.takeIf { it.type == SessionType.TEAM }
 
@@ -93,7 +93,7 @@ fun HomeTeamAttendanceRoute(
             showApproval = canShowApproval && state.isCheckedIn(session),
             onAcknowledgeApproval = onAcknowledgeApproval,
         ) {
-            if (!viewModel.state.value.isSubmitting) {
+            if (!viewModel.uiState.value.isSubmitting) {
                 viewModel.closeFlow()
                 viewModel.refresh()
                 onRefreshSchedule()
@@ -204,7 +204,7 @@ private fun HomeTeamAttendanceOverlays(
                                 if (state.preparing) {
                                     CircularProgressIndicator()
                                 } else {
-                                    HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
+                                    HomeTeamSessionError(HomeFeatureR.string.home_team_result_lookup_error)
                                 }
                             }
                         }

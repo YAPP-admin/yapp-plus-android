@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.my
 
-import com.yapp.plus.domain.attendance.AttendanceScore
-import com.yapp.plus.domain.profile.MembershipStatus
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.attendance.model.AttendanceScore
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.feature.my.model.MyAttendanceHistoryItem
 import com.yapp.plus.feature.my.model.MyAttendanceHistoryState
 import com.yapp.plus.feature.my.model.MyAttendanceScoreState

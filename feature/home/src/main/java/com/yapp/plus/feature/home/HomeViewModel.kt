@@ -5,11 +5,11 @@ import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.notice.NoticeRepository
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeType
+import com.yapp.plus.domain.notice.repository.NoticeRepository
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.SessionScheduleRepository
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.CurrentWeekSessionUiMapper
 import com.yapp.plus.feature.home.model.HomeNoticeUiModel
@@ -25,6 +25,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
+
+private const val WEEK_END_OFFSET_DAYS = 6L
+private const val MAX_WEEKLY_NOTICES = 3
 
 @HiltViewModel
 internal class HomeViewModel
@@ -145,8 +148,8 @@ internal class HomeViewModel
                     noticeRepository
                         .fetchNotices()
                         .items
-                        .filter { it.createdDate in weekStart..weekStart.plusDays(6) }
-                        .take(3)
+                        .filter { it.createdDate in weekStart..weekStart.plusDays(WEEK_END_OFFSET_DAYS) }
+                        .take(MAX_WEEKLY_NOTICES)
                         .map {
                             HomeNoticeUiModel(
                                 id = it.id,

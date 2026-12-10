@@ -1,7 +1,7 @@
 package com.yapp.plus.data.attendance.team
 
-import com.yapp.plus.domain.attendance.TeamAttendanceMember
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.attendance.model.TeamAttendanceMember
+import com.yapp.plus.domain.profile.model.UserPosition
 
 data class TeamMemberData(
     val membershipId: Long,

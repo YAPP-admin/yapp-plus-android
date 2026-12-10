@@ -22,12 +22,19 @@ import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
-import com.yapp.plus.domain.notice.NoticeAssignment
+import com.yapp.plus.core.ui.mapper.positionLabelRes
+import com.yapp.plus.domain.notice.model.NoticeAssignment
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun BoardAssignmentInfo(assignment: NoticeAssignment) {
     val handler = LocalUriHandler.current
+    val positionLabels =
+        assignment.positions.map { value ->
+            val position = UserPosition.entries.firstOrNull { it.name == value }
+            position.positionLabelRes()?.let { stringResource(it) } ?: value
+        }
     Surface(color = YappMainColor.basement, shape = RoundedCornerShape(8.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(18.dp),
@@ -42,7 +49,7 @@ internal fun BoardAssignmentInfo(assignment: NoticeAssignment) {
             }
             BoardAssignmentRow(stringResource(DesignSystemR.string.board_assignment_positions)) {
                 YappText(
-                    assignment.positions.joinToString(", ") { positionLabel(it) },
+                    positionLabels.joinToString(", "),
                     YappTypography.scaleT4Medium,
                     YappMainColor.textSecondary,
                 )
@@ -91,15 +98,3 @@ internal fun BoardAssignmentRow(
         value()
     }
 }
-
-private fun positionLabel(value: String): String =
-    when (value) {
-        "DESIGN" -> "Designer"
-        "ANDROID" -> "Android"
-        "IOS" -> "iOS"
-        "MOBILE" -> "Mobile"
-        "WEB" -> "Web"
-        "SERVER" -> "Server"
-        "AI_NATIVE" -> "AI Native"
-        else -> value
-    }

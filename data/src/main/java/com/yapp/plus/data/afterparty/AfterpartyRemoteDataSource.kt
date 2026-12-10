@@ -1,10 +1,15 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.data.network.CURSOR_QUERY_KEY
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+private const val AFTERPARTIES_PATH = "afterparties"
+private const val FILTER_QUERY_KEY = "filter"
+private const val RESPONSE_BODY_KEY = "response"
 
 internal class AfterpartyRemoteDataSource(
     private val client: HttpClient,
@@ -13,24 +18,28 @@ internal class AfterpartyRemoteDataSource(
         filter: AfterpartyFilter,
         cursor: String?,
     ): CursorResponse<AfterpartySummaryResponse> =
-        client.afterpartyGet("afterparties") {
-            append("filter", filter.name)
-            cursor?.let { append("cursor", it) }
+        client.afterpartyGet(AFTERPARTIES_PATH) {
+            append(FILTER_QUERY_KEY, filter.name)
+            cursor?.let { append(CURSOR_QUERY_KEY, it) }
         }
 
-    override suspend fun fetchDetail(id: Long): AfterpartyDetailResponse = client.afterpartyGet("afterparties/$id")
+    override suspend fun fetchDetail(id: Long): AfterpartyDetailResponse =
+        client.afterpartyGet("$AFTERPARTIES_PATH/$id")
 
     override suspend fun fetchAttendees(
         id: Long,
         cursor: String?,
     ): CursorResponse<AfterpartyPersonResponse> =
-        client.afterpartyGet("afterparties/$id/attendees") {
-            cursor?.let { append("cursor", it) }
+        client.afterpartyGet("$AFTERPARTIES_PATH/$id/attendees") {
+            cursor?.let { append(CURSOR_QUERY_KEY, it) }
         }
 
     override suspend fun updateResponse(
         id: Long,
         response: AfterpartyResponse,
     ): AfterpartyVoteResponse =
-        client.afterpartyPut("afterparties/$id/response", buildJsonObject { put("response", response.name) })
+        client.afterpartyPut(
+            "$AFTERPARTIES_PATH/$id/response",
+            buildJsonObject { put(RESPONSE_BODY_KEY, response.name) },
+        )
 }

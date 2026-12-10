@@ -30,7 +30,8 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
+import com.yapp.plus.core.designsystem.theme.YappShimmerColor
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoViewerUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
@@ -99,8 +100,8 @@ private fun HomeTeamSubmittedPhotoContent(state: HomeTeamPhotoViewerUiState) {
                 Modifier
                     .fillMaxSize()
                     .shimmerEffect(
-                        baseColor = Color(0xFF2A2A2A),
-                        shimmerColor = Color(0xFF3D3D3D),
+                        baseColor = YappShimmerColor.darkBase,
+                        shimmerColor = YappShimmerColor.darkHighlight,
                     ),
             )
         HomeTeamPhotoViewerUiState.Unavailable ->
@@ -118,8 +119,8 @@ private fun HomeTeamSubmittedPhotoContent(state: HomeTeamPhotoViewerUiState) {
                         Modifier
                             .fillMaxSize()
                             .shimmerEffect(
-                                baseColor = Color(0xFF2A2A2A),
-                                shimmerColor = Color(0xFF3D3D3D),
+                                baseColor = YappShimmerColor.darkBase,
+                                shimmerColor = YappShimmerColor.darkHighlight,
                             ),
                     )
                 },

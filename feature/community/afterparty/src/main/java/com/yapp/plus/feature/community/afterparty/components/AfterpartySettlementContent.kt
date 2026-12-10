@@ -21,10 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
+import com.yapp.plus.core.designsystem.components.snackbar.YappSnackbarHost
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import com.yapp.plus.feature.community.components.CommunityError
@@ -57,7 +58,7 @@ internal fun FinishedAfterpartySettlement(
                 SettlementEventInfo(detail, showDeadline = true)
                 AfterpartySettlementSection(state, onSettlementClick)
             }
-            SettlementCreatedSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+            YappSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
         onAddSettlement?.let { AddSettlementAction(it) }
     }

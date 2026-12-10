@@ -7,8 +7,8 @@ import com.yapp.plus.data.session.SessionDistanceRepositoryImpl
 import com.yapp.plus.data.session.SessionScheduleDataSource
 import com.yapp.plus.data.session.SessionScheduleRemoteDataSource
 import com.yapp.plus.data.session.SessionScheduleRepositoryImpl
-import com.yapp.plus.domain.session.SessionDistanceRepository
-import com.yapp.plus.domain.session.SessionScheduleRepository
+import com.yapp.plus.domain.session.repository.SessionDistanceRepository
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

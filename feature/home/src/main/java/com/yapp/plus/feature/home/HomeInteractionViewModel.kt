@@ -6,15 +6,16 @@ import com.yapp.plus.core.ui.mapper.toUiIssue
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
-import com.yapp.plus.domain.attendance.AttendanceException
-import com.yapp.plus.domain.attendance.AttendanceLocationFailure
-import com.yapp.plus.domain.attendance.AttendanceLocationPolicy
-import com.yapp.plus.domain.attendance.AttendanceLocationReading
-import com.yapp.plus.domain.attendance.AttendanceReportFailure
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
-import com.yapp.plus.domain.attendance.AttendanceReportType
-import com.yapp.plus.domain.attendance.AttendanceRepository
-import com.yapp.plus.domain.session.SessionDistanceRepository
+import com.yapp.plus.domain.attendance.model.AttendanceException
+import com.yapp.plus.domain.attendance.model.AttendanceLocationFailure
+import com.yapp.plus.domain.attendance.model.AttendanceLocationReading
+import com.yapp.plus.domain.attendance.model.AttendanceReportFailure
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
+import com.yapp.plus.domain.attendance.policy.AttendanceCodePolicy
+import com.yapp.plus.domain.attendance.policy.AttendanceLocationPolicy
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
+import com.yapp.plus.domain.attendance.repository.AttendanceRepository
+import com.yapp.plus.domain.session.repository.SessionDistanceRepository
 import com.yapp.plus.feature.home.attendance.model.HomeAttendanceAttempt
 import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
@@ -29,7 +30,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
-import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @HiltViewModel
 internal class HomeInteractionViewModel
@@ -110,7 +111,7 @@ internal class HomeInteractionViewModel
         ) {
             val state = uiState.value
             if (!AttendanceReportPolicy.canSubmit(sessionDate, startTime, now)) {
-                updateState { it.copy(errorResource = DesignSystemR.string.home_report_closed) }
+                updateState { it.copy(errorResource = HomeFeatureR.string.home_report_closed) }
                 return
             }
             val types = state.selectedReportTypes
@@ -122,7 +123,7 @@ internal class HomeInteractionViewModel
             }
             if (state.sheet != HomeSheet.ReportReason) return
             if (!state.isReportReasonValid) {
-                updateState { it.copy(errorResource = DesignSystemR.string.home_report_reason_required) }
+                updateState { it.copy(errorResource = HomeFeatureR.string.home_report_reason_required) }
                 return
             }
             submit(
@@ -158,7 +159,7 @@ internal class HomeInteractionViewModel
 
         fun updateCode(code: String) {
             if (uiState.value.isSubmitting) return
-            val digits = code.filter { it in '0'..'9' }.take(CODE_LENGTH)
+            val digits = code.filter { it in '0'..'9' }.take(AttendanceCodePolicy.LENGTH)
             updateState {
                 it.copy(
                     code = digits,
@@ -186,11 +187,11 @@ internal class HomeInteractionViewModel
         private fun createAttendanceAttempt(session: CurrentWeekSessionUiModel?): HomeAttendanceAttempt? {
             val state = uiState.value
             if (state.isSubmitting || state.sheet != HomeSheet.AttendanceCode) return null
-            val code = state.code.takeIf { it.length == CODE_LENGTH }?.toIntOrNull()
+            val code = state.code.takeIf { it.length == AttendanceCodePolicy.LENGTH }?.toIntOrNull()
             if (code == null) {
                 updateState {
                     it.copy(
-                        errorResource = DesignSystemR.string.home_code_required,
+                        errorResource = HomeFeatureR.string.home_code_required,
                         isInvalidCode = true,
                         locationIssue = null,
                     )
@@ -330,7 +331,7 @@ internal class HomeInteractionViewModel
             val isInvalidCode = attendanceException?.isInvalidCode == true
             val errorResource =
                 if (isInvalidCode) {
-                    DesignSystemR.string.home_code_invalid
+                    HomeFeatureR.string.home_code_invalid
                 } else {
                     reportErrorResource(attendanceException?.reportFailure)
                 }
@@ -344,18 +345,17 @@ internal class HomeInteractionViewModel
         }
 
         private companion object {
-            const val CODE_LENGTH = 4
         }
     }
 
 private fun reportErrorResource(failure: AttendanceReportFailure?): Int =
     when (failure) {
-        AttendanceReportFailure.NOT_ELIGIBLE -> DesignSystemR.string.home_report_not_eligible
-        AttendanceReportFailure.SESSION_NOT_FOUND -> DesignSystemR.string.home_report_no_session
-        AttendanceReportFailure.UNAVAILABLE -> DesignSystemR.string.home_report_unavailable
-        AttendanceReportFailure.SESSION_CHANGED -> DesignSystemR.string.home_report_session_changed
-        AttendanceReportFailure.INVALID_REPORT -> DesignSystemR.string.home_report_invalid
-        AttendanceReportFailure.ALREADY_EXISTS -> DesignSystemR.string.home_report_already_exists
-        AttendanceReportFailure.NOT_FOUND -> DesignSystemR.string.home_report_not_found
-        AttendanceReportFailure.UNKNOWN, null -> DesignSystemR.string.home_submit_error
+        AttendanceReportFailure.NOT_ELIGIBLE -> HomeFeatureR.string.home_report_not_eligible
+        AttendanceReportFailure.SESSION_NOT_FOUND -> HomeFeatureR.string.home_report_no_session
+        AttendanceReportFailure.UNAVAILABLE -> HomeFeatureR.string.home_report_unavailable
+        AttendanceReportFailure.SESSION_CHANGED -> HomeFeatureR.string.home_report_session_changed
+        AttendanceReportFailure.INVALID_REPORT -> HomeFeatureR.string.home_report_invalid
+        AttendanceReportFailure.ALREADY_EXISTS -> HomeFeatureR.string.home_report_already_exists
+        AttendanceReportFailure.NOT_FOUND -> HomeFeatureR.string.home_report_not_found
+        AttendanceReportFailure.UNKNOWN, null -> HomeFeatureR.string.home_submit_error
     }

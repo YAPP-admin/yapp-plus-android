@@ -24,9 +24,9 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.SettlementBank
-import com.yapp.plus.domain.afterparty.SettlementItem
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.feature.community.R
 import java.math.BigInteger
 import java.text.NumberFormat

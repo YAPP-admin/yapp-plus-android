@@ -1,7 +1,7 @@
 package com.yapp.plus.data.auth.model.response.auth
 
 import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
-import com.yapp.plus.domain.auth.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthFailure
 import kotlinx.serialization.Serializable
 
 @Serializable

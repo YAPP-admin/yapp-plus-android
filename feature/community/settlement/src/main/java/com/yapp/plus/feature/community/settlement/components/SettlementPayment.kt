@@ -51,17 +51,22 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappRadius
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.SettlementDetail
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementPhoto
-import com.yapp.plus.domain.afterparty.unpaidAmount
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.model.SettlementDetail
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
+import com.yapp.plus.domain.settlement.policy.unpaidAmount
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
 import kotlinx.coroutines.delay
 import java.time.Instant
+
+private const val PAYMENT_DIALOG_DIM_AMOUNT = 0.46f
+
+private const val PAYMENT_NOTICE_DURATION_MILLIS = 3_000L
 
 @Composable
 internal fun SettlementPaymentContent(
@@ -82,7 +87,7 @@ internal fun SettlementPaymentContent(
     LaunchedEffect(state.paymentCompleted) {
         if (state.paymentCompleted) {
             showCopied = false
-            delay(3_000)
+            delay(PAYMENT_NOTICE_DURATION_MILLIS)
             onDismissPaymentNotice()
         }
     }
@@ -323,7 +328,7 @@ internal fun SettlementPaymentProof(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(4.dp)
-                    .background(YappHomeColor.scrim, RoundedCornerShape(50))
+                    .background(YappHomeColor.scrim, YappRadius.full)
                     .padding(horizontal = 5.dp, vertical = 1.dp),
             )
         }
@@ -389,7 +394,7 @@ internal fun SettlementUndoDialog(
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0.46f) }
+        SideEffect { window?.setDimAmount(PAYMENT_DIALOG_DIM_AMOUNT) }
         Surface(
             modifier = Modifier.widthIn(max = 272.dp).fillMaxWidth(),
             color = YappMainColor.surface,

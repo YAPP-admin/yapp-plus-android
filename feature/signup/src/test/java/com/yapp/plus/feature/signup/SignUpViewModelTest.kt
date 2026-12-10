@@ -1,12 +1,12 @@
 package com.yapp.plus.feature.signup
 
 import androidx.lifecycle.SavedStateHandle
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.RegistrationFieldError
-import com.yapp.plus.domain.auth.RegistrationFieldError.Reason
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.RegistrationFieldError.Reason
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import com.yapp.plus.feature.signup.model.SignUpStep
 import com.yapp.plus.feature.signup.model.SignUpUiState
 import kotlinx.coroutines.CompletableDeferred

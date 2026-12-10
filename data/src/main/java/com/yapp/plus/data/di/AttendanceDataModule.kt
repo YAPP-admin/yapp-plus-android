@@ -6,8 +6,8 @@ import com.yapp.plus.data.attendance.AttendanceRepositoryImpl
 import com.yapp.plus.data.attendance.read.AttendanceReadDataSource
 import com.yapp.plus.data.attendance.read.AttendanceReadRemoteDataSource
 import com.yapp.plus.data.attendance.read.AttendanceReadRepositoryImpl
-import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.attendance.AttendanceRepository
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.AttendanceRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

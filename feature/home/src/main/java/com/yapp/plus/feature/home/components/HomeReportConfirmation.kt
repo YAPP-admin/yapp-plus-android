@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToast
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeReportConfirmation(
@@ -19,7 +20,7 @@ internal fun HomeReportConfirmation(
     modifier: Modifier = Modifier,
 ) {
     YappToast(
-        text = stringResource(R.string.home_report_complete),
+        text = stringResource(HomeFeatureR.string.home_report_complete),
         modifier =
             modifier
                 .fillMaxWidth()

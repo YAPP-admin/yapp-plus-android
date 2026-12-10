@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.setting
 
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.auth.AuthOperationResult
-import com.yapp.plus.domain.auth.AuthRepository
+import com.yapp.plus.domain.auth.model.AuthOperationResult
+import com.yapp.plus.domain.auth.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -183,6 +183,6 @@ class SettingsViewModelTest {
         viewModel: SettingsViewModel,
         expected: SettingsSessionState,
     ) {
-        assertEquals(expected, viewModel.sessionState.value)
+        assertEquals(expected, viewModel.uiState.value)
     }
 }

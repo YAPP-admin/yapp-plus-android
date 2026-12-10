@@ -12,10 +12,10 @@ class HomeTeamApprovalViewModelTest {
         viewModel.acknowledge(42L)
 
         val restored = HomeTeamApprovalViewModel(savedStateHandle)
-        assertEquals(listOf(42L), restored.acknowledgedSessions.value.toList())
+        assertEquals(listOf(42L), restored.uiState.value.acknowledgedSessions)
 
         restored.acknowledge(43L)
         restored.acknowledge(43L)
-        assertEquals(listOf(42L, 43L), restored.acknowledgedSessions.value.toList())
+        assertEquals(listOf(42L, 43L), restored.uiState.value.acknowledgedSessions)
     }
 }

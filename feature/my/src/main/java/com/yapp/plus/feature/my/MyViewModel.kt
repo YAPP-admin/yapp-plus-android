@@ -1,10 +1,10 @@
 package com.yapp.plus.feature.my
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.auth.UserProfileRepository
-import com.yapp.plus.domain.profile.UserProfileReadRepository
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
+import com.yapp.plus.domain.auth.repository.UserProfileRepository
+import com.yapp.plus.domain.profile.repository.UserProfileReadRepository
 import com.yapp.plus.feature.my.model.MyAttendanceHistoryState
 import com.yapp.plus.feature.my.model.MyAttendanceScoreState
 import com.yapp.plus.feature.my.model.MyProfileUiModel
@@ -14,9 +14,6 @@ import com.yapp.plus.feature.my.model.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,9 +25,7 @@ internal class MyViewModel
         private val repository: AttendanceReadRepository,
         private val savedProfileRepository: UserProfileRepository,
         private val profileRepository: UserProfileReadRepository,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(MyUiState(isLoading = true))
-        val uiState = mutableState.asStateFlow()
+    ) : BaseViewModel<MyUiState, Nothing>(MyUiState(isLoading = true)) {
         private var initialLoadJob: Job? = null
         private var profileJob: Job? = null
         private var scoreJob: Job? = null
@@ -39,7 +34,7 @@ internal class MyViewModel
 
         fun loadInitialData(loadHistory: Boolean) {
             initialLoadJob?.cancel()
-            mutableState.update { it.copy(isLoading = true) }
+            updateState { it.copy(isLoading = true) }
             fetchProfile()
             fetchScore()
             if (loadHistory) fetchHistory()
@@ -47,7 +42,7 @@ internal class MyViewModel
             initialLoadJob =
                 viewModelScope.launch {
                     requests.joinAll()
-                    mutableState.update { it.copy(isLoading = false) }
+                    updateState { it.copy(isLoading = false) }
                 }
         }
 
@@ -90,17 +85,17 @@ internal class MyViewModel
             }
 
         private fun updateProfile(profile: MyProfileUiState) {
-            mutableState.update { it.copy(profile = profile) }
+            updateState { it.copy(profile = profile) }
         }
 
         fun fetchScore() {
             if (scoreJob?.isActive == true) return
             scoreJob =
                 viewModelScope.launch {
-                    mutableState.update { it.copy(score = MyAttendanceScoreState.Loading) }
+                    updateState { it.copy(score = MyAttendanceScoreState.Loading) }
                     try {
                         val score = repository.fetchScore()
-                        mutableState.update {
+                        updateState {
                             it.copy(
                                 score =
                                     score?.let { value -> MyAttendanceScoreState.Content(value) }
@@ -110,13 +105,13 @@ internal class MyViewModel
                     } catch (exception: CancellationException) {
                         throw exception
                     } catch (_: Exception) {
-                        mutableState.update { it.copy(score = MyAttendanceScoreState.Error) }
+                        updateState { it.copy(score = MyAttendanceScoreState.Error) }
                     }
                 }
         }
 
         fun fetchHistory() {
-            val history = mutableState.value.attendanceHistory
+            val history = uiState.value.attendanceHistory
             val isPaging = history is MyAttendanceHistoryState.Content && history.isLoadingMore
             if (historyJob?.isActive == true && !isPaging) return
             historyJob?.cancel()
@@ -137,7 +132,7 @@ internal class MyViewModel
 
         fun fetchNextPage() {
             val current =
-                mutableState.value.attendanceHistory as? MyAttendanceHistoryState.Content ?: return
+                uiState.value.attendanceHistory as? MyAttendanceHistoryState.Content ?: return
             val cursor = current.nextCursor ?: return
             if (historyJob?.isActive == true) return
             historyJob =
@@ -166,6 +161,6 @@ internal class MyViewModel
         }
 
         private fun updateHistory(history: MyAttendanceHistoryState) {
-            mutableState.update { it.copy(attendanceHistory = history) }
+            updateState { it.copy(attendanceHistory = history) }
         }
     }

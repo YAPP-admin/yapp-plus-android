@@ -1,8 +1,8 @@
 package com.yapp.plus.data.attendance.read
 
-import com.yapp.plus.domain.attendance.AttendanceDetail
-import com.yapp.plus.domain.attendance.AttendanceHistoryEntry
-import com.yapp.plus.domain.attendance.AttendanceStaffDecision
+import com.yapp.plus.domain.attendance.model.AttendanceDetail
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryEntry
+import com.yapp.plus.domain.attendance.model.AttendanceStaffDecision
 
 data class AttendanceHistoryEntryData(
     val sessionId: Long,

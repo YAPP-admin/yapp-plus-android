@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.my.model
 
-import com.yapp.plus.domain.profile.MembershipStatus
-import com.yapp.plus.domain.profile.UserPosition
-import com.yapp.plus.domain.profile.UserProfile
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.model.UserPosition
+import com.yapp.plus.domain.profile.model.UserProfile
 
 data class MyProfileUiModel(
     val name: String,

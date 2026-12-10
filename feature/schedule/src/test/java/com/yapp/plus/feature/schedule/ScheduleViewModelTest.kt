@@ -1,6 +1,6 @@
 package com.yapp.plus.feature.schedule
 
-import com.yapp.plus.domain.session.ScheduleFailure
+import com.yapp.plus.domain.session.model.ScheduleFailure
 import com.yapp.plus.feature.schedule.model.ScheduleStatusUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleUiState
 import kotlinx.coroutines.CompletableDeferred

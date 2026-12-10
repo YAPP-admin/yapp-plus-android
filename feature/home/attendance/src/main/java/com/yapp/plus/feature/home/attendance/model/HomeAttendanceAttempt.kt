@@ -1,6 +1,6 @@
 package com.yapp.plus.feature.home.attendance.model
 
-import com.yapp.plus.domain.session.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionCoordinates
 
 class HomeAttendanceAttempt(
     val sessionId: Long,

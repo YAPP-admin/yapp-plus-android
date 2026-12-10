@@ -25,7 +25,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.mapper.positionLabelRes
 import com.yapp.plus.core.ui.mapper.profileAvatarRes
-import com.yapp.plus.domain.profile.MembershipStatus
+import com.yapp.plus.domain.profile.model.MembershipStatus
 import com.yapp.plus.feature.my.R
 import com.yapp.plus.feature.my.model.MyProfileUiModel
 import com.yapp.plus.feature.my.model.MyProfileUiState

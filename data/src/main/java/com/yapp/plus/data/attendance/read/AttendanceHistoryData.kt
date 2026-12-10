@@ -1,6 +1,6 @@
 package com.yapp.plus.data.attendance.read
 
-import com.yapp.plus.domain.attendance.AttendanceHistoryPage
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryPage
 
 data class AttendanceHistoryData(
     val totalSessionCount: Int,

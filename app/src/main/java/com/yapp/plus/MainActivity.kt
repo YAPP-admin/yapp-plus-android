@@ -19,7 +19,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.navigation.AppNavigationRoute
 import com.yapp.plus.notification.PUSH_AFTERPARTY_ID
 import com.yapp.plus.notification.PUSH_NAVIGATION_TARGET

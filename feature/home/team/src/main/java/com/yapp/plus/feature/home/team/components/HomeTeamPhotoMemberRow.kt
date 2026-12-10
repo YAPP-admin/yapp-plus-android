@@ -27,7 +27,7 @@ import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.team.R
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoMemberUiModel
-import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Composable
 internal fun HomeTeamPhotoMemberRow(
@@ -108,7 +108,7 @@ internal fun HomeTeamPhotoMemberRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     YappText(
-                        text = stringResource(DesignSystemR.string.home_team_photo_current_user),
+                        text = stringResource(HomeFeatureR.string.home_team_photo_current_user),
                         style = YappTypography.scaleT1Bold,
                         color = YappHomeColor.muted,
                     )

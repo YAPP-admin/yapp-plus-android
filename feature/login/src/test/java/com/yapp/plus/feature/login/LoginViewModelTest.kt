@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.login
 
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.yapp.plus.domain.auth.GoogleLoginCredential
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 import com.yapp.plus.feature.login.model.LoginUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

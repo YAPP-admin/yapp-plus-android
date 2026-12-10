@@ -1,6 +1,6 @@
 package com.yapp.plus.core.ui.model
 
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.SessionType
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

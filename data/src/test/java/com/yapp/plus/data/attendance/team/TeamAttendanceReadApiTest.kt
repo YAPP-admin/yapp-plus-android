@@ -1,11 +1,11 @@
 package com.yapp.plus.data.attendance.team
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.attendance.TeamAttendanceMember
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
-import com.yapp.plus.domain.attendance.TeamAttendanceRoster
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.attendance.model.TeamAttendanceMember
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
+import com.yapp.plus.domain.profile.model.UserPosition
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

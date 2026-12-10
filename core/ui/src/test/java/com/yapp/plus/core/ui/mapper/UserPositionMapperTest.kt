@@ -1,7 +1,7 @@
 package com.yapp.plus.core.ui.mapper
 
 import com.yapp.plus.core.designsystem.R
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.profile.model.UserPosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

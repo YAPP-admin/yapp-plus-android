@@ -4,11 +4,14 @@ import com.yapp.plus.data.afterparty.AfterpartyPersonResponse
 import com.yapp.plus.data.afterparty.CursorResponse
 import com.yapp.plus.data.afterparty.afterpartyGet
 import com.yapp.plus.data.afterparty.afterpartyPut
-import com.yapp.plus.domain.afterparty.SettlementDraft
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.data.network.CURSOR_QUERY_KEY
+import com.yapp.plus.data.network.UPLOAD_CHECKSUM_ALGORITHM
+import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import io.ktor.client.HttpClient
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.http.isSuccess
 import io.ktor.util.encodeBase64
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -16,6 +19,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.security.MessageDigest
 import java.time.Instant
+
+private const val SETTLEMENT_ID_KEY = "settlementId"
+private const val PAYMENT_STATUS_KEY = "paymentStatus"
 
 internal class SettlementRemoteDataSource(
     private val client: HttpClient,
@@ -25,7 +31,7 @@ internal class SettlementRemoteDataSource(
         afterpartyId: Long,
         cursor: String?,
     ): CursorResponse<SettlementItemResponse> =
-        client.afterpartyGet(listPath(afterpartyId)) { cursor?.let { append("cursor", it) } }
+        client.afterpartyGet(listPath(afterpartyId)) { cursor?.let { append(CURSOR_QUERY_KEY, it) } }
 
     override suspend fun fetchSettlement(
         afterpartyId: Long,
@@ -42,8 +48,8 @@ internal class SettlementRemoteDataSource(
         cursor: String?,
     ): CursorResponse<AfterpartyPersonResponse> =
         client.afterpartyGet("afterparties/$afterpartyId/settlement-participants") {
-            settlementId?.let { append("settlementId", it.toString()) }
-            cursor?.let { append("cursor", it) }
+            settlementId?.let { append(SETTLEMENT_ID_KEY, it.toString()) }
+            cursor?.let { append(CURSOR_QUERY_KEY, it) }
         }
 
     override suspend fun uploadPhoto(
@@ -58,8 +64,8 @@ internal class SettlementRemoteDataSource(
                 put("filename", filename)
                 put("contentType", contentType)
                 put("sizeBytes", bytes.size.toLong())
-                put("checksumSha256", MessageDigest.getInstance("SHA-256").digest(bytes).encodeBase64())
-                settlementId?.let { put("settlementId", it) }
+                put("checksumSha256", MessageDigest.getInstance(UPLOAD_CHECKSUM_ALGORITHM).digest(bytes).encodeBase64())
+                settlementId?.let { put(SETTLEMENT_ID_KEY, it) }
             }
         val reservation =
             client.settlementPost<SettlementPhotoReservation>(
@@ -73,7 +79,7 @@ internal class SettlementRemoteDataSource(
                 reservation.signedHeaders.forEach { (name, value) -> headers.append(name, value) }
                 setBody(bytes)
             }
-        check(response.status.value in 200..299)
+        check(response.status.isSuccess())
         return reservation.imageId
     }
 
@@ -108,7 +114,7 @@ internal class SettlementRemoteDataSource(
     ): SettlementPaymentResponse =
         client.afterpartyPut(
             "${detailPath(afterpartyId, settlementId)}/payment",
-            buildJsonObject { put("paymentStatus", status.name) },
+            buildJsonObject { put(PAYMENT_STATUS_KEY, status.name) },
         )
 
     override suspend fun fetchSummary(
@@ -123,8 +129,8 @@ internal class SettlementRemoteDataSource(
         cursor: String?,
     ): CursorResponse<AfterpartyPersonResponse> =
         client.afterpartyGet("${detailPath(afterpartyId, settlementId)}/recipients") {
-            append("paymentStatus", status.name)
-            cursor?.let { append("cursor", it) }
+            append(PAYMENT_STATUS_KEY, status.name)
+            cursor?.let { append(CURSOR_QUERY_KEY, it) }
         }
 
     private fun listPath(afterpartyId: Long): String = "afterparties/$afterpartyId/settlements"

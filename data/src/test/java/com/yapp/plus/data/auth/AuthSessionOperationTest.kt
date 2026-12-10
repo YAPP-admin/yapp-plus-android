@@ -4,7 +4,7 @@ import com.yapp.plus.core.network.auth.TokenStore
 import com.yapp.plus.core.network.auth.Tokens
 import com.yapp.plus.data.auth.datasource.auth.AuthRemoteDataSource
 import com.yapp.plus.data.auth.repository.AuthRepositoryImpl
-import com.yapp.plus.domain.auth.AuthOperationResult
+import com.yapp.plus.domain.auth.model.AuthOperationResult
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

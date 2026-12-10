@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
@@ -64,25 +65,25 @@ private fun YappBottomNavigationPreview() {
     YappTheme(darkTheme = false, dynamicColor = false) {
         YappBottomNavigation {
             YappBottomNavigationItem(
-                label = "홈",
+                label = stringResource(R.string.attendance_tab_home),
                 iconResource = R.drawable.ic_navigation_house,
                 isSelected = true,
                 onClick = {},
             )
             YappBottomNavigationItem(
-                label = "일정",
+                label = stringResource(R.string.attendance_tab_schedule),
                 iconResource = R.drawable.ic_navigation_calendar,
                 isSelected = false,
                 onClick = {},
             )
             YappBottomNavigationItem(
-                label = "게시판",
+                label = stringResource(R.string.attendance_tab_board),
                 iconResource = R.drawable.ic_navigation_presentation,
                 isSelected = false,
                 onClick = {},
             )
             YappBottomNavigationItem(
-                label = "마이",
+                label = stringResource(R.string.attendance_tab_my),
                 iconResource = R.drawable.ic_navigation_user,
                 isSelected = false,
                 onClick = {},

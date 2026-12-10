@@ -15,6 +15,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -74,6 +75,19 @@ class SessionTokenRemoteDataSourceTest {
                         .exceptionOrNull()
                 assertTrue(failure is ResponseException)
                 assertTrue(failure?.message?.contains("sensitive body") == false)
+            }
+        }
+
+    @Test
+    fun `cancelled renewal propagates cancellation`() =
+        runTest {
+            val cancellation = CancellationException("renewal cancelled")
+            createClient(MockEngine { throw cancellation }).use { client ->
+                val failure =
+                    runCatching { SessionTokenRemoteDataSource(client).refresh("refresh") }
+                        .exceptionOrNull()
+                assertTrue(failure is CancellationException)
+                assertEquals(cancellation.message, failure?.message)
             }
         }
 

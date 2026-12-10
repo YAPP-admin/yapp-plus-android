@@ -57,4 +57,8 @@ object AppDateFormatter {
     val seoulMonthDayDotDayOfWeekTime: DateTimeFormatter by lazy {
         DateTimeFormatter.ofPattern("MM.dd (E) HH:mm", locale).withZone(SEOUL_ZONE)
     }
+
+    val seoulYearMonthDayDotDayOfWeekTime: DateTimeFormatter by lazy {
+        DateTimeFormatter.ofPattern("yyyy.MM.dd (E) HH:mm", locale).withZone(SEOUL_ZONE)
+    }
 }

@@ -1,14 +1,11 @@
 package com.yapp.plus.notification
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.feature.setting.NotificationSettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -17,19 +14,18 @@ internal class NotificationSettingsViewModel
     @Inject
     constructor(
         private val registration: PushRegistration,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(NotificationSettingsUiState())
-        val state = mutableState.asStateFlow()
+    ) : BaseViewModel<NotificationSettingsUiState, Nothing>(NotificationSettingsUiState()) {
         private var request: Job? = null
         private var failedSelection: Boolean? = null
 
         fun refreshSystemPermission() {
             val enabled = registration.hasPermission()
-            mutableState.value =
+            updateState {
                 NotificationSettingsUiState(
                     isEnabled = enabled,
                     isPermissionGranted = enabled,
                 )
+            }
             request?.cancel()
             request =
                 viewModelScope.launch {
@@ -45,12 +41,12 @@ internal class NotificationSettingsViewModel
 
         fun refresh() {
             if (request?.isActive == true) return
-            mutableState.update { it.copy(isLoading = true) }
+            updateState { it.copy(isLoading = true) }
             request =
                 viewModelScope.launch {
                     try {
                         val enabled = registration.fetchEnabled()
-                        mutableState.update {
+                        updateState {
                             it.copy(
                                 isEnabled = enabled,
                                 hasLoadError = false,
@@ -60,19 +56,19 @@ internal class NotificationSettingsViewModel
                     } catch (exception: CancellationException) {
                         throw exception
                     } catch (_: Exception) {
-                        mutableState.update { it.copy(hasLoadError = true) }
+                        updateState { it.copy(hasLoadError = true) }
                     } finally {
-                        mutableState.update { it.copy(isLoading = false) }
+                        updateState { it.copy(isLoading = false) }
                         updatePermission()
                     }
                 }
         }
 
         fun updateEnabled(enabled: Boolean) {
-            if (mutableState.value.isUpdating || mutableState.value.isEnabled == null) return
+            if (uiState.value.isUpdating || uiState.value.isEnabled == null) return
             request?.cancel()
             failedSelection = enabled
-            mutableState.update {
+            updateState {
                 it.copy(
                     isLoading = false,
                     isUpdating = true,
@@ -84,22 +80,22 @@ internal class NotificationSettingsViewModel
                 viewModelScope.launch {
                     try {
                         registration.updateEnabled(enabled)
-                        mutableState.update { it.copy(isEnabled = enabled) }
+                        updateState { it.copy(isEnabled = enabled) }
                         failedSelection = null
                     } catch (exception: CancellationException) {
                         failedSelection = null
                         throw exception
                     } catch (_: Exception) {
-                        mutableState.update { it.copy(hasUpdateError = true) }
+                        updateState { it.copy(hasUpdateError = true) }
                     } finally {
-                        mutableState.update { it.copy(isUpdating = false) }
+                        updateState { it.copy(isUpdating = false) }
                         updatePermission()
                     }
                 }
         }
 
         fun retry() {
-            if (mutableState.value.hasLoadError) {
+            if (uiState.value.hasLoadError) {
                 refresh()
                 return
             }
@@ -112,6 +108,6 @@ internal class NotificationSettingsViewModel
         }
 
         private fun updatePermission() {
-            mutableState.update { it.copy(isPermissionGranted = registration.hasPermission()) }
+            updateState { it.copy(isPermissionGranted = registration.hasPermission()) }
         }
     }

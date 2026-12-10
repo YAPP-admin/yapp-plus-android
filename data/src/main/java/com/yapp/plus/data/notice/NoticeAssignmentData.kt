@@ -1,6 +1,6 @@
 package com.yapp.plus.data.notice
 
-import com.yapp.plus.domain.notice.NoticeAssignment
+import com.yapp.plus.domain.notice.model.NoticeAssignment
 import java.time.LocalDate
 
 data class NoticeAssignmentData(

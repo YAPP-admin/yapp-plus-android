@@ -1,5 +1,6 @@
 package com.yapp.plus.data.attendance.team
 
+import com.yapp.plus.data.network.UPLOAD_CHECKSUM_ALGORITHM
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
@@ -9,6 +10,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.util.encodeBase64
 import java.security.MessageDigest
 import java.time.Instant
@@ -23,7 +25,7 @@ class TeamPhotoRemoteDataSource(
         contentType: String,
         bytes: ByteArray,
     ): String {
-        val checksum = MessageDigest.getInstance("SHA-256").digest(bytes).encodeBase64()
+        val checksum = MessageDigest.getInstance(UPLOAD_CHECKSUM_ALGORITHM).digest(bytes).encodeBase64()
         val reservation =
             client
                 .post("sessions/$sessionId/team-attendance-photos/presign") {
@@ -48,7 +50,7 @@ class TeamPhotoRemoteDataSource(
                 reservation.signedHeaders.forEach { (key, value) -> headers.append(key, value) }
                 setBody(bytes)
             }
-        check(response.status.value in 200..299)
+        check(response.status.isSuccess())
         return reservation.imageKey
     }
 

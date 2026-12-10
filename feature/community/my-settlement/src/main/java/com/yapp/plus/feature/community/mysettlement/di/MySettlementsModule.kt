@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.community.mysettlement.di
 
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.FetchMySettlementsUseCase
-import com.yapp.plus.domain.afterparty.SettlementRepository
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
+import com.yapp.plus.domain.settlement.usecase.FetchMySettlementsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

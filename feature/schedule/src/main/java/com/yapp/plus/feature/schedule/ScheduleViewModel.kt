@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.schedule
 
 import com.yapp.plus.core.ui.BaseViewModel
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.SessionScheduleRepository
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import com.yapp.plus.feature.schedule.model.ScheduleSessionUiModel
 import com.yapp.plus.feature.schedule.model.ScheduleUiState
 import com.yapp.plus.feature.schedule.model.SessionScheduleUiMapper

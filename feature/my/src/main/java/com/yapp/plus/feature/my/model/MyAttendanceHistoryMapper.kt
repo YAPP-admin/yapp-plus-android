@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.my.model
 
-import com.yapp.plus.domain.attendance.AttendanceDetail
-import com.yapp.plus.domain.attendance.AttendanceHistoryPage
-import com.yapp.plus.domain.attendance.AttendanceStaffDecision
+import com.yapp.plus.domain.attendance.model.AttendanceDetail
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryPage
+import com.yapp.plus.domain.attendance.model.AttendanceStaffDecision
 
 internal object MyAttendanceHistoryMapper {
     fun toUiState(page: AttendanceHistoryPage): MyAttendanceHistoryState.Content =

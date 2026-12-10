@@ -30,10 +30,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
+import com.yapp.plus.domain.attendance.policy.AttendanceCodePolicy
+import com.yapp.plus.feature.home.attendance.R as HomeFeatureR
 
 @Composable
 fun HomeCodeInput(
@@ -46,7 +47,7 @@ fun HomeCodeInput(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val description = stringResource(R.string.home_code_accessibility)
+    val description = stringResource(HomeFeatureR.string.home_code_accessibility)
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -54,7 +55,7 @@ fun HomeCodeInput(
         enabled = enabled,
         singleLine = true,
         interactionSource = interactionSource,
-        textStyle = YappHomeTypography.heading.copy(color = Color.Transparent),
+        textStyle = YappTypography.scaleT6Bold.copy(color = Color.Transparent),
         cursorBrush = SolidColor(Color.Transparent),
         keyboardOptions =
             KeyboardOptions(
@@ -69,7 +70,7 @@ fun HomeCodeInput(
                     Modifier.clearAndSetSemantics {},
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    repeat(CODE_LENGTH) { index ->
+                    repeat(AttendanceCodePolicy.LENGTH) { index ->
                         HomeCodeDigit(
                             digit = value.getOrNull(index),
                             isActive = isFocused && index == value.length,
@@ -111,12 +112,10 @@ fun HomeCodeDigit(
         } else {
             YappText(
                 digit?.toString() ?: "0",
-                YappHomeTypography.heading,
+                YappTypography.scaleT6Bold,
                 color,
                 textAlign = TextAlign.Center,
             )
         }
     }
 }
-
-private const val CODE_LENGTH = 4

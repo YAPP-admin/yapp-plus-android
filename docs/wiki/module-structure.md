@@ -56,12 +56,13 @@ App은 다섯 탭과 공지·뒤풀이·정산 ID 기반 화면 이동, 설정 �
 - 단위 테스트는 `src/test/`, 기기 테스트는 `src/androidTest/`의 해당 패키지에 둡니다.
 - App에는 Android 진입점·전체 내비게이션·객체 조립을, Feature에는 화면·ViewModel·UiState와 기능별 UI 변환을 둡니다.
 - Domain에는 모델·정책·Repository 계약·필요한 UseCase를, Data에는 Repository 구현·DataSource·DTO·Domain 변환을 둡니다.
+- Domain은 기능별로 묶고 그 안에서 `model`, `repository`를 나눕니다. 별도 정책이나 UseCase가 있는 기능만 `policy`, `usecase`를 둡니다. 뒤풀이와 정산은 `afterparty`, `settlement`로 분리하고, 공통 결과, 시간대, 여러 기능이 사용하는 사진 MIME 타입은 각각 `result`, `time`, `media`에서 관리합니다.
 - 각 Android 모듈의 Hilt 의존성 주입 파일(`@Module`, `@Binds`, `@Provides` 선언 등)은 모듈 루트의 `di/` 패키지에 둡니다. 예를 들어 App은 `com.yapp.plus.di`, 로그인 Feature는 `com.yapp.plus.feature.login.di`를 사용합니다.
 - 독립 UI 컴포넌트 구현은 모듈 루트의 `components/` 패키지에 둡니다. 필요하면 `components/auth/`, `components/button/`처럼 하위 패키지로 구분합니다. Route·Screen과 화면 상태 변환은 Feature의 기능 패키지에 두고 `components/`와 분리합니다.
 - Designsystem의 테마는 `core/designsystem/src/main/java/com/yapp/plus/core/designsystem/theme/`에 있습니다. 공통 컴포넌트도 이 모듈의 `components/`에서 관리합니다.
-- My와 커뮤니티 정산에서 공유하는 직군 프로필 아바타 VectorDrawable은 `core/designsystem/src/main/res/drawable/graphic_profile_avatar_*.xml`에 둡니다. `UserPosition`의 아바타·문자열 리소스 매핑은 `:core:ui`의 `mapper`에 두고, 미확인 직군의 기본 표시는 각 화면에서 결정합니다.
+- My와 커뮤니티 정산에서 공유하는 직군 프로필 아바타 VectorDrawable은 `core/designsystem/src/main/res/drawable/graphic_profile_avatar_*.xml`에 둡니다. `UserPosition`의 아바타·문자열 리소스 매핑은 `:core:ui`의 `mapper`에 두고, 게시판 과제의 직군 라벨에도 같은 매핑을 사용하고, 미확인 직군의 기본 표시는 각 화면에서 결정합니다.
 - 인증의 공통 표현은 Designsystem의 `components/auth/`에 둡니다. 표시값과 콜백만 받고 Feature 상태·목적지·인증 정책을 알지 못합니다. 기능별 문구·로그인 공급자 로고·상태 변환은 Feature가 소유합니다.
-- 문자열·문자열 배열은 `:core:designsystem`에서 기능별 XML로 관리합니다. 같은 키에 문구가 다르면 별도 리소스 이름을 사용합니다. 자동 생성 리소스는 생성 모듈에 둡니다.
+- 기능 전용 문자열은 해당 Feature 모듈에서 관리하고 공통 컴포넌트와 여러 모듈이 공유하는 문구는 `:core:designsystem`에 둡니다. 홈의 단일 모듈 전용 문구 91개를 각 Feature의 `src/main/res/values/home_strings.xml`로 이동했습니다. 그 밖의 기존 기능별 XML은 현재 위치를 유지합니다. 같은 키에 문구가 다르면 별도 리소스 이름을 사용하며 자동 생성 리소스는 생성 모듈에 둡니다.
 - Preview 전용 소스·리소스는 각 모듈의 `src/debug/`에 두며, Preview 문자열은 `:core:designsystem/src/debug/res/values/`에 둡니다. Preview 패키지 경로는 대응하는 `components/` 하위 경로와 맞춥니다. `:core:preview`도 debug 소스에만 provider·fixture를 제공하며 Designsystem·Feature·Domain·Data·Navigation에 의존하지 않습니다. 소비 모듈은 필요한 경우에만 `debugImplementation(project(":core:preview"))`으로 연결합니다. `src/main`은 debug 타입을 참조하지 않고 앱 release 의존성 그래프에 Preview 모듈을 포함하지 않습니다.
 - 사용자 문구는 해당 Android 모듈의 `src/main/res/values/strings.xml`에 둡니다.
 - 범용 파일·모듈을 미리 만들지 않습니다. 여러 사용처의 실제 공통 책임이 확인되면 공통화합니다.

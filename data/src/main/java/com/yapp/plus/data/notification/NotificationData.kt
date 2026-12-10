@@ -1,8 +1,17 @@
 package com.yapp.plus.data.notification
 
-import com.yapp.plus.domain.notification.Notification
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.Notification
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import java.time.LocalDate
+
+private const val TARGET_SETTLEMENT = "SETTLEMENT"
+
+private const val TYPE_GENERAL = "GENERAL"
+private const val TYPE_POST = "POST"
+private const val TYPE_SESSION_REMINDER = "SESSION_REMINDER"
+private const val TYPE_SETTLEMENT = "SETTLEMENT"
+private const val TARGET_HOME = "HOME"
+private const val TARGET_SESSION_SCHEDULE = "SESSION_SCHEDULE"
 
 data class NotificationData(
     val id: Long,
@@ -18,15 +27,15 @@ data class NotificationData(
     internal fun toDomain(): Notification {
         require(id > 0 && content.isNotBlank())
         when (type) {
-            "GENERAL", "SESSION_REMINDER", "SETTLEMENT" -> require(postId == null)
-            "POST" -> require(postId != null && postId > 0)
+            TYPE_GENERAL, TYPE_SESSION_REMINDER, TYPE_SETTLEMENT -> require(postId == null)
+            TYPE_POST -> require(postId != null && postId > 0)
             else -> error("Unknown notification type")
         }
         val scheduleId =
-            sessionId?.takeIf { it > 0 && type == "SESSION_REMINDER" && navigationTarget == "SESSION_SCHEDULE" }
+            sessionId?.takeIf { it > 0 && type == TYPE_SESSION_REMINDER && navigationTarget == TARGET_SESSION_SCHEDULE }
         val target =
-            if (type == "SETTLEMENT" &&
-                navigationTarget == "SETTLEMENT" &&
+            if (type == TYPE_SETTLEMENT &&
+                navigationTarget == TARGET_SETTLEMENT &&
                 afterpartyId != null &&
                 afterpartyId > 0 &&
                 settlementId != null &&
@@ -37,10 +46,10 @@ data class NotificationData(
                 null
             }
         val opensHome =
-            navigationTarget == "HOME" &&
+            navigationTarget == TARGET_HOME &&
                 when (type) {
-                    "GENERAL" -> true
-                    "SESSION_REMINDER" -> sessionId != null && sessionId > 0
+                    TYPE_GENERAL -> true
+                    TYPE_SESSION_REMINDER -> sessionId != null && sessionId > 0
                     else -> false
                 }
         return Notification(

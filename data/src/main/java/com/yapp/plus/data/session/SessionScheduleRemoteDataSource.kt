@@ -1,5 +1,6 @@
 package com.yapp.plus.data.session
 
+import com.yapp.plus.data.network.CURRENT_GENERATION_NOT_FOUND
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -42,7 +43,7 @@ class SessionScheduleRemoteDataSource(
                         ?.content
                 }.getOrNull()
             if (exception.response.status == HttpStatusCode.NotFound &&
-                code == "CURRENT_GENERATION_NOT_FOUND"
+                code == CURRENT_GENERATION_NOT_FOUND
             ) {
                 throw NoActiveGenerationException()
             }

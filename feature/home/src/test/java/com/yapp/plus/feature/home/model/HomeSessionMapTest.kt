@@ -2,7 +2,7 @@ package com.yapp.plus.feature.home.model
 
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.session.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionCoordinates
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

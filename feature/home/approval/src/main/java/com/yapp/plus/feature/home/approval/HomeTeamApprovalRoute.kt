@@ -11,8 +11,8 @@ fun HomeTeamApprovalRoute(
     content: @Composable (isAcknowledged: Boolean, onAcknowledge: () -> Unit) -> Unit,
 ) {
     val viewModel: HomeTeamApprovalViewModel = hiltViewModel()
-    val acknowledgedSessions by viewModel.acknowledgedSessions.collectAsStateWithLifecycle()
-    val isAcknowledged = sessionId != null && sessionId in acknowledgedSessions
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isAcknowledged = sessionId != null && sessionId in state.acknowledgedSessions
     content(isAcknowledged) {
         sessionId?.let(viewModel::acknowledge)
     }

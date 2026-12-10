@@ -20,7 +20,7 @@ import coil3.request.ImageRequest
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.feature.home.model.HomeTeamPhotoViewerUiState
 
 @Composable

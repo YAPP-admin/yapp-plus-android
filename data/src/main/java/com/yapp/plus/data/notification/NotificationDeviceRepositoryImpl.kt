@@ -1,6 +1,7 @@
 package com.yapp.plus.data.notification
 
-import com.yapp.plus.domain.notification.NotificationDeviceRepository
+import com.yapp.plus.core.network.invokeRequestOrThrow
+import com.yapp.plus.domain.notification.repository.NotificationDeviceRepository
 
 class NotificationDeviceRepositoryImpl(
     private val source: NotificationDeviceDataSource,
@@ -12,12 +13,12 @@ class NotificationDeviceRepositoryImpl(
         requireValidInstallationId(installationId)
         require(registrationToken.encodeToByteArray().size in 1..4096)
         require(registrationToken.none { it.isWhitespace() || it.isISOControl() })
-        source.register(installationId, registrationToken)
+        invokeRequestOrThrow { source.register(installationId, registrationToken) }
     }
 
     override suspend fun unregister(installationId: String) {
         requireValidInstallationId(installationId)
-        source.unregister(installationId)
+        invokeRequestOrThrow { source.unregister(installationId) }
     }
 
     private fun requireValidInstallationId(value: String) {

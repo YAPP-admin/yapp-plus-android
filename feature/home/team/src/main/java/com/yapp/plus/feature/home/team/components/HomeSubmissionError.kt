@@ -11,7 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.home.team.R
 
 @Composable
@@ -21,6 +21,6 @@ internal fun HomeSubmissionError(message: String) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Image(painterResource(R.drawable.home_input_error), null, Modifier.size(16.dp))
-        YappText(message, YappHomeTypography.label, YappHomeColor.error)
+        YappText(message, YappTypography.scaleT3Medium, YappHomeColor.error)
     }
 }

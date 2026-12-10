@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.my
 
-import com.yapp.plus.domain.attendance.AttendanceHistoryPage
-import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.attendance.AttendanceScore
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryPage
+import com.yapp.plus.domain.attendance.model.AttendanceScore
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
 import kotlinx.coroutines.CompletableDeferred
 
 internal class FakeAttendanceReadRepository : AttendanceReadRepository {

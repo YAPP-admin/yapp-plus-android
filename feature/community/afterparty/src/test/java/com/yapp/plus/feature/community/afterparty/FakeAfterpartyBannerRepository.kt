@@ -1,10 +1,10 @@
 package com.yapp.plus.feature.community.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyPage
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import kotlinx.coroutines.CompletableDeferred
 

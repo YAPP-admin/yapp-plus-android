@@ -1,7 +1,7 @@
 package com.yapp.plus.data.notice
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeType
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType

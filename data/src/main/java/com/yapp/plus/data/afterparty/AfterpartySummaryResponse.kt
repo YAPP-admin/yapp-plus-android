@@ -1,8 +1,8 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
 import kotlinx.serialization.Serializable
 import java.time.Instant
 

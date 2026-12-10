@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.attendance.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import com.yapp.plus.feature.home.components.HomeReportPreview
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet

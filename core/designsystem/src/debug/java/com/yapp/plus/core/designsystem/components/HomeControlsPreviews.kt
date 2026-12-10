@@ -1,5 +1,6 @@
 package com.yapp.plus.core.designsystem.components
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,8 +24,8 @@ import com.yapp.plus.core.designsystem.components.popup.YappBottomSheetHandle
 import com.yapp.plus.core.designsystem.components.toast.YappToast
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappTheme
+import com.yapp.plus.core.designsystem.theme.YappTypography
 
 @Preview(widthDp = 393)
 @Composable
@@ -46,7 +47,8 @@ private fun HomeButtonVariantsPreview() {
     YappTheme {
         Column {
             YappButton(stringResource(R.string.yapp_preview_home_confirm), {
-            }, variant = YappButtonVariant.SolidBrand, size = YappButtonSize.HomePrimary)
+            }, modifier = Modifier.heightIn(min = 52.dp),
+                variant = YappButtonVariant.SolidBrand, size = YappButtonSize.CallToAction)
             YappButton(stringResource(R.string.yapp_preview_home_check_in), {
             }, variant = YappButtonVariant.HomeAttendance, size = YappButtonSize.HomeSecondary)
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -93,7 +95,7 @@ private fun HomeReasonInputVariantPreview() {
             placeholder = stringResource(R.string.yapp_preview_home_reason_hint),
             modifier = Modifier.padding(18.dp),
             variant = YappTextFieldVariant.Auth,
-            textStyle = YappHomeTypography.input,
+            textStyle = YappTypography.scaleT5Medium,
         )
     }
 }

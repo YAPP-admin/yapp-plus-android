@@ -3,8 +3,8 @@ package com.yapp.plus.data.session
 import com.yapp.plus.core.network.NetworkRequestResult
 import com.yapp.plus.core.network.invokeRequest
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.SessionScheduleRepository
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 
 class SessionScheduleRepositoryImpl(
     private val dataSource: SessionScheduleDataSource,

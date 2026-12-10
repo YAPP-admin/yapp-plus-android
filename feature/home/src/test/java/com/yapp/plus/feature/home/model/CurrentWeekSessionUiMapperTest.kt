@@ -3,11 +3,11 @@ package com.yapp.plus.feature.home.model
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.session.AttendanceStatus
-import com.yapp.plus.domain.session.CurrentWeekSchedule
-import com.yapp.plus.domain.session.CurrentWeekSession
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionLocationDetails
+import com.yapp.plus.domain.session.model.AttendanceStatus
+import com.yapp.plus.domain.session.model.CurrentWeekSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSession
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionLocationDetails
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate

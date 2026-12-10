@@ -1,6 +1,6 @@
 package com.yapp.plus.feature.home.team.model
 
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 
 sealed interface HomeTeamPhotoViewerUiState {
     data object Loading : HomeTeamPhotoViewerUiState

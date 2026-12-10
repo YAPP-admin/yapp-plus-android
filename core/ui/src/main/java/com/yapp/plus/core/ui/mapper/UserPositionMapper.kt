@@ -3,7 +3,7 @@ package com.yapp.plus.core.ui.mapper
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.yapp.plus.core.designsystem.R
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.profile.model.UserPosition
 
 @DrawableRes
 fun UserPosition?.profileAvatarRes(): Int? =

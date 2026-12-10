@@ -32,8 +32,8 @@ import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappTheme
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
@@ -45,6 +45,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 fun HomeSessionCard(
@@ -71,14 +72,14 @@ fun HomeSessionCard(
                 AttendanceUiState.Inactive ->
                     YappText(
                         stringResource(DesignSystemR.string.session_inactive),
-                        YappHomeTypography.title,
+                        YappTypography.scaleT7Bold,
                         YappHomeColor.text,
                         Modifier.padding(vertical = 24.dp),
                     )
                 AttendanceUiState.Empty ->
                     YappText(
-                        stringResource(DesignSystemR.string.attendance_home_session_empty),
-                        YappHomeTypography.title,
+                        stringResource(HomeFeatureR.string.attendance_home_session_empty),
+                        YappTypography.scaleT7Bold,
                         YappHomeColor.text,
                         Modifier.padding(vertical = 24.dp),
                     )
@@ -96,11 +97,11 @@ fun HomeSessionCard(
 
 @Composable
 internal fun HomeSessionError(
-    @StringRes messageResource: Int = DesignSystemR.string.attendance_home_session_error,
+    @StringRes messageResource: Int = HomeFeatureR.string.attendance_home_session_error,
 ) {
     YappText(
         stringResource(messageResource),
-        YappHomeTypography.body,
+        YappTypography.scaleT4Medium,
         YappHomeColor.muted,
     )
 }
@@ -126,7 +127,7 @@ internal fun HomeSessionContent(
                             Toast
                                 .makeText(
                                     context,
-                                    DesignSystemR.string.home_map_unavailable,
+                                    HomeFeatureR.string.home_map_unavailable,
                                     Toast.LENGTH_SHORT,
                                 ).show()
                         }
@@ -135,13 +136,14 @@ internal fun HomeSessionContent(
         )
         val titleResource =
             if (session.sessionDate == now.toLocalDate()) {
-                DesignSystemR.string.home_today_title
+                HomeFeatureR.string.home_today_title
             } else {
-                DesignSystemR.string.home_week_title
+                HomeFeatureR.string.home_week_title
             }
+        val sessionSuffix = stringResource(DesignSystemR.string.home_session_name_suffix)
         YappText(
-            stringResource(titleResource, session.name.removeSuffix("세션").trim()),
-            YappHomeTypography.title,
+            stringResource(titleResource, session.name.removeSuffix(sessionSuffix).trim()),
+            YappTypography.scaleT7Bold,
             YappHomeColor.text,
         )
     }
@@ -178,7 +180,7 @@ internal fun HomeSessionVenue(
         modifier =
             onClick?.let {
                 Modifier.noRippleClickable(
-                    onClickLabel = stringResource(DesignSystemR.string.home_open_map),
+                    onClickLabel = stringResource(HomeFeatureR.string.home_open_map),
                     role = Role.Button,
                     onClick = it,
                 )
@@ -195,7 +197,7 @@ internal fun HomeSessionVenue(
         )
         YappText(
             location,
-            YappHomeTypography.label,
+            YappTypography.scaleT3Medium,
             YappHomeColor.subtle,
         )
     }
@@ -207,7 +209,7 @@ private fun attendanceButtonText(
     now: LocalDateTime,
 ): String =
     when (val status = session.attendanceStatus) {
-        AttendanceStatusUiModel.Available -> stringResource(DesignSystemR.string.attendance_home_session_action)
+        AttendanceStatusUiModel.Available -> stringResource(HomeFeatureR.string.attendance_home_session_action)
         AttendanceStatusUiModel.NotOpen -> attendanceNotOpenText(session, now)
         AttendanceStatusUiModel.CheckedIn,
         AttendanceStatusUiModel.NotEligible,
@@ -229,11 +231,15 @@ private fun attendanceNotOpenText(
             stringResource(
                 DesignSystemR.string.home_session_starts,
                 startTime?.let { sessionDate.atTime(it).format(homeSessionStartFormat) }
-                    ?: "${sessionDate.dayOfMonth}일 ${session.startTimeLabel}",
+                    ?: stringResource(
+                        HomeFeatureR.string.home_session_day_with_time,
+                        sessionDate.dayOfMonth,
+                        session.startTimeLabel,
+                    ),
             )
         sessionDate == now.toLocalDate() && startTime?.isAfter(now.toLocalTime()) == true ->
             stringResource(
-                DesignSystemR.string.home_attendance_opens,
+                HomeFeatureR.string.home_attendance_opens,
                 startTime.format(AppDateFormatter.timeHourMinute),
             )
         else -> stringResource(DesignSystemR.string.attendance_status_not_open)

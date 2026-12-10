@@ -24,13 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
+import com.yapp.plus.core.designsystem.components.snackbar.YappSnackbarHost
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import com.yapp.plus.feature.community.components.CommunityError
@@ -38,7 +39,6 @@ import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.components.CommunityPerson
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEventInfo
-import com.yapp.plus.feature.community.settlement.components.SettlementNotice
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -86,8 +86,6 @@ internal fun AfterpartyContent(
     onVote: (AfterpartyResponse) -> Unit,
     onAddSettlement: (() -> Unit)? = null,
     snackbarHostState: SnackbarHostState? = null,
-    voteConfirmation: AfterpartyResponse? = null,
-    onDismissVoteConfirmation: () -> Unit = {},
     voteFailure: AfterpartyFailure? = null,
     content: @Composable () -> Unit,
 ) {
@@ -189,15 +187,8 @@ internal fun AfterpartyContent(
                 }
             }
         }
-        val confirmationText =
-            voteConfirmation?.let {
-                stringResource(R.string.community_vote_submitted, stringResource(it.label()))
-            }
         if (snackbarHostState != null) {
-            SettlementCreatedSnackbarHost(snackbarHostState)
-        }
-        if (snackbarHostState?.currentSnackbarData == null && confirmationText != null) {
-            SettlementNotice(confirmationText, onDismissVoteConfirmation)
+            YappSnackbarHost(snackbarHostState)
         }
         if (showChoices) {
             SettlementEditorAction(

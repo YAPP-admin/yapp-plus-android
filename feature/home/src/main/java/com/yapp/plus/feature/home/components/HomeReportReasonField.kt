@@ -3,9 +3,9 @@ package com.yapp.plus.feature.home.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.input.YappTextArea
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeReportReasonField(
@@ -17,7 +17,7 @@ internal fun HomeReportReasonField(
     YappTextArea(
         value = value,
         onValueChange = onValueChange,
-        placeholder = stringResource(R.string.home_report_reason_hint),
+        placeholder = stringResource(HomeFeatureR.string.home_report_reason_hint),
         modifier = modifier,
         enabled = enabled,
         maxLength = AttendanceReportPolicy.MAX_REASON_LENGTH,

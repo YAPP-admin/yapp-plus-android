@@ -1,14 +1,11 @@
 package com.yapp.plus.feature.splash
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.auth.AuthRepository
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.auth.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -16,11 +13,18 @@ internal class SplashViewModel
     @Inject
     constructor(
         authRepository: AuthRepository,
-    ) : ViewModel() {
-        val hasStoredSession =
-            flow<Boolean?> { emit(authRepository.hasStoredSession()) }
-                .catch { cause ->
-                    if (cause !is Exception || cause is CancellationException) throw cause
-                    emit(false)
-                }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
+    ) : BaseViewModel<SplashUiState, Nothing>(SplashUiState()) {
+        init {
+            viewModelScope.launch {
+                val hasStoredSession =
+                    try {
+                        authRepository.hasStoredSession()
+                    } catch (exception: CancellationException) {
+                        throw exception
+                    } catch (_: Exception) {
+                        false
+                    }
+                updateState { it.copy(hasStoredSession = hasStoredSession) }
+            }
+        }
     }

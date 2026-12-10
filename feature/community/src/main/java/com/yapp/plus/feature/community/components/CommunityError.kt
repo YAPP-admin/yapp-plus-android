@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable

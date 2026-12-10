@@ -1,6 +1,6 @@
 package com.yapp.plus.notification
 
-import com.yapp.plus.domain.notification.NotificationPreferenceRepository
+import com.yapp.plus.domain.notification.repository.NotificationPreferenceRepository
 
 internal class FakeNotificationPreferences(
     var enabled: Boolean = true,

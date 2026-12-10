@@ -17,10 +17,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
-import com.yapp.plus.domain.attendance.AttendanceLocationFailure
-import com.yapp.plus.domain.attendance.AttendanceLocationReading
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionDistance
+import com.yapp.plus.domain.attendance.model.AttendanceLocationFailure
+import com.yapp.plus.domain.attendance.model.AttendanceLocationReading
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionDistance
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume

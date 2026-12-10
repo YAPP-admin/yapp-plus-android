@@ -14,8 +14,8 @@ import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.temporal.ChronoUnit

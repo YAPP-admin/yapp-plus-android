@@ -40,8 +40,9 @@ import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.core.ui.formatter.AppDateFormatter
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.components.CommunityError
@@ -222,10 +223,7 @@ internal fun AfterpartySurveyRound(startsAt: java.time.Instant) {
         YappText(
             startsAt
                 .atZone(SEOUL_ZONE)
-                .format(
-                    java.time.format.DateTimeFormatter
-                        .ofPattern("HH:mm"),
-                ),
+                .format(AppDateFormatter.timeHourMinute),
             YappTypography.scaleT3Medium,
             YappMainColor.textSubtle,
         )

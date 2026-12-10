@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.signup
 
 import androidx.annotation.StringRes
-import com.yapp.plus.domain.auth.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 object SignUpErrorMapper {

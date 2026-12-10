@@ -26,13 +26,15 @@ import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
+import com.yapp.plus.domain.attendance.policy.AttendanceCodePolicy
 import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.attendance.components.HomeCodeInput
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 @Composable
 internal fun HomeSheetContent(
@@ -83,19 +85,19 @@ internal fun HomeSheetContent(
             text =
                 stringResource(
                     when {
-                        isCheckingLocation -> DesignSystemR.string.home_distance_loading
-                        state.isSubmitting -> DesignSystemR.string.home_submitting
+                        isCheckingLocation -> HomeFeatureR.string.home_distance_loading
+                        state.isSubmitting -> HomeFeatureR.string.home_submitting
                         else -> DesignSystemR.string.home_confirm
                     },
                 ),
             onClick = onConfirm,
-            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { liveRegion = LiveRegionMode.Polite },
             enabled =
-                state.code.length == 4 &&
+                state.code.length == AttendanceCodePolicy.LENGTH &&
                     !state.isSubmitting &&
                     state.sheet == HomeSheet.AttendanceCode,
             variant = YappButtonVariant.SolidBrand,
-            size = YappButtonSize.HomePrimary,
+            size = YappButtonSize.CallToAction,
         )
     }
 }
@@ -104,13 +106,13 @@ internal fun HomeSheetContent(
 internal fun HomeSheetHeading() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         YappText(
-            stringResource(DesignSystemR.string.home_code_title),
-            YappHomeTypography.title,
+            stringResource(HomeFeatureR.string.home_code_title),
+            YappTypography.scaleT7Bold,
             YappHomeColor.text,
         )
         YappText(
-            stringResource(DesignSystemR.string.home_code_description),
-            YappHomeTypography.body,
+            stringResource(HomeFeatureR.string.home_code_description),
+            YappTypography.scaleT4Medium,
             YappHomeColor.muted,
         )
     }
@@ -123,6 +125,6 @@ internal fun HomeSubmissionError(message: String) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Image(painterResource(R.drawable.home_input_error), null, Modifier.size(16.dp))
-        YappText(message, YappHomeTypography.label, YappHomeColor.error)
+        YappText(message, YappTypography.scaleT3Medium, YappHomeColor.error)
     }
 }

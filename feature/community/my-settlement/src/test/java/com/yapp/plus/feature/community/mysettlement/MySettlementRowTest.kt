@@ -1,12 +1,12 @@
 package com.yapp.plus.feature.community.mysettlement
 
-import com.yapp.plus.domain.afterparty.AfterpartySchedule
-import com.yapp.plus.domain.afterparty.AfterpartySettlements
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.AfterpartySummary
-import com.yapp.plus.domain.afterparty.SettlementItem
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementSummary
+import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.afterparty.model.AfterpartySummary
+import com.yapp.plus.domain.settlement.model.AfterpartySettlements
+import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementSummary
 import com.yapp.plus.feature.community.mysettlement.model.listRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

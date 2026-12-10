@@ -39,7 +39,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.mapper.positionLabelRes
 import com.yapp.plus.core.ui.mapper.profileAvatarRes
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 import com.yapp.plus.core.designsystem.R as DesignSystemR

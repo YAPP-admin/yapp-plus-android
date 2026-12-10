@@ -1,6 +1,6 @@
 package com.yapp.plus.data.notice
 
-import com.yapp.plus.domain.notice.NoticePage
+import com.yapp.plus.domain.notice.model.NoticePage
 
 data class NoticePageData(
     val totalPostCount: Long,

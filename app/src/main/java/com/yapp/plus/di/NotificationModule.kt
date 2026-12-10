@@ -1,8 +1,8 @@
 package com.yapp.plus.di
 
 import com.yapp.plus.core.network.auth.TokenStore
-import com.yapp.plus.domain.notification.NotificationDeviceRepository
-import com.yapp.plus.domain.notification.NotificationPreferenceRepository
+import com.yapp.plus.domain.notification.repository.NotificationDeviceRepository
+import com.yapp.plus.domain.notification.repository.NotificationPreferenceRepository
 import com.yapp.plus.notification.FirebasePushEnvironment
 import com.yapp.plus.notification.PushEnvironment
 import com.yapp.plus.notification.PushRegistration

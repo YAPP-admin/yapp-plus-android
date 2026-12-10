@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -26,7 +26,7 @@ internal fun HomeEmptyState(
     graphicWidth: Dp = 66.dp,
     graphicHeight: Dp = 54.dp,
     spacing: Dp = 14.dp,
-    textStyle: TextStyle = YappHomeTypography.body,
+    textStyle: TextStyle = YappTypography.scaleT4Medium,
     graphicAlpha: Float = 0.5f,
 ) {
     Column(

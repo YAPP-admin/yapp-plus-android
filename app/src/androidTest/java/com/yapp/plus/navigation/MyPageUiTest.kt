@@ -23,7 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.profile.MembershipStatus
+import com.yapp.plus.domain.profile.model.MembershipStatus
 import com.yapp.plus.feature.my.MyAttendanceHistoryScreen
 import com.yapp.plus.feature.my.MyPreviewData
 import com.yapp.plus.feature.my.MyScreen

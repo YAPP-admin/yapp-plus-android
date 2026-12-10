@@ -1,8 +1,8 @@
 package com.yapp.plus.data.session
 
-import com.yapp.plus.domain.attendance.AttendanceLocationReading
-import com.yapp.plus.domain.session.SessionCoordinates
-import com.yapp.plus.domain.session.SessionDistance
+import com.yapp.plus.domain.attendance.model.AttendanceLocationReading
+import com.yapp.plus.domain.session.model.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionDistance
 
 interface SessionDistanceDataSource {
     suspend fun fetchDistanceTo(coordinates: SessionCoordinates): SessionDistance

@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.community.mysettlement
 
 import com.yapp.plus.core.ui.BaseViewModel
-import com.yapp.plus.domain.afterparty.FetchMySettlementsUseCase
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.usecase.FetchMySettlementsUseCase
 import com.yapp.plus.feature.community.mysettlement.model.MySettlementsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job

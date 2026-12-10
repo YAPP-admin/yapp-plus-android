@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
 import com.yapp.plus.feature.community.afterparty.components.AfterpartyAttendeesSection
@@ -28,6 +28,8 @@ import com.yapp.plus.feature.community.components.CommunityLoading
 import kotlinx.coroutines.delay
 import java.time.Instant
 
+private const val AFTERPARTY_CLOCK_REFRESH_MILLIS = 1_000L
+
 @Composable
 internal fun AfterpartyScreen(
     state: AfterpartyScreenState,
@@ -36,13 +38,12 @@ internal fun AfterpartyScreen(
     onAddSettlement: () -> Unit,
     onVote: (AfterpartyResponse) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    onDismissVoteConfirmation: () -> Unit = {},
 ) {
     val detailForClock = state.detail.valueOrNull()
     val currentTime by produceState(Instant.now(), detailForClock?.id, detailForClock?.schedule) {
         while (true) {
             value = Instant.now()
-            delay(1000)
+            delay(AFTERPARTY_CLOCK_REFRESH_MILLIS)
         }
     }
     Column(
@@ -82,8 +83,6 @@ internal fun AfterpartyScreen(
                         onVote = onVote,
                         onAddSettlement = add,
                         snackbarHostState = snackbarHostState,
-                        voteConfirmation = state.voteConfirmation,
-                        onDismissVoteConfirmation = onDismissVoteConfirmation,
                         voteFailure = state.failure,
                     ) {
                         AfterpartyAttendeesSection(detail, state)

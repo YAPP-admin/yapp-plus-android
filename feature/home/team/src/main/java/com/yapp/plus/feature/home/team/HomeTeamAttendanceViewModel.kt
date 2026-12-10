@@ -1,14 +1,14 @@
 package com.yapp.plus.feature.home.team
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.attendance.AttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoStatus
-import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceRepository
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.team.model.HomeTeamAttendanceUiState
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoInput
@@ -20,15 +20,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @HiltViewModel
 internal class HomeTeamAttendanceViewModel
@@ -37,9 +35,7 @@ internal class HomeTeamAttendanceViewModel
         private val read: TeamAttendanceReadRepository,
         private val write: TeamAttendanceRepository,
         private val history: AttendanceReadRepository,
-    ) : ViewModel() {
-        private val mutableState = MutableStateFlow(HomeTeamAttendanceUiState())
-        val state = mutableState.asStateFlow()
+    ) : BaseViewModel<HomeTeamAttendanceUiState, Nothing>(HomeTeamAttendanceUiState()) {
         private var lookup: Job? = null
         private var photoLookup: Job? = null
         private var operation: Job? = null
@@ -55,40 +51,40 @@ internal class HomeTeamAttendanceViewModel
             lookup?.cancel()
             if (sessionChanged) {
                 cancelFlow()
-                mutableState.value = HomeTeamAttendanceUiState(sessionId = target?.sessionId)
+                updateState { HomeTeamAttendanceUiState(sessionId = target?.sessionId) }
             }
             refresh()
         }
 
         fun refresh() {
             val target = session ?: return
-            if (lookup?.isActive == true || state.value.isActive) return
-            mutableState.update { it.copy(latest = AttendanceUiState.Loading, isAbsent = false) }
+            if (lookup?.isActive == true || uiState.value.isActive) return
+            updateState { it.copy(latest = AttendanceUiState.Loading, isAbsent = false) }
             if (target.attendanceStatus == AttendanceStatusUiModel.NotEligible) return
             lookup = viewModelScope.launch { fetchLatest(target) }
         }
 
         fun openSubmittedPhoto() {
-            if (state.value.isActive || state.value.photo?.image == null) return
+            if (uiState.value.isActive || uiState.value.photo?.image == null) return
             loadSubmittedPhoto()
         }
 
         fun closeSubmittedPhoto() {
             photoLookup?.cancel()
-            mutableState.update { it.copy(photoViewer = null) }
+            updateState { it.copy(photoViewer = null) }
         }
 
         fun openGuide(now: Instant = Instant.now()) {
-            val current = state.value
+            val current = uiState.value
             if (session?.canUploadTeamPhoto(now) != true || current.isActive) return
             if (current.latest !is AttendanceUiState.Content) return
             if (current.photo?.status == TeamAttendancePhotoStatus.APPROVED) return
-            mutableState.update { it.copy(guide = true, error = null) }
+            updateState { it.copy(guide = true, error = null) }
         }
 
         fun preparePhoto(): Boolean {
-            if (!state.value.guide) return false
-            mutableState.update { it.copy(guide = false, preparing = true) }
+            if (!uiState.value.guide) return false
+            updateState { it.copy(guide = false, preparing = true) }
             return true
         }
 
@@ -96,13 +92,13 @@ internal class HomeTeamAttendanceViewModel
             input: HomeTeamPhotoInput?,
             invalid: Boolean = false,
         ) {
-            if (!state.value.preparing) return
-            mutableState.update {
+            if (!uiState.value.preparing) return
+            updateState {
                 it.copy(
                     preparing = false,
                     input = input,
                     guide = invalid,
-                    error = DesignSystemR.string.home_team_photo_invalid.takeIf { invalid },
+                    error = HomeFeatureR.string.home_team_photo_invalid.takeIf { invalid },
                 )
             }
             if (input != null) loadRoster()
@@ -110,14 +106,14 @@ internal class HomeTeamAttendanceViewModel
 
         private fun loadRoster() {
             val id = session?.sessionId ?: return
-            if (state.value.input == null || operation?.isActive == true) return
-            mutableState.update { it.copy(preparing = true, error = null) }
+            if (uiState.value.input == null || operation?.isActive == true) return
+            updateState { it.copy(preparing = true, error = null) }
             operation =
                 viewModelScope.launch {
                     try {
                         val roster = read.fetchTeamRoster(id)
                         ensureActive()
-                        mutableState.update {
+                        updateState {
                             it.copy(roster = roster, selected = setOf(roster.selfMembershipId))
                         }
                     } catch (cancelled: CancellationException) {
@@ -125,7 +121,7 @@ internal class HomeTeamAttendanceViewModel
                     } catch (_: Exception) {
                         return@launch
                     } finally {
-                        if (isActive) mutableState.update { it.copy(preparing = false) }
+                        if (isActive) updateState { it.copy(preparing = false) }
                     }
                 }
         }
@@ -134,35 +130,35 @@ internal class HomeTeamAttendanceViewModel
             id: Long,
             selected: Boolean,
         ) {
-            mutableState.update { current ->
-                val roster = current.roster ?: return@update current
-                if (current.isSubmitting || id == roster.selfMembershipId) return@update current
-                if (roster.members.none { it.membershipId == id }) return@update current
+            updateState { current ->
+                val roster = current.roster ?: return@updateState current
+                if (current.isSubmitting || id == roster.selfMembershipId) return@updateState current
+                if (roster.members.none { it.membershipId == id }) return@updateState current
                 current.copy(selected = if (selected) current.selected + id else current.selected - id)
             }
         }
 
         fun submit(clock: Clock = Clock.systemUTC()) {
             val target = session ?: return
-            val draft = state.value
+            val draft = uiState.value
             val input = draft.input ?: return
             if (draft.roster == null || operation?.isActive == true || draft.uncertain) return
             if (!target.canUploadTeamPhoto(clock.instant())) {
                 submissionFailed(uncertain = false, error = DesignSystemR.string.attendance_status_not_open)
                 return
             }
-            mutableState.update { it.copy(isSubmitting = true, uploadFailed = false, error = null) }
+            updateState { it.copy(isSubmitting = true, uploadFailed = false, error = null) }
             operation = viewModelScope.launch { submitPhoto(target, draft, input, clock) }
         }
 
         fun closeFlow() {
-            if (state.value.isSubmitting) return
+            if (uiState.value.isSubmitting) return
             discardFlow()
         }
 
         fun discardFlow() {
             cancelFlow()
-            mutableState.update {
+            updateState {
                 HomeTeamAttendanceUiState(
                     sessionId = it.sessionId,
                     latest = it.latest,
@@ -177,12 +173,12 @@ internal class HomeTeamAttendanceViewModel
         }
 
         private fun loadSubmittedPhoto() {
-            val current = state.value
+            val current = uiState.value
             val sessionId = current.sessionId ?: return
             val photoId = current.photo?.photoId ?: return
             if (photoLookup?.isActive == true) return
 
-            mutableState.update { it.copy(photoViewer = HomeTeamPhotoViewerUiState.Loading) }
+            updateState { it.copy(photoViewer = HomeTeamPhotoViewerUiState.Loading) }
             photoLookup =
                 viewModelScope.launch {
                     try {
@@ -195,14 +191,14 @@ internal class HomeTeamAttendanceViewModel
                                 else -> HomeTeamPhotoViewerUiState.Content(image)
                             }
                         ensureActive()
-                        mutableState.update {
+                        updateState {
                             it.copy(latest = AttendanceUiState.Content(photo), photoViewer = viewer)
                         }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         ensureActive()
-                        mutableState.update { it.copy(photoViewer = HomeTeamPhotoViewerUiState.Error) }
+                        updateState { it.copy(photoViewer = HomeTeamPhotoViewerUiState.Error) }
                     }
                 }
         }
@@ -223,12 +219,12 @@ internal class HomeTeamAttendanceViewModel
                             it.sessionId == target.sessionId && it.isAbsent
                         }
                 currentCoroutineContext().ensureActive()
-                mutableState.update { it.copy(latest = AttendanceUiState.Content(photo), isAbsent = isAbsent) }
+                updateState { it.copy(latest = AttendanceUiState.Content(photo), isAbsent = isAbsent) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 currentCoroutineContext().ensureActive()
-                mutableState.update { it.copy(latest = AttendanceUiState.Error) }
+                updateState { it.copy(latest = AttendanceUiState.Error) }
             }
         }
 
@@ -260,9 +256,9 @@ internal class HomeTeamAttendanceViewModel
                 } catch (_: Exception) {
                     currentCoroutineContext().ensureActive()
                     if (requestedSubmission) {
-                        submissionFailed(uncertain = true, error = DesignSystemR.string.home_team_photo_uncertain)
+                        submissionFailed(uncertain = true, error = HomeFeatureR.string.home_team_photo_uncertain)
                     } else {
-                        mutableState.update { it.copy(isSubmitting = false, uploadFailed = true) }
+                        updateState { it.copy(isSubmitting = false, uploadFailed = true) }
                     }
                     return
                 }
@@ -277,7 +273,7 @@ internal class HomeTeamAttendanceViewModel
                     teamMemberCount = roster.members.size,
                     attendeeNamesLabel = selected.joinToString(", ") { it.name },
                 )
-            mutableState.update {
+            updateState {
                 it.copy(input = null, roster = null, receipt = receipt, isSubmitting = false)
             }
             loadReceiptUploadTime(target.sessionId, result.photoId, receipt)
@@ -299,8 +295,8 @@ internal class HomeTeamAttendanceViewModel
             currentCoroutineContext().ensureActive()
             if (photo?.photoId != photoId) return
             val uploadTime = photo.uploadedTime.format(teamTimeFormat)
-            mutableState.update { current ->
-                if (current.receipt != receipt) return@update current
+            updateState { current ->
+                if (current.receipt != receipt) return@updateState current
                 current.copy(receipt = receipt.copy(uploadTimeLabel = uploadTime))
             }
         }
@@ -309,7 +305,7 @@ internal class HomeTeamAttendanceViewModel
             uncertain: Boolean,
             error: Int,
         ) {
-            mutableState.update {
+            updateState {
                 it.copy(isSubmitting = false, uploadFailed = false, uncertain = uncertain, error = error)
             }
         }

@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.theme.YappColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
@@ -96,10 +95,9 @@ fun YappButton(
 private fun buttonTextStyle(size: YappButtonSize) =
     when (size) {
         YappButtonSize.Settings, YappButtonSize.MainAction -> YappTypography.scaleT6Bold
-        YappButtonSize.HomePrimary -> YappHomeTypography.cardTitle
         YappButtonSize.HomeSecondary,
         YappButtonSize.HomeSecondarySmall,
-        -> YappHomeTypography.bodyBold
+        -> YappTypography.scaleT4Bold
         YappButtonSize.CallToAction ->
             YappTypography.scaleT5Bold
 

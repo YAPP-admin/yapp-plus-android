@@ -2,14 +2,11 @@ package com.yapp.plus.feature.login
 
 import android.app.Activity
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.lifecycle.ViewModel
-import com.yapp.plus.domain.auth.GoogleLoginCredential
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 import com.yapp.plus.feature.login.model.LoginUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
@@ -18,28 +15,25 @@ internal class LoginViewModel
     @Inject
     constructor(
         private val googleLoginCredentialProvider: GoogleLoginCredentialProvider,
-    ) : ViewModel() {
-        private val mutableUiState = MutableStateFlow(LoginUiState())
-        val uiState = mutableUiState.asStateFlow()
-
+    ) : BaseViewModel<LoginUiState, Nothing>(LoginUiState()) {
         suspend fun onGoogleLogin(
             activity: Activity?,
             serverClientId: String,
         ): GoogleLoginCredential? {
-            if (mutableUiState.value.isLoginInProgress) return null
-            mutableUiState.value = LoginUiState(isLoginInProgress = true)
+            if (uiState.value.isLoginInProgress) return null
+            updateState { LoginUiState(isLoginInProgress = true) }
             return try {
                 requestGoogleCredential(activity, serverClientId)
             } catch (exception: Exception) {
                 handleCredentialRequestFailure(exception)
                 null
             } finally {
-                mutableUiState.update { it.copy(isLoginInProgress = false) }
+                updateState { it.copy(isLoginInProgress = false) }
             }
         }
 
         fun dismissDialog() {
-            mutableUiState.update { it.copy(dialog = null) }
+            updateState { it.copy(dialog = null) }
         }
 
         fun showAuthenticationError() {
@@ -67,7 +61,7 @@ internal class LoginViewModel
         }
 
         private fun showError() {
-            mutableUiState.update { it.copy(dialog = LoginUiState.Dialog.Error) }
+            updateState { it.copy(dialog = LoginUiState.Dialog.Error) }
         }
 
         private companion object {

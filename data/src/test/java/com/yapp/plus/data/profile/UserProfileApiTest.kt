@@ -1,10 +1,10 @@
 package com.yapp.plus.data.profile
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.profile.MembershipStatus
-import com.yapp.plus.domain.profile.UserMembership
-import com.yapp.plus.domain.profile.UserPosition
-import com.yapp.plus.domain.profile.UserProfile
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.model.UserMembership
+import com.yapp.plus.domain.profile.model.UserPosition
+import com.yapp.plus.domain.profile.model.UserProfile
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ClientRequestException

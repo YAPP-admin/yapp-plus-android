@@ -1,21 +1,17 @@
 package com.yapp.plus.feature.signup
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.AuthRepository
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.RegistrationFieldError
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
+import com.yapp.plus.domain.auth.repository.AuthRepository
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import com.yapp.plus.feature.signup.model.SignUpStep
 import com.yapp.plus.feature.signup.model.SignUpUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,23 +20,19 @@ class SignUpViewModel
     constructor(
         private val savedStateHandle: SavedStateHandle,
         private val authRepository: AuthRepository,
-    ) : ViewModel() {
-        private val mutableUiState =
-            MutableStateFlow(restoreState())
-        val uiState: StateFlow<SignUpUiState> = mutableUiState.asStateFlow()
-
+    ) : BaseViewModel<SignUpUiState, Nothing>(restoreState(savedStateHandle)) {
         fun updateName(value: String) {
-            if (mutableUiState.value.isSubmitting || mutableUiState.value.name == value) return
+            if (uiState.value.isSubmitting || uiState.value.name == value) return
             savedStateHandle[NAME_KEY] = value
-            mutableUiState.update { it.copy(name = value, nameError = null, failure = null) }
+            updateState { it.copy(name = value, nameError = null, failure = null) }
         }
 
         fun updatePhoneNumber(value: String) {
-            val state = mutableUiState.value
+            val state = uiState.value
             if (state.isSubmitting || state.phoneNumber == value) return
             savedStateHandle[PHONE_NUMBER_KEY] = value
             savedStateHandle[CAN_SUBMIT_FROM_NAME_KEY] = false
-            mutableUiState.update {
+            updateState {
                 it.copy(
                     phoneNumber = value,
                     phoneNumberError = null,
@@ -51,7 +43,7 @@ class SignUpViewModel
         }
 
         fun goToNextStep() {
-            val state = mutableUiState.value
+            val state = uiState.value
             if (state.step != SignUpStep.Name || state.isSubmitting) return
             if (state.canSubmitFromName) return
             if (!Name(state.name).isProvided || state.nameError != null) return
@@ -59,7 +51,7 @@ class SignUpViewModel
         }
 
         suspend fun submit(registrationToken: String?) {
-            val state = mutableUiState.value
+            val state = uiState.value
             val token = registrationToken?.takeIf(String::isNotBlank) ?: return
             val phoneNumber = PhoneNumber(state.phoneNumber).toE164OrNull() ?: return
             val isSubmissionStep =
@@ -68,7 +60,7 @@ class SignUpViewModel
             if (!isSubmissionStep || state.isSubmitting || !Name(state.name).isProvided) return
             if (state.nameError != null || state.phoneNumberError != null) return
 
-            mutableUiState.update { it.copy(isSubmitting = true, failure = null) }
+            updateState { it.copy(isSubmitting = true, failure = null) }
             val result =
                 try {
                     authRepository.register(
@@ -77,7 +69,7 @@ class SignUpViewModel
                         phoneNumber = PhoneNumber(phoneNumber),
                     )
                 } catch (exception: CancellationException) {
-                    mutableUiState.update { it.copy(isSubmitting = false) }
+                    updateState { it.copy(isSubmitting = false) }
                     throw exception
                 } catch (exception: Exception) {
                     AuthResult.Failed(AuthFailure.Unavailable)
@@ -87,11 +79,11 @@ class SignUpViewModel
         }
 
         fun dismissFailure() {
-            mutableUiState.update { it.copy(failure = null) }
+            updateState { it.copy(failure = null) }
         }
 
         fun goBack() {
-            val state = mutableUiState.value
+            val state = uiState.value
             if (state.step == SignUpStep.Phone && !state.isSubmitting) setStep(SignUpStep.Name)
         }
 
@@ -100,7 +92,7 @@ class SignUpViewModel
             savedStateHandle.remove<String>(PHONE_NUMBER_KEY)
             savedStateHandle.remove<String>(STEP_KEY)
             savedStateHandle.remove<Boolean>(CAN_SUBMIT_FROM_NAME_KEY)
-            mutableUiState.value = SignUpUiState()
+            updateState { SignUpUiState() }
         }
 
         private fun applyResult(result: AuthResult) {
@@ -108,7 +100,7 @@ class SignUpViewModel
                 AuthResult.SignedIn -> {
                     savedStateHandle[STEP_KEY] = SignUpStep.Complete.name
                     savedStateHandle[CAN_SUBMIT_FROM_NAME_KEY] = false
-                    mutableUiState.update {
+                    updateState {
                         it.copy(
                             step = SignUpStep.Complete,
                             isSubmitting = false,
@@ -136,7 +128,7 @@ class SignUpViewModel
                     .firstOrNull()
                     ?.reason
             if (nameError == null && phoneNumberError == null) {
-                mutableUiState.update { it.copy(isSubmitting = false, failure = result.reason) }
+                updateState { it.copy(isSubmitting = false, failure = result.reason) }
                 return
             }
 
@@ -144,7 +136,7 @@ class SignUpViewModel
             val canSubmitFromName = nameError != null && phoneNumberError == null
             savedStateHandle[STEP_KEY] = step.name
             savedStateHandle[CAN_SUBMIT_FROM_NAME_KEY] = canSubmitFromName
-            mutableUiState.update {
+            updateState {
                 it.copy(
                     step = step,
                     isSubmitting = false,
@@ -158,36 +150,7 @@ class SignUpViewModel
 
         private fun setStep(step: SignUpStep) {
             savedStateHandle[STEP_KEY] = step.name
-            mutableUiState.update { it.copy(step = step) }
-        }
-
-        private fun restoreStep(): SignUpStep =
-            when (savedStateHandle.get<String>(STEP_KEY)) {
-                SignUpStep.Phone.name, SignUpStep.Complete.name -> SignUpStep.Phone
-                else -> SignUpStep.Name
-            }
-
-        private fun restoreState(): SignUpUiState {
-            val name = restoreInput(NAME_KEY, LEGACY_NAME_KEY)
-            val phoneNumber = restoreInput(PHONE_NUMBER_KEY, LEGACY_PHONE_NUMBER_KEY)
-            return SignUpUiState(
-                name = name,
-                phoneNumber = phoneNumber,
-                step = restoreStep(),
-                canSubmitFromName =
-                    savedStateHandle.get<Boolean>(CAN_SUBMIT_FROM_NAME_KEY) == true &&
-                        PhoneNumber(phoneNumber).toE164OrNull() != null,
-            )
-        }
-
-        private fun restoreInput(
-            key: String,
-            legacyKey: String,
-        ): String {
-            val value = savedStateHandle.get<String>(key) ?: savedStateHandle.get<String>(legacyKey)
-            savedStateHandle.remove<String>(legacyKey)
-            if (value != null) savedStateHandle[key] = value
-            return value.orEmpty()
+            updateState { it.copy(step = step) }
         }
 
         companion object {
@@ -198,5 +161,35 @@ class SignUpViewModel
 
             private const val LEGACY_NAME_KEY = "authDemoName"
             private const val LEGACY_PHONE_NUMBER_KEY = "authDemoPhoneNumber"
+
+            private fun restoreStep(savedStateHandle: SavedStateHandle): SignUpStep =
+                when (savedStateHandle.get<String>(STEP_KEY)) {
+                    SignUpStep.Phone.name, SignUpStep.Complete.name -> SignUpStep.Phone
+                    else -> SignUpStep.Name
+                }
+
+            private fun restoreState(savedStateHandle: SavedStateHandle): SignUpUiState {
+                val name = restoreInput(savedStateHandle, NAME_KEY, LEGACY_NAME_KEY)
+                val phoneNumber = restoreInput(savedStateHandle, PHONE_NUMBER_KEY, LEGACY_PHONE_NUMBER_KEY)
+                return SignUpUiState(
+                    name = name,
+                    phoneNumber = phoneNumber,
+                    step = restoreStep(savedStateHandle),
+                    canSubmitFromName =
+                        savedStateHandle.get<Boolean>(CAN_SUBMIT_FROM_NAME_KEY) == true &&
+                            PhoneNumber(phoneNumber).toE164OrNull() != null,
+                )
+            }
+
+            private fun restoreInput(
+                savedStateHandle: SavedStateHandle,
+                key: String,
+                legacyKey: String,
+            ): String {
+                val value = savedStateHandle.get<String>(key) ?: savedStateHandle.get<String>(legacyKey)
+                savedStateHandle.remove<String>(legacyKey)
+                if (value != null) savedStateHandle[key] = value
+                return value.orEmpty()
+            }
         }
     }

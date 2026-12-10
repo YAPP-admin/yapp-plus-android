@@ -24,10 +24,10 @@ import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
-import com.yapp.plus.domain.afterparty.SettlementPhoto
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.settlement.components.ProtectedPhoto
@@ -44,7 +44,7 @@ fun SettlementRoute(
     onEdit: () -> Unit,
 ) {
     val vm: SettlementViewModel = hiltViewModel()
-    val state by vm.state.collectAsStateWithLifecycle()
+    val state by vm.uiState.collectAsStateWithLifecycle()
     val reload = { vm.load(afterpartyId, settlementId) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reload() }
     SettlementScreen(

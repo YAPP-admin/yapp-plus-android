@@ -1,6 +1,6 @@
 package com.yapp.plus.data.attendance.team
 
-import com.yapp.plus.domain.attendance.TeamAttendanceRoster
+import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
 
 data class TeamRosterData(
     val teamId: Long,

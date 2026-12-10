@@ -9,8 +9,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.input.YappInputState
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import com.yapp.plus.feature.signup.components.SignUpErrorDialog
 import com.yapp.plus.feature.signup.model.AuthStatus
 import com.yapp.plus.feature.signup.model.SignUpStep

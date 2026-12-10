@@ -1,7 +1,7 @@
 package com.yapp.plus.core.ui.mapper
 
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
-import com.yapp.plus.domain.attendance.AttendanceLocationFailure
+import com.yapp.plus.domain.attendance.model.AttendanceLocationFailure
 
 fun AttendanceLocationFailure.toUiIssue(): HomeAttendanceLocationIssue =
     when (this) {

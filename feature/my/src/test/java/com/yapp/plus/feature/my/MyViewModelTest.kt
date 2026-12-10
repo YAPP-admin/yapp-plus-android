@@ -1,16 +1,16 @@
 package com.yapp.plus.feature.my
 
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.attendance.AttendanceDetail
-import com.yapp.plus.domain.attendance.AttendanceHistoryEntry
-import com.yapp.plus.domain.attendance.AttendanceHistoryPage
-import com.yapp.plus.domain.attendance.AttendanceStaffDecision
-import com.yapp.plus.domain.auth.UserProfileRepository
-import com.yapp.plus.domain.profile.MembershipStatus
-import com.yapp.plus.domain.profile.UserMembership
-import com.yapp.plus.domain.profile.UserPosition
-import com.yapp.plus.domain.profile.UserProfile
-import com.yapp.plus.domain.profile.UserProfileReadRepository
+import com.yapp.plus.domain.attendance.model.AttendanceDetail
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryEntry
+import com.yapp.plus.domain.attendance.model.AttendanceHistoryPage
+import com.yapp.plus.domain.attendance.model.AttendanceStaffDecision
+import com.yapp.plus.domain.auth.repository.UserProfileRepository
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.model.UserMembership
+import com.yapp.plus.domain.profile.model.UserPosition
+import com.yapp.plus.domain.profile.model.UserProfile
+import com.yapp.plus.domain.profile.repository.UserProfileReadRepository
 import com.yapp.plus.feature.my.model.MyAttendanceHistoryState
 import com.yapp.plus.feature.my.model.MyAttendanceScoreState
 import com.yapp.plus.feature.my.model.MyAttendanceStatus

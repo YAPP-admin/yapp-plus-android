@@ -1,6 +1,6 @@
 package com.yapp.plus.data.notification
 
-import com.yapp.plus.domain.notification.NotificationPreferenceRepository
+import com.yapp.plus.domain.notification.repository.NotificationPreferenceRepository
 
 class NotificationPreferenceRepositoryImpl(
     private val source: NotificationPreferenceDataSource,

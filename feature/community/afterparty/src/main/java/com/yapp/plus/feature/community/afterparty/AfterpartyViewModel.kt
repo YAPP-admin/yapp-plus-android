@@ -2,14 +2,14 @@ package com.yapp.plus.feature.community.afterparty
 
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
-import com.yapp.plus.domain.afterparty.SettlementRepository
-import com.yapp.plus.domain.afterparty.fetchOwnerSummaries
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
+import com.yapp.plus.domain.settlement.repository.SettlementRepository
+import com.yapp.plus.domain.settlement.repository.fetchOwnerSummaries
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyEvent
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,10 +30,6 @@ internal class AfterpartyViewModel
             sendEvent(AfterpartyEvent.SettlementCreated(recipientCount))
         }
 
-        fun dismissVoteConfirmation() {
-            updateState { it.copy(voteConfirmation = null) }
-        }
-
         fun load(id: Long) {
             viewModelScope.launch { fetchDetail(id) }
         }
@@ -49,7 +45,7 @@ internal class AfterpartyViewModel
                 load(detail.id)
                 return
             }
-            updateState { it.copy(submitting = true, failure = null, voteConfirmation = null) }
+            updateState { it.copy(submitting = true, failure = null) }
             viewModelScope.launch {
                 try {
                     submitVote(detail, response)
@@ -64,16 +60,17 @@ internal class AfterpartyViewModel
             detail: AfterpartyDetail,
             response: AfterpartyResponse,
         ) {
-            runRequest(
-                request = { afterpartyRepository.updateResponse(detail.id, response) },
-                onSuccess = { state, acceptedResponse ->
-                    state.copy(
-                        detail = YappResult.Success(detail.copy(response = acceptedResponse)),
-                        voteConfirmation = acceptedResponse,
-                    )
-                },
-                onFailure = { state, reason -> state.copy(failure = reason) },
-            )
+            val result =
+                runRequest(
+                    request = { afterpartyRepository.updateResponse(detail.id, response) },
+                    onSuccess = { state, acceptedResponse ->
+                        state.copy(detail = YappResult.Success(detail.copy(response = acceptedResponse)))
+                    },
+                    onFailure = { state, reason -> state.copy(failure = reason) },
+                )
+            if (result is YappResult.Success) {
+                sendEvent(AfterpartyEvent.VoteSubmitted(result.value))
+            }
         }
 
         private suspend fun fetchDetail(id: Long) {

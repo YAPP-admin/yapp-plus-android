@@ -5,7 +5,7 @@ import com.yapp.plus.data.auth.model.request.auth.GoogleNativeAuthenticationRequ
 import com.yapp.plus.data.auth.model.request.auth.UserRegistrationRequest
 import com.yapp.plus.data.auth.model.response.ApiErrorResponse
 import com.yapp.plus.data.auth.model.response.auth.AuthenticationResponse
-import com.yapp.plus.domain.auth.AuthFailure
+import com.yapp.plus.domain.auth.model.AuthFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException

@@ -1,9 +1,9 @@
 package com.yapp.plus.feature.board.model
 
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
-import com.yapp.plus.domain.notice.NoticeDetail
-import com.yapp.plus.domain.notice.NoticeSummary
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeDetail
+import com.yapp.plus.domain.notice.model.NoticeSummary
+import com.yapp.plus.domain.notice.model.NoticeType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit

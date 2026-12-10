@@ -3,7 +3,7 @@ package com.yapp.plus.data.di
 import com.yapp.plus.data.notice.NoticeDataSource
 import com.yapp.plus.data.notice.NoticeRemoteDataSource
 import com.yapp.plus.data.notice.NoticeRepositoryImpl
-import com.yapp.plus.domain.notice.NoticeRepository
+import com.yapp.plus.domain.notice.repository.NoticeRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

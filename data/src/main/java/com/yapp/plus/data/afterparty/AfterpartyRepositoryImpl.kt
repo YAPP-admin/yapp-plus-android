@@ -1,8 +1,8 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
-import com.yapp.plus.domain.afterparty.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 
 internal class AfterpartyRepositoryImpl(
     private val source: AfterpartyDataSource,

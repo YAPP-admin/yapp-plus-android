@@ -1,6 +1,6 @@
 package com.yapp.plus.notification
 
-import com.yapp.plus.domain.notification.NotificationDeviceRepository
+import com.yapp.plus.domain.notification.repository.NotificationDeviceRepository
 
 internal class FakeNotificationDevices : NotificationDeviceRepository {
     val calls = mutableListOf<String>()

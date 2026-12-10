@@ -315,7 +315,33 @@ class AfterpartyUiTest {
             compose.onNodeWithText("참석 여부 수정").assertDoesNotExist()
             assertEquals(2, fixtures.votes.get())
             compose.onNodeWithText("확인").performClick()
-            compose.onNodeWithText("불참으로 제출했어요").assertDoesNotExist()
+            compose.waitUntil(2_000) {
+                compose.onAllNodesWithText("불참으로 제출했어요").fetchSemanticsNodes().isEmpty()
+            }
+        }
+    }
+
+    @Test
+    fun voteConfirmationTimesOutWithoutReplaying() {
+        openCommunity(AfterpartyUiFixtures()) {
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("제출하기")
+            compose.onNodeWithText("참석").performClick()
+            compose.onNodeWithText("제출하기").performClick()
+
+            val message = "참석으로 제출했어요"
+            waitFor(message)
+            compose.onNodeWithText("확인").assertIsDisplayed()
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithText(message).fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithText("테스트 참석자").assertIsDisplayed()
+            compose.onNodeWithContentDescription("뒤로 가기").performClick()
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("테스트 참석자")
+            compose.onNodeWithText(message).assertDoesNotExist()
         }
     }
 
@@ -612,6 +638,7 @@ class AfterpartyUiTest {
     }
 
     private fun saveSurveyCapture(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("skipSurveyCaptures") == "true") return
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val folder = java.io.File(context.getExternalFilesDir(null), "survey-review")
         folder.mkdirs()

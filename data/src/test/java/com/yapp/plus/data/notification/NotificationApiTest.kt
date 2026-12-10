@@ -1,7 +1,7 @@
 package com.yapp.plus.data.notification
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders

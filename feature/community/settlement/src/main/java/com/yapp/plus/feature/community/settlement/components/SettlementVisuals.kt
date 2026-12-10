@@ -29,25 +29,21 @@ import com.yapp.plus.core.designsystem.components.toast.YappToast
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyDetail
-import com.yapp.plus.domain.afterparty.AfterpartyState
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.core.ui.formatter.AppDateFormatter
+import com.yapp.plus.domain.afterparty.model.AfterpartyDetail
+import com.yapp.plus.domain.afterparty.model.AfterpartyState
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.community.R
 import java.time.Instant
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.yapp.plus.core.designsystem.R as DesignSystemR
-
-private val fullDate = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) HH:mm", Locale.KOREAN)
-private val shortDate = DateTimeFormatter.ofPattern("MM.dd (E) HH:mm", Locale.KOREAN)
 
 fun settlementListDate(
     instant: Instant,
     now: Instant = Instant.now(),
 ): String {
     val date = instant.atZone(SEOUL_ZONE)
-    return date.format(if (date.year == now.atZone(SEOUL_ZONE).year) shortDate else fullDate)
+    return instant.formatSettlementDate(date.year == now.atZone(SEOUL_ZONE).year)
 }
 
 @Composable
@@ -99,7 +95,7 @@ private fun SettlementEventDate(
             Modifier.width(64.dp),
         )
         YappText(
-            instant.atZone(SEOUL_ZONE).format(fullDate),
+            instant.formatSettlementDate(sameYear = false),
             YappTypography.scaleT4Medium,
             YappMainColor.textSecondary,
         )
@@ -173,4 +169,14 @@ fun SettlementNotice(
         actionText = if (onDismiss == null) null else stringResource(DesignSystemR.string.community_confirm),
         onAction = { onDismiss?.invoke() },
     )
+}
+
+private fun Instant.formatSettlementDate(sameYear: Boolean): String {
+    val formatter =
+        if (sameYear) {
+            AppDateFormatter.seoulMonthDayDotDayOfWeekTime
+        } else {
+            AppDateFormatter.seoulYearMonthDayDotDayOfWeekTime
+        }
+    return formatter.format(this)
 }

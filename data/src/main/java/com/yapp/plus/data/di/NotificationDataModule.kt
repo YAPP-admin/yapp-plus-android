@@ -10,9 +10,9 @@ import com.yapp.plus.data.notification.NotificationPreferenceLocalDataSource
 import com.yapp.plus.data.notification.NotificationPreferenceRepositoryImpl
 import com.yapp.plus.data.notification.NotificationRemoteDataSource
 import com.yapp.plus.data.notification.NotificationRepositoryImpl
-import com.yapp.plus.domain.notification.NotificationDeviceRepository
-import com.yapp.plus.domain.notification.NotificationPreferenceRepository
-import com.yapp.plus.domain.notification.NotificationRepository
+import com.yapp.plus.domain.notification.repository.NotificationDeviceRepository
+import com.yapp.plus.domain.notification.repository.NotificationPreferenceRepository
+import com.yapp.plus.domain.notification.repository.NotificationRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

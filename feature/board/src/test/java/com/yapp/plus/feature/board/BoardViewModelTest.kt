@@ -2,7 +2,7 @@ package com.yapp.plus.feature.board
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeType
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardEvent
 import com.yapp.plus.feature.board.model.NoticeUiState

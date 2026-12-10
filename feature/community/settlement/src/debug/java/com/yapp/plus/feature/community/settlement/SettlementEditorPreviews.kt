@@ -7,10 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.afterparty.SettlementBank
-import com.yapp.plus.domain.afterparty.SettlementPhoto
-import com.yapp.plus.domain.profile.UserPosition
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
+import com.yapp.plus.domain.profile.model.UserPosition
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
 import com.yapp.plus.feature.community.settlement.components.SettlementBankField
 import com.yapp.plus.feature.community.settlement.components.SettlementBankSheet

@@ -1,13 +1,11 @@
 package com.yapp.plus.feature.setting
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yapp.plus.domain.auth.AuthOperationResult
-import com.yapp.plus.domain.auth.AuthRepository
+import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.auth.model.AuthOperationResult
+import com.yapp.plus.domain.auth.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -16,10 +14,7 @@ internal class SettingsViewModel
     @Inject
     constructor(
         private val authRepository: AuthRepository,
-    ) : ViewModel() {
-        private val mutableSessionState = MutableStateFlow(SettingsSessionState.Idle)
-        val sessionState = mutableSessionState.asStateFlow()
-
+    ) : BaseViewModel<SettingsSessionState, Nothing>(SettingsSessionState.Idle) {
         fun logout() {
             performSessionOperation(
                 pending = SettingsSessionState.LoggingOut,
@@ -37,16 +32,16 @@ internal class SettingsViewModel
         }
 
         fun onErrorDismissed() {
-            when (mutableSessionState.value) {
+            when (uiState.value) {
                 SettingsSessionState.LogoutFailed, SettingsSessionState.WithdrawalFailed ->
-                    mutableSessionState.value = SettingsSessionState.Idle
+                    updateState { SettingsSessionState.Idle }
                 else -> Unit
             }
         }
 
         fun onSignOutHandled() {
-            if (mutableSessionState.value == SettingsSessionState.SignedOut) {
-                mutableSessionState.value = SettingsSessionState.Idle
+            if (uiState.value == SettingsSessionState.SignedOut) {
+                updateState { SettingsSessionState.Idle }
             }
         }
 
@@ -56,26 +51,27 @@ internal class SettingsViewModel
             operation: suspend () -> AuthOperationResult,
         ) {
             if (!canStartOperation()) return
-            mutableSessionState.value = pending
+            updateState { pending }
             viewModelScope.launch {
                 try {
                     val result = executeSessionOperation(operation)
-                    mutableSessionState.value =
+                    updateState {
                         if (result == AuthOperationResult.Success) {
                             SettingsSessionState.SignedOut
                         } else {
                             failed
                         }
+                    }
                 } finally {
-                    if (mutableSessionState.value == pending) {
-                        mutableSessionState.value = SettingsSessionState.Idle
+                    if (uiState.value == pending) {
+                        updateState { SettingsSessionState.Idle }
                     }
                 }
             }
         }
 
         private fun canStartOperation(): Boolean =
-            when (mutableSessionState.value) {
+            when (uiState.value) {
                 SettingsSessionState.LoggingOut,
                 SettingsSessionState.Withdrawing,
                 SettingsSessionState.SignedOut,

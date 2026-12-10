@@ -44,3 +44,9 @@ suspend fun <T> invokeRequest(call: suspend () -> T): NetworkRequestResult<T> =
         AndroidNetworkLogger.log("request unknown failure type=${exception.javaClass.simpleName}")
         NetworkRequestResult.Error(NetworkRequestError.Unknown(exception))
     }
+
+suspend fun <T> invokeRequestOrThrow(call: suspend () -> T): T =
+    when (val result = invokeRequest(call)) {
+        is NetworkRequestResult.Success -> result.data
+        is NetworkRequestResult.Error -> throw result.error.cause
+    }

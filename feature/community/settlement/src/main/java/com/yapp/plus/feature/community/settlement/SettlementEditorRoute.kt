@@ -29,8 +29,8 @@ import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.SettlementDraft
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
@@ -52,7 +52,7 @@ fun SettlementEditorRoute(
     onSavingChanged: (Boolean) -> Unit = {},
 ) {
     val vm: SettlementEditorViewModel = hiltViewModel()
-    val state by vm.state.collectAsStateWithLifecycle()
+    val state by vm.uiState.collectAsStateWithLifecycle()
     var selectedUris by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val resolver = LocalContext.current.applicationContext.contentResolver
     val launcher =

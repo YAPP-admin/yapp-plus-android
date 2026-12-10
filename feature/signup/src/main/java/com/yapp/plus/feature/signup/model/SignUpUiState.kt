@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.signup.model
 
-import com.yapp.plus.domain.auth.AuthFailure
-import com.yapp.plus.domain.auth.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.RegistrationFieldError
 
 data class SignUpUiState(
     val name: String = "",

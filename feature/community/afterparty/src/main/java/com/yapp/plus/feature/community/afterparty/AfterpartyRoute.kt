@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.ui.ObserveAsEvents
+import com.yapp.plus.feature.community.afterparty.components.label
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyEvent
 
 @Composable
@@ -41,14 +42,21 @@ fun AfterpartyRoute(
         }
     }
     ObserveAsEvents(vm.events) { event ->
-        when (event) {
-            is AfterpartyEvent.SettlementCreated ->
-                snackbarHostState.showSnackbar(
-                    message = resources.getString(R.string.community_settlement_created, event.recipientCount),
-                    actionLabel = confirm,
-                    duration = SnackbarDuration.Long,
-                )
-        }
+        val message =
+            when (event) {
+                is AfterpartyEvent.SettlementCreated ->
+                    resources.getString(R.string.community_settlement_created, event.recipientCount)
+                is AfterpartyEvent.VoteSubmitted ->
+                    resources.getString(
+                        R.string.community_vote_submitted,
+                        resources.getString(event.response.label()),
+                    )
+            }
+        snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = confirm,
+            duration = SnackbarDuration.Long,
+        )
     }
     AfterpartyScreen(
         state = state,
@@ -57,6 +65,5 @@ fun AfterpartyRoute(
         onAddSettlement = onAddSettlement,
         onVote = { vm.vote(it) },
         snackbarHostState = snackbarHostState,
-        onDismissVoteConfirmation = vm::dismissVoteConfirmation,
     )
 }

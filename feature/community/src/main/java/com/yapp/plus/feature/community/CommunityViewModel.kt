@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.community
 
 import com.yapp.plus.core.ui.BaseViewModel
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
-import com.yapp.plus.domain.afterparty.AfterpartyRepository
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.feature.community.model.CommunityListState
 import com.yapp.plus.feature.community.model.LoadingIndicator
 import dagger.hilt.android.lifecycle.HiltViewModel

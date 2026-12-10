@@ -1,6 +1,6 @@
 package com.yapp.plus.data.settlement
 
-import com.yapp.plus.domain.afterparty.SettlementSummary
+import com.yapp.plus.domain.settlement.model.SettlementSummary
 import kotlinx.serialization.Serializable
 
 @Serializable

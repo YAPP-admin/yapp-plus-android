@@ -1,15 +1,16 @@
 package com.yapp.plus.data.attendance.team
 
-import com.yapp.plus.domain.attendance.TeamAttendancePhoto
-import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceRoster
+import com.yapp.plus.core.network.invokeRequestOrThrow
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
+import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
 
 class TeamAttendanceReadRepositoryImpl(
     private val dataSource: TeamAttendanceReadDataSource,
 ) : TeamAttendanceReadRepository {
     override suspend fun fetchTeamRoster(sessionId: Long): TeamAttendanceRoster =
-        dataSource.fetchTeamRoster(sessionId).toDomain()
+        invokeRequestOrThrow { dataSource.fetchTeamRoster(sessionId).toDomain() }
 
     override suspend fun fetchLatestPhoto(sessionId: Long): TeamAttendancePhoto? =
-        dataSource.fetchLatestPhoto(sessionId)?.toDomain()
+        invokeRequestOrThrow { dataSource.fetchLatestPhoto(sessionId)?.toDomain() }
 }

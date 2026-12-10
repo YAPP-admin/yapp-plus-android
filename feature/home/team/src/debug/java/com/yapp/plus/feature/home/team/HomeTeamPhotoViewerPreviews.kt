@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.yapp.plus.core.designsystem.theme.YappTheme
-import com.yapp.plus.domain.attendance.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.feature.home.team.components.HomeTeamSubmittedPhotoViewer
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoViewerUiState
 import java.time.Instant

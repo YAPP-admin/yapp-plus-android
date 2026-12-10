@@ -14,6 +14,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
+private const val PUSH_INTENT_SCHEME = "yapp-push"
+
 @AndroidEntryPoint
 class YappMessagingService : FirebaseMessagingService() {
     @Inject internal lateinit var registration: PushRegistration
@@ -55,7 +57,7 @@ class YappMessagingService : FirebaseMessagingService() {
                 data =
                     Uri
                         .Builder()
-                        .scheme("yapp-push")
+                        .scheme(PUSH_INTENT_SCHEME)
                         .authority("notification")
                         .appendPath(tag)
                         .build()

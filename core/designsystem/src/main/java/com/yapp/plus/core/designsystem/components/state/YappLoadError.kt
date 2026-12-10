@@ -26,6 +26,8 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
+private const val ERROR_ILLUSTRATION_ASPECT_RATIO = 350f / 170f
+
 @Composable
 fun YappLoadError(
     onRetry: () -> Unit,
@@ -43,7 +45,7 @@ fun YappLoadError(
                 Modifier
                     .widthIn(max = 350.dp)
                     .fillMaxWidth()
-                    .aspectRatio(350f / 170f),
+                    .aspectRatio(ERROR_ILLUSTRATION_ASPECT_RATIO),
         )
         Spacer(Modifier.height(6.dp))
         Column(

@@ -1,7 +1,7 @@
 package com.yapp.plus.data.notice
 
-import com.yapp.plus.domain.notice.NoticeSummary
-import com.yapp.plus.domain.notice.NoticeType
+import com.yapp.plus.domain.notice.model.NoticeSummary
+import com.yapp.plus.domain.notice.model.NoticeType
 import java.time.LocalDate
 
 data class NoticeSummaryData(

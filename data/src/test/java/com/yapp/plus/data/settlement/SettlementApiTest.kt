@@ -1,11 +1,11 @@
 package com.yapp.plus.data.settlement
 
 import com.yapp.plus.data.apiTestClient
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.SettlementAccount
-import com.yapp.plus.domain.afterparty.SettlementBank
-import com.yapp.plus.domain.afterparty.SettlementDraft
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.SettlementAccount
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementDraft
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

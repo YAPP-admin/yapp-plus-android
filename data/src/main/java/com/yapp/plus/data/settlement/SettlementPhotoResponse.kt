@@ -1,6 +1,6 @@
 package com.yapp.plus.data.settlement
 
-import com.yapp.plus.domain.afterparty.SettlementPhoto
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
 import kotlinx.serialization.Serializable
 import java.time.Instant
 

@@ -1,11 +1,11 @@
 package com.yapp.plus.feature.community.settlement.model
 
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyPerson
-import com.yapp.plus.domain.afterparty.SettlementAccount
-import com.yapp.plus.domain.afterparty.SettlementBank
-import com.yapp.plus.domain.afterparty.SettlementDraft
-import com.yapp.plus.domain.afterparty.SettlementPhoto
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
+import com.yapp.plus.domain.settlement.model.SettlementAccount
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementPhoto
 
 data class SettlementEditorState(
     val candidates: List<AfterpartyPerson> = emptyList(),

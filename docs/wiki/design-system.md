@@ -17,6 +17,10 @@ last_verified: 2026-12-09
 
 공통 중립·브랜드·위험 색상의 원본을 `YappColor`로 모으고 `YappMainColor`·`YappHomeColor`가 역할을 참조하도록 정리합니다. 라이트 Material 팔레트와 역할 색상의 연결·동적 색상 기본 비활성은 토큰·테마 PR의 구현 범위입니다. 다크 테마는 이번 Figma 검증 범위가 아닙니다.
 
+## 공통 구현의 범위
+
+홈의 별도 `YappHomeTypography`는 같은 값의 `YappTypography.scaleT*`로 통합했습니다. 11/15sp Regular는 `scaleT1Regular`를 사용합니다. 홈 기본 버튼은 `CallToAction`과 같은 52dp·16/22sp 규격을 공유하며 서로 다른 높이·글자 규격은 유지합니다. 단일 홈 Feature에서 사용하는 문구 91개는 해당 모듈의 리소스로 이동하고, 여러 모듈에서 사용하는 기존 문구는 공통 리소스에 유지했습니다. [DEC-0116](decisions.md#dec-0116--디자인시스템-중복-토큰과-홈-전용-문구-정리)
+
 ## 색상
 
 공용 Compose 색상 토큰은 `:core:designsystem`의 `theme/Color.kt`에 있는 `YappColor`에서 제공합니다. Figma Components 기준으로 이미 구현한 ARGB 값과 알파값을 보존하면서 컴포넌트와 Preview가 같은 토큰을 사용합니다. 컴포넌트 파일에 고정 색상 리터럴이나 로컬 색상 상수를 새로 두지 않습니다.
@@ -123,7 +127,7 @@ Figma의 Bold 표기는 해당 스타일의 실제 글꼴 굵기를 따릅니다
 
 ## 수정된 홈 디자인 토큰
 
-[Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40284)은 `YappHomeColor`와 `YappHomeTypography`로 표현합니다. 배경 `#F3F4F5`, 검정 액션 `#2A3038`, 오류 `#FA342C`와 원본의 11–26sp·15–35sp 스타일을 사용합니다. 공통 기본값과 다른 탭의 표현은 유지합니다.
+[Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40284)은 `YappHomeColor`와 공통 `YappTypography.scaleT*`로 표현합니다. 배경 `#F3F4F5`, 검정 액션 `#2A3038`, 오류 `#FA342C`와 원본의 11–26sp·15–35sp 스타일을 사용합니다. 공통 기본값과 다른 탭의 표현은 유지합니다.
 
 홈의 비활성 출석 버튼은 배경 `#F3F4F5`와 글자 `#D1D3D8`을 사용합니다. 세션 시작 안내의 날짜와 시간은 `7일 14:00에 세션이 시작돼요` 형식으로 표시합니다. [Figma 메인 - None](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16229)
 

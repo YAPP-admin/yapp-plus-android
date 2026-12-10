@@ -5,10 +5,10 @@ import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
 import com.yapp.plus.data.auth.datasource.session.SessionProfileDataSource
 import com.yapp.plus.data.auth.datasource.session.SessionTokenLocalDataSource
 import com.yapp.plus.data.auth.repository.AuthRepositoryImpl
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

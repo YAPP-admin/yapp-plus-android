@@ -5,8 +5,8 @@ import com.yapp.plus.data.auth.repository.UserProfileRepositoryImpl
 import com.yapp.plus.data.profile.UserProfileDataSource
 import com.yapp.plus.data.profile.UserProfileReadRepositoryImpl
 import com.yapp.plus.data.profile.UserProfileRemoteDataSource
-import com.yapp.plus.domain.auth.UserProfileRepository
-import com.yapp.plus.domain.profile.UserProfileReadRepository
+import com.yapp.plus.domain.auth.repository.UserProfileRepository
+import com.yapp.plus.domain.profile.repository.UserProfileReadRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

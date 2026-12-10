@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -49,8 +48,10 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.modifier.noRippleToggleable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappSettlementColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 import java.math.BigDecimal
@@ -58,6 +59,12 @@ import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+
+private const val BANK_FIELD_WEIGHT = 140f
+private const val ACCOUNT_NUMBER_FIELD_WEIGHT = 213f
+
+private const val MAX_RECIPIENT_PREVIEW_AVATARS = 2
+private const val CURRENCY_GROUP_SIZE = 3
 
 private val summaryAvatars =
     listOf(
@@ -76,7 +83,7 @@ internal fun SettlementRosterSummary(
     val selectedNames =
         state.candidates
             .filter { it.recipientId in state.selected }
-            .take(2)
+            .take(MAX_RECIPIENT_PREVIEW_AVATARS)
             .map { it.name }
     val names = (listOf(stringResource(DesignSystemR.string.community_myself)) + selectedNames).joinToString(", ")
     val remaining = state.selected.size - selectedNames.size
@@ -241,7 +248,7 @@ internal fun SettlementSplitSummary(
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .background(YappMainColor.brandWeakSurface, RoundedCornerShape(12.dp))
-                .border(1.dp, Color(0xFFFFD5C0), RoundedCornerShape(12.dp))
+                .border(1.dp, YappSettlementColor.formulaBorder, RoundedCornerShape(12.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -265,7 +272,7 @@ internal fun SettlementAccountFields(
             SettlementBankField(
                 bank = state.bank,
                 enabled = enabled,
-                modifier = Modifier.weight(140f),
+                modifier = Modifier.weight(BANK_FIELD_WEIGHT),
                 onClick = {
                     focusManager.clearFocus()
                     selectingBank = true
@@ -275,10 +282,14 @@ internal fun SettlementAccountFields(
                 value = state.number,
                 label = stringResource(DesignSystemR.string.community_account),
                 enabled = enabled,
-                modifier = Modifier.weight(213f),
+                modifier = Modifier.weight(ACCOUNT_NUMBER_FIELD_WEIGHT),
                 keyboardType = KeyboardType.Phone,
                 onChange = { value ->
-                    onEdit { it.copy(number = value.filter { char -> char in '0'..'9' || char == '-' }.take(50)) }
+                    val number =
+                        value
+                            .filter { char -> char in '0'..'9' || char == '-' }
+                            .take(SettlementDraft.MAX_ACCOUNT_NUMBER_LENGTH)
+                    onEdit { it.copy(number = number) }
                 },
             )
         }
@@ -441,7 +452,7 @@ internal val SettlementAmountGrouping =
         val grouped =
             original.text
                 .reversed()
-                .chunked(3)
+                .chunked(CURRENCY_GROUP_SIZE)
                 .joinToString(",")
                 .reversed()
         val digitPositions = grouped.indices.filter { grouped[it] != ',' }

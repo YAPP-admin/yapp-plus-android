@@ -1,8 +1,8 @@
 package com.yapp.plus.feature.home.notification
 
-import com.yapp.plus.domain.notification.Notification
-import com.yapp.plus.domain.notification.NotificationPage
-import com.yapp.plus.domain.notification.NotificationRepository
+import com.yapp.plus.domain.notification.model.Notification
+import com.yapp.plus.domain.notification.model.NotificationPage
+import com.yapp.plus.domain.notification.repository.NotificationRepository
 import com.yapp.plus.feature.home.notification.model.HomeNotificationsUiState
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

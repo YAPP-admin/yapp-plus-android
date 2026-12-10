@@ -1,6 +1,6 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
 import kotlinx.serialization.Serializable
 
 @Serializable

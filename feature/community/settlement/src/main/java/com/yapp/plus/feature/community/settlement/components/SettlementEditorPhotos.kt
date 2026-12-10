@@ -35,7 +35,7 @@ import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.afterparty.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 import java.time.Instant

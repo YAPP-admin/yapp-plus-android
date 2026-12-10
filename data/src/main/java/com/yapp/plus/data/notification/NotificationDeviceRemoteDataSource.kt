@@ -8,6 +8,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 
+private const val NOTIFICATION_DEVICES_PATH = "users/me/notification-devices"
+
 class NotificationDeviceRemoteDataSource(
     private val client: HttpClient,
 ) : NotificationDeviceDataSource {
@@ -16,7 +18,7 @@ class NotificationDeviceRemoteDataSource(
         registrationToken: String,
     ) {
         val response =
-            client.put("users/me/notification-devices/$installationId") {
+            client.put("${NOTIFICATION_DEVICES_PATH}/$installationId") {
                 contentType(ContentType.Application.Json)
                 setBody(NotificationDeviceRequest(registrationToken, "ANDROID"))
             }
@@ -25,7 +27,7 @@ class NotificationDeviceRemoteDataSource(
 
     override suspend fun unregister(installationId: String) {
         check(
-            client.delete("users/me/notification-devices/$installationId").status ==
+            client.delete("${NOTIFICATION_DEVICES_PATH}/$installationId").status ==
                 HttpStatusCode.NoContent,
         )
     }

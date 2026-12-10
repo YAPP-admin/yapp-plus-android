@@ -24,8 +24,8 @@ import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.core.designsystem.theme.YappTypography
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.home.notification.components.HomeEmptyState
 import com.yapp.plus.feature.home.notification.components.HomeTopBar
 import com.yapp.plus.feature.home.notification.model.HomeNotificationUiModel
@@ -98,7 +98,7 @@ internal fun NotificationList(
                         graphicWidth = 90.dp,
                         graphicHeight = 74.dp,
                         spacing = 20.dp,
-                        textStyle = YappHomeTypography.bodyLarge,
+                        textStyle = YappTypography.scaleT5Regular,
                         graphicAlpha = 1f,
                     )
                 }
@@ -148,7 +148,7 @@ internal fun NotificationPagination(
 internal fun NotificationListError() {
     YappText(
         stringResource(DesignSystemR.string.home_notifications_load_error),
-        YappHomeTypography.body,
+        YappTypography.scaleT4Medium,
         YappHomeColor.muted,
         modifier = Modifier.padding(16.dp),
     )
@@ -184,8 +184,8 @@ internal fun HomeNotificationItem(
             .padding(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        YappText(notification.message, YappHomeTypography.bodyLarge, YappHomeColor.text)
-        YappText(notification.dateLabel, YappHomeTypography.label, YappHomeColor.subtle)
+        YappText(notification.message, YappTypography.scaleT5Regular, YappHomeColor.text)
+        YappText(notification.dateLabel, YappTypography.scaleT3Medium, YappHomeColor.subtle)
     }
     HorizontalDivider(color = YappHomeColor.divider)
 }

@@ -1,6 +1,10 @@
 package com.yapp.plus.feature.home.model
 
 import android.graphics.Bitmap
+import com.yapp.plus.domain.media.PhotoMimeType
+
+private const val PNG_FILENAME = "team-attendance.png"
+private const val JPEG_FILENAME = "team-attendance.jpg"
 
 internal class HomeTeamPhotoInput(
     val bytes: ByteArray,
@@ -8,5 +12,5 @@ internal class HomeTeamPhotoInput(
     val preview: Bitmap?,
 ) {
     val filename: String
-        get() = if (contentType == "image/png") "team-attendance.png" else "team-attendance.jpg"
+        get() = if (contentType == PhotoMimeType.PNG) PNG_FILENAME else JPEG_FILENAME
 }

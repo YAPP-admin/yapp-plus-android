@@ -27,7 +27,6 @@ import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappColor
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappTypography
 
 @Composable
@@ -80,7 +79,7 @@ fun YappToast(
     val messageStyle =
         when (variant) {
             YappToastVariant.Default -> YappTypography.label2Medium
-            YappToastVariant.Home -> YappHomeTypography.caption
+            YappToastVariant.Home -> YappTypography.scaleT2Medium
             YappToastVariant.Snackbar -> YappTypography.scaleT4Regular
         }
 
@@ -131,7 +130,7 @@ fun YappToast(
                     Modifier
                         .noRippleClickable(role = Role.Button, onClick = onAction)
                         .padding(vertical = if (isSnackbar) 0.dp else 4.dp),
-                style = if (isSnackbar) YappTypography.scaleT4Bold else YappHomeTypography.caption,
+                style = if (isSnackbar) YappTypography.scaleT4Bold else YappTypography.scaleT2Medium,
                 color = YappHomeColor.brand,
             )
         }

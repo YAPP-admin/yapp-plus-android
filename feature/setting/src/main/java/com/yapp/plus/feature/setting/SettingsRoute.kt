@@ -13,7 +13,7 @@ fun SettingsRoute(
     content: @Composable (settingsScreen: @Composable (onBack: () -> Unit) -> Unit) -> Unit,
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
-    val state by viewModel.sessionState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state) {
         if (state == SettingsSessionState.SignedOut) {
             onSignedOut()

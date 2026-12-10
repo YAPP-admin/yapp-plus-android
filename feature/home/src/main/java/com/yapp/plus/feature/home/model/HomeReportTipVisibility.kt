@@ -1,6 +1,6 @@
 package com.yapp.plus.feature.home.model
 
-import com.yapp.plus.domain.attendance.AttendanceReportPolicy
+import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.DayOfWeek
 import java.time.Instant

@@ -10,7 +10,6 @@ enum class YappButtonSize {
     MainAction,
     Social,
     Settings,
-    HomePrimary,
     HomeSecondary,
     HomeSecondarySmall,
 }

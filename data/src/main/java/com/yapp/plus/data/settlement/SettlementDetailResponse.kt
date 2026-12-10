@@ -1,10 +1,10 @@
 package com.yapp.plus.data.settlement
 
-import com.yapp.plus.domain.afterparty.SettlementAccount
-import com.yapp.plus.domain.afterparty.SettlementBank
-import com.yapp.plus.domain.afterparty.SettlementDetail
-import com.yapp.plus.domain.afterparty.SettlementItem
-import com.yapp.plus.domain.afterparty.SettlementPaymentStatus
+import com.yapp.plus.domain.settlement.model.SettlementAccount
+import com.yapp.plus.domain.settlement.model.SettlementBank
+import com.yapp.plus.domain.settlement.model.SettlementDetail
+import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import kotlinx.serialization.Serializable
 
 @Serializable

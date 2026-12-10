@@ -1,7 +1,7 @@
 package com.yapp.plus.feature.home.approval
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
+import com.yapp.plus.core.ui.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -12,13 +12,17 @@ internal class HomeTeamApprovalViewModel
     @Inject
     constructor(
         private val savedStateHandle: SavedStateHandle,
-    ) : ViewModel() {
-        val acknowledgedSessions =
-            savedStateHandle.getStateFlow(ACKNOWLEDGED_TEAM_APPROVAL_SESSIONS, LongArray(0))
-
+    ) : BaseViewModel<HomeTeamApprovalUiState, Nothing>(
+            HomeTeamApprovalUiState(
+                acknowledgedSessions =
+                    savedStateHandle.get<LongArray>(ACKNOWLEDGED_TEAM_APPROVAL_SESSIONS)?.toList().orEmpty(),
+            ),
+        ) {
         fun acknowledge(sessionId: Long) {
-            val sessions = acknowledgedSessions.value
+            val sessions = uiState.value.acknowledgedSessions
             if (sessionId in sessions) return
-            savedStateHandle[ACKNOWLEDGED_TEAM_APPROVAL_SESSIONS] = sessions + sessionId
+            val updated = sessions + sessionId
+            savedStateHandle[ACKNOWLEDGED_TEAM_APPROVAL_SESSIONS] = updated.toLongArray()
+            updateState { it.copy(acknowledgedSessions = updated) }
         }
     }

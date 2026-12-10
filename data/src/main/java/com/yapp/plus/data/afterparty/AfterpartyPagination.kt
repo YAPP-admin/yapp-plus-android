@@ -1,7 +1,7 @@
 package com.yapp.plus.data.afterparty
 
-import com.yapp.plus.domain.afterparty.AfterpartyFailure
-import com.yapp.plus.domain.afterparty.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
 import com.yapp.plus.domain.result.YappResult
 
 internal suspend fun <T> fetchAllPages(

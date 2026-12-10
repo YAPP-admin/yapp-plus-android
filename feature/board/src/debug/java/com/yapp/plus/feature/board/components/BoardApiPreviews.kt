@@ -6,8 +6,8 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.core.designsystem.theme.YappTypography
-import com.yapp.plus.domain.notice.NoticeAssignment
-import com.yapp.plus.domain.notice.NoticeImage
+import com.yapp.plus.domain.notice.model.NoticeAssignment
+import com.yapp.plus.domain.notice.model.NoticeImage
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import java.time.Instant

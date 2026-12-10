@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.yapp.plus.core.ui.extension.hasPermission
 import com.yapp.plus.core.ui.extension.openAttendanceLocationSettings
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
-import com.yapp.plus.domain.session.SessionCoordinates
+import com.yapp.plus.domain.session.model.SessionCoordinates
 
 @Composable
 fun HomeAttendanceCodeRoute(

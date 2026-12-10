@@ -14,6 +14,7 @@ import com.yapp.plus.feature.home.team.components.HomeTeamPhotoGuideSheet
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoMemberUiModel
 import com.yapp.plus.feature.home.team.model.HomeTeamPhotoSelectionUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.team.R as HomeFeatureR
 
 @Preview(name = "Team photo guide", widthDp = 393, heightDp = 756, showBackground = true)
 @Composable
@@ -64,7 +65,7 @@ fun TeamPhotoSubmittingPreview() {
 fun TeamPhotoSubmissionErrorPreview() {
     TeamPhotoSelectionStatePreview(
         initialMembers = teamPhotoPreviewMembers(),
-        errorResource = DesignSystemR.string.home_team_photo_invalid,
+        errorResource = HomeFeatureR.string.home_team_photo_invalid,
     )
 }
 

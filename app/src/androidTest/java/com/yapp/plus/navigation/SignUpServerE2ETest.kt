@@ -23,7 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.MainActivity
 import com.yapp.plus.di.AuthE2ETestEntryPoint
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.signup.model.PhoneNumber
 import dagger.hilt.android.EntryPointAccessors
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin

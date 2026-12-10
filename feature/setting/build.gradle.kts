@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
     implementation(project(":domain"))
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

@@ -2,7 +2,7 @@ package com.yapp.plus.notification
 
 import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yapp.plus.domain.notification.SettlementNotificationTarget
+import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

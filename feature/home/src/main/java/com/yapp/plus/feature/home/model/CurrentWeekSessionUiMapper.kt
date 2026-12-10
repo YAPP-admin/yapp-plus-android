@@ -4,7 +4,7 @@ import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.core.ui.mapper.toUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
-import com.yapp.plus.domain.session.CurrentWeekSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSchedule
 
 internal object CurrentWeekSessionUiMapper {
     fun toUiState(schedule: CurrentWeekSchedule): AttendanceUiState<CurrentWeekSessionUiModel> {

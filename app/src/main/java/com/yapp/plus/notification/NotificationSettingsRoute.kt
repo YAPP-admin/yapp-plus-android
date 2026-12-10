@@ -16,7 +16,7 @@ import com.yapp.plus.feature.setting.components.SettingsNotificationSection
 @Composable
 internal fun NotificationSettingsRoute() {
     val viewModel: NotificationSettingsViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val openSettings = {
         val intent =

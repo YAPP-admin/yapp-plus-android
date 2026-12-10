@@ -49,9 +49,9 @@ class NotificationSettingsViewModelTest {
             val viewModel = createViewModel()
             viewModel.refresh()
             runCurrent()
-            assertNull(viewModel.state.value.isEnabled)
-            assertTrue(viewModel.state.value.hasLoadError)
-            assertFalse(viewModel.state.value.isPermissionGranted)
+            assertNull(viewModel.uiState.value.isEnabled)
+            assertTrue(viewModel.uiState.value.hasLoadError)
+            assertFalse(viewModel.uiState.value.isPermissionGranted)
             val response = CompletableDeferred<Boolean>()
             var reads = 0
             preferences.read = {
@@ -62,15 +62,15 @@ class NotificationSettingsViewModelTest {
             viewModel.retry()
             viewModel.retry()
             runCurrent()
-            assertTrue(viewModel.state.value.hasLoadError)
-            assertTrue(viewModel.state.value.isLoading)
+            assertTrue(viewModel.uiState.value.hasLoadError)
+            assertTrue(viewModel.uiState.value.isLoading)
             assertEquals(1, reads)
             response.complete(false)
             runCurrent()
-            assertEquals(false, viewModel.state.value.isEnabled)
-            assertFalse(viewModel.state.value.hasLoadError)
-            assertFalse(viewModel.state.value.isLoading)
-            assertTrue(viewModel.state.value.isPermissionGranted)
+            assertEquals(false, viewModel.uiState.value.isEnabled)
+            assertFalse(viewModel.uiState.value.hasLoadError)
+            assertFalse(viewModel.uiState.value.isLoading)
+            assertTrue(viewModel.uiState.value.isPermissionGranted)
         }
 
     @Test
@@ -84,19 +84,19 @@ class NotificationSettingsViewModelTest {
             viewModel.updateEnabled(false)
             viewModel.updateEnabled(false)
             runCurrent()
-            assertTrue(viewModel.state.value.isUpdating)
-            assertEquals(true, viewModel.state.value.isEnabled)
+            assertTrue(viewModel.uiState.value.isUpdating)
+            assertEquals(true, viewModel.uiState.value.isEnabled)
             assertEquals(1, devices.calls.size)
             response.completeExceptionally(IllegalStateException("offline"))
             runCurrent()
-            assertFalse(viewModel.state.value.isUpdating)
-            assertTrue(viewModel.state.value.hasUpdateError)
-            assertEquals(true, viewModel.state.value.isEnabled)
+            assertFalse(viewModel.uiState.value.isUpdating)
+            assertTrue(viewModel.uiState.value.hasUpdateError)
+            assertEquals(true, viewModel.uiState.value.isEnabled)
             devices.unregister = {}
             viewModel.retry()
             runCurrent()
-            assertFalse(viewModel.state.value.hasUpdateError)
-            assertEquals(false, viewModel.state.value.isEnabled)
+            assertFalse(viewModel.uiState.value.hasUpdateError)
+            assertEquals(false, viewModel.uiState.value.isEnabled)
             assertFalse(preferences.enabled)
         }
 
@@ -114,8 +114,8 @@ class NotificationSettingsViewModelTest {
             viewModel.updateEnabled(true)
             runCurrent()
             assertTrue(preferences.enabled)
-            assertEquals(true, viewModel.state.value.isEnabled)
-            assertFalse(viewModel.state.value.isUpdating)
+            assertEquals(true, viewModel.uiState.value.isEnabled)
+            assertFalse(viewModel.uiState.value.isUpdating)
         }
 
     @Test
@@ -128,9 +128,9 @@ class NotificationSettingsViewModelTest {
             viewModel.updateEnabled(false)
             runCurrent()
             assertTrue(preferences.enabled)
-            assertEquals(true, viewModel.state.value.isEnabled)
-            assertFalse(viewModel.state.value.isUpdating)
-            assertFalse(viewModel.state.value.hasUpdateError)
+            assertEquals(true, viewModel.uiState.value.isEnabled)
+            assertFalse(viewModel.uiState.value.isUpdating)
+            assertFalse(viewModel.uiState.value.hasUpdateError)
         }
 
     @Test
@@ -142,10 +142,10 @@ class NotificationSettingsViewModelTest {
             preferences.read = { error("unreadable") }
             viewModel.refresh()
             runCurrent()
-            assertEquals(true, viewModel.state.value.isEnabled)
-            assertTrue(viewModel.state.value.hasLoadError)
-            assertFalse(viewModel.state.value.hasUpdateError)
-            assertFalse(viewModel.state.value.isLoading)
+            assertEquals(true, viewModel.uiState.value.isEnabled)
+            assertTrue(viewModel.uiState.value.hasLoadError)
+            assertFalse(viewModel.uiState.value.hasUpdateError)
+            assertFalse(viewModel.uiState.value.isLoading)
         }
 
     private fun TestScope.createViewModel(): NotificationSettingsViewModel {

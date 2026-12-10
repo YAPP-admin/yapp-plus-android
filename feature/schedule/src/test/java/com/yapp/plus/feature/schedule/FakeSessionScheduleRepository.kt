@@ -1,12 +1,12 @@
 package com.yapp.plus.feature.schedule
 
 import com.yapp.plus.domain.result.YappResult
-import com.yapp.plus.domain.session.CurrentGenerationSchedule
-import com.yapp.plus.domain.session.CurrentWeekSchedule
-import com.yapp.plus.domain.session.ScheduleFailure
-import com.yapp.plus.domain.session.ScheduledSession
-import com.yapp.plus.domain.session.SessionScheduleRepository
-import com.yapp.plus.domain.session.SessionType
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.model.CurrentWeekSchedule
+import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.ScheduledSession
+import com.yapp.plus.domain.session.model.SessionType
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate

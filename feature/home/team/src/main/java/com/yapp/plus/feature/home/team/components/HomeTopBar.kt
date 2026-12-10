@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -41,7 +41,7 @@ internal fun HomeTopBar(
         }
         YappText(
             title,
-            YappHomeTypography.cardTitle,
+            YappTypography.scaleT5Bold,
             YappHomeColor.text,
             Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
         )

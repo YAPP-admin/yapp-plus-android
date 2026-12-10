@@ -1,10 +1,10 @@
 package com.yapp.plus.feature.splash
 
-import com.yapp.plus.domain.auth.AuthRepository
-import com.yapp.plus.domain.auth.AuthResult
-import com.yapp.plus.domain.auth.GoogleLoginCredential
-import com.yapp.plus.domain.signup.Name
-import com.yapp.plus.domain.signup.PhoneNumber
+import com.yapp.plus.domain.auth.model.AuthResult
+import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.repository.AuthRepository
+import com.yapp.plus.domain.signup.model.Name
+import com.yapp.plus.domain.signup.model.PhoneNumber
 
 internal class FakeSplashAuthRepository(
     private val checkSession: suspend () -> Boolean,

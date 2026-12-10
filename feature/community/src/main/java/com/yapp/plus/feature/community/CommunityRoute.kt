@@ -24,7 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.main.YappMainHeader
 import com.yapp.plus.core.designsystem.components.refresh.YappPullToRefreshBox
 import com.yapp.plus.core.designsystem.theme.YappMainColor
-import com.yapp.plus.domain.afterparty.AfterpartyFilter
+import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
 import com.yapp.plus.feature.community.components.CommunityAfterpartyRow
 import com.yapp.plus.feature.community.components.CommunityEmptyState
 import com.yapp.plus.feature.community.components.CommunityError

@@ -69,5 +69,19 @@ internal object YappColor {
     val divider = coolNeutral.copy(alpha = 0.22f)
     val scrollIndicator = coolNeutral.copy(alpha = 0.16f)
     val scrim = textPrimary.copy(alpha = 0.28f)
+    val shimmerBase = Color(0xFFE8E9EC)
+    val shimmerHighlight = Color(0xFFF4F4F6)
+    val shimmerOnDarkBase = Color(0xFF2A2A2A)
+    val shimmerOnDarkHighlight = Color(0xFF3D3D3D)
+    val settlementFormulaBorder = Color(0xFFFFD5C0)
     val toastShadow = black.copy(alpha = 0.12f)
+}
+
+object YappShimmerColor {
+    val darkBase = YappColor.shimmerOnDarkBase
+    val darkHighlight = YappColor.shimmerOnDarkHighlight
+}
+
+object YappSettlementColor {
+    val formulaBorder = YappColor.settlementFormulaBorder
 }

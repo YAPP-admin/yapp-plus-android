@@ -29,17 +29,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
-import com.yapp.plus.core.designsystem.theme.YappHomeTypography
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
 import com.yapp.plus.feature.home.R
 import java.time.LocalDate
-import com.yapp.plus.core.designsystem.R as DesignSystemR
+import com.yapp.plus.feature.home.R as HomeFeatureR
 
 private val standardCalendarDayHeight = 54.dp
 private val attendedCalendarDayHeight = 58.dp
-private val attendedWeekdayStyle = YappHomeTypography.day.copy(fontWeight = FontWeight.Medium)
+private val attendedWeekdayStyle = YappTypography.scaleT1Regular.copy(fontWeight = FontWeight.Medium)
 
 @Composable
 internal fun HomeWeekCalendar(
@@ -101,7 +100,7 @@ internal fun HomeCalendarDay(
         ) {
             YappText(
                 text = date.format(AppDateFormatter.dayOfWeek),
-                style = if (isAttended) attendedWeekdayStyle else YappHomeTypography.day,
+                style = if (isAttended) attendedWeekdayStyle else YappTypography.scaleT1Regular,
                 color = YappHomeColor.subtle,
             )
             if (isAttended) {
@@ -116,7 +115,7 @@ internal fun HomeCalendarDay(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                YappText(date.dayOfMonth.toString(), YappHomeTypography.caption, color)
+                YappText(date.dayOfMonth.toString(), YappTypography.scaleT2Medium, color)
             }
         }
     }
@@ -136,8 +135,8 @@ private fun HomeAttendedDate(dayOfMonth: Int) {
         YappText(dayOfMonth.toString(), YappTypography.scaleT2Medium, YappHomeColor.surface)
     }
     YappText(
-        text = stringResource(DesignSystemR.string.home_attendance_marker),
-        style = YappHomeTypography.day,
+        text = stringResource(HomeFeatureR.string.home_attendance_marker),
+        style = YappTypography.scaleT1Regular,
         color = YappHomeColor.brand,
         modifier =
             Modifier

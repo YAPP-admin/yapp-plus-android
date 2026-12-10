@@ -7,8 +7,8 @@ import com.yapp.plus.data.attendance.team.TeamAttendanceReadRepositoryImpl
 import com.yapp.plus.data.attendance.team.TeamAttendanceRepositoryImpl
 import com.yapp.plus.data.attendance.team.TeamPhotoDataSource
 import com.yapp.plus.data.attendance.team.TeamPhotoRemoteDataSource
-import com.yapp.plus.domain.attendance.TeamAttendanceReadRepository
-import com.yapp.plus.domain.attendance.TeamAttendanceRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
+import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -1,7 +1,7 @@
 package com.yapp.plus.data.attendance
 
-import com.yapp.plus.domain.attendance.AttendanceReportType
-import com.yapp.plus.domain.attendance.CurrentAttendanceReport
+import com.yapp.plus.domain.attendance.model.AttendanceReportType
+import com.yapp.plus.domain.attendance.model.CurrentAttendanceReport
 
 class FakeAttendanceDataSource : AttendanceDataSource {
     var verifiedSessionId: Long? = null

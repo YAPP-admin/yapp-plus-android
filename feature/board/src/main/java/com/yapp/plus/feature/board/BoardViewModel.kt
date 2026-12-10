@@ -3,7 +3,7 @@ package com.yapp.plus.feature.board
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
-import com.yapp.plus.domain.notice.NoticeRepository
+import com.yapp.plus.domain.notice.repository.NoticeRepository
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardEvent
 import com.yapp.plus.feature.board.model.BoardUiState

@@ -1,8 +1,10 @@
 package com.yapp.plus.domain.settlement.repository
 
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.afterparty.model.AfterpartyPage
 import com.yapp.plus.domain.afterparty.model.AfterpartyPerson
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementDetail
 import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.domain.settlement.model.SettlementItem
@@ -10,7 +12,10 @@ import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.settlement.model.SettlementSummary
 
 interface SettlementRepository {
-    suspend fun fetchAllSettlements(afterpartyId: Long): YappResult<List<SettlementItem>, AfterpartyFailure>
+    suspend fun fetchSettlements(
+        afterpartyId: Long,
+        cursor: String? = null,
+    ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure>
 
     suspend fun fetchSettlement(
         afterpartyId: Long,
@@ -22,10 +27,10 @@ interface SettlementRepository {
         settlementId: Long,
     ): YappResult<SettlementDetail, AfterpartyFailure>
 
-    suspend fun fetchAllCandidates(
+    suspend fun fetchCandidates(
         afterpartyId: Long,
         settlementId: Long?,
-    ): YappResult<List<AfterpartyPerson>, AfterpartyFailure>
+    ): YappResult<List<SettlementCandidate>, AfterpartyFailure>
 
     suspend fun uploadPhoto(
         afterpartyId: Long,
@@ -58,9 +63,10 @@ interface SettlementRepository {
         settlementId: Long,
     ): YappResult<SettlementSummary, AfterpartyFailure>
 
-    suspend fun fetchAllRecipients(
+    suspend fun fetchRecipients(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-    ): YappResult<List<AfterpartyPerson>, AfterpartyFailure>
+        cursor: String? = null,
+    ): YappResult<AfterpartyPage<AfterpartyPerson>, AfterpartyFailure>
 }

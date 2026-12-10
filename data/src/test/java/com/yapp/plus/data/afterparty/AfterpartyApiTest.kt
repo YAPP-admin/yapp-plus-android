@@ -57,7 +57,7 @@ class AfterpartyApiTest {
         }
 
     @Test
-    fun loadsEveryAfterpartyPageWithTheSameFilter() =
+    fun forwardsOpaqueCursorOnlyWhenCallerRequestsAnotherPage() =
         runTest {
             val cursors = mutableListOf<String?>()
             apiTestClient(
@@ -75,9 +75,12 @@ class AfterpartyApiTest {
             ).use { client ->
                 val repository = AfterpartyRepositoryImpl(AfterpartyRemoteDataSource(client))
 
-                val result = repository.fetchAllAfterparties(AfterpartyFilter.CLOSED)
+                val first = repository.fetchAfterparties(AfterpartyFilter.CLOSED)
+                assertTrue(first is YappResult.Success && first.value.nextCursor == "opaque+/=")
+                assertEquals(listOf<String?>(null), cursors)
 
-                assertTrue(result is YappResult.Success && result.value.isEmpty())
+                val next = repository.fetchAfterparties(AfterpartyFilter.CLOSED, "opaque+/=")
+                assertTrue(next is YappResult.Success && next.value.nextCursor == null)
                 assertEquals(listOf(null, "opaque+/="), cursors)
             }
         }

@@ -4,15 +4,15 @@ data class SettlementDraft(
     val account: SettlementAccount,
     val totalAmount: Long,
     val perPersonAmount: Long,
-    val recipientIds: Set<Long>,
+    val recipientUserIds: Set<Long>,
     val imageIds: List<Long>,
 ) {
     fun isValid(): Boolean =
         totalAmount > 0 &&
             perPersonAmount > 0 &&
-            recipientIds.isNotEmpty() &&
-            recipientIds.all { it > 0 } &&
-            perPersonAmount <= Long.MAX_VALUE / recipientIds.size &&
+            recipientUserIds.isNotEmpty() &&
+            recipientUserIds.all { it > 0 } &&
+            perPersonAmount <= Long.MAX_VALUE / recipientUserIds.size &&
             imageIds.size <= MAX_PHOTOS &&
             imageIds.distinct().size == imageIds.size &&
             imageIds.all { it > 0 } &&

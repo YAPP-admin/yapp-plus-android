@@ -7,7 +7,7 @@ data class SettlementDetail(
     val perPersonAmount: Long,
     val debtorCount: Int,
     val paidCount: Int,
-    val recipientIds: Set<Long>,
+    val recipientUserIds: Set<Long>,
     val photos: List<SettlementPhoto>,
     val revision: Long,
 )

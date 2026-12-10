@@ -6,6 +6,7 @@ import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.settlement.model.SettlementAccount
 import com.yapp.plus.domain.settlement.model.SettlementBank
 import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -30,6 +31,63 @@ import java.io.IOException
 
 class SettlementApiTest {
     @Test
+    fun loadsFullCandidateRosterWithoutUsingLegacyCursorOrInviteIds() =
+        runTest {
+            var requests = 0
+            apiTestClient(
+                MockEngine { request ->
+                    requests++
+                    assertEquals("/api/afterparties/9/settlement-participants", request.url.encodedPath)
+                    assertEquals("13", request.url.parameters["settlementId"])
+                    assertNull(request.url.parameters["cursor"])
+                    respond(
+                        """
+                        {"items":[
+                            {"recipientId":null,"userId":42,"name":"테스트","teamName":null,"position":null},
+                            {"recipientId":5,"userId":43,"name":"테스트2","teamName":null,"position":null}
+                        ],"nextCursor":null}
+                        """.trimIndent(),
+                        headers = jsonHeaders,
+                    )
+                },
+            ).use { client ->
+                val repository = SettlementRepositoryImpl(SettlementRemoteDataSource(client, client))
+                val result = repository.fetchCandidates(9, 13) as YappResult.Success
+                assertEquals(listOf(42L, 43L), result.value.map { it.userId })
+                assertEquals(1, requests)
+            }
+        }
+
+    @Test
+    fun requestsOneSettlementOrRecipientPageWithTheSuppliedCursor() =
+        runTest {
+            val receivedCursors = mutableListOf<String?>()
+            apiTestClient(
+                MockEngine { request ->
+                    receivedCursors.add(request.url.parameters["cursor"])
+                    when (request.url.encodedPath) {
+                        "/api/afterparties/9/settlements" -> {
+                            respond("""{"items":[],"nextCursor":"next-page"}""", headers = jsonHeaders)
+                        }
+                        "/api/afterparties/9/settlements/13/recipients" -> {
+                            assertEquals("UNPAID", request.url.parameters["paymentStatus"])
+                            respond("""{"items":[],"nextCursor":null}""", headers = jsonHeaders)
+                        }
+                        else -> error(request.url.encodedPath)
+                    }
+                },
+            ).use { client ->
+                val repository = SettlementRepositoryImpl(SettlementRemoteDataSource(client, client))
+                val first = repository.fetchSettlements(9) as YappResult.Success
+                assertEquals("next-page", first.value.nextCursor)
+                assertEquals(listOf<String?>(null), receivedCursors)
+                val last = repository.fetchRecipients(9, 13, SettlementPaymentStatus.UNPAID, "opaque+/=")
+                assertNull((last as YappResult.Success).value.nextCursor)
+                assertEquals(listOf(null, "opaque+/="), receivedCursors)
+            }
+        }
+
+    @Test
     fun sendsRevisionAndKeepsAccountAndAttachmentOrder() =
         runTest {
             apiTestClient(
@@ -43,6 +101,15 @@ class SettlementApiTest {
                         body.getValue("imageIds").jsonArray.map { it.jsonPrimitive.content },
                     )
                     assertEquals("4", body.getValue("expectedRevision").jsonPrimitive.content)
+                    assertEquals(
+                        "31",
+                        body
+                            .getValue("recipientUserIds")
+                            .jsonArray
+                            .single()
+                            .jsonPrimitive.content,
+                    )
+                    assertNull(body["recipientIds"])
                     respond(
                         """{"code":"SETTLEMENT_REVISION_CONFLICT"}""",
                         status = HttpStatusCode.Conflict,

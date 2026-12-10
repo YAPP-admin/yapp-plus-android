@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.community.afterparty.components
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.components.CommunityPerson
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEventInfo
@@ -46,6 +48,9 @@ import java.time.Instant
 internal fun AfterpartyAttendeesSection(
     detail: AfterpartyDetail,
     state: AfterpartyScreenState,
+    onLoadMore: () -> Unit = {},
+    onRestart: () -> Unit = onLoadMore,
+    reachedEnd: Boolean = false,
 ) {
     if (detail.response != AfterpartyResponse.UNANSWERED) {
         Spacer(
@@ -68,7 +73,10 @@ internal fun AfterpartyAttendeesSection(
             when (val roster = state.attendees) {
                 null -> if (state.settlements != null) CommunityLoading() else Unit
                 is YappResult.Failure -> CommunityError(roster.reason)
-                is YappResult.Success -> roster.value.forEach { CommunityPerson(it) }
+                is YappResult.Success -> {
+                    roster.value.forEach { CommunityPerson(it) }
+                    CommunityPageFooter(state.attendeePage, onLoadMore, reachedEnd, onRestart)
+                }
             }
         }
     }
@@ -87,6 +95,7 @@ internal fun AfterpartyContent(
     onAddSettlement: (() -> Unit)? = null,
     snackbarHostState: SnackbarHostState? = null,
     voteFailure: AfterpartyFailure? = null,
+    scroll: ScrollState = rememberScrollState(),
     content: @Composable () -> Unit,
 ) {
     val now by produceState(Instant.now(), detail.schedule.deadline) {
@@ -118,7 +127,7 @@ internal fun AfterpartyContent(
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
         ) {
             AfterpartyInformation(detail)
             Spacer(

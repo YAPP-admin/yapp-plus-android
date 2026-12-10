@@ -55,6 +55,8 @@ fun SettlementRoute(
         vm::updatePayment,
         reload,
         vm::dismissPaymentNotice,
+        vm::loadMorePeople,
+        vm::loadMorePayments,
     )
 }
 
@@ -67,6 +69,8 @@ internal fun SettlementScreen(
     onPayment: (Long, SettlementPaymentStatus) -> Unit,
     onReload: () -> Unit,
     onDismissPaymentNotice: () -> Unit = {},
+    onLoadMorePeople: () -> Unit = {},
+    onLoadMorePayments: () -> Unit = {},
 ) {
     val isCreator =
         state.detail
@@ -81,9 +85,16 @@ internal fun SettlementScreen(
             is YappResult.Failure -> Box(Modifier.padding(20.dp)) { CommunityError(detail.reason) }
             is YappResult.Success ->
                 if (isCreator) {
-                    SettlementOwner(state, onEdit, onFilter, onReload)
+                    SettlementOwner(state, onEdit, onFilter, onReload, onLoadMorePeople)
                 } else {
-                    SettlementPaymentContent(state, detail.value, onPayment, onReload, onDismissPaymentNotice)
+                    SettlementPaymentContent(
+                        state,
+                        detail.value,
+                        onPayment,
+                        onReload,
+                        onDismissPaymentNotice,
+                        onLoadMorePayments,
+                    )
                 }
         }
     }

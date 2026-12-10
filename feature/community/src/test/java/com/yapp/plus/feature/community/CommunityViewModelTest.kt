@@ -150,11 +150,12 @@ class CommunityViewModelTest {
             return fetch(filter, cursor)
         }
 
-        override suspend fun fetchAllAfterparties(filter: AfterpartyFilter): Nothing = error("Unexpected request")
-
         override suspend fun fetchAfterparty(id: Long): Nothing = error("Unexpected request")
 
-        override suspend fun fetchAllAttendees(id: Long): Nothing = error("Unexpected request")
+        override suspend fun fetchAttendees(
+            id: Long,
+            cursor: String?,
+        ): Nothing = error("Unexpected request")
 
         override suspend fun updateResponse(
             id: Long,

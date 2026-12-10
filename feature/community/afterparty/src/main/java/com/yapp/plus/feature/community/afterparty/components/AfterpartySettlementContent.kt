@@ -30,6 +30,7 @@ import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEventInfo
 import com.yapp.plus.feature.community.settlement.components.SettlementRow
@@ -41,6 +42,8 @@ internal fun FinishedAfterpartySettlement(
     onAddSettlement: (() -> Unit)?,
     onSettlementClick: (Long) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onLoadMore: () -> Unit = {},
+    onRestart: () -> Unit = onLoadMore,
 ) {
     Column(
         Modifier
@@ -48,15 +51,22 @@ internal fun FinishedAfterpartySettlement(
             .background(YappMainColor.basement),
     ) {
         Box(Modifier.weight(1f)) {
+            val scroll = rememberScrollState()
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SettlementEventInfo(detail, showDeadline = true)
                 AfterpartySettlementSection(state, onSettlementClick)
+                CommunityPageFooter(
+                    state.settlementPage,
+                    onLoadMore,
+                    reachedEnd = scroll.maxValue != Int.MAX_VALUE && !scroll.canScrollForward,
+                    onRestart = onRestart,
+                )
             }
             YappSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }

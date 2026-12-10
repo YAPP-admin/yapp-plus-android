@@ -65,5 +65,8 @@ fun AfterpartyRoute(
         onAddSettlement = onAddSettlement,
         onVote = { vm.vote(it) },
         snackbarHostState = snackbarHostState,
+        onMoreAttendees = vm::loadMoreAttendees,
+        onMoreSettlements = vm::loadMoreSettlements,
+        onRestartPages = { vm.load(id) },
     )
 }

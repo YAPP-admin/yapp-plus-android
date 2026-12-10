@@ -92,18 +92,18 @@ internal fun SettlementCandidateContent(
                     YappMainColor.textSubtle,
                 )
             }
-            items(matching, key = { it.recipientId }) { person ->
+            items(matching, key = { it.userId }) { person ->
                 SettlementCandidateRow(
                     name = person.name,
                     team = person.teamName,
                     position = person.position,
-                    isChecked = person.recipientId in state.selected,
-                    isOwner = person.isMe,
+                    isChecked = person.userId in state.selected,
+                    isOwner = false,
                 ) { checked ->
                     onEdit { current ->
                         val recipients = current.selected
                         val selected =
-                            if (checked) recipients + person.recipientId else recipients - person.recipientId
+                            if (checked) recipients + person.userId else recipients - person.userId
                         current.copy(selected = selected)
                     }
                 }
@@ -173,13 +173,13 @@ internal fun SettlementSelectedPeople(
             )
         }
         items(
-            items = state.candidates.filter { it.recipientId in state.selected },
-            key = { it.recipientId },
+            items = state.candidates.filter { it.userId in state.selected },
+            key = { it.userId },
         ) { person ->
             SettlementSelectedPerson(
                 name = person.name,
                 position = person.position,
-                onRemove = { onRemove(person.recipientId) },
+                onRemove = { onRemove(person.userId) },
             )
         }
     }

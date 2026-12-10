@@ -44,12 +44,12 @@ internal class SettlementEditorViewModel
                         }
                     }
                 runRequest(
-                    request = { repository.fetchAllCandidates(afterpartyId, settlementId) },
+                    request = { repository.fetchCandidates(afterpartyId, settlementId) },
                     onSuccess = { _, candidates ->
-                        val people = candidates.filterNot { it.isMe }
+                        val people = candidates.distinctBy { it.userId }
                         SettlementEditorState(
                             candidates = people,
-                            selected = current?.recipientIds ?: people.map { it.recipientId }.toSet(),
+                            selected = current?.recipientUserIds.orEmpty(),
                             bank = current?.account?.bank,
                             number = current?.account?.number.orEmpty(),
                             holder = current?.account?.holder.orEmpty(),

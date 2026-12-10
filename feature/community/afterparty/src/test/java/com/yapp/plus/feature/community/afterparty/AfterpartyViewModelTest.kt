@@ -111,6 +111,47 @@ class AfterpartyViewModelTest {
     }
 
     @Test
+    fun attendeeListAppendsOnlyOnDemandAndRetriesTheSameCursor() =
+        runTest {
+            val first = AfterpartyPerson(1, "첫 참석자", null, null, false)
+            val second = AfterpartyPerson(2, "다음 참석자", null, null, false)
+            val parties =
+                FakeAfterparties().apply {
+                    detail = detail.copy(response = AfterpartyResponse.ATTENDING)
+                    attendeePages[null] = YappResult.Success(AfterpartyPage(listOf(first), "next"))
+                    attendeePages["next"] = YappResult.Failure(AfterpartyFailure.Unavailable)
+                }
+            val vm = AfterpartyViewModel(parties, EmptySettlements())
+            vm.load(9)
+            assertEquals(listOf<String?>(null), parties.attendeeCursors)
+            assertEquals(
+                listOf(first),
+                vm.uiState.value.attendees
+                    .valueOrNull(),
+            )
+
+            vm.loadMoreAttendees()
+            assertEquals(
+                listOf(first),
+                vm.uiState.value.attendees
+                    .valueOrNull(),
+            )
+            assertEquals(true, vm.uiState.value.attendeePage.hasError)
+
+            parties.attendeePages["next"] = YappResult.Success(AfterpartyPage(listOf(first, second), null))
+            vm.loadMoreAttendees()
+            vm.loadMoreAttendees()
+
+            assertEquals(listOf(null, "next", "next"), parties.attendeeCursors)
+            assertEquals(
+                listOf(first, second),
+                vm.uiState.value.attendees
+                    .valueOrNull(),
+            )
+            assertEquals(true, vm.uiState.value.attendeePage.isComplete)
+        }
+
+    @Test
     fun doesNotPutAVoteAtTheDeadline() =
         runTest {
             val parties = FakeAfterparties()
@@ -143,6 +184,8 @@ internal class FakeAfterparties : AfterpartyRepository {
             attendingCount = null,
         )
     var attendeeRequests = 0
+    val attendeeCursors = mutableListOf<String?>()
+    val attendeePages = mutableMapOf<String?, YappResult<AfterpartyPage<AfterpartyPerson>, AfterpartyFailure>>()
     var votes = 0
     var voteFailure: AfterpartyFailure? = null
     var detailFailure: AfterpartyFailure? = null
@@ -152,17 +195,18 @@ internal class FakeAfterparties : AfterpartyRepository {
         cursor: String?,
     ) = YappResult.Success(AfterpartyPage<AfterpartySummary>(emptyList(), null))
 
-    override suspend fun fetchAllAfterparties(filter: AfterpartyFilter) =
-        YappResult.Success(emptyList<AfterpartySummary>())
-
     override suspend fun fetchAfterparty(id: Long): YappResult<AfterpartyDetail, AfterpartyFailure> {
         detailFailure?.let { return YappResult.Failure(it) }
         return YappResult.Success(detail)
     }
 
-    override suspend fun fetchAllAttendees(id: Long): YappResult.Success<List<AfterpartyPerson>> {
+    override suspend fun fetchAttendees(
+        id: Long,
+        cursor: String?,
+    ): YappResult<AfterpartyPage<AfterpartyPerson>, AfterpartyFailure> {
         attendeeRequests++
-        return YappResult.Success(emptyList())
+        attendeeCursors.add(cursor)
+        return attendeePages[cursor] ?: YappResult.Success(AfterpartyPage(emptyList(), null))
     }
 
     override suspend fun updateResponse(
@@ -177,7 +221,10 @@ internal class FakeAfterparties : AfterpartyRepository {
 }
 
 internal class EmptySettlements : SettlementRepository {
-    override suspend fun fetchAllSettlements(afterpartyId: Long) = YappResult.Success(emptyList<SettlementItem>())
+    override suspend fun fetchSettlements(
+        afterpartyId: Long,
+        cursor: String?,
+    ) = YappResult.Success(AfterpartyPage<SettlementItem>(emptyList(), null))
 
     override suspend fun fetchSettlement(
         afterpartyId: Long,
@@ -189,7 +236,7 @@ internal class EmptySettlements : SettlementRepository {
         settlementId: Long,
     ): Nothing = unexpected()
 
-    override suspend fun fetchAllCandidates(
+    override suspend fun fetchCandidates(
         afterpartyId: Long,
         settlementId: Long?,
     ): Nothing = unexpected()
@@ -225,10 +272,11 @@ internal class EmptySettlements : SettlementRepository {
         settlementId: Long,
     ): Nothing = unexpected()
 
-    override suspend fun fetchAllRecipients(
+    override suspend fun fetchRecipients(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
+        cursor: String?,
     ): Nothing = unexpected()
 
     private fun unexpected(): Nothing = error("Unexpected settlement call")

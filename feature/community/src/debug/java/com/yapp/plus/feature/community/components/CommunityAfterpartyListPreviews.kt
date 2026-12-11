@@ -77,3 +77,10 @@ private fun previewParty(
         state = state,
         respondedCount = 42,
     )
+
+@Preview(showBackground = true, widthDp = 180)
+@Composable
+private fun CommunityTabNotificationPreview() =
+    YappTheme {
+        CommunityTab(label = "보낼 돈", isSelected = true, notificationDescription = "미송금 있음", onClick = {})
+    }

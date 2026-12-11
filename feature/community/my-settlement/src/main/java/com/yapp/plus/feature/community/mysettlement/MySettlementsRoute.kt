@@ -35,6 +35,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.pagination.CursorPageState
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.result.valueOrNull
 import com.yapp.plus.domain.settlement.model.AfterpartySettlements
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.feature.community.R
@@ -85,7 +86,11 @@ internal fun MySettlementsScreen(
         }
     Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappDetailHeader(stringResource(title), stringResource(DesignSystemR.string.community_back), onBack)
-        SettlementListTabs(isReceiving) { isReceiving = it }
+        val hasUnpaid =
+            state?.valueOrNull().orEmpty().any { group ->
+                group.listRows(isReceiving = false).any { it.status == SettlementPaymentStatus.UNPAID }
+            }
+        SettlementListTabs(isReceiving = isReceiving, hasUnpaid = hasUnpaid) { isReceiving = it }
         SettlementListFilters(isReceiving, filter) {
             if (isReceiving) receivingFilter = it else payingFilter = it
         }
@@ -126,12 +131,19 @@ internal fun MySettlementsScreen(
 @Composable
 internal fun SettlementListTabs(
     isReceiving: Boolean,
+    hasUnpaid: Boolean = false,
     onSelect: (Boolean) -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
         HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = YappMainColor.dividerMuted)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup()) {
-            CommunityTab(stringResource(DesignSystemR.string.community_to_pay), !isReceiving, Modifier.weight(1f)) {
+            CommunityTab(
+                label = stringResource(DesignSystemR.string.community_to_pay),
+                isSelected = !isReceiving,
+                modifier = Modifier.weight(1f),
+                notificationDescription =
+                    if (hasUnpaid) stringResource(DesignSystemR.string.community_unpaid_notification) else null,
+            ) {
                 onSelect(false)
             }
             CommunityTab(stringResource(DesignSystemR.string.community_to_receive), isReceiving, Modifier.weight(1f)) {

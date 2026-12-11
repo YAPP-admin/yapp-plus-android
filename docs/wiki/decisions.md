@@ -944,3 +944,12 @@ last_verified: 2026-11-30
 - 근거: 사용자가 기존 전체 페이지 헬퍼를 제거하고 본래 의도대로 페이징을 적용하도록 요청했습니다. [서버 API 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#settlement--뒤풀이-정산).
 - 예외: 정산 작성 후보는 커서 없는 단일 응답을 사용하고, 정산 대상 선택·제출에는 후보의 사용자 ID를 사용합니다. 후보 전체를 자동 선택하지 않고 수정 시 기존 대상을 유지합니다. 내 정산의 뒤풀이별 합계는 해당 정산 그룹을 모두 확인한 후 계산합니다.
 - 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), Android 뒤풀이·정산 화면과 단일 페이지 Repository 계약.
+
+
+## DEC-0120 · 보낼 돈 탭의 미송금 표시
+
+- 기록일: 2026-12-11
+- 결정: 조회된 본인 송금 대상 중 미송금이 하나라도 있으면 `보낼 돈` 글자 오른쪽 위에 6dp 주황색 점을 표시합니다. 탭·필터와 무관하게 유지하며 모두 송금 완료면 숨깁니다. 미조회 페이지의 상태를 추정하지 않습니다.
+- 근거: 사용자 제공 Figma 캡처와 iOS와 동일하게 적용하라는 요청, [iOS 표시 조건](https://github.com/YAPP-admin/yapp-plus-frontend/blob/1f0b83d628faf2662fb8cb4341b0ae8964791072/apps/web/src/pages/settlement/ui/settlement-list-page.tsx#L41), [Android 이슈 #358](https://github.com/YAPP-admin/yapp-plus-android/issues/358).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), CommunityTab 알림 옵션과 내 정산 목록·Preview·UI 테스트.
+- 적용 상태: Android 작업 브랜치에 구현했습니다. 기존 조회·송금 계약을 유지합니다.

@@ -161,7 +161,7 @@
     <string name="community_extra_photos">+%1$d</string>
     <string name="community_marked_paid">송금 완료로 표시했어요</string>
     <string name="community_undo_title">송금 완료를 되돌릴까요?</string>
-    <string name="community_undo_guide">다시 미송금 상태로 바꿔요.</string>
+    <string name="community_undo_guide">다시 미송금 상태로 바뀌어요.</string>
     <string name="community_payment_tab_count">%1$s %2$d</string>
     <string name="community_payment_list_count">%1$s %2$d명</string>
     <string name="community_event_complete">완료</string>
@@ -170,4 +170,5 @@
     <string name="community_open_proof">증빙 사진 %1$d 보기</string>
     <string name="community_vote_confirmation_title">%1$s으로 투표할까요?</string>
     <string name="community_vote_confirmation_body">기한 전까지 수정할 수 있어요.</string>
+    <string name="community_paid_on">%1$s에 송금했어요</string>
 </resources>

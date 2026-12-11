@@ -1,5 +1,7 @@
 package com.yapp.plus.domain.settlement.model
 
+import java.time.Instant
+
 data class SettlementDetail(
     val item: SettlementItem,
     val account: SettlementAccount,
@@ -10,4 +12,5 @@ data class SettlementDetail(
     val recipientUserIds: Set<Long>,
     val photos: List<SettlementPhoto>,
     val revision: Long,
+    val statusChangedAt: Instant? = null,
 )

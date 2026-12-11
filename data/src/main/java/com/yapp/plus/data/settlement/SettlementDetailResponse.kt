@@ -6,6 +6,7 @@ import com.yapp.plus.domain.settlement.model.SettlementDetail
 import com.yapp.plus.domain.settlement.model.SettlementItem
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import kotlinx.serialization.Serializable
+import java.time.Instant
 
 @Serializable
 internal data class SettlementDetailResponse(
@@ -26,6 +27,7 @@ internal data class SettlementDetailResponse(
     val recipientUserIds: Set<Long>,
     val photos: List<SettlementPhotoResponse>,
     val revision: Long,
+    val statusChangedAt: String? = null,
 ) {
     fun toDomain(): SettlementDetail =
         SettlementDetail(
@@ -47,5 +49,6 @@ internal data class SettlementDetailResponse(
             recipientUserIds = recipientUserIds,
             photos = photos.map(SettlementPhotoResponse::toDomain),
             revision = revision,
+            statusChangedAt = statusChangedAt?.let(Instant::parse),
         )
 }

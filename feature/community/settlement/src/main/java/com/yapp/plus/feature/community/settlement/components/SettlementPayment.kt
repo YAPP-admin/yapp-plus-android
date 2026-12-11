@@ -62,6 +62,7 @@ import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
+import com.yapp.plus.feature.community.settlement.model.paymentDate
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -199,7 +200,20 @@ internal fun SettlementPayment(
     ) {
         SettlementPaymentHeading(detail, payment, onReload)
         if (payment == SettlementPaymentStatus.PAID) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    detail.paymentDate()?.let { date ->
+                        YappText(
+                            stringResource(R.string.community_paid_on, date),
+                            YappTypography.scaleT4Regular,
+                            YappMainColor.textSubtle,
+                        )
+                    }
+                }
                 SettlementControl(
                     text = stringResource(R.string.community_undo_payment),
                     outlined = true,

@@ -944,3 +944,24 @@ last_verified: 2026-11-30
 - 근거: 사용자가 기존 전체 페이지 헬퍼를 제거하고 본래 의도대로 페이징을 적용하도록 요청했습니다. [서버 API 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#settlement--뒤풀이-정산).
 - 예외: 정산 작성 후보는 커서 없는 단일 응답을 사용하고, 정산 대상 선택·제출에는 후보의 사용자 ID를 사용합니다. 후보 전체를 자동 선택하지 않고 수정 시 기존 대상을 유지합니다. 내 정산의 뒤풀이별 합계는 해당 정산 그룹을 모두 확인한 후 계산합니다.
 - 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), Android 뒤풀이·정산 화면과 단일 페이지 Repository 계약.
+
+
+## DEC-0120 · 정산 문구 원본 반영과 송금 시각 계약 확인
+
+- 기록일: 2026-12-11
+- 결정: 사용자 요청에 따라 보낼 돈 완료 필터와 되돌리기 확인창 설명을 Figma 원문에 맞춥니다.
+- 근거: [Figma 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1755-18107), [Figma 확인창](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2460-13645), [이슈 #355](https://github.com/YAPP-admin/yapp-plus-android/issues/355).
+- 확인 사실: 서버 dev `3999fe97`의 상세·납부 변경 응답에 `statusChangedAt`이 있습니다. `PAID`일 때만 날짜를 표시하며 상세에서 정산자는 null입니다. [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679). 배포 환경 응답은 확인하지 않았습니다.
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 완료 필터·확인창 문자열과 기존 UI 테스트 기대값.
+- 적용 상태: 문구는 작업 브랜치에 반영했습니다. Android 날짜 DTO·Domain·화면 연결은 후속 범위입니다.
+- 대체한 결정: DEC-0073의 날짜 응답 부재에 따른 보류 근거를 최신 계약 확인으로 갱신합니다. 날짜 연동 구현을 완료한 것으로 보지 않습니다.
+
+
+## DEC-0121 · 송금 완료 날짜의 서버 시각 연결
+
+- 기록일: 2026-12-11
+- 결정: 사용자의 시각 반영 요청에 따라 상세·납부 변경 응답의 `statusChangedAt`을 Android에 연결합니다. Figma의 `MM.dd에 송금했어요`를 한국 시각 기준으로 표시하고 미송금 또는 시각 미제공이면 숨깁니다. 기기 현재 시각으로 날짜를 만들지 않습니다.
+- 근거: [Figma 송금 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1801-18887), [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679), [관련 이슈 #355](https://github.com/YAPP-admin/yapp-plus-android/issues/355).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 상세 DTO·Domain 시각, 납부 변경 결과 계약, ViewModel·카드·Preview·테스트.
+- 적용 상태: 작업 브랜치에 반영했습니다. 배포 환경 실제 응답은 확인하지 않았습니다.
+- 대체한 결정: DEC-0120의 Android 날짜 연결 후속 상태를 구현 상태로 갱신합니다.

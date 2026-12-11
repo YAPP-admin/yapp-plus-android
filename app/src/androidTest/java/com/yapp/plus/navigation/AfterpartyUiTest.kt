@@ -216,13 +216,16 @@ class AfterpartyUiTest {
             compose.onNodeWithText("20,000원").assertIsDisplayed()
             compose.onAllNodesWithText("송금했어요")[0].performScrollTo().performClick()
             waitFor("1 / 2 완료")
+            compose.onNodeWithText("03.22에 송금했어요").assertIsDisplayed()
             compose.onNodeWithText("되돌리기").performClick()
             compose.onNodeWithText("송금 완료를 되돌릴까요?").assertIsDisplayed()
+            compose.onNodeWithText("다시 미송금 상태로 바뀌어요.").assertIsDisplayed()
             compose.onNodeWithText("취소").performClick()
             assertEquals(1, fixtures.payments.get())
             compose.onNodeWithText("되돌리기").performClick()
             compose.onNode(hasText("되돌리기") and hasAnyAncestor(isDialog())).performClick()
             waitFor("0 / 2 완료")
+            compose.onNodeWithText("03.22에 송금했어요").assertDoesNotExist()
             assertEquals(2, fixtures.payments.get())
         }
     }
@@ -563,7 +566,7 @@ class AfterpartyUiTest {
         ) {
             waitFor("남은 금액 8,000원")
             compose.onNodeWithText("보낼 돈").assertIsSelected()
-            compose.onNodeWithText("송금 완료").performClick()
+            compose.onNodeWithText("완료").performClick()
             compose.onNodeWithText("테스트 뒤풀이").assertDoesNotExist()
 
             compose.onNodeWithText("받을 돈").performClick()
@@ -755,7 +758,8 @@ internal class AfterpartyUiFixtures(
                             assertEquals(result, (request.body as TextContent).text)
                             payments.incrementAndGet()
                             paid.set(expectedStatus == "PAID")
-                            result
+                            result.dropLast(1) +
+                                """, "statusChangedAt":"2026-03-21T15:30:00Z"}"""
                         }
                         path.endsWith("/afterparties/9/settlements/13/summary") -> {
                             awaitSettlementSummary()
@@ -847,7 +851,7 @@ internal class AfterpartyUiFixtures(
          "bank":"TOSS","accountNumber":"001-234","accountHolder":"테스트 정산자",
          "debtorCount":2,"paidCount":0,"recipientIds":[],"photos":${settlementPhotos(
             settlementReads.get(),
-        )},"revision":0}
+        )},"revision":0,"statusChangedAt":"2026-03-21T15:30:00Z"}
         """.trimIndent()
 
     private val schedule: String

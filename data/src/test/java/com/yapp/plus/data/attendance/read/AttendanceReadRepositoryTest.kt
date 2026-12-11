@@ -158,6 +158,26 @@ class AttendanceReadRepositoryTest {
         }
 
     @Test
+    fun v2CombinedDetailsDecodeWithoutLegacyAttendanceStatus() =
+        runTest {
+            val body =
+                historyBody("PRESENT").replace(
+                    "\"attendanceStatus\":\"PRESENT\"",
+                    "\"attendanceDetails\":[\"LATE_ONE_HOUR\",\"UNEXCUSED_EARLY_LEAVE_THREE_HOUR\"]",
+                )
+            client(body).use {
+                assertEquals(
+                    listOf(AttendanceDetail.LATE_ONE_HOUR, AttendanceDetail.UNEXCUSED_EARLY_LEAVE_THREE_HOUR),
+                    repository(it)
+                        .fetchHistory()
+                        .items
+                        .single()
+                        .details,
+                )
+            }
+        }
+
+    @Test
     fun malformedAndUnknownHistoryNeverBecomeEmptyOrAbsent() =
         runTest {
             val malformed =

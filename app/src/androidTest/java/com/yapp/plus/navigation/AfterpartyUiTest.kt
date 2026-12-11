@@ -109,9 +109,11 @@ class AfterpartyUiTest {
             waitFor("정산 추가하기")
             compose.onNodeWithText("종료").assertIsDisplayed()
             compose.onNodeWithText("정산 추가하기").assertIsDisplayed().performClick()
-            waitFor("정산할 사람 3명")
-            compose.onNodeWithText("정산 요청하기 (2명)").assertIsNotEnabled()
-            compose.onNodeWithText("정산할 사람 3명").performClick()
+            waitFor("정산할 사람 1명")
+            compose.onNodeWithText("정산 요청하기 (0명)").assertIsNotEnabled()
+            compose.onNodeWithText("정산할 사람 1명").performClick()
+            compose.onNodeWithText("테스트 참석자").performClick()
+            compose.onNodeWithText("제외할 참석자").performClick()
             saveSurveyCapture("settlement-roster")
             compose.onNodeWithContentDescription("제외할 참석자 제외").performClick()
             compose.onNodeWithText("다음").performClick()
@@ -129,7 +131,7 @@ class AfterpartyUiTest {
             val expected =
                 """
                 {"bank":"TOSS","accountNumber":"001-234","accountHolder":"테스트 정산자",
-                 "totalAmount":100001,"perPersonAmount":50000,"recipientIds":[31],"imageIds":[]}
+                 "totalAmount":100001,"perPersonAmount":50000,"recipientUserIds":[131],"imageIds":[]}
                 """.trimIndent()
             assertEquals(Json.parseToJsonElement(expected), fixtures.createdSettlement.get())
             val message = "1명에게 정산을 요청했어요"
@@ -750,9 +752,9 @@ internal class AfterpartyUiFixtures(
                         path.endsWith("/afterparties/9/settlement-participants") ->
                             """
                             {"items":[
-                              {"recipientId":31,"name":"테스트 참석자","teamName":"1팀",
+                              {"recipientId":null,"userId":131,"name":"테스트 참석자","teamName":"1팀",
                                "position":"ANDROID","isMe":false},
-                              {"recipientId":32,"name":"제외할 참석자","teamName":"2팀",
+                              {"recipientId":32,"userId":132,"name":"제외할 참석자","teamName":"2팀",
                                "position":"DESIGN","isMe":false}
                             ],"nextCursor":null}
                             """.trimIndent()
@@ -760,7 +762,7 @@ internal class AfterpartyUiFixtures(
                             val payload = (request.body as TextContent).text
                             val request = Json.parseToJsonElement(payload).jsonObject
                             createdSettlement.set(request)
-                            val count = request.getValue("recipientIds").jsonArray.size
+                            val count = request.getValue("recipientUserIds").jsonArray.size
                             settlementDetail().replace("\"debtorCount\":2", "\"debtorCount\":$count")
                         }
                         path.endsWith("/afterparties/9/settlements") -> {

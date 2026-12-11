@@ -563,20 +563,40 @@ class AfterpartyUiTest {
         ) {
             waitFor("남은 금액 8,000원")
             compose.onNodeWithText("보낼 돈").assertIsSelected()
+            compose.onNodeWithContentDescription("미송금 있음").assertIsDisplayed()
+            saveSurveyCapture("settlement-list-unpaid-dot")
             compose.onNodeWithText("송금 완료").performClick()
             compose.onNodeWithText("테스트 뒤풀이").assertDoesNotExist()
+            compose.onNodeWithContentDescription("미송금 있음").assertIsDisplayed()
 
             compose.onNodeWithText("받을 돈").performClick()
             waitFor("0/2명 송금")
+            compose.onNodeWithContentDescription("미송금 있음").assertIsDisplayed()
             compose.onNodeWithText("회식 정산").assertIsDisplayed()
             compose.onNodeWithText("정산 완료").performClick()
             compose.onNodeWithText("테스트 뒤풀이").assertDoesNotExist()
+            compose.onNodeWithContentDescription("미송금 있음").assertIsDisplayed()
             val receivingFilter =
                 SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and hasText("받는 중")
             compose.onNode(receivingFilter).performClick()
             compose.onNodeWithText("테스트 뒤풀이").performClick()
             waitFor("내 정산")
             compose.onNodeWithText("받을 금액").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun mySettlementsHidesNotificationWhenAllPaymentsAreComplete() {
+        openCommunity(
+            AfterpartyUiFixtures(initialPaymentPaid = true),
+            startInCommunity = false,
+            startDestination = AppNavigationDestination.MySettlements,
+        ) {
+            waitFor("남은 금액 0원")
+            compose.onNodeWithContentDescription("미송금 있음").assertDoesNotExist()
+            saveSurveyCapture("settlement-list-paid-no-dot")
+            compose.onNodeWithText("받을 돈").performClick()
+            compose.onNodeWithContentDescription("미송금 있음").assertDoesNotExist()
         }
     }
 
@@ -667,6 +687,7 @@ internal class AfterpartyUiFixtures(
     private val awaitSettlementRecipients: suspend () -> Unit = {},
     private val includeEndedAfterparty: Boolean = false,
     private val includeAnotherPayment: Boolean = false,
+    initialPaymentPaid: Boolean = false,
     private val eventEnded: Boolean = false,
     private val currentWeekSession: String = "null",
     private val awaitAfterparties: suspend () -> Unit = {},
@@ -678,7 +699,7 @@ internal class AfterpartyUiFixtures(
     val attendeeReads = AtomicInteger()
     val payments = AtomicInteger()
     val createdSettlement = AtomicReference<JsonObject?>()
-    private val paid = AtomicBoolean()
+    private val paid = AtomicBoolean(initialPaymentPaid)
 
     fun client(): HttpClient =
         HttpClient(
@@ -845,7 +866,7 @@ internal class AfterpartyUiFixtures(
         """
         ${item.dropLast(1)},"totalAmount":36000,"perPersonAmount":12000,
          "bank":"TOSS","accountNumber":"001-234","accountHolder":"테스트 정산자",
-         "debtorCount":2,"paidCount":0,"recipientIds":[],"photos":${settlementPhotos(
+         "debtorCount":2,"paidCount":0,"recipientUserIds":[],"photos":${settlementPhotos(
             settlementReads.get(),
         )},"revision":0}
         """.trimIndent()

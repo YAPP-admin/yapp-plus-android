@@ -25,6 +25,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 fun SplashScreen(
     onOpenMain: () -> Unit,
     onOpenLogin: () -> Unit,
+    onUpdate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: SplashViewModel = hiltViewModel()
@@ -40,6 +41,7 @@ fun SplashScreen(
     }
 
     SplashContent(modifier = modifier)
+    if (state.isUpdateRequired) RequiredUpdateDialog(onUpdate = onUpdate)
 }
 
 @Composable

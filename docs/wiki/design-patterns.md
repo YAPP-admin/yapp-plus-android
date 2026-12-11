@@ -72,6 +72,12 @@ last_verified: 2026-12-09
 - 하위 UI 컴포넌트는 콜백으로 이동을 요청하며, 다른 화면의 구현 대신 필요한 식별자와 입력을 전달합니다.
 - 시스템 뒤로 가기와 전체 내비게이션은 App이 소유합니다. 공통 레이아웃은 뒤로 버튼의 콜백만 전달하고 `BackHandler`나 목적지 선택을 포함하지 않습니다. 시스템 바 inset도 App에서 공급합니다.
 
+### 시작 시 최소 빌드 확인
+
+- SplashViewModel은 `AppVersionRepository`로 미인증 최소 빌드를 조회한 뒤 세션을 복원합니다. Domain의 `MinimumBuildPolicy`가 설치 빌드와 비교하며 App은 실제 BuildConfig의 versionCode를 Long으로 주입합니다.
+- 기준 미만이면 로그인·메인 콜백을 발행하지 않고 업데이트 안내 상태를 유지합니다. 스토어 이동은 App 콜백으로 조립합니다. 조회 실패·잘못된 정책·5초 시간 초과는 정상 진입을 허용하고 외부 취소는 전파합니다.
+- API의 Android platform·0 이상 Long 값은 Data에서 검증하고 Repository는 `invokeRequestOrThrow`를 사용합니다. 별도 영구 캐시 없이 다음 시작에서 새 정책을 조회합니다.
+
 ### 가입 입력 흐름
 
 - `:feature:signup`은 단일 `SignUpRoute`와 ViewModel로 이름·휴대폰 입력과 내부 뒤로 가기를 소유합니다. Route는 Feature 안에서 `hiltViewModel()`로 ViewModel을 가져옵니다.

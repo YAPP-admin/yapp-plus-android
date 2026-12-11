@@ -998,4 +998,4 @@ last_verified: 2026-11-30
 - 결정: 사용자의 송금 상세 컴포넌트 색상 재확인 요청에 따라 안내 박스에 informative 배경·전경색을 적용하고 계좌 박스와 복사 버튼의 회색 채움을 제거합니다. 계좌 박스에는 원본의 옅은 테두리를 적용합니다.
 - 근거: 로컬 Figma의 [안내](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-16131), [계좌](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17379)의 색상·테두리 속성과 현재 실기기 화면 대조.
 - 반영: [디자인시스템](design-system.md), 공통 색상 토큰, 송금 안내·계좌 UI와 Preview. 다른 정산 안내의 중립색 기본값은 유지합니다.
-- 적용 상태: 사용자가 지정한 develop 작업 폴더에서 수정·검증합니다. 기존 복사 Snackbar 수정은 보존합니다.
+- 적용 상태: 사용자가 지정한 develop 작업 폴더에 반영했습니다. 기존 복사 Snackbar 수정은 보존했습니다. 전체 ktlintCheck, Designsystem·App 빌드·lint와 실기기 정상 미송금 화면의 색상 대조를 완료했습니다.

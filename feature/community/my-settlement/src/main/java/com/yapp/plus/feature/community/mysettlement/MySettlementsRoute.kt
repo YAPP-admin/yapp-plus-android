@@ -172,6 +172,8 @@ internal fun SettlementListFilters(
             val label =
                 when {
                     status == null -> DesignSystemR.string.community_all
+                    !isReceiving && status == SettlementPaymentStatus.PAID ->
+                        DesignSystemR.string.community_payment_done
                     !isReceiving -> status.label()
                     status == SettlementPaymentStatus.UNPAID -> DesignSystemR.string.community_receiving
                     else -> DesignSystemR.string.community_received

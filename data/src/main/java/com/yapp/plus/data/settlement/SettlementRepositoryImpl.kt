@@ -92,7 +92,9 @@ internal class SettlementRepositoryImpl(
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-    ) = invokeAfterpartyRequest { source.updatePayment(afterpartyId, settlementId, status).paymentStatus }
+    ) = invokeAfterpartyRequest {
+        source.updatePayment(afterpartyId, settlementId, status).toDomain()
+    }
 
     override suspend fun fetchSummary(
         afterpartyId: Long,

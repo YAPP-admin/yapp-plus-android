@@ -16,6 +16,8 @@ internal data class SettlementCandidateResponse(
             userId,
             name,
             teamName,
-            position?.let { code -> UserPosition.entries.firstOrNull { it.name == code } ?: UserPosition.UNKNOWN },
+            position?.let { code ->
+                UserPosition.entries.firstOrNull { it.name == code } ?: UserPosition.UNKNOWN
+            },
         )
 }

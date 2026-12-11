@@ -29,8 +29,63 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.time.Instant
 
 class SettlementApiTest {
+    @Test
+    fun paymentResponsePreservesTheServerTimestampAndRequestedStatus() =
+        runTest {
+            apiTestClient(
+                MockEngine { request ->
+                    assertEquals(HttpMethod.Put, request.method)
+                    assertEquals(
+                        "/api/afterparties/9/settlements/13/payment",
+                        request.url.encodedPath,
+                    )
+                    val body =
+                        Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                    val status = body.getValue("paymentStatus").jsonPrimitive.content
+                    respond(
+                        """{"paymentStatus":"$status","statusChangedAt":"2026-03-21T15:30:00Z"}""",
+                        headers = jsonHeaders,
+                    )
+                },
+            ).use { client ->
+                val repository =
+                    SettlementRepositoryImpl(SettlementRemoteDataSource(client, client))
+                for (status in SettlementPaymentStatus.entries) {
+                    val result = repository.updatePayment(9, 13, status) as YappResult.Success
+                    assertEquals(status, result.value.paymentStatus)
+                    assertEquals(
+                        Instant.parse("2026-03-21T15:30:00Z"),
+                        result.value.statusChangedAt,
+                    )
+                }
+            }
+        }
+
+    @Test
+    fun detailTimestampMappingAcceptsUnknownDatesWithoutInventingOne() {
+        val json = Json { ignoreUnknownKeys = true }
+        val body =
+            """
+            {"settlementId":13,"afterpartyId":9,"creatorName":"정산자","isMe":false,
+             "totalAmount":36000,"perPersonAmount":12000,"bank":"TOSS",
+             "accountNumber":"000-000","accountHolder":"정산자","participantCount":3,
+             "debtorCount":2,"paidCount":1,"myAmount":12000,"paymentStatus":"PAID",
+             "recipientUserIds":[],"photos":[],"revision":0}
+            """.trimIndent()
+        assertNull(json.decodeFromString<SettlementDetailResponse>(body).toDomain().statusChangedAt)
+        val dated = body.dropLast(1) + """, "statusChangedAt":"2026-03-21T15:30:00Z"}"""
+        assertEquals(
+            Instant.parse("2026-03-21T15:30:00Z"),
+            json.decodeFromString<SettlementDetailResponse>(dated).toDomain().statusChangedAt,
+        )
+        val unknown = body.dropLast(1) + """, "statusChangedAt":null}"""
+        val unknownDetail = json.decodeFromString<SettlementDetailResponse>(unknown).toDomain()
+        assertNull(unknownDetail.statusChangedAt)
+    }
+
     @Test
     fun loadsFullCandidateRosterWithoutUsingLegacyCursorOrInviteIds() =
         runTest {

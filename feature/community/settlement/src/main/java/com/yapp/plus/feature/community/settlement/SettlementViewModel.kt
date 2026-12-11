@@ -10,6 +10,7 @@ import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
 import com.yapp.plus.domain.settlement.model.SettlementDetail
+import com.yapp.plus.domain.settlement.model.SettlementPaymentResult
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.settlement.repository.SettlementRepository
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
@@ -98,10 +99,14 @@ internal class SettlementViewModel
         private fun applyPayment(
             current: SettlementScreenState,
             detail: SettlementDetail,
-            status: SettlementPaymentStatus,
+            payment: SettlementPaymentResult,
         ): SettlementScreenState {
             val id = detail.item.id
-            val changed = detail.copy(item = detail.item.copy(paymentStatus = status))
+            val changed =
+                detail.copy(
+                    item = detail.item.copy(paymentStatus = payment.paymentStatus),
+                    statusChangedAt = payment.statusChangedAt,
+                )
             val currentDetail = current.detail.valueOrNull()
             return current.copy(
                 detail =
@@ -114,7 +119,7 @@ internal class SettlementViewModel
                     current.payments.valueOrNull()?.let { payments ->
                         YappResult.Success(payments.map { if (it.item.id == id) changed else it })
                     } ?: current.payments,
-                paymentCompleted = status == SettlementPaymentStatus.PAID,
+                paymentCompleted = payment.paymentStatus == SettlementPaymentStatus.PAID,
             )
         }
 

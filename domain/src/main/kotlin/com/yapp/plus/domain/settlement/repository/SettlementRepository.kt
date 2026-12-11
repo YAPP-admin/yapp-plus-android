@@ -8,6 +8,7 @@ import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementDetail
 import com.yapp.plus.domain.settlement.model.SettlementDraft
 import com.yapp.plus.domain.settlement.model.SettlementItem
+import com.yapp.plus.domain.settlement.model.SettlementPaymentResult
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.domain.settlement.model.SettlementSummary
 
@@ -56,7 +57,7 @@ interface SettlementRepository {
         afterpartyId: Long,
         settlementId: Long,
         status: SettlementPaymentStatus,
-    ): YappResult<SettlementPaymentStatus, AfterpartyFailure>
+    ): YappResult<SettlementPaymentResult, AfterpartyFailure>
 
     suspend fun fetchSummary(
         afterpartyId: Long,

@@ -1,13 +1,19 @@
 package com.yapp.plus.feature.community.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
@@ -21,6 +27,7 @@ fun CommunityTab(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 0.dp,
+    notificationDescription: String? = null,
     onClick: () -> Unit,
 ) {
     Box(
@@ -30,12 +37,24 @@ fun CommunityTab(
                 .noRippleSelectable(selected = isSelected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        YappText(
-            text = label,
-            style = YappTypography.scaleT5Bold,
-            color = if (isSelected) YappMainColor.textPrimary else YappMainColor.textSubtle,
-            modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 10.dp),
-        )
+        Box(Modifier.padding(horizontal = horizontalPadding)) {
+            YappText(
+                text = label,
+                style = YappTypography.scaleT5Bold,
+                color = if (isSelected) YappMainColor.textPrimary else YappMainColor.textSubtle,
+                modifier = Modifier.padding(vertical = 10.dp),
+            )
+            if (notificationDescription != null) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 8.dp, y = 10.dp)
+                        .size(6.dp)
+                        .background(YappMainColor.brand, CircleShape)
+                        .semantics { contentDescription = notificationDescription },
+                )
+            }
+        }
         if (isSelected) {
             HorizontalDivider(
                 modifier = Modifier.align(Alignment.BottomCenter),

@@ -946,7 +946,15 @@ last_verified: 2026-11-30
 - 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), Android 뒤풀이·정산 화면과 단일 페이지 Repository 계약.
 
 
-## DEC-0120 · 정산 문구 원본 반영과 송금 시각 계약 확인
+## DEC-0120 · 보낼 돈 탭의 미송금 표시
+
+- 기록일: 2026-12-11
+- 결정: 조회된 본인 송금 대상 중 미송금이 하나라도 있으면 `보낼 돈` 글자 오른쪽 위에 6dp 주황색 점을 표시합니다. 탭·필터와 무관하게 유지하며 모두 송금 완료면 숨깁니다. 미조회 페이지의 상태를 추정하지 않습니다.
+- 근거: 사용자 제공 Figma 캡처와 iOS와 동일하게 적용하라는 요청, [iOS 표시 조건](https://github.com/YAPP-admin/yapp-plus-frontend/blob/1f0b83d628faf2662fb8cb4341b0ae8964791072/apps/web/src/pages/settlement/ui/settlement-list-page.tsx#L41), [Android 이슈 #358](https://github.com/YAPP-admin/yapp-plus-android/issues/358).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), CommunityTab 알림 옵션과 내 정산 목록·Preview·UI 테스트.
+- 적용 상태: Android 작업 브랜치에 구현했습니다. 기존 조회·송금 계약을 유지합니다.
+
+## DEC-0121 · 정산 문구 원본 반영과 송금 시각 계약 확인
 
 - 기록일: 2026-12-11
 - 결정: 사용자 요청에 따라 보낼 돈 완료 필터와 되돌리기 확인창 설명을 Figma 원문에 맞춥니다.
@@ -957,11 +965,19 @@ last_verified: 2026-11-30
 - 대체한 결정: DEC-0073의 날짜 응답 부재에 따른 보류 근거를 최신 계약 확인으로 갱신합니다. 날짜 연동 구현을 완료한 것으로 보지 않습니다.
 
 
-## DEC-0121 · 송금 완료 날짜의 서버 시각 연결
+## DEC-0122 · 송금 완료 날짜의 서버 시각 연결
 
 - 기록일: 2026-12-11
 - 결정: 사용자의 시각 반영 요청에 따라 상세·납부 변경 응답의 `statusChangedAt`을 Android에 연결합니다. Figma의 `MM.dd에 송금했어요`를 한국 시각 기준으로 표시하고 미송금 또는 시각 미제공이면 숨깁니다. 기기 현재 시각으로 날짜를 만들지 않습니다.
 - 근거: [Figma 송금 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1801-18887), [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679), [관련 이슈 #355](https://github.com/YAPP-admin/yapp-plus-android/issues/355).
 - 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 상세 DTO·Domain 시각, 납부 변경 결과 계약, ViewModel·카드·Preview·테스트.
 - 적용 상태: 작업 브랜치에 반영했습니다. 배포 환경 실제 응답은 확인하지 않았습니다.
-- 대체한 결정: DEC-0120의 Android 날짜 연결 후속 상태를 구현 상태로 갱신합니다.
+- 대체한 결정: DEC-0121의 Android 날짜 연결 후속 상태를 구현 상태로 갱신합니다.
+
+## DEC-0123 · 송금 날짜의 공통 formatter 재사용
+
+- 기록일: 2026-12-11
+- 결정: 사용자 리뷰에 따라 송금 날짜의 `MM.dd` 패턴과 서울 시간대 처리를 `:core:ui`의 `AppDateFormatter.seoulMonthDayDot`으로 옮깁니다. Feature의 함수는 납부 상태와 시각 존재 여부를 판단하고 공통 formatter에 표시 형식을 위임합니다.
+- 근거: 사용자의 공통 formatter 재사용 요청, [PR #360](https://github.com/YAPP-admin/yapp-plus-android/pull/360). 기존 `monthDayDot`의 `M.d` 형식은 유지합니다.
+- 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), 공통 formatter와 송금 날짜 표시 함수.
+- 적용 상태: PR 작업 브랜치에 반영했습니다. 표시 문구와 날짜·상태 계약은 유지합니다.

@@ -2,6 +2,7 @@ package com.yapp.plus.data.settlement
 
 import com.yapp.plus.data.apiTestClient
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.settlement.model.SettlementAccount
 import com.yapp.plus.domain.settlement.model.SettlementBank
@@ -97,8 +98,9 @@ class SettlementApiTest {
                     respond(
                         """
                         {"items":[
-                            {"recipientId":null,"userId":42,"name":"테스트","teamName":null,"position":null},
-                            {"recipientId":5,"userId":43,"name":"테스트2","teamName":null,"position":null}
+                            {"recipientId":null,"userId":42,"name":"테스트","teamName":null,"position":"ANDROID"},
+                            {"recipientId":5,"userId":43,"name":"테스트2","teamName":null,"position":"FUTURE_POSITION"},
+                            {"userId":44,"name":"테스트3","teamName":null,"position":null}
                         ],"nextCursor":null}
                         """.trimIndent(),
                         headers = jsonHeaders,
@@ -107,7 +109,11 @@ class SettlementApiTest {
             ).use { client ->
                 val repository = SettlementRepositoryImpl(SettlementRemoteDataSource(client, client))
                 val result = repository.fetchCandidates(9, 13) as YappResult.Success
-                assertEquals(listOf(42L, 43L), result.value.map { it.userId })
+                assertEquals(listOf(42L, 43L, 44L), result.value.map { it.userId })
+                assertEquals(
+                    listOf(UserPosition.ANDROID, UserPosition.UNKNOWN, null),
+                    result.value.map { it.position },
+                )
                 assertEquals(1, requests)
             }
         }

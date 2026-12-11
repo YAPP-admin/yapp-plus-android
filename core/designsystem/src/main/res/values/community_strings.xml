@@ -171,4 +171,5 @@
     <string name="community_vote_confirmation_title">%1$s으로 투표할까요?</string>
     <string name="community_vote_confirmation_body">기한 전까지 수정할 수 있어요.</string>
     <string name="community_paid_on">%1$s에 송금했어요</string>
+    <string name="community_unpaid_notification">미송금 있음</string>
 </resources>

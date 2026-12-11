@@ -24,6 +24,8 @@ internal object YappColor {
     val backgroundBasement = Color(0xFFF3F4F5)
     val backgroundCanvas = Color(0xFFF7F7F8)
     val layerFill = Color(0xFFF7F8F9)
+    val informativeContrast = Color(0xFF0B4596)
+    val informativeWeak = Color(0xFFEFF6FF)
     val critical = Color(0xFFFA342C)
     val criticalWeak = Color(0xFFFDF0F0)
     val transparentPressed = Color(0x07000000)

@@ -7,6 +7,8 @@ object YappMainColor {
     val surface = YappColor.white
     val basement = YappColor.backgroundBasement
     val layerFill = YappColor.layerFill
+    val informativeContrast = YappColor.informativeContrast
+    val informativeWeak = YappColor.informativeWeak
     val critical = YappColor.critical
     val criticalWeak = YappColor.criticalWeak
     val transparentPressed = YappColor.transparentPressed

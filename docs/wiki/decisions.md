@@ -990,3 +990,12 @@ last_verified: 2026-11-30
 - 근거: 사용자의 명시적 작업 규칙 요청.
 - 반영: [기여 규칙](../../CONTRIBUTING.md#로컬-검증), [코딩 컨벤션](coding-conventions.md), AGENTS의 검증 안내, 커밋·PR 명령과 PR 체크리스트.
 - 적용 상태: 작업 브랜치에 반영했습니다. 현재 PR에도 전체 검사를 적용합니다.
+
+
+## DEC-0125 · 송금 상세의 안내·계좌 색상 원본 반영
+
+- 기록일: 2026-12-11
+- 결정: 사용자의 송금 상세 컴포넌트 색상 재확인 요청에 따라 안내 박스에 informative 배경·전경색을 적용하고 계좌 박스와 복사 버튼의 회색 채움을 제거합니다. 계좌 박스에는 원본의 옅은 테두리를 적용합니다.
+- 근거: 로컬 Figma의 [안내](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-16131), [계좌](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17379)의 색상·테두리 속성과 현재 실기기 화면 대조.
+- 반영: [디자인시스템](design-system.md), 공통 색상 토큰, 송금 안내·계좌 UI와 Preview. 다른 정산 안내의 중립색 기본값은 유지합니다.
+- 적용 상태: 사용자가 지정한 develop 작업 폴더에서 수정·검증합니다. 기존 복사 Snackbar 수정은 보존합니다.

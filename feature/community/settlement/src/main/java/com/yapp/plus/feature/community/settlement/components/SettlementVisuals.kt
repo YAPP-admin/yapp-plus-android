@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.community.settlement.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -131,23 +132,28 @@ fun SettlementPaymentBadge(status: SettlementPaymentStatus) {
 }
 
 @Composable
-fun SettlementCallout(text: String) {
+fun SettlementCallout(
+    text: String,
+    background: Color = YappMainColor.basement,
+    foreground: Color = YappMainColor.textPrimary,
+    @DrawableRes iconResource: Int = R.drawable.ic_settlement_notice,
+) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 50.dp)
-                .background(YappMainColor.basement, RoundedCornerShape(10.dp))
+                .background(background, RoundedCornerShape(10.dp))
                 .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painterResource(R.drawable.ic_settlement_notice),
+            painterResource(iconResource),
             contentDescription = null,
             modifier = Modifier.size(16.dp),
         )
-        YappText(text, YappTypography.scaleT4Regular, YappMainColor.textPrimary)
+        YappText(text, YappTypography.scaleT4Regular, foreground)
     }
 }
 

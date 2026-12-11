@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +31,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +50,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.yapp.plus.core.designsystem.R
+import com.yapp.plus.core.designsystem.components.snackbar.YappSnackbarHost
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
@@ -64,7 +69,9 @@ import com.yapp.plus.feature.community.components.CommunityPageFooter
 import com.yapp.plus.feature.community.settlement.model.SettlementScreenState
 import com.yapp.plus.feature.community.settlement.model.paymentDate
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
+import com.yapp.plus.feature.community.R as CommunityR
 
 private const val PAYMENT_DIALOG_DIM_AMOUNT = 0.46f
 
@@ -85,11 +92,13 @@ internal fun SettlementPaymentContent(
     }
     val loaded = state.payments.valueOrNull()
     val entries = loaded ?: listOf(anchor)
-    var showCopied by rememberSaveable { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val copiedMessage = stringResource(R.string.community_copied)
+    val confirmLabel = stringResource(R.string.community_confirm)
     var undoId by rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(state.paymentCompleted) {
         if (state.paymentCompleted) {
-            showCopied = false
             delay(PAYMENT_NOTICE_DURATION_MILLIS)
             onDismissPaymentNotice()
         }
@@ -111,7 +120,14 @@ internal fun SettlementPaymentContent(
                     submitting = state.submittingSettlementId != null,
                     onCopy = {
                         onDismissPaymentNotice()
-                        showCopied = true
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = copiedMessage,
+                                actionLabel = confirmLabel,
+                                duration = SnackbarDuration.Short,
+                            )
+                        }
                     },
                     onUndo = { undoId = detail.item.id },
                     onReload = onReload,
@@ -122,18 +138,16 @@ internal fun SettlementPaymentContent(
                 item { CommunityPageFooter(state.paymentPage, onLoadMore, onRestart = onReload) }
             }
         }
-        if (showCopied) {
-            SettlementNotice(
-                stringResource(R.string.community_copied),
-                onDismiss = { showCopied = false },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-        } else if (state.paymentCompleted) {
+        if (state.paymentCompleted) {
             SettlementNotice(
                 stringResource(R.string.community_marked_paid),
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        YappSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
     undoId?.let { id ->
         SettlementUndoDialog(
@@ -180,7 +194,12 @@ internal fun SettlementPaymentSummary(details: List<SettlementDetail>?) {
                 }
             }
         }
-        SettlementCallout(stringResource(R.string.community_pay_guide))
+        SettlementCallout(
+            text = stringResource(R.string.community_pay_guide),
+            background = YappMainColor.informativeWeak,
+            foreground = YappMainColor.informativeContrast,
+            iconResource = CommunityR.drawable.ic_settlement_notice_informative,
+        )
     }
 }
 
@@ -274,7 +293,7 @@ internal fun SettlementPaymentAccount(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(YappMainColor.basement, RoundedCornerShape(12.dp))
+                .border(1.dp, YappMainColor.border, RoundedCornerShape(12.dp))
                 .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -293,7 +312,6 @@ internal fun SettlementPaymentAccount(
         }
         SettlementControl(
             text = stringResource(R.string.community_copy),
-            background = YappMainColor.basement,
             outlined = true,
             onClick = {
                 if (clipboard != null) {

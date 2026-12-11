@@ -55,7 +55,7 @@ fun AfterpartyRoute(
         snackbarHostState.showSnackbar(
             message = message,
             actionLabel = confirm,
-            duration = SnackbarDuration.Long,
+            duration = SnackbarDuration.Short,
         )
     }
     AfterpartyScreen(

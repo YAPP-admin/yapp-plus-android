@@ -23,9 +23,30 @@ internal fun MyAttendanceSummary(
     val emptyValue = stringResource(DesignSystemR.string.my_empty_value)
     when (state) {
         MyAttendanceScoreState.Loading ->
-            MyRequestState(
-                message = stringResource(DesignSystemR.string.my_score_loading),
+            MyStatsCard(
+                title = stringResource(DesignSystemR.string.my_attendance_summary),
+                valueLabel = stringResource(DesignSystemR.string.my_total_score),
+                value = null,
+                entries =
+                    listOf(
+                        stringResource(DesignSystemR.string.my_status_present) to "",
+                        stringResource(DesignSystemR.string.my_status_late) to "",
+                        stringResource(DesignSystemR.string.my_status_absent) to "",
+                        stringResource(DesignSystemR.string.my_late_exemption) to "",
+                    ),
+                modifier = Modifier.padding(horizontal = 20.dp),
                 isLoading = true,
+                titleAction = {
+                    Image(
+                        painter = painterResource(R.drawable.ic_attendance_rules),
+                        contentDescription = stringResource(DesignSystemR.string.my_attendance_rules),
+                        modifier =
+                            Modifier.size(20.dp).noRippleClickable(
+                                role = Role.Button,
+                                onClick = onRulesClick,
+                            ),
+                    )
+                },
             )
         MyAttendanceScoreState.Error ->
             MyRequestState(
@@ -50,6 +71,7 @@ internal fun MyAttendanceSummary(
                             (content?.lateExemptionCount?.toString() ?: emptyValue),
                     ),
                 modifier = Modifier.padding(horizontal = 20.dp),
+                isLoading = false,
                 titleAction = {
                     Image(
                         painter = painterResource(R.drawable.ic_attendance_rules),

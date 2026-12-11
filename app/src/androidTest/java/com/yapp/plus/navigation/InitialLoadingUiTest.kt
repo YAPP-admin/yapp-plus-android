@@ -46,7 +46,7 @@ class InitialLoadingUiTest {
     }
 
     @Test
-    fun myKeepsSavedNameVisibleBesideOneIndicator() {
+    fun myKeepsSavedNameBesideSkeleton() {
         composeRule.setContent {
             YappTheme {
                 MyScreen(
@@ -58,7 +58,6 @@ class InitialLoadingUiTest {
                 )
             }
         }
-        composeRule.onAllNodes(progress).assertCountEquals(1)
         composeRule.onNodeWithText("저장된 이름").assertIsDisplayed()
     }
 

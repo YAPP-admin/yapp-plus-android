@@ -1,0 +1,5 @@
+<resources>
+    <string name="required_update_title">업데이트가 필요해요</string>
+    <string name="required_update_body">더 안정적인 서비스를 위해 최신 버전으로 업데이트해 주세요.</string>
+    <string name="required_update_confirm">업데이트하기</string>
+</resources>

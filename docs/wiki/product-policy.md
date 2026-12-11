@@ -250,7 +250,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 | 인증 만료 화면 처리 | 저장·갱신 및 Google 로그인·가입 세션 발급 구현 | refresh token 거절 뒤 앱 목적지·재로그인 안내 정책 |
 | 공지 UI 분류 | Figma의 전체·세션·과제·기타 필터와 과제·이미지·읽음 상세 UI와 API 상태 연결 반영 | 없음 |
 | 로컬 저장 | 미정 | 보존할 데이터와 기간, 동기화·삭제 규칙 |
-| 강제 업데이트 | 도입 논의 중 | 로그인 전 조회 경로, 버전 비교·오류 계약, 환경별 최소 지원 버전 운영. [Linear YAP-53](https://linear.app/yappplus/issue/YAP-53) |
+| 강제 업데이트 | 구현 반영 | 로그인 전 최소 빌드 조회·판정은 [최소 지원 빌드](#최소-지원-빌드와-업데이트)를 따릅니다. 운영 기준 상향은 스토어 배포 확인 뒤 진행합니다. |
 
 미확정 항목을 임의의 클라이언트 규칙이나 DTO로 구현하지 않습니다. 계약이 확정되면 이 표와 결정 기록을 함께 갱신합니다.
 
@@ -290,6 +290,14 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 - 사진 업로드 단계가 실패하면 선택한 사진과 팀원을 보존한 채 실패 안내에서 재시도합니다. 최종 제출 결과가 불확실하면 홈 조회로 접수 상태를 확인하도록 안내합니다. 제출 완료 화면은 최종 제출 시각을 먼저 표시하고, 같은 사진의 `uploadedTime`을 확인하면 업로드 시각을 표시합니다. [Figma 업로드 실패](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1167-24549) · [Figma 제출 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=913-12843)
 - 근거: [백엔드 사용자 팀 출석 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/9269de0f3e7a08b81d61d34beab9270554eb3ad8/APIDOC.md#L275), [Android 이슈 #225](https://github.com/YAPP-admin/yapp-plus-android/issues/225).
 
+## 최소 지원 빌드와 업데이트
+
+- 앱 시작 시 세션 복원보다 먼저 공개 `GET /api/app-versions/minimum?platform=android`를 미인증 client로 조회합니다. `platform=android`, 0 이상 Long `minimumBuildVersion`을 확인하고 설치된 `versionCode`와 비교합니다. 표시용 버전명은 비교하지 않습니다.
+- 설치 빌드가 기준 미만이면 스플래시에 `업데이트가 필요해요`와 `더 안정적인 서비스를 위해 최신 버전으로 업데이트해 주세요.`를 표시합니다. `업데이트하기`만 제공하고 뒤로 가기·바깥 터치·스토어 복귀로 로그인이나 메인에 진입할 수 없습니다. 스토어 주소는 Debug에서도 운영 앱 `com.yapp.plus`를 사용하며 Play 스토어 앱이 없으면 HTTPS 주소를 엽니다.
+- 기준이 0이거나 설치 빌드와 같거나 낮으면 기존 세션 복원으로 진행합니다. 조회 실패·잘못된 응답·5초 시간 초과는 업데이트로 판정하지 않고 진입을 허용하며 다음 앱 시작에서 다시 조회합니다. 정책을 영구 저장하지 않습니다. 외부 코루틴 취소는 전파합니다.
+- 운영 초기값은 Android·iOS 각각 0입니다. 기능이 포함된 앱이 스토어에서 다운로드 가능함을 확인한 뒤 운영자가 기준을 올립니다. 이 기능이 없는 구버전 앱은 새 기준으로 차단되지 않으므로 출석 이력 변경의 배포 순서 조율은 별도로 필요합니다.
+- 근거: [YAP-96](https://linear.app/yappplus/issue/YAP-96), [서버 후보 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/dd2fcaad56c8b55f079aad49d2bb28876942c3c5/APIDOC.md#앱-최소-지원-빌드), [Figma 안내](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2775-15459). Android [#361](https://github.com/YAPP-admin/yapp-plus-android/issues/361)·[YAP-98](https://linear.app/yappplus/issue/YAP-98).
+
 ## 커뮤니티 뒤풀이와 정산
 
 - 정산 목록의 `보낼 돈` 탭은 조회된 본인 송금 대상에 미송금이 하나라도 있으면 주황색 점을 표시합니다. 점은 탭·필터 선택과 무관하게 유지하고 모두 송금 완료면 숨깁니다. [DEC-0120](decisions.md#dec-0120--보낼-돈-탭의-미송금-표시).
@@ -304,7 +312,7 @@ Notion 표에는 출석·지각·결석의 시간 구간이 제시되어 있지�
 - MY에서 보낼 돈·받을 돈을 조회할 수 있고 정산 생성·미납 알림은 해당 정산을 엽니다. 미납 리마인드 발송은 서버가 맡습니다.
 - 받을 돈의 정산 현황은 회식 날짜 아래에 해당 정산의 증빙 사진을 표시합니다. 사진은 가로 스크롤 가능한 썸네일로 보여주고 기존 사진 보기·만료 URL 재조회 흐름을 재사용합니다. [Figma 증빙 행](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1805-19959), [DEC-0110](decisions.md#dec-0110--받을-돈-정산-현황의-증빙-사진-표시).
 - 정산 등록을 마치면 뒤풀이 상세에서 서버가 반환한 정산 요청 인원으로 완료 토스트를 표시합니다. 보낼 돈은 뒤풀이별 미송금 정산의 인당 금액을 합산하며, 송금 화면에서는 해당 뒤풀이의 정산별 완료 표시와 되돌리기를 지원합니다. 받을 돈과 정산 현황의 진행 상태는 정산자가 조회한 수금 인원과 대상 인원을 사용합니다.
-- Figma의 차수별 투표는 1차까지만 제공하는 확정 정책에 따라 적용하지 않습니다. 비참석 회원 추가와 수동 미납 알림은 사용자 계약에 없습니다. Android는 현재 참석 후보를 사용합니다. 정산 화면 진입은 다음 날 00:00 기준을 따르며, 실제 등록 권한과 금액 검증은 서버 계약을 따릅니다. 정산 세부 정책은 논의 중이며, 이번 1차 범위 확정으로 함께 확정된 것으로 간주하지 않습니다.
+- Figma의 차수별 투표는 1차까지만 제공하는 확정 정책에 따라 적용하지 않습니다. 정산 후보는 커서 없이 조회하면 본인을 제외한 승인·미탈퇴 전체 회원이며, 타 기수·미초대 회원을 포함합니다. 선택·복원과 생성·수정은 `userId`·`recipientUserIds`를 사용하며 nullable 초대 `recipientId`를 사용하지 않습니다. 수동 미납 알림은 사용자 계약에 없습니다. [서버 v2 후보 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dd2fcaad56c8b55f079aad49d2bb28876942c3c5/APIDOC.md#사용자-afterparty-정산). 정산 화면 진입은 다음 날 00:00 기준을 따르며, 실제 등록 권한과 금액 검증은 서버 계약을 따릅니다. 정산 세부 정책은 논의 중이며, 이번 1차 범위 확정으로 함께 확정된 것으로 간주하지 않습니다.
 - 송금 상세와 본인 납부 상태 변경 응답은 `statusChangedAt`(ISO-8601 UTC)을 제공합니다. 상세에서는 정산자이면 null이며 `PAID`일 때만 송금 완료 날짜로 표시하는 계약입니다. Android는 상세 조회와 납부 변경 응답의 시각을 DTO·Domain·화면에 연결합니다. 송금 완료 카드에는 한국 시각의 `MM.dd에 송금했어요`를 표시하며 시각이 없거나 미송금이면 날짜를 숨깁니다. 정산 알림 확인 상태에 따른 미확인 표시는 별도 계약 확인이 필요합니다. [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679)
 - 보낼 돈의 완료 필터는 `완료`, 되돌리기 확인 안내는 `다시 미송금 상태로 바뀌어요.`로 표시합니다. 카드의 `송금 완료` 배지는 유지합니다. [Figma 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1755-18107) · [Figma 확인창](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2460-13645)
 - 정산 작성·수정 화면의 소수점 보기는 총 금액을 정산 인원으로 나눈 결과를 소수 둘째 자리까지 표시합니다. 실제 정산 요청에는 사용자가 확인한 원 단위 인당 금액을 전송합니다. [Figma 정산하기](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-16848), [사용자 정산 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#L1557-L1572)

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -43,9 +44,11 @@ internal fun AppNavigationRoute(
     var splashDestination by remember { mutableStateOf<AppNavigationDestination?>(null) }
     val startDestination = splashDestination
     if (startDestination == null) {
+        val context = LocalContext.current
         SplashScreen(
             onOpenMain = { splashDestination = AppNavigationDestination.Main },
             onOpenLogin = { splashDestination = AppNavigationDestination.Login },
+            onUpdate = context::openYappStore,
             modifier = modifier,
         )
         return

@@ -29,7 +29,7 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | `:feature:community:my-settlement` | `com.yapp.plus.feature.community.mysettlement` | MY 정산 내역 |
 | `:feature:my` | `com.yapp.plus.feature.my` | Figma 요약·규칙·별도 이력 UI, 출석 점수·커서 조회 ViewModel·오류 재시도; 본인 프로필 조회·세션 이름 대체 표시; 미확인 면제권 UI 유지; 이용 문의는 App에서 카카오톡 채널 연결 |
 | `:feature:setting` | `com.yapp.plus.feature.setting` | 약관·기기별 알림 상태/오류/권한 안내 UI·Figma 로그아웃/회원 탈퇴 확인·진행·오류 재시도 UI; 앱 버전·확장 안내 제거; 로그아웃·통합 탈퇴를 요청하고 성공 시 App 완료 콜백 호출 |
-| `:feature:splash` | `com.yapp.plus.feature.splash` | Compose 스플래시와 시작 시 저장된 로그인 정보 확인 |
+| `:feature:splash` | `com.yapp.plus.feature.splash` | Compose 스플래시·로그인 전 최소 빌드 판정·필수 업데이트 안내와 저장된 로그인 정보 확인 |
 | `:feature:login` | `com.yapp.plus.feature.login` | Google Credential Manager ID 토큰·원본 nonce 획득, nonce 해시·취소·중복 요청·인증 오류 재시도 |
 | `:feature:signup` | `com.yapp.plus.feature.signup` | 가입 토큰을 받아 이름·휴대폰 입력·검증·서버 제출·완료 상태를 관리; 입력은 복원하고 토큰은 메모리 전용 |
 | `:domain` | `com.yapp.plus.domain` | 순수 Kotlin/JVM·Coroutines Flow; 인증·세션 Repository 계약과 인증/세션 작업 결과, 일정·출석 계약·가입 입력 값 객체; 사용자 출석 조회·이름·공지·사진·기기·알림 선택 Repository 계약과 Data 구현 연결 |

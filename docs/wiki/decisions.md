@@ -999,3 +999,12 @@ last_verified: 2026-11-30
 - 근거: 로컬 Figma의 [안내](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-16131), [계좌](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17379)의 색상·테두리 속성과 현재 실기기 화면 대조.
 - 반영: [디자인시스템](design-system.md), 공통 색상 토큰, 송금 안내·계좌 UI와 Preview. 다른 정산 안내의 중립색 기본값은 유지합니다.
 - 적용 상태: 사용자가 지정한 develop 작업 폴더에 반영했습니다. 기존 복사 Snackbar 수정은 보존했습니다. 전체 ktlintCheck, Designsystem·App 빌드·lint와 실기기 정상 미송금 화면의 색상 대조를 완료했습니다.
+
+
+## DEC-0126 · 서버 v2 최소 빌드 정책과 Android 시작 연결
+
+- 기록일: 2026-12-11
+- 결정: YAP-96의 공개 최소 빌드 API를 세션 복원 전에 호출하고 설치 versionCode가 기준 미만일 때만 업데이트 안내로 진입을 막습니다. 0·동일·초과·조회 실패는 기존 진입을 허용하고, 안내는 Figma 문구와 단일 버튼을 따릅니다. 정책을 저장하지 않고 다음 앱 시작에서 재조회합니다.
+- 근거: 사용자의 서버 v2.0.0 반영 요청, [YAP-96](https://linear.app/yappplus/issue/YAP-96), [서버 후보](https://github.com/YAPP-admin/yapp-plus-backend/tree/dd2fcaad56c8b55f079aad49d2bb28876942c3c5), [Figma 강제 업데이트](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2775-15459).
+- 반영: [제품 정책](product-policy.md#최소-지원-빌드와-업데이트), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Domain·Data·Splash·App. 정산 후보에 관한 기존 참석자 한정 설명도 현재 전체 승인 회원 계약으로 정정합니다.
+- 적용 상태: Android 작업 트리에 구현했습니다. 운영 정책 변경·배포·iOS 구현은 수행하지 않습니다. 이전 DEC-0106의 강제 업데이트 계약 대기 상태를 대체합니다.

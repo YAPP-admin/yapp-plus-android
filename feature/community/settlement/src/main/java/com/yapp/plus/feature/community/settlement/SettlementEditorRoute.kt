@@ -31,10 +31,10 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.settlement.model.SettlementDraft
+import com.yapp.plus.feature.community.candidates.SettlementCandidatesRoute
 import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
-import com.yapp.plus.feature.community.settlement.components.SettlementCandidates
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorPhotos
 import com.yapp.plus.feature.community.settlement.components.SettlementPerPersonField
@@ -54,6 +54,7 @@ fun SettlementEditorRoute(
     val vm: SettlementEditorViewModel = hiltViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     var selectedUris by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var selectingPeople by rememberSaveable { mutableStateOf(false) }
     val resolver = LocalContext.current.applicationContext.contentResolver
     val launcher =
         rememberLauncherForActivityResult(
@@ -68,24 +69,53 @@ fun SettlementEditorRoute(
     LaunchedEffect(state.savedId) {
         if (state.savedId != null) onSaved(state.savedRecipientCount.takeIf { settlementId == null })
     }
-    SettlementEditorScreen(
-        state = state,
-        isEdit = settlementId != null,
-        selectedUris = selectedUris,
-        onBack = { if (!state.saving) onBack() },
-        onEdit = vm::edit,
-        onPick = { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-        onRemoveExisting = vm::removePhoto,
-        onRemoveNew = { uri -> selectedUris = ArrayList(selectedUris - uri) },
-        onSave = {
-            val readers =
-                selectedUris.map { uri ->
-                    val read: suspend () -> SettlementPhotoInput? = { readSettlementPhoto(resolver, Uri.parse(uri)) }
-                    read
+
+    val editable = !state.financialLocked && !state.saving && !state.blocked
+
+    if (selectingPeople && editable) {
+        SettlementCandidatesRoute(
+            initialCandidates = state.candidates,
+            initialSelected = state.selected,
+            onBack = { selectingPeople = false },
+            onSelectionChanged = { newSelected ->
+                vm.edit { current ->
+                    current.copy(selected = newSelected)
                 }
-            vm.save(afterpartyId, settlementId, readers)
-        },
-    )
+            },
+        )
+    } else {
+        SettlementEditorScreen(
+            state = state,
+            isEdit = settlementId != null,
+            selectedUris = selectedUris,
+            onBack = {
+                if (!state.saving) {
+                    onBack()
+                }
+            },
+            onEdit = vm::edit,
+            onPick = {
+                launcher.launch(
+                    PickVisualMediaRequest(
+                        ActivityResultContracts.PickVisualMedia.ImageOnly,
+                    ),
+                )
+            },
+            onRemoveExisting = vm::removePhoto,
+            onRemoveNew = { uri -> selectedUris = ArrayList(selectedUris - uri) },
+            onSave = {
+                val readers =
+                    selectedUris.map { uri ->
+                        val read: suspend () -> SettlementPhotoInput? = {
+                            readSettlementPhoto(resolver, Uri.parse(uri))
+                        }
+                        read
+                    }
+                vm.save(afterpartyId, settlementId, readers)
+            },
+            onOpenCandidates = { selectingPeople = true },
+        )
+    }
 }
 
 @Composable
@@ -99,8 +129,8 @@ internal fun SettlementEditorScreen(
     onRemoveExisting: (Long) -> Unit,
     onRemoveNew: (String) -> Unit,
     onSave: () -> Unit,
+    onOpenCandidates: () -> Unit,
 ) {
-    var selectingPeople by rememberSaveable { mutableStateOf(false) }
     val editable = !state.financialLocked && !state.saving && !state.blocked
     val title = if (isEdit) R.string.community_settlement_editor_edit else R.string.community_settlement_editor
     Column(
@@ -127,7 +157,7 @@ internal fun SettlementEditorScreen(
                 state = state,
                 isEmptyForm = !isEdit && state.totalText.isEmpty(),
                 enabled = editable,
-                onClick = { selectingPeople = true },
+                onClick = onOpenCandidates,
             )
             if (state.financialLocked) CommunityError(AfterpartyFailure.FinancialEditLocked)
             SettlementTotalField(state, editable, onEdit)
@@ -141,9 +171,6 @@ internal fun SettlementEditorScreen(
             enabled = !state.saving && !state.blocked && state.draft() != null,
             onClick = onSave,
         )
-    }
-    if (selectingPeople && editable) {
-        SettlementCandidates(state, onClose = { selectingPeople = false }, onEdit = onEdit)
     }
 }
 

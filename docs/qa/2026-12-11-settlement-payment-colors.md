@@ -25,6 +25,7 @@
 
 - PAY-01: [Callout 1792:16131](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-16131)은 `bg/informative-weak`, `fg/informative-contrast`를 사용합니다. 공통 색상 토큰과 별도 정보 아이콘을 적용했습니다. 정산자용 중립 안내 기본값은 유지했습니다.
 - PAY-02·03: [account 1752:17379](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17379)은 Fill 없이 Inside 1px `stroke/neutral-weak`를 사용합니다. Figma의 `#000F33`/13.73%는 흰 배경에서 앱의 `#DCDEE3`와 같은 색입니다.
+- 변경 후 PNG의 sRGB 원시 픽셀도 확인했습니다: 안내 배경 `(80,570)`은 `#EFF6FF`, 아이콘 `(109,570)`은 `#0B4596`, 계좌 내부 `(500,1140)`는 `#FFFFFF`, 계좌 상단 테두리 `(540,960)`는 `#DCDEE3`입니다. 변경 전 안내·계좌 배경은 `#F3F4F5`였습니다.
 - 변경 전·후 실기기 전체 캡처는 계좌 정보가 있어 저장소에 첨부하지 않고 로컬 `/tmp/yapp-pay-amount-before.png`, `/tmp/yapp-pay-amount-after.png`에 보관했습니다. Figma 속성은 로컬 UI에서 직접 확인했습니다.
 
 ## 검증과 남은 범위

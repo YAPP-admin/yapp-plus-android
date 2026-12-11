@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(project(":feature:community"))
+    implementation(project(":feature:community:candidates"))
     implementation(project(":domain"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))

@@ -11,20 +11,16 @@ import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.domain.settlement.model.SettlementBank
 import com.yapp.plus.domain.settlement.model.SettlementCandidate
 import com.yapp.plus.domain.settlement.model.SettlementPhoto
+import com.yapp.plus.feature.community.candidates.SettlementCandidatesRoute
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
 import com.yapp.plus.feature.community.settlement.components.SettlementBankField
 import com.yapp.plus.feature.community.settlement.components.SettlementBankSheet
-import com.yapp.plus.feature.community.settlement.components.SettlementCandidateContent
-import com.yapp.plus.feature.community.settlement.components.SettlementCandidateHeader
-import com.yapp.plus.feature.community.settlement.components.SettlementCandidateRow
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorPhotos
 import com.yapp.plus.feature.community.settlement.components.SettlementPerPersonField
 import com.yapp.plus.feature.community.settlement.components.SettlementPhotoTile
 import com.yapp.plus.feature.community.settlement.components.SettlementPhotoTrigger
 import com.yapp.plus.feature.community.settlement.components.SettlementRosterSummary
-import com.yapp.plus.feature.community.settlement.components.SettlementSelectedPeople
-import com.yapp.plus.feature.community.settlement.components.SettlementSelectedPerson
 import com.yapp.plus.feature.community.settlement.components.SettlementSplitSummary
 import com.yapp.plus.feature.community.settlement.components.SettlementTotalField
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
@@ -50,7 +46,7 @@ private val emptyEditor =
 fun SettlementEditorPreview() =
     YappTheme {
         Box(Modifier.systemBarsPadding()) {
-            SettlementEditorScreen(editor, false, emptyList(), {}, {}, {}, {}, {}, {})
+            SettlementEditorScreen(editor, false, emptyList(), {}, {}, {}, {}, {}, {}, {})
         }
     }
 
@@ -59,14 +55,14 @@ fun SettlementEditorPreview() =
 fun EmptySettlementEditorPreview() =
     YappTheme {
         Box(Modifier.systemBarsPadding()) {
-            SettlementEditorScreen(emptyEditor, false, emptyList(), {}, {}, {}, {}, {}, {})
+            SettlementEditorScreen(emptyEditor, false, emptyList(), {}, {}, {}, {}, {}, {}, {})
         }
     }
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 1024)
 @Composable
 private fun EditSettlementEditorPreview() =
-    YappTheme { SettlementEditorScreen(editor, true, emptyList(), {}, {}, {}, {}, {}, {}) }
+    YappTheme { SettlementEditorScreen(editor, true, emptyList(), {}, {}, {}, {}, {}, {}, {}) }
 
 @Preview(showBackground = true, widthDp = 361)
 @Composable
@@ -100,17 +96,14 @@ private fun SettlementDecimalSplitSummaryPreview() =
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
-private fun SettlementCandidateContentPreview() = YappTheme { SettlementCandidateContent(editor, {}, {}) }
-
-@Preview(showBackground = true, widthDp = 393)
-@Composable
-private fun SettlementCandidateHeaderPreview() = YappTheme { SettlementCandidateHeader(editor, "", {}, {}) }
-
-@Preview(showBackground = true, widthDp = 361)
-@Composable
-private fun SettlementCandidateRowPreview() =
+private fun SettlementCandidatesRoutePreview() =
     YappTheme {
-        SettlementCandidateRow(designer.name, designer.teamName, designer.position, true, false) {}
+        SettlementCandidatesRoute(
+            initialCandidates = editor.candidates,
+            initialSelected = editor.selected,
+            onBack = {},
+            onSelectionChanged = {},
+        )
     }
 
 @Preview(showBackground = true, widthDp = 393)
@@ -140,11 +133,3 @@ private fun SettlementPhotoTriggerPreview() = YappTheme { SettlementPhotoTrigger
 private fun SettlementPhotoTilePreview() {
     YappTheme { SettlementPhotoTile(null, isCover = true, editable = true) {} }
 }
-
-@Preview(showBackground = true, widthDp = 361)
-@Composable
-private fun SettlementSelectedPeoplePreview() = YappTheme { SettlementSelectedPeople(editor) {} }
-
-@Preview(showBackground = true)
-@Composable
-private fun SettlementSelectedPersonPreview() = YappTheme { SettlementSelectedPerson("최야뿌", UserPosition.DESIGN) {} }

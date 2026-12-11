@@ -25,6 +25,7 @@ import com.yapp.plus.core.designsystem.modifier.noRippleToggleable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappSettlementColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
+import com.yapp.plus.feature.community.candidates.components.SettlementCheckIcon
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
 import java.math.BigDecimal
 import java.math.RoundingMode

@@ -67,13 +67,14 @@ class SettlementApiTest {
     @Test
     fun detailTimestampMappingAcceptsUnknownDatesWithoutInventingOne() {
         val json = Json { ignoreUnknownKeys = true }
-        val body = """
+        val body =
+            """
             {"settlementId":13,"afterpartyId":9,"creatorName":"정산자","isMe":false,
              "totalAmount":36000,"perPersonAmount":12000,"bank":"TOSS",
              "accountNumber":"000-000","accountHolder":"정산자","participantCount":3,
              "debtorCount":2,"paidCount":1,"myAmount":12000,"paymentStatus":"PAID",
              "recipientUserIds":[],"photos":[],"revision":0}
-        """.trimIndent()
+            """.trimIndent()
         assertNull(json.decodeFromString<SettlementDetailResponse>(body).toDomain().statusChangedAt)
         val dated = body.dropLast(1) + """, "statusChangedAt":"2026-03-21T15:30:00Z"}"""
         assertEquals(

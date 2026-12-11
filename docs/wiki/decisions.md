@@ -981,3 +981,12 @@ last_verified: 2026-11-30
 - 근거: 사용자의 공통 formatter 재사용 요청, [PR #360](https://github.com/YAPP-admin/yapp-plus-android/pull/360). 기존 `monthDayDot`의 `M.d` 형식은 유지합니다.
 - 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), 공통 formatter와 송금 날짜 표시 함수.
 - 적용 상태: PR 작업 브랜치에 반영했습니다. 표시 문구와 날짜·상태 계약은 유지합니다.
+
+
+## DEC-0124 · PR 생성·갱신 전 ktlintCheck 필수 실행
+
+- 기록일: 2026-12-11
+- 결정: 사용자의 항상 ktlint 검사 후 PR을 올리라는 요청에 따라 변경 종류와 관계없이 PR 생성·갱신 전에 전체 `./gradlew ktlintCheck`를 실행하고 성공을 확인합니다. 실패를 해결한 뒤 다시 검사하며 baseline 추가·검사 제외로 우회하지 않습니다.
+- 근거: 사용자의 명시적 작업 규칙 요청.
+- 반영: [기여 규칙](../../CONTRIBUTING.md#로컬-검증), [코딩 컨벤션](coding-conventions.md), AGENTS의 검증 안내, 커밋·PR 명령과 PR 체크리스트.
+- 적용 상태: 작업 브랜치에 반영했습니다. 현재 PR에도 전체 검사를 적용합니다.

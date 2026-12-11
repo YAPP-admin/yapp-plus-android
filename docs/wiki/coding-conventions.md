@@ -51,6 +51,8 @@ Kotlin·Gradle Kotlin 코드에 적용합니다. 기계가 읽는 서식은 [.ed
 - 새로 만들거나 이동·수정하는 모든 UI 컴포넌트에 개별 Preview를 추가합니다. 화면 전체의 Preview로 하위 컴포넌트의 Preview를 대신하지 않습니다. Preview 전용 코드·리소스는 `src/debug`에 두고, 범용 데이터는 `:core:preview`에서 재사용합니다. 기존 전체 UI의 일괄 변경은 각 작업 범위에 포함하지 않습니다.
 - API 키, 서명 정보, 개인 로컬 설정을 커밋하지 않습니다.
 
+PR 생성·갱신 전에는 변경 종류와 관계없이 전체 `./gradlew ktlintCheck`의 성공을 확인합니다. 실패 처리와 결과 기록은 [기여 규칙](../../CONTRIBUTING.md#로컬-검증)을 따릅니다.
+
 Kotlin과 Gradle Kotlin DSL 서식 검사는 ktlint Gradle plugin 14.2.0을 사용하며, 전체 검사는 `./gradlew ktlintCheck`로 실행합니다. 현재 `:app`과 `:core:designsystem`의 기존 위반은 각 모듈의 `ktlint-baseline.xml`에 기록되어 있습니다. 기존 코드를 정리할 때 해당 항목도 baseline에서 제거합니다.
 
 업무 규칙, 상태 전이, 매핑, 오류 처리처럼 실패 위험이 있는 동작을 검증합니다. 기존 도구를 사용하고 표현을 그대로 반복하는 테스트는 추가하지 않습니다. 실제 실행한 명령·결과·남은 실패를 보고합니다.

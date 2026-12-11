@@ -102,10 +102,11 @@ internal class SettlementViewModel
             payment: SettlementPaymentResult,
         ): SettlementScreenState {
             val id = detail.item.id
-            val changed = detail.copy(
-                item = detail.item.copy(paymentStatus = payment.paymentStatus),
-                statusChangedAt = payment.statusChangedAt,
-            )
+            val changed =
+                detail.copy(
+                    item = detail.item.copy(paymentStatus = payment.paymentStatus),
+                    statusChangedAt = payment.statusChangedAt,
+                )
             val currentDetail = current.detail.valueOrNull()
             return current.copy(
                 detail =

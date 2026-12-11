@@ -88,6 +88,8 @@
 
 ## 검증 명령
 
+- PR 생성·갱신 전 필수 서식 검사는 [CONTRIBUTING.md의 로컬 검증](CONTRIBUTING.md#로컬-검증)을 따른다. 변경 종류와 관계없이 `./gradlew ktlintCheck`를 실행하고 성공한 뒤 PR 작업을 진행한다.
+
 Android 변경의 기본 검증:
 
 ```bash

@@ -10,6 +10,7 @@ internal data class SettlementCandidateResponse(
     val name: String,
     val teamName: String?,
     val position: String?,
+    val generationIds: List<Long> = emptyList(),
 ) {
     fun toDomain(): SettlementCandidate =
         SettlementCandidate(
@@ -19,5 +20,6 @@ internal data class SettlementCandidateResponse(
             position?.let { code ->
                 UserPosition.entries.firstOrNull { it.name == code } ?: UserPosition.UNKNOWN
             },
+            generationIds,
         )
 }

@@ -36,6 +36,6 @@ description: YAPP 기능이나 PR의 정합성을 검토할 때 Figma, iOS 셸·
 
 - 공통 Linear 요구사항의 Android 담당 범위는 `[AOS]` 서브 이슈로 관리한다. 기존 Android 서브 이슈와 연결된 GitHub 이슈·PR을 먼저 조회한다.
 - GitHub 이슈를 새로 만들었으면 GitHub → Linear 동기화 결과를 확인하고 생성된 이슈를 공통 요구사항의 서브 이슈로 재사용한다. 자동 생성이 지연되면 먼저 원본 GitHub 링크로 검색해 중복 생성을 피한다.
-- 담당자·완료 기준·대상 모듈·영역별 PR 순서·실제 검증을 Android 서브 이슈에 기록한다. PR 본문에는 `Related #GitHub번호`와 `Refs YAP-서브이슈번호`를 함께 적는다. 여러 PR이 남았으면 서브 이슈를 완료로 바꾸지 않는다.
+- Android 서브 이슈에는 담당자·공통 요구사항의 완료 기준·대상 모듈을 기록한다. GitHub 이슈·PR에는 구현 범위와 PR별 검증·상태를 기록한다. PR 본문에는 `Related #GitHub번호`를 사용하며 Linear 이슈의 PR 링크·`Refs YAP-...`·PR별 진행 상태는 반복 갱신하지 않는다. 여러 PR이 남았으면 GitHub 작업 이슈를 완료로 바꾸지 않는다.
 - 플랫폼 공통 부모의 완료 여부는 각 담당 작업 상태로 판단한다. iOS·서버 이슈나 저장소·동기화 설정 변경은 사용자가 요청한 범위를 따른다.
 - 작업 흐름과 PR 분리는 [프로젝트 작업 단계](../../../AGENTS.md#작업-오케스트레이션), [기여 규칙](../../../CONTRIBUTING.md), `.codex/prompts/yapp-issue.md`와 `yapp-pr.md`를 따른다.

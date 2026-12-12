@@ -7,4 +7,5 @@ data class SettlementCandidate(
     val name: String,
     val teamName: String?,
     val position: UserPosition?,
+    val generationIds: List<Long> = emptyList(),
 )

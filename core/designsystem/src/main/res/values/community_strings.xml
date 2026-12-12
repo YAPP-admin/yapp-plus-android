@@ -80,6 +80,7 @@
     <string name="community_remove_candidate">%1$s 제외</string>
     <string name="community_roster_next">다음</string>
     <string name="community_search">이름으로 검색해서 추가하기</string>
+    <string name="community_generation_filter_error">기수 목록을 불러오지 못했어요.</string>
     <string name="community_total_amount">총 금액</string>
     <string name="community_total_amount_placeholder">금액을 입력해 주세요</string>
     <string name="community_per_person">1인 당 금액</string>

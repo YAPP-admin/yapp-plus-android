@@ -23,6 +23,7 @@ import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.main.YappHomeDetailHeader
 import com.yapp.plus.core.designsystem.components.main.YappHomeEmptyState
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
@@ -56,14 +57,9 @@ internal fun HomeNotificationsScreen(
                     CircularProgressIndicator(color = YappHomeColor.brand)
                 }
             HomeNotificationsUiState.Error ->
-                NotificationList(
-                    state = HomeNotificationsUiState.Content(hasRefreshError = true),
-                    onPostClick = onPostClick,
-                    onSettlementClick = onSettlementClick,
-                    onRefresh = onRefresh,
-                    onLoadMore = onLoadMore,
-                    onSessionClick = onSessionClick,
-                    onHomeClick = onHomeClick,
+                YappLoadError(
+                    onRetry = onRefresh,
+                    modifier = Modifier.fillMaxSize(),
                 )
             is HomeNotificationsUiState.Content ->
                 NotificationList(

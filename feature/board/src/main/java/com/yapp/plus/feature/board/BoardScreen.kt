@@ -52,6 +52,7 @@ fun BoardScreen(
 ) {
     val listState = rememberLazyListState()
     val isDetailError = detail == NoticeUiState.Error
+    val isFullError = isDetailError || (detail == null && notices == NoticeUiState.Error)
 
     LaunchedEffect(category) { listState.scrollToItem(0) }
 
@@ -83,8 +84,8 @@ fun BoardScreen(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = if (isDetailError) 0.dp else 20.dp)
-                        .padding(top = if (isDetailError) 0.dp else 10.dp),
+                        .padding(horizontal = if (isFullError) 0.dp else 20.dp)
+                        .padding(top = if (isFullError) 0.dp else 10.dp),
             ) {
                 if (isDetailError) {
                     YappLoadError(
@@ -97,6 +98,11 @@ fun BoardScreen(
                             BoardNoticeDetail(it, onMarkRead, isMarkingRead)
                         }
                     }
+                } else if (notices == NoticeUiState.Error) {
+                    YappLoadError(
+                        onRetry = onRetryDetail,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 } else {
                     BoardCategorySelector(category, onCategorySelected)
                     BoardNoticeState(notices, DesignSystemR.string.board_empty, Modifier.weight(1f)) {

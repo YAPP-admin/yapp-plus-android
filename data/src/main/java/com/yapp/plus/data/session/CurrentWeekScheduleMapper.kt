@@ -29,15 +29,21 @@ internal object CurrentWeekScheduleMapper {
                 SessionType.REGULAR -> requireNotNull(response.location)
                 SessionType.TEAM -> response.location.orEmpty()
             }
+        val date = LocalDate.parse(response.date)
+        val startTime = LocalTime.parse(response.startTime)
+        val endTime = LocalTime.parse(response.endTime)
+        val endDate =
+            response.endDate?.let(LocalDate::parse)
+                ?: if (endTime.isBefore(startTime)) date.plusDays(1) else date
 
         return CurrentWeekSessionData(
             sessionId = response.sessionId,
             name = response.name,
-            date = LocalDate.parse(response.date),
-            endDate = LocalDate.parse(response.endDate ?: response.date),
+            date = date,
+            endDate = endDate,
             canSubmitTeamPhoto = response.canSubmitTeamPhoto,
-            startTime = LocalTime.parse(response.startTime),
-            endTime = LocalTime.parse(response.endTime),
+            startTime = startTime,
+            endTime = endTime,
             type = type,
             location = location,
             attendanceStatus = AttendanceStatus.valueOf(response.attendanceStatus),

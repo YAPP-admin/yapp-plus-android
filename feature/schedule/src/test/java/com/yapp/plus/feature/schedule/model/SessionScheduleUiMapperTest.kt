@@ -25,6 +25,25 @@ class SessionScheduleUiMapperTest {
     }
 
     @Test
+    fun overnightSessionFormatsEndTimeWithNextDayPrefix() {
+        val overnightSession =
+            session(date = LocalDate.of(2026, 11, 21), endTime = LocalTime.of(10, 0))
+                .copy(
+                    startTime = LocalTime.of(14, 0),
+                    endDate = LocalDate.of(2026, 11, 22),
+                )
+        val sameDaySession =
+            session(date = LocalDate.of(2026, 11, 14), endTime = LocalTime.of(17, 0))
+                .copy(startTime = LocalTime.of(13, 0))
+
+        val schedule = CurrentGenerationSchedule(19, 19, listOf(overnightSession, sameDaySession))
+        val state = SessionScheduleUiMapper.toUiState(schedule) as ScheduleUiState.Content
+
+        assertEquals("오후 2시 ~ 다음날 오전 10시", state.value[0].timeLabel)
+        assertEquals("오후 1시 ~ 오후 5시", state.value[1].timeLabel)
+    }
+
+    @Test
     fun emptyGenerationScheduleReturnsEmptyState() {
         val schedule =
             CurrentGenerationSchedule(

@@ -22,16 +22,23 @@ internal object CurrentGenerationScheduleMapper {
             sessions = data.sessions.map(::toDomain),
         )
 
-    private fun toData(response: ScheduledSessionResponse): ScheduledSessionData =
-        ScheduledSessionData(
+    private fun toData(response: ScheduledSessionResponse): ScheduledSessionData {
+        val date = LocalDate.parse(response.date)
+        val startTime = LocalTime.parse(response.startTime)
+        val endTime = LocalTime.parse(response.endTime)
+        val endDate =
+            response.endDate?.let(LocalDate::parse)
+                ?: if (endTime.isBefore(startTime)) date.plusDays(1) else date
+
+        return ScheduledSessionData(
             sessionId = response.sessionId,
             name = response.name,
-            date = LocalDate.parse(response.date),
-            endDate = LocalDate.parse(response.endDate ?: response.date),
+            date = date,
+            endDate = endDate,
             dayOfWeek = DayOfWeek.valueOf(response.dayOfWeek),
             location = response.location,
-            startTime = LocalTime.parse(response.startTime),
-            endTime = LocalTime.parse(response.endTime),
+            startTime = startTime,
+            endTime = endTime,
             type = SessionType.valueOf(response.type),
             locationDetails =
                 SessionLocationData(
@@ -41,6 +48,7 @@ internal object CurrentGenerationScheduleMapper {
                     detailAddress = response.detailAddress,
                 ).takeIfPresent(),
         )
+    }
 
     private fun toDomain(data: ScheduledSessionData): ScheduledSession =
         ScheduledSession(

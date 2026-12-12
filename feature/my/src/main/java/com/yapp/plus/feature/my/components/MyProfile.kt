@@ -40,6 +40,7 @@ import com.yapp.plus.core.designsystem.R as DesignSystemR
 internal fun MyProfileSection(
     state: MyProfileUiState,
     showRequestState: Boolean = true,
+    onRetry: (() -> Unit)? = null,
 ) {
     val savedName =
         when (state) {
@@ -59,6 +60,7 @@ internal fun MyProfileSection(
             is MyProfileUiState.Error ->
                 MyRequestState(
                     message = stringResource(DesignSystemR.string.my_profile_error),
+                    onRetry = onRetry,
                 )
             MyProfileUiState.Unavailable, is MyProfileUiState.Content -> Unit
         }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.my.components.MyAttendanceHistory
 import com.yapp.plus.feature.my.components.MyRequestState
@@ -21,6 +22,7 @@ fun MyAttendanceHistoryScreen(
     modifier: Modifier = Modifier,
     absentCount: Int? = null,
     isScreenLoading: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappDetailHeader(
@@ -36,8 +38,9 @@ fun MyAttendanceHistoryScreen(
                     isLoading = true,
                 )
             MyAttendanceHistoryState.Error ->
-                MyRequestState(
-                    message = stringResource(DesignSystemR.string.my_attendance_history_error),
+                YappLoadError(
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
                 )
             is MyAttendanceHistoryState.Content ->
                 MyAttendanceHistory(

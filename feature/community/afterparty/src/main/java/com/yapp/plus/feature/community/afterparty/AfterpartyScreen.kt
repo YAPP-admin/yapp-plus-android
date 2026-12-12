@@ -1,10 +1,8 @@
 package com.yapp.plus.feature.community.afterparty
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -13,9 +11,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.result.YappResult
@@ -24,7 +22,6 @@ import com.yapp.plus.feature.community.afterparty.components.AfterpartyAttendees
 import com.yapp.plus.feature.community.afterparty.components.AfterpartyContent
 import com.yapp.plus.feature.community.afterparty.components.FinishedAfterpartySettlement
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
-import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityLoading
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -60,9 +57,10 @@ internal fun AfterpartyScreen(
         when (val result = state.detail) {
             null -> CommunityLoading()
             is YappResult.Failure ->
-                Box(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    CommunityError(result.reason)
-                }
+                YappLoadError(
+                    onRetry = onRestartPages,
+                    modifier = Modifier.fillMaxSize(),
+                )
 
             is YappResult.Success -> {
                 val detail = result.value

@@ -19,21 +19,27 @@ internal object SessionScheduleUiMapper {
         return ScheduleUiState.Content(schedule.sessions.map { it.toUiModel(now) })
     }
 
-    private fun ScheduledSession.toUiModel(now: LocalDateTime): ScheduleSessionUiModel =
-        ScheduleSessionUiModel(
+    private fun ScheduledSession.toUiModel(now: LocalDateTime): ScheduleSessionUiModel {
+        val formattedEndTime =
+            if (endDate.isAfter(date) || endTime.isBefore(startTime)) {
+                "다음날 ${endTime.format(AppDateFormatter.timeAmPmHour)}"
+            } else {
+                endTime.format(AppDateFormatter.timeAmPmHour)
+            }
+
+        return ScheduleSessionUiModel(
             dateLabel =
                 "${date.format(AppDateFormatter.monthDayDot)} " +
                     "(${dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)})",
             name = name,
             location = location?.takeUnless(String::isBlank),
-            timeLabel = "${startTime.format(
-                AppDateFormatter.timeAmPmHour,
-            )} ~ ${endTime.format(AppDateFormatter.timeAmPmHour)}",
+            timeLabel = "${startTime.format(AppDateFormatter.timeAmPmHour)} ~ $formattedEndTime",
             type = type.toUiModel(),
             status = statusAt(now),
             address = locationDetails?.addressLine,
             sessionId = sessionId,
         )
+    }
 
     private fun ScheduledSession.statusAt(now: LocalDateTime): ScheduleStatusUiModel {
         val today = now.toLocalDate()

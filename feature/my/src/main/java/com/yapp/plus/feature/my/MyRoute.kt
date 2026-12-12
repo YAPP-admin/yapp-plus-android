@@ -35,6 +35,7 @@ fun MyRoute(
             onLoadMore = viewModel::fetchNextPage,
             modifier = modifier,
             isScreenLoading = state.isLoading,
+            onRetry = viewModel::fetchHistory,
         )
     } else {
         MyScreen(
@@ -43,6 +44,8 @@ fun MyRoute(
             onSettingsClick = onSettingsClick,
             onContactClick = onContactClick,
             onSettlementsClick = onSettlementsClick,
+            onRetryProfile = viewModel::fetchProfile,
+            onRetryScore = viewModel::fetchScore,
             modifier = modifier,
         )
     }

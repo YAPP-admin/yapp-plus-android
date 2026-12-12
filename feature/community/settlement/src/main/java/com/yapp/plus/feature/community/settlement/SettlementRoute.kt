@@ -1,12 +1,10 @@
 package com.yapp.plus.feature.community.settlement
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +20,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.modifier.WithoutRipple
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.domain.result.YappResult
@@ -82,7 +81,7 @@ internal fun SettlementScreen(
         YappDetailHeader(stringResource(title), stringResource(R.string.community_back), onBack)
         when (val detail = state.detail) {
             null -> CommunityLoading()
-            is YappResult.Failure -> Box(Modifier.padding(20.dp)) { CommunityError(detail.reason) }
+            is YappResult.Failure -> YappLoadError(onRetry = onReload, modifier = Modifier.fillMaxSize())
             is YappResult.Success ->
                 if (isCreator) {
                     SettlementOwner(state, onEdit, onFilter, onReload, onLoadMorePeople)

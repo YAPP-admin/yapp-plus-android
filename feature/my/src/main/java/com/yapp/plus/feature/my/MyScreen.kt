@@ -32,6 +32,8 @@ fun MyScreen(
     onSettingsClick: () -> Unit = {},
     onContactClick: () -> Unit = {},
     onSettlementsClick: (() -> Unit)? = null,
+    onRetryProfile: () -> Unit = {},
+    onRetryScore: () -> Unit = {},
 ) {
     var showRules by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().background(YappMainColor.surface)) {
@@ -44,9 +46,9 @@ fun MyScreen(
         )
         LazyColumn(Modifier.weight(1f)) {
             item {
-                MyProfileSection(state.profile)
+                MyProfileSection(state.profile, onRetry = onRetryProfile)
                 Spacer(Modifier.height(2.dp))
-                MyAttendanceSummary(state.score) { showRules = true }
+                MyAttendanceSummary(state.score, onRulesClick = { showRules = true }, onRetry = onRetryScore)
                 Spacer(Modifier.height(28.dp))
                 Spacer(Modifier.fillMaxWidth().height(8.dp).background(YappMainColor.basement))
                 Spacer(Modifier.height(10.dp))

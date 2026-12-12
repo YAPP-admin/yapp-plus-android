@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.components.main.YappIconLabel
+import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
@@ -40,7 +41,6 @@ import com.yapp.plus.domain.settlement.model.AfterpartySettlements
 import com.yapp.plus.domain.settlement.model.SettlementPaymentStatus
 import com.yapp.plus.feature.community.R
 import com.yapp.plus.feature.community.components.CommunityEmptyState
-import com.yapp.plus.feature.community.components.CommunityError
 import com.yapp.plus.feature.community.components.CommunityFilterChip
 import com.yapp.plus.feature.community.components.CommunityLoading
 import com.yapp.plus.feature.community.components.CommunityPageFooter
@@ -96,7 +96,7 @@ internal fun MySettlementsScreen(
         }
         when (state) {
             null -> CommunityLoading()
-            is YappResult.Failure -> Box(Modifier.padding(20.dp)) { CommunityError(state.reason) }
+            is YappResult.Failure -> YappLoadError(onRetry = onRestart, modifier = Modifier.fillMaxSize())
             is YappResult.Success -> {
                 val rows =
                     state.value

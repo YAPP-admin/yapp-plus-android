@@ -18,6 +18,7 @@ import com.yapp.plus.core.designsystem.R as DesignSystemR
 internal fun MyAttendanceSummary(
     state: MyAttendanceScoreState,
     onRulesClick: () -> Unit,
+    onRetry: (() -> Unit)? = null,
 ) {
     val content = state as? MyAttendanceScoreState.Content
     val emptyValue = stringResource(DesignSystemR.string.my_empty_value)
@@ -51,6 +52,7 @@ internal fun MyAttendanceSummary(
         MyAttendanceScoreState.Error ->
             MyRequestState(
                 message = stringResource(DesignSystemR.string.my_score_error),
+                onRetry = onRetry,
             )
         MyAttendanceScoreState.Ineligible, is MyAttendanceScoreState.Content ->
             MyStatsCard(

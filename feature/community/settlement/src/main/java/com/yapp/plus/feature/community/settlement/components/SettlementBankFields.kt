@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
@@ -129,6 +130,7 @@ internal fun SettlementBankField(
                 painter = painterResource(R.drawable.settlement_chevron_down),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
+                colorFilter = ColorFilter.tint(YappMainColor.textSecondary),
             )
         }
     }

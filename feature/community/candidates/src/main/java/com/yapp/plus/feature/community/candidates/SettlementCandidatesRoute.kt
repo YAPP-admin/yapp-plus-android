@@ -38,7 +38,11 @@ fun SettlementCandidatesRoute(
         viewModel.initCandidates(initialCandidates, initialSelected)
     }
 
-    val matching = state.candidates.filter { it.name.contains(state.query.trim(), ignoreCase = true) }
+    LaunchedEffect(Unit) {
+        viewModel.loadGenerations()
+    }
+
+    val matchingCandidates = state.matchingCandidates
     Column(
         Modifier
             .fillMaxSize()
@@ -53,7 +57,12 @@ fun SettlementCandidatesRoute(
             candidates = state.candidates,
             selected = state.selected,
             query = state.query,
+            generations = if (state.canFilterByGeneration) state.generations else emptyList(),
+            selectedGenerationId = state.selectedGenerationId,
+            generationOptionsFailed = state.generationOptionsFailed,
             onQuery = viewModel::updateQuery,
+            onGenerationSelected = viewModel::selectGeneration,
+            onRetryGenerationOptions = { viewModel.loadGenerations(retry = true) },
             onRemove = { userId ->
                 viewModel.removeCandidate(userId)
                 onSelectionChanged(viewModel.uiState.value.selected)
@@ -72,12 +81,12 @@ fun SettlementCandidatesRoute(
         ) {
             item {
                 YappText(
-                    stringResource(DesignSystemR.string.community_roster_total, matching.size),
+                    stringResource(DesignSystemR.string.community_roster_total, matchingCandidates.size),
                     YappTypography.scaleT3Regular,
                     YappMainColor.textSubtle,
                 )
             }
-            items(matching, key = { it.userId }) { person ->
+            items(matchingCandidates, key = { it.userId }) { person ->
                 SettlementCandidateRow(
                     name = person.name,
                     team = person.teamName,

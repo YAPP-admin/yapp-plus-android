@@ -1008,3 +1008,22 @@ last_verified: 2026-11-30
 - 근거: 사용자의 서버 v2.0.0 반영 요청, [YAP-96](https://linear.app/yappplus/issue/YAP-96), [서버 후보](https://github.com/YAPP-admin/yapp-plus-backend/tree/dd2fcaad56c8b55f079aad49d2bb28876942c3c5), [Figma 강제 업데이트](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2775-15459).
 - 반영: [제품 정책](product-policy.md#최소-지원-빌드와-업데이트), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Domain·Data·Splash·App. 정산 후보에 관한 기존 참석자 한정 설명도 현재 전체 승인 회원 계약으로 정정합니다.
 - 적용 상태: Android 작업 트리에 구현했습니다. 운영 정책 변경·배포·iOS 구현은 수행하지 않습니다. 이전 DEC-0106의 강제 업데이트 계약 대기 상태를 대체합니다.
+
+
+## DEC-0127 · 정산 후보의 기수 필터
+
+- 기록일: 2026-12-12
+- 결정: 전체 정산 후보를 한 번 조회한 뒤 후보의 `generationIds`와 `GET /api/generations`의 `generationId`를 연결해 클라이언트에서 기수를 필터링합니다. 첫 진입에는 가장 최신 기수를 선택하고 이름 검색을 함께 적용합니다. 복수 기수 소속 후보는 각 해당 기수 목록에 표시하며 선택 상태는 `userId` 기준으로 유지합니다.
+- 근거: [공통 요청 YAP-62](https://linear.app/yappplus/issue/YAP-62/정산-후보-응답에-기수-필터용-소속-기수-정보-추가), [서버 필드 YAP-104](https://linear.app/yappplus/issue/YAP-104/backend-정산-후보-응답에-소속-기수-id-목록-추가), [Figma 후보 선택](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17112).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 정산 후보 Domain·Data 모델, 기수 목록 Repository와 API 어댑터, 후보 선택 UI.
+- 적용 상태: Android 작업 브랜치에 구현했습니다. `ktlintCheck`, App assemble/lint, Data·후보 모듈 단위 테스트를 통과했습니다. 실제 API 배포 환경과 기기 UI 동작은 확인하지 않았습니다. API 조회 실패 시 후보 조회와 이름 검색은 유지하고 기수 목록을 재시도할 수 있습니다.
+
+
+## DEC-0128 · PR별 기록은 GitHub에서 관리
+
+- 기록일: 2026-12-12
+- 결정: GitHub PR 본문에는 관련 GitHub 이슈를 `Related #번호`로 연결하고 PR별 변경·검증·상태를 기록합니다. Linear는 공통 요구사항과 Android 담당 범위를 관리하는 데 사용하되, PR URL·`Refs YAP-번호`·PR마다 반복되는 진행 결과를 Linear에 추가하지 않습니다.
+- 근거: 사용자의 PR별 Linear 기록 제거 요청. GitHub 이슈와 PR이 Android 구현·검증의 작업 기록으로 사용됩니다.
+- 반영: AGENTS.md, CONTRIBUTING.md, `yapp-consistency-review` 스킬, `.codex/prompts/yapp-pr.md`.
+- 적용 상태: 이번 작업과 이후 PR에 적용합니다. 기존 Linear 요구사항·Android 하위 이슈와 GitHub 이슈의 공통 연결은 유지합니다.
+- 대체한 결정: DEC-0107의 PR을 Linear 하위 이슈에 연결하고 PR별 검증을 기록하던 부분을 대체합니다. Android 하위 이슈 자체와 공통 정책 연결은 유지합니다.

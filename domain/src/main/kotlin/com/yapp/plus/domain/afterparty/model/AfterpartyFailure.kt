@@ -7,6 +7,7 @@ enum class AfterpartyFailure {
     Forbidden,
     NotFound,
     VotingClosed,
+    SettlementVotingOpen,
     RevisionConflict,
     FinancialEditLocked,
     Unavailable,

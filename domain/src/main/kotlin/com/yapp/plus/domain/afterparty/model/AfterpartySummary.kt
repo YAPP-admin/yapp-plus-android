@@ -6,4 +6,5 @@ data class AfterpartySummary(
     val schedule: AfterpartySchedule,
     val state: AfterpartyState,
     val respondedCount: Int,
+    val settlementOpen: Boolean = false,
 )

@@ -22,6 +22,7 @@ internal fun BoardNoticeDetail(
     notice: BoardNoticeUiModel,
     onMarkRead: () -> Unit = {},
     isMarkingRead: Boolean = false,
+    onImageClick: (String) -> Unit = {},
 ) {
     Column(
         Modifier
@@ -44,7 +45,7 @@ internal fun BoardNoticeDetail(
         Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             notice.assignment?.let { BoardAssignmentInfo(it) }
             BoardMarkdown(notice.content)
-            notice.images.forEach { BoardNoticeImage(it) }
+            notice.images.forEach { image -> BoardNoticeImage(image) { onImageClick(image.key) } }
         }
         BoardReadConfirmation(notice, onMarkRead, isMarkingRead)
     }

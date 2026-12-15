@@ -23,11 +23,13 @@ import com.yapp.plus.core.designsystem.components.main.YappMainHeader
 import com.yapp.plus.core.designsystem.components.state.YappLoadError
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.board.components.BoardCategorySelector
+import com.yapp.plus.feature.board.components.BoardImageViewer
 import com.yapp.plus.feature.board.components.BoardNoticeCard
 import com.yapp.plus.feature.board.components.BoardNoticeDetail
 import com.yapp.plus.feature.board.components.BoardNoticeError
 import com.yapp.plus.feature.board.components.BoardNoticeState
 import com.yapp.plus.feature.board.model.BoardCategory
+import com.yapp.plus.feature.board.model.BoardImageViewerState
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import com.yapp.plus.feature.board.model.NoticeUiState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -49,6 +51,10 @@ fun BoardScreen(
     onMarkRead: () -> Unit = {},
     detailCategory: BoardCategory? = null,
     onRetryDetail: () -> Unit = {},
+    imageViewer: BoardImageViewerState? = null,
+    onImageClick: (String) -> Unit = {},
+    onImageClose: () -> Unit = {},
+    onImageRetry: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val isDetailError = detail == NoticeUiState.Error
@@ -95,7 +101,7 @@ fun BoardScreen(
                 } else if (detail != null) {
                     BoardNoticeState(detail, DesignSystemR.string.board_missing, Modifier.weight(1f)) {
                         key(it.id) {
-                            BoardNoticeDetail(it, onMarkRead, isMarkingRead)
+                            BoardNoticeDetail(it, onMarkRead, isMarkingRead, onImageClick)
                         }
                     }
                 } else if (notices == NoticeUiState.Error) {
@@ -129,5 +135,8 @@ fun BoardScreen(
                 }
             }
         }
+    }
+    if (imageViewer != null) {
+        BoardImageViewer(imageViewer, onImageClose, onImageRetry)
     }
 }

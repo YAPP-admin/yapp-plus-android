@@ -9,6 +9,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.notice.model.NoticeAssignment
 import com.yapp.plus.domain.notice.model.NoticeImage
 import com.yapp.plus.feature.board.model.BoardCategory
+import com.yapp.plus.feature.board.model.BoardImageViewerState
 import com.yapp.plus.feature.board.model.BoardNoticeUiModel
 import java.time.Instant
 import java.time.LocalDate
@@ -92,6 +93,32 @@ private fun BoardReadDonePreview() {
             ),
             {},
             false,
+        )
+    }
+}
+
+@Preview(widthDp = 353, heightDp = 700, showBackground = true)
+@Composable
+private fun BoardImageViewerErrorPreview() {
+    YappTheme {
+        BoardImageViewerContent(
+            state =
+                com.yapp.plus.feature.board.model.BoardImageViewerState
+                    .Error("image"),
+            onClose = {},
+            onRetry = {},
+        )
+    }
+}
+
+@Preview(widthDp = 353, heightDp = 700, showBackground = true)
+@Composable
+private fun BoardImageViewerLoadingPreview() {
+    YappTheme {
+        BoardImageViewerContent(
+            state = BoardImageViewerState.Loading("image"),
+            onClose = {},
+            onRetry = {},
         )
     }
 }

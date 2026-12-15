@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_image_open">이미지 크게 보기</string>
+    <string name="board_image_close">이미지 닫기</string>
+    <string name="board_image_error">이미지를 불러오지 못했어요.</string>
+    <string name="board_image_retry">다시 시도</string>
+</resources>

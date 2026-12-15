@@ -39,7 +39,10 @@ import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.homeSessionStartFormat
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.time.SEOUL_ZONE
+import com.yapp.plus.feature.home.R
+import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.mapUrl
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -52,6 +55,7 @@ fun HomeSessionCard(
     modifier: Modifier = Modifier,
     onAttendanceClick: () -> Unit = {},
     now: LocalDateTime = LocalDateTime.now(SEOUL_ZONE),
+    attendanceResult: HomeAttendanceResult? = null,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -88,6 +92,7 @@ fun HomeSessionCard(
                         session = state.value,
                         now = now,
                         onAttendanceClick = onAttendanceClick,
+                        attendanceResult = attendanceResult?.takeIf { it.sessionId == state.value.sessionId }?.status,
                     )
             }
         }
@@ -110,9 +115,12 @@ internal fun HomeSessionContent(
     session: CurrentWeekSessionUiModel,
     now: LocalDateTime,
     onAttendanceClick: () -> Unit,
+    attendanceResult: AttendanceResultStatus? = null,
 ) {
     val attendanceStatus = session.attendanceStatus
     val isCheckedIn = attendanceStatus == AttendanceStatusUiModel.CheckedIn
+    val isAbsent = attendanceResult == AttendanceResultStatus.ABSENT
+    val isMarked = isCheckedIn || isAbsent
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val mapUrl = session.mapUrl()
@@ -152,18 +160,30 @@ internal fun HomeSessionContent(
             sessionDate = session.sessionDate,
             today = now.toLocalDate(),
             isSessionAttended = isCheckedIn,
+            attendanceResult = attendanceResult,
         )
     }
     val minimumActionSize =
-        if (isCheckedIn) 0.dp else LocalMinimumInteractiveComponentSize.current
+        if (isMarked) 0.dp else LocalMinimumInteractiveComponentSize.current
     val actionSize =
-        if (isCheckedIn) YappButtonSize.HomeSecondarySmall else YappButtonSize.HomeSecondary
+        if (isMarked) YappButtonSize.HomeSecondarySmall else YappButtonSize.HomeSecondary
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides minimumActionSize) {
         YappButton(
-            text = attendanceButtonText(session, now),
+            text =
+                when {
+                    isAbsent -> stringResource(R.string.home_absent_attended)
+                    isCheckedIn &&
+                        attendanceResult in
+                        setOf(
+                            AttendanceResultStatus.LATE,
+                            AttendanceResultStatus.LATE_AND_EARLY_LEAVE,
+                        )
+                    -> stringResource(R.string.home_late_attended)
+                    else -> attendanceButtonText(session, now)
+                },
             onClick = onAttendanceClick,
             modifier = Modifier.fillMaxWidth(),
-            enabled = attendanceStatus == AttendanceStatusUiModel.Available,
+            enabled = attendanceStatus == AttendanceStatusUiModel.Available && !isMarked,
             variant = YappButtonVariant.HomeAttendance,
             size = actionSize,
         )

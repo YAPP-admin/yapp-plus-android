@@ -33,6 +33,7 @@ import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.components.HomeNoticeContent
 import com.yapp.plus.feature.home.components.HomeQuickActions
 import com.yapp.plus.feature.home.components.HomeSessionCard
+import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import java.time.LocalDateTime
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -55,6 +56,7 @@ fun HomeScreen(
     afterpartyBanner: (@Composable () -> Unit)? = null,
     showReportTip: Boolean = false,
     showTeamPhotoUploadTip: Boolean = false,
+    attendanceResult: HomeAttendanceResult? = null,
 ) {
     if (isLoading) {
         Box(
@@ -102,6 +104,7 @@ fun HomeScreen(
                                 state = state,
                                 now = now,
                                 onAttendanceClick = onAttendanceClick,
+                                attendanceResult = attendanceResult,
                             )
                         }
                     }

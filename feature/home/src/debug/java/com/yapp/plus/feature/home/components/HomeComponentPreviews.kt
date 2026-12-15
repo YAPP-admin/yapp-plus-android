@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.home.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.theme.YappTheme
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.feature.home.HomePreviewData
 import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
@@ -43,7 +45,45 @@ private fun HomeAttendedCalendarDayPreview() {
             date = date,
             sessionDate = date,
             today = date,
-            isAttended = true,
+            isMarked = true,
+        )
+    }
+}
+
+@Preview(widthDp = 43)
+@Composable
+private fun HomeAttendedDatePreview() {
+    YappTheme {
+        Column { HomeMarkedDate(dayOfMonth = 7, attendanceResult = AttendanceResultStatus.LATE) }
+    }
+}
+
+@Preview(widthDp = 43)
+@Composable
+private fun HomeLateCalendarDayPreview() {
+    val date = LocalDate.of(2026, 11, 7)
+    YappTheme {
+        HomeCalendarDay(
+            date = date,
+            sessionDate = date,
+            today = date,
+            isMarked = true,
+            attendanceResult = AttendanceResultStatus.LATE,
+        )
+    }
+}
+
+@Preview(widthDp = 43)
+@Composable
+private fun HomeAbsentCalendarDayPreview() {
+    val date = LocalDate.of(2026, 11, 7)
+    YappTheme {
+        HomeCalendarDay(
+            date = date,
+            sessionDate = date,
+            today = date,
+            isMarked = true,
+            attendanceResult = AttendanceResultStatus.ABSENT,
         )
     }
 }

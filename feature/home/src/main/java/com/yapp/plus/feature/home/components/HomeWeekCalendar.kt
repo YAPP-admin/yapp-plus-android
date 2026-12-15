@@ -32,6 +32,7 @@ import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.feature.home.R
 import java.time.LocalDate
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -49,7 +50,15 @@ internal fun HomeWeekCalendar(
     today: LocalDate,
     modifier: Modifier = Modifier,
     isSessionAttended: Boolean = false,
-    dayHeight: Dp = if (isSessionAttended) attendedCalendarDayHeight else standardCalendarDayHeight,
+    attendanceResult: AttendanceResultStatus? = null,
+    dayHeight: Dp =
+        if (isSessionAttended ||
+            attendanceResult == AttendanceResultStatus.ABSENT
+        ) {
+            attendedCalendarDayHeight
+        } else {
+            standardCalendarDayHeight
+        },
 ) {
     Row(modifier = modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
         repeat(DAYS_IN_WEEK) { index ->
@@ -60,8 +69,16 @@ internal fun HomeWeekCalendar(
                 today = today,
                 modifier = Modifier.weight(1f).height(dayHeight),
                 hasLeadingBorder = index == 0,
-                isAttended = isSessionAttended && date == sessionDate,
-                dateSpacing = if (isSessionAttended) attendedDateSpacing else standardDateSpacing,
+                isMarked =
+                    (isSessionAttended || attendanceResult == AttendanceResultStatus.ABSENT) &&
+                        date == sessionDate,
+                attendanceResult = attendanceResult,
+                dateSpacing =
+                    if (isSessionAttended || attendanceResult == AttendanceResultStatus.ABSENT) {
+                        attendedDateSpacing
+                    } else {
+                        standardDateSpacing
+                    },
             )
         }
     }
@@ -74,8 +91,9 @@ internal fun HomeCalendarDay(
     today: LocalDate,
     modifier: Modifier = Modifier,
     hasLeadingBorder: Boolean = false,
-    isAttended: Boolean = false,
-    dateSpacing: Dp = if (isAttended) attendedDateSpacing else standardDateSpacing,
+    isMarked: Boolean = false,
+    attendanceResult: AttendanceResultStatus? = null,
+    dateSpacing: Dp = if (isMarked) attendedDateSpacing else standardDateSpacing,
 ) {
     val isToday = date == today
     val color =
@@ -87,7 +105,7 @@ internal fun HomeCalendarDay(
     Box(
         modifier =
             modifier.height(
-                if (isAttended) attendedCalendarDayHeight else standardCalendarDayHeight,
+                if (isMarked) attendedCalendarDayHeight else standardCalendarDayHeight,
             ),
     ) {
         val divider = YappHomeColor.divider
@@ -102,11 +120,11 @@ internal fun HomeCalendarDay(
         ) {
             YappText(
                 text = date.format(AppDateFormatter.dayOfWeek),
-                style = if (isAttended) attendedWeekdayStyle else YappTypography.scaleT1Regular,
+                style = if (isMarked) attendedWeekdayStyle else YappTypography.scaleT1Regular,
                 color = YappHomeColor.subtle,
             )
-            if (isAttended) {
-                HomeAttendedDate(dayOfMonth = date.dayOfMonth)
+            if (isMarked) {
+                HomeMarkedDate(dayOfMonth = date.dayOfMonth, attendanceResult = attendanceResult)
                 return@Column
             }
             Box(
@@ -124,26 +142,56 @@ internal fun HomeCalendarDay(
 }
 
 @Composable
-private fun HomeAttendedDate(dayOfMonth: Int) {
+internal fun HomeMarkedDate(
+    dayOfMonth: Int,
+    attendanceResult: AttendanceResultStatus?,
+) {
+    val isLate =
+        attendanceResult == AttendanceResultStatus.LATE ||
+            attendanceResult == AttendanceResultStatus.LATE_AND_EARLY_LEAVE
+    val isAbsent = attendanceResult == AttendanceResultStatus.ABSENT
     Box(
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(if (isLate || isAbsent) 20.dp else 24.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_home_attendance_checked_in),
-            contentDescription = null,
-            modifier = Modifier.size(22.dp),
-        )
+        if (isLate || isAbsent) {
+            val color = if (isAbsent) YappHomeColor.error else YappHomeColor.action
+            Box(Modifier.size(20.dp).background(color, CircleShape))
+        } else {
+            Image(
+                painter = painterResource(R.drawable.ic_home_attendance_checked_in),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+            )
+        }
         YappText(dayOfMonth.toString(), YappTypography.scaleT2Medium, YappHomeColor.surface)
     }
     YappText(
-        text = stringResource(DesignSystemR.string.home_attendance_marker),
+        text =
+            stringResource(
+                when {
+                    isAbsent -> R.string.home_absent_marker
+                    isLate -> R.string.home_late_marker
+                    else -> DesignSystemR.string.home_attendance_marker
+                },
+            ),
         style = YappTypography.scaleT1Regular,
-        color = YappHomeColor.brand,
+        color =
+            when {
+                isAbsent -> YappHomeColor.error
+                isLate -> YappHomeColor.subtle
+                else -> YappHomeColor.brand
+            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .background(YappMainColor.brandWeakSurface),
+                .background(
+                    when {
+                        isAbsent -> YappMainColor.criticalWeak
+                        isLate -> YappHomeColor.background
+                        else -> YappMainColor.brandWeakSurface
+                    },
+                ),
         textAlign = TextAlign.Center,
     )
 }

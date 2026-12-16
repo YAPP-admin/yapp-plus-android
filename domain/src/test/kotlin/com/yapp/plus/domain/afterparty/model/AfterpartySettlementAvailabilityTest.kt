@@ -7,6 +7,25 @@ import java.time.Instant
 
 class AfterpartySettlementAvailabilityTest {
     @Test
+    fun switchesScreenAfterStartDelayOnlyWhenServerOpensSettlement() {
+        val start = Instant.parse("2026-12-12T09:00:00Z")
+        val detail =
+            AfterpartyDetail(
+                id = 1,
+                title = "회식",
+                content = "안내",
+                schedule = AfterpartySchedule(start, "", start.minusSeconds(3600), ""),
+                state = AfterpartyState.CLOSED,
+                response = AfterpartyResponse.NOT_ATTENDING,
+                attendingCount = null,
+                settlementOpen = true,
+            )
+        assertFalse(detail.canShowSettlementScreen(start.plusSeconds(59)))
+        assertTrue(detail.canShowSettlementScreen(start.plusSeconds(60)))
+        assertFalse(detail.copy(settlementOpen = false).canShowSettlementScreen(start.plusSeconds(60)))
+    }
+
+    @Test
     fun switchesAtMidnightInKoreaForEveryResponse() {
         for (response in AfterpartyResponse.entries) {
             val detail =

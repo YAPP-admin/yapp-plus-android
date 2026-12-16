@@ -11,6 +11,8 @@ data class AfterpartyDetail(
     val state: AfterpartyState,
     val response: AfterpartyResponse,
     val attendingCount: Int?,
+    val settlementOpen: Boolean = false,
+    val hyperlink: String? = null,
 ) {
     fun settlementAvailableAt(): Instant =
         schedule.startsAt
@@ -22,5 +24,10 @@ data class AfterpartyDetail(
 
     fun canShowSettlements(now: Instant): Boolean = !now.isBefore(settlementAvailableAt())
 
+    fun canShowSettlementScreen(now: Instant): Boolean =
+        settlementOpen && !now.isBefore(schedule.startsAt.plusSeconds(SETTLEMENT_SCREEN_DELAY_SECONDS))
+
     fun canVote(now: Instant): Boolean = state == AfterpartyState.OPEN && now.isBefore(schedule.deadline)
 }
+
+private const val SETTLEMENT_SCREEN_DELAY_SECONDS = 60L

@@ -1027,3 +1027,13 @@ last_verified: 2026-11-30
 - 반영: AGENTS.md, CONTRIBUTING.md, `yapp-consistency-review` 스킬, `.codex/prompts/yapp-pr.md`.
 - 적용 상태: 이번 작업과 이후 PR에 적용합니다. 기존 Linear 요구사항·Android 하위 이슈와 GitHub 이슈의 공통 연결은 유지합니다.
 - 대체한 결정: DEC-0107의 PR을 Linear 하위 이슈에 연결하고 PR별 검증을 기록하던 부분을 대체합니다. Android 하위 이슈 자체와 공통 정책 연결은 유지합니다.
+
+
+## DEC-0130 · 뒤풀이 정산 마감과 조회 범위
+
+- 기록일: 2026-12-15
+- 결정: 신규 정산은 서버 `settlementOpen`에 따라 투표 마감부터 허용합니다. 참석 응답은 생성 조건에 사용하지 않습니다. 29기 정책의 뒤풀이 시작 1분 후 화면 전환은 유지하고, 마감 후 전환 전에도 정산 진입점을 제공합니다. 기존 정산은 투표 마감과 무관하게 기존 권한을 적용합니다.
+- 근거: 사용자 승인, [YAP-141](https://linear.app/yappplus/issue/YAP-141), [YAP-67](https://linear.app/yappplus/issue/YAP-67), [YAP-65](https://linear.app/yappplus/issue/YAP-65), [YAP-69](https://linear.app/yappplus/issue/YAP-69), [YAP-142](https://linear.app/yappplus/issue/YAP-142), [서버 v3 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4047bd2e2994ffc91797c389eec13fc3cbe13117/APIDOC.md).
+- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 뒤풀이·정산 Domain 계약. Data·화면과 My 조회는 후속 PR에서 연결합니다.
+- 적용 상태: Domain 계약을 먼저 반영합니다. Data·화면 연결과 운영 API 실응답 및 기기 화면 확인은 후속 작업입니다.
+- 대체한 결정: DEC-0109의 다음 날 정산 화면 기준을 대체합니다. 29기 정책의 화면 전환 시점과 정산 작성 가능 시점을 구분합니다.

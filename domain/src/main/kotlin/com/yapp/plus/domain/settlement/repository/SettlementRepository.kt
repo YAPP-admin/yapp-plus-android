@@ -18,6 +18,17 @@ interface SettlementRepository {
         cursor: String? = null,
     ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure>
 
+    suspend fun fetchSettlements(
+        afterpartyId: Long,
+        cursor: String?,
+        all: Boolean,
+    ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure> =
+        if (all) {
+            YappResult.Failure(AfterpartyFailure.Unavailable)
+        } else {
+            fetchSettlements(afterpartyId, cursor)
+        }
+
     suspend fun fetchSettlement(
         afterpartyId: Long,
         settlementId: Long,

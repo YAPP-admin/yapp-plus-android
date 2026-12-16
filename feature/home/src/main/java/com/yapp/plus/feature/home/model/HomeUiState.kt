@@ -7,6 +7,7 @@ data class HomeUiState(
     val currentWeekSchedule: AttendanceUiState<CurrentWeekSessionUiModel> = AttendanceUiState.Loading,
     val weeklyNotices: HomeNoticeUiState = HomeNoticeUiState.Loading,
     val isRefreshing: Boolean = false,
+    val attendanceResult: HomeAttendanceResult? = null,
 ) {
     val isLoading: Boolean
         get() =

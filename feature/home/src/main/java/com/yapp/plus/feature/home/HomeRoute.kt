@@ -23,6 +23,7 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastType
 import com.yapp.plus.core.ui.ObserveAsEvents
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
 import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
@@ -102,6 +103,10 @@ fun HomeRoute(
                     today = now.atZone(SEOUL_ZONE).toLocalDate(),
                     isSessionAttended =
                         target.attendanceStatus == AttendanceStatusUiModel.CheckedIn,
+                    attendanceResult =
+                        AttendanceResultStatus.ABSENT.takeIf {
+                            target.attendanceStatus == AttendanceStatusUiModel.Absent
+                        },
                     dayHeight = teamCalendarDayHeight,
                 )
             },
@@ -117,6 +122,7 @@ fun HomeRoute(
                     },
                     modifier = Modifier.fillMaxSize(),
                     noticeState = state.weeklyNotices,
+                    attendanceResult = state.attendanceResult,
                     afterpartyBanner = afterpartyBanner,
                     showReportTip =
                         shouldShowReportTip(session?.sessionDate, session?.startTime, now),

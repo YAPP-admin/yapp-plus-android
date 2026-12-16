@@ -285,7 +285,7 @@ YAPP 서버의 출석 인증·보고 계약을 따르며 홈에서 코드 출석
 - 홈의 출결 보고 카드 아래 말풍선은 세션이 있는 주의 월요일 00:00부터 세션 시작 직전까지 표시합니다(서울 시각). 기존 Android의 오전 9시 기준은 변경 대상입니다. 세션 날짜나 시작 시각을 확인할 수 없으면 표시하지 않습니다. [Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16229) · [Android 이슈 #277](https://github.com/YAPP-admin/yapp-plus-android/issues/277)
 - 사유는 [사전 보고 사유 검증](#사전-보고-사유-검증)을 따릅니다. 결석 감점 인정은 [사전 보고 정책](#사전-보고-정책)의 달력 날짜를 기준으로 합니다.
 - `404 CURRENT_GENERATION_NOT_FOUND`만 홈·일정의 “현재 활동 기간이 아니에요.” 정상 상태로 표시합니다. 다른 HTTP·파싱 오류는 실패로 표시하고 관련 화면 재진입 시 다시 조회합니다.
-- 코드 확인은 숫자 4자리 입력 후 활성화합니다. 홈에 돌아오면 완료된 정규 세션에 `출석했어요!`를 표시합니다. 본인 출석 이력에서 지각이 확인되면 [Figma 출석 후 - 지각](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2397-11341)에 따라 회색 지각 표식과 `지각했어요`를 표시합니다. 결석이 확인되면 [Figma 출석 후 - 결석](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2397-11558)에 따라 빨간 결석 표식과 비활성 `결석했어요`를 표시합니다. 이력을 확인할 수 없으면 기존 일정 상태를 유지합니다. 화면 표현을 먼저 적용하고 본인 이력 연결은 후속 PR에서 적용합니다.
+- 코드 확인은 숫자 4자리 입력 후 활성화합니다. 홈에 돌아오면 완료된 정규 세션에 `출석했어요!`를 표시합니다. 본인 출석 이력에서 지각이 확인되면 [Figma 출석 후 - 지각](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2397-11341)에 따라 회색 지각 표식과 `지각했어요`를 표시합니다. 결석이 확인되면 [Figma 출석 후 - 결석](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2397-11558)에 따라 빨간 결석 표식과 비활성 `결석했어요`를 표시합니다. 이력을 확인할 수 없으면 기존 일정 상태를 유지합니다. 화면 표현과 본인 이력 조회를 홈에 연결했습니다.
 - 당시 팀 사진 연결은 사용자 API 계약을 기다렸으며, 이후 확인한 범위는 [사용자 팀 출석 조회](#사용자-팀-출석-조회)를 따릅니다. [이슈 #210](https://github.com/YAPP-admin/yapp-plus-android/issues/210), [팀 사진 #180](https://github.com/YAPP-admin/yapp-plus-android/issues/180)
 
 ## 사전 보고 사유 검증

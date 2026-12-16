@@ -95,6 +95,18 @@ class AfterpartyUiTest {
     }
 
     @Test
+    fun unrespondedMemberCanCreateSettlementAfterVotingClosesBeforeStart() {
+        val fixtures = AfterpartyUiFixtures(settlementAvailableBeforeStart = true)
+        openCommunity(fixtures) {
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("정산 추가하기")
+            compose.onNodeWithText("정산 추가하기").assertIsDisplayed().performClick()
+            waitFor("정산할 사람 1명")
+        }
+    }
+
+    @Test
     fun settlementEditorKeepsDecimalPreviewOutOfTheSubmittedAmount() = createSettlementAndVerifySnackbar(confirm = true)
 
     @Test
@@ -694,6 +706,7 @@ internal class AfterpartyUiFixtures(
     private val includeAnotherPayment: Boolean = false,
     initialPaymentPaid: Boolean = false,
     private val eventEnded: Boolean = false,
+    private val settlementAvailableBeforeStart: Boolean = false,
     private val currentWeekSession: String = "null",
     private val awaitAfterparties: suspend () -> Unit = {},
 ) {
@@ -825,10 +838,16 @@ internal class AfterpartyUiFixtures(
                 "ATTENDING" -> "1"
                 else -> "0"
             }
-        val state = if (ended.get()) "ENDED" else "OPEN"
+        val state =
+            when {
+                ended.get() -> "ENDED"
+                settlementAvailableBeforeStart -> "CLOSED"
+                else -> "OPEN"
+            }
         return """
             {"afterpartyId":9,"title":"테스트 뒤풀이","content":"$partyContent",$schedule,
-             "state":"$state","response":"$response","attendingCount":$count}
+             "state":"$state","response":"$response","attendingCount":$count,
+             "settlementOpen":${ended.get() || settlementAvailableBeforeStart},"hyperlink":null}
             """.trimIndent()
     }
 

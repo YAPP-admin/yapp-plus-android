@@ -15,6 +15,7 @@ fun CommunityError(
 ) {
     val message =
         when (reason) {
+            AfterpartyFailure.SettlementVotingOpen -> DesignSystemR.string.community_settlement_voting_open
             AfterpartyFailure.VotingClosed -> DesignSystemR.string.community_voting_closed
             AfterpartyFailure.NotFound -> DesignSystemR.string.community_missing
             AfterpartyFailure.AuthenticationRequired, AfterpartyFailure.Forbidden,

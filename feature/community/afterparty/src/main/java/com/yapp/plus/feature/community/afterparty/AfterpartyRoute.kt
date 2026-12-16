@@ -15,8 +15,12 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.ui.ObserveAsEvents
+import com.yapp.plus.domain.result.valueOrNull
 import com.yapp.plus.feature.community.afterparty.components.label
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyEvent
+import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.Instant
 
 @Composable
 fun AfterpartyRoute(
@@ -30,6 +34,14 @@ fun AfterpartyRoute(
     val vm: AfterpartyViewModel = hiltViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load(id) }
+    val detail = state.detail.valueOrNull()
+    LaunchedEffect(detail?.id, detail?.schedule?.deadline, detail?.settlementOpen) {
+        if (detail != null && !detail.settlementOpen) {
+            val remaining = Duration.between(Instant.now(), detail.schedule.deadline).toMillis()
+            delay(remaining.coerceAtLeast(0))
+            vm.load(detail.id)
+        }
+    }
     val snackbarHostState = remember(vm) { SnackbarHostState() }
     val resources = LocalResources.current
     val confirm = stringResource(R.string.community_confirm)

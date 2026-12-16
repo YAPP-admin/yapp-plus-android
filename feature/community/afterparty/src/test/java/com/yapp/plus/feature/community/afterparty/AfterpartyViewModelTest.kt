@@ -152,6 +152,39 @@ class AfterpartyViewModelTest {
         }
 
     @Test
+    fun closedSettlementCreationStillLoadsExistingSettlements() {
+        val parties =
+            FakeAfterparties().apply {
+                detail = detail.copy(response = AfterpartyResponse.NOT_ATTENDING, settlementOpen = false)
+            }
+        val settlements = EmptySettlements()
+        val viewModel = AfterpartyViewModel(parties, settlements)
+
+        viewModel.load(9)
+
+        assertEquals(listOf(9L), settlements.requestedParties)
+        assertEquals(1, parties.attendeeRequests)
+    }
+
+    @Test
+    fun settlementScreenDoesNotFetchAttendeesAfterTheStartDelay() {
+        val parties =
+            FakeAfterparties().apply {
+                detail =
+                    detail.copy(
+                        schedule = detail.schedule.copy(startsAt = Instant.EPOCH),
+                        response = AfterpartyResponse.NOT_ATTENDING,
+                        settlementOpen = true,
+                    )
+            }
+        val viewModel = AfterpartyViewModel(parties, EmptySettlements())
+
+        viewModel.load(9)
+
+        assertEquals(0, parties.attendeeRequests)
+    }
+
+    @Test
     fun doesNotPutAVoteAtTheDeadline() =
         runTest {
             val parties = FakeAfterparties()
@@ -221,10 +254,15 @@ internal class FakeAfterparties : AfterpartyRepository {
 }
 
 internal class EmptySettlements : SettlementRepository {
+    val requestedParties = mutableListOf<Long>()
+
     override suspend fun fetchSettlements(
         afterpartyId: Long,
         cursor: String?,
-    ) = YappResult.Success(AfterpartyPage<SettlementItem>(emptyList(), null))
+    ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure> {
+        requestedParties.add(afterpartyId)
+        return YappResult.Success(AfterpartyPage(emptyList(), null))
+    }
 
     override suspend fun fetchSettlement(
         afterpartyId: Long,

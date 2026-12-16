@@ -107,6 +107,17 @@ class AfterpartyUiTest {
     }
 
     @Test
+    fun existingSettlementRemainsVisibleBeforeVotingCloses() {
+        openCommunity(AfterpartyUiFixtures()) {
+            waitFor("테스트 뒤풀이")
+            compose.onNodeWithText("테스트 뒤풀이").performClick()
+            waitFor("테스트 정산자님 정산")
+            compose.onNodeWithText("테스트 정산자님 정산").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("정산 추가하기").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun settlementEditorKeepsDecimalPreviewOutOfTheSubmittedAmount() = createSettlementAndVerifySnackbar(confirm = true)
 
     @Test

@@ -149,7 +149,12 @@ internal class SettlementEditorViewModel
                             )
                         },
                         onSuccess = { state, _ -> state },
-                        onFailure = { state, reason -> state.copy(failure = reason) },
+                        onFailure = { state, reason ->
+                            state.copy(
+                                failure = reason,
+                                blocked = reason == AfterpartyFailure.SettlementVotingOpen,
+                            )
+                        },
                     )
                 when (result) {
                     is YappResult.Success -> ids.add(result.value)
@@ -167,6 +172,7 @@ internal class SettlementEditorViewModel
             val blocked =
                 failure == AfterpartyFailure.RevisionConflict ||
                     failure == AfterpartyFailure.FinancialEditLocked ||
+                    failure == AfterpartyFailure.SettlementVotingOpen ||
                     (creating && failure == AfterpartyFailure.Unavailable)
             return state.copy(failure = failure, blocked = blocked)
         }

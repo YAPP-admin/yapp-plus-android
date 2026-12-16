@@ -1,7 +1,7 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-11-14
+last_verified: 2026-12-15
 ---
 
 # 회원·역할 정책
@@ -12,7 +12,7 @@ last_verified: 2026-11-14
 
 앱의 역할은 앱 기능에 대한 권한(authorization)이며 정관상 회원 구분과 일대일로 대응하지 않습니다. 특히 활동회원과 활동 정회원은 서로 다른 개념입니다.
 
-활동회원은 특정 기수와 직군에서 활동하는 회원으로, 해당 기수 세션에 참여하고 수료 대상이 됩니다. 2026 용어 정의서는 이 활동회원을 정관 제5조 1호의 회원과 연결하며, 정관의 활동 정회원과는 다른 개념이라고 구분합니다. 활동 기록은 기수별이므로 같은 회원이라도 기수에 따라 활동회원 자격이 다를 수 있습니다. STAFF 직군은 활동회원에서 제외됩니다. 세션 출석 대상은 활동회원 역할, 해당 기수 활동 기록과 세션 대상 지정 기준을 함께 따릅니다. OB와 프로젝트에 참여하는 운영진의 출석 자격은 [제품 정책](product-policy.md)의 미확정 항목입니다.
+활동회원은 특정 기수와 직군에서 활동하는 회원으로, 해당 기수 세션에 참여하고 수료 대상이 됩니다. 2026 용어 정의서는 이 활동회원을 정관 제5조 1호의 회원과 연결하며, 정관의 활동 정회원과는 다른 개념이라고 구분합니다. 활동 기록은 기수별이므로 같은 회원이라도 기수에 따라 활동회원 자격이 다를 수 있습니다. 세션 출석 대상은 해당 기수의 PLAYER와 세션 대상 지정을 함께 따릅니다. 현재 STAFF는 출석·보고·팀 사진·점수 대상에서 제외하며 이전 기수 STAFF는 현재 기수의 회원 구분을 따릅니다. OB도 새 기수에서 PLAYER이면 해당 기준을 따릅니다. [2026-12-15 정책서](https://app.notion.com/p/yapp-workspace/YAPP-29-4372106a0e84809abe44ef33ca01b5a1)
 
 ## 정관상 회원 구분
 
@@ -31,7 +31,7 @@ last_verified: 2026-11-14
 
 운영진은 실무 운영 담당자를 뜻합니다. 회장·부회장·이사는 당연직 운영진이고, 활동 정회원 중에서 실무 운영진을 선발할 수 있습니다. 감사는 운영진에 포함되지 않습니다. 직책은 운영진의 실무 직함이며 회장(CEO), 부회장(COO), CSO, CCO, CDO, CTO, CFO, CMO, 직군별 최대 2명의 TL이 있습니다.
 
-한 기수 동안 담당하는 분야는 직군(Position)으로 기록하며 앱 권한 역할과 구분합니다. 2026 용어 정의서는 정관상 직군을 PM, 디자인, Web, iOS, Android, Server, AI Native로 기재합니다. 문서에는 Flutter가 이전 기수 활동 이력 예시로도 남아 있으나, Flutter를 과거 이력에만 유지할지는 확인이 필요합니다. 확정 전 직군 값의 이관이나 삭제를 임의로 결정하지 않습니다.
+한 기수 동안 담당하는 분야는 직군(Position)으로 기록하며 앱 권한 역할과 구분합니다. 29기부터 PM, Designer, Mobile, Web, Server, AI Native를 표시합니다. 28기 이전 이력은 Android와 iOS를 구분합니다. Flutter는 이전 기수 이력 예시로 남아 있으며 값의 이관이나 삭제는 확인 전 결정하지 않습니다.
 
 기수는 YAPP 활동의 한 주기입니다. 연 2회 운영하며 특별한 사정이 없으면 5월과 11월 첫째 주에 시작하고, 기수당 약 6개월입니다. 운영진은 3월과 9월부터 활동합니다.
 
@@ -39,8 +39,8 @@ last_verified: 2026-11-14
 
 My는 본인 프로필 API가 선택한 기수의 회원 구분과 직군을 표시하고 팀이 있으면 기수 옆에 팀명을 표시합니다. 앱 권한과 운영진 직책은 별도의 개념입니다.
 
-- 회원 구분은 `PLAYER`를 활동회원, `OB`를 OB, `COMPLETED_MEMBER`를 수료회원, `DEFERRED`를 유예 회원, `STAFF`를 운영진으로 표시합니다. [사용자 프로필 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#L1448)
-- 직군은 `PM`을 PM, `DESIGN`을 Design, `WEB`을 Web, `MOBILE`을 Mobile, `ANDROID`를 Android, `IOS`를 iOS, `SERVER`를 Server, `AI_NATIVE`를 AI Native로 표시합니다.
+- 회원 구분은 `PLAYER`를 활동회원, `OB`를 정회원 (OB), `COMPLETED_MEMBER`를 수료회원, `DEFERRED`를 유예 회원, `STAFF`를 운영진으로 표시합니다. Android의 OB 문구는 후속 수정 대상입니다. [사용자 프로필 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#L1448)
+- 직군은 `PM`을 PM, `DESIGN`을 Designer, `WEB`을 Web, `MOBILE`을 Mobile, `ANDROID`를 Android, `IOS`를 iOS, `SERVER`를 Server, `AI_NATIVE`를 AI Native로 표시하는 것이 목표입니다. Android의 Design 표기는 정책서와 대조해 수정합니다.
 - 소속이 없으면 회원 구분·기수·직군을 `—`로 표시합니다. 직군이 비어 있거나 앱이 모르는 회원 구분·직군을 받으면 해당 필드만 `—`로 표시합니다. 조회 계약과 적용 상태는 [제품 정책](product-policy.md#my-본인-프로필-조회)을 따릅니다.
 
 ## 동아리 탈퇴·제적과 앱의 통합 탈퇴

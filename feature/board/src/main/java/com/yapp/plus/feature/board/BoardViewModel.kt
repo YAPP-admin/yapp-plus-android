@@ -6,6 +6,7 @@ import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.domain.notice.repository.NoticeRepository
 import com.yapp.plus.feature.board.model.BoardCategory
 import com.yapp.plus.feature.board.model.BoardEvent
+import com.yapp.plus.feature.board.model.BoardImageViewerState
 import com.yapp.plus.feature.board.model.BoardUiState
 import com.yapp.plus.feature.board.model.NoticeUiState
 import com.yapp.plus.feature.board.model.toUiModel
@@ -14,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import java.time.Instant
 import javax.inject.Inject
 
 @HiltViewModel
@@ -26,6 +28,7 @@ internal class BoardViewModel
         private var listJob: Job? = null
         private var detailJob: Job? = null
         private var readJob: Job? = null
+        private var imageJob: Job? = null
         private var noticeId: Long? = null
         private val cursors = mutableSetOf<String>()
 
@@ -123,11 +126,13 @@ internal class BoardViewModel
             if (id == noticeId) return
             detailJob?.cancel()
             readJob?.cancel()
+            imageJob?.cancel()
             noticeId = id
             updateState {
                 it.copy(
                     detail = null,
                     isMarkingRead = false,
+                    imageViewer = null,
                 )
             }
             if (id != null) fetchDetail()
@@ -154,6 +159,64 @@ internal class BoardViewModel
                         if (noticeId == id) {
                             updateState { it.copy(detail = NoticeUiState.Error) }
                         }
+                    }
+                }
+        }
+
+        fun openImage(imageKey: String) {
+            val notice = (uiState.value.detail as? NoticeUiState.Content)?.value ?: return
+            val image = notice.images.find { it.key == imageKey } ?: return
+            imageJob?.cancel()
+            if (image.expiresAt.isAfter(Instant.now())) {
+                updateState { it.copy(imageViewer = BoardImageViewerState.Content(image)) }
+            } else {
+                refreshImage(imageKey)
+            }
+        }
+
+        fun closeImage() {
+            imageJob?.cancel()
+            updateState { it.copy(imageViewer = null) }
+        }
+
+        fun retryImage() {
+            val key = uiState.value.imageViewer?.imageKey ?: return
+            refreshImage(key)
+        }
+
+        private fun refreshImage(imageKey: String) {
+            val id = noticeId ?: return
+            imageJob?.cancel()
+            updateState { it.copy(imageViewer = BoardImageViewerState.Loading(imageKey)) }
+            imageJob =
+                viewModelScope.launch {
+                    val images =
+                        try {
+                            repository.fetchNotice(id).images
+                        } catch (exception: CancellationException) {
+                            throw exception
+                        } catch (_: Exception) {
+                            null
+                        }
+                    ensureActive()
+                    if (noticeId != id || uiState.value.imageViewer?.imageKey != imageKey) return@launch
+                    val image = images?.find { it.key == imageKey && it.expiresAt.isAfter(Instant.now()) }
+                    updateState { state ->
+                        val detail = (state.detail as? NoticeUiState.Content)?.value
+                        state.copy(
+                            detail =
+                                if (detail != null && images != null) {
+                                    NoticeUiState.Content(detail.copy(images = images))
+                                } else {
+                                    state.detail
+                                },
+                            imageViewer =
+                                if (image == null) {
+                                    BoardImageViewerState.Error(imageKey)
+                                } else {
+                                    BoardImageViewerState.Content(image)
+                                },
+                        )
                     }
                 }
         }

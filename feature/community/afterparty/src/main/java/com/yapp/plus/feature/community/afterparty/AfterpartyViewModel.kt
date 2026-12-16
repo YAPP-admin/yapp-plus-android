@@ -123,7 +123,7 @@ internal class AfterpartyViewModel
             coroutineScope {
                 val canShowAttendees =
                     detail.response != AfterpartyResponse.UNANSWERED &&
-                        !detail.canShowSettlements(Instant.now())
+                        !detail.canShowSettlementScreen(Instant.now())
                 if (!canShowAttendees) {
                     updateState { it.copy(attendees = null, attendeePage = CursorPageState()) }
                 }

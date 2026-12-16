@@ -4,6 +4,7 @@ import com.yapp.plus.data.apiTestClient
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
 import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
+import com.yapp.plus.domain.afterparty.model.AfterpartyScope
 import com.yapp.plus.domain.result.YappResult
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -21,6 +22,58 @@ import org.junit.Test
 import java.io.IOException
 
 class AfterpartyApiTest {
+    @Test
+    fun mapsSettlementScopeAndServerAvailabilityAndLink() =
+        runTest {
+            apiTestClient(
+                MockEngine { request ->
+                    when (request.url.encodedPath) {
+                        "/api/afterparties" -> {
+                            assertEquals("SETTLEMENT", request.url.parameters["scope"])
+                            assertEquals("ALL", request.url.parameters["filter"])
+                            assertEquals("next", request.url.parameters["cursor"])
+                            respond(
+                                """{"items":[{"afterpartyId":9,"title":"회식",
+                                   "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"",
+                                   "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"",
+                                   "respondedCount":0,"state":"CLOSED","settlementOpen":true}],"nextCursor":null}""",
+                                headers = jsonHeaders,
+                            )
+                        }
+                        "/api/afterparties/9" ->
+                            respond(
+                                """{"afterpartyId":9,"title":"회식","content":"안내",
+                                   "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"",
+                                   "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"",
+                                   "state":"CLOSED","response":"NOT_ATTENDING","attendingCount":0,
+                                   "settlementOpen":true,"hyperlink":"https://example.com/party"}""",
+                                headers = jsonHeaders,
+                            )
+                        else -> error(request.url.encodedPath)
+                    }
+                },
+            ).use { client ->
+                val repository = AfterpartyRepositoryImpl(AfterpartyRemoteDataSource(client))
+                val page = repository.fetchAfterparties(AfterpartyFilter.ALL, "next", AfterpartyScope.SETTLEMENT)
+                assertTrue(
+                    (page as YappResult.Success)
+                        .value.items
+                        .single()
+                        .settlementOpen,
+                )
+                val detail = (repository.fetchAfterparty(9) as YappResult.Success).value
+                assertTrue(detail.settlementOpen)
+                assertEquals("https://example.com/party", detail.hyperlink)
+            }
+        }
+
+    @Test
+    fun rejectsNonWebAndCredentialBearingLinks() {
+        assertTrue(isWebAfterpartyLink("http://example.com"))
+        assertTrue(!isWebAfterpartyLink("javascript:alert(1)"))
+        assertTrue(!isWebAfterpartyLink("https://user@example.com"))
+    }
+
     @Test
     fun keepsFilterAndOpaqueCursorAndMapsVotingConflict() =
         runTest {

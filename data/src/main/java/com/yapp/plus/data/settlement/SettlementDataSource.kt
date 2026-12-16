@@ -9,6 +9,7 @@ internal interface SettlementDataSource {
     suspend fun fetchSettlements(
         afterpartyId: Long,
         cursor: String?,
+        all: Boolean,
     ): CursorResponse<SettlementItemResponse>
 
     suspend fun fetchSettlement(

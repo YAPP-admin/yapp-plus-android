@@ -16,6 +16,7 @@ private const val INVALID_AFTERPARTY_REQUEST = "INVALID_AFTERPARTY_REQUEST"
 private const val INVALID_SETTLEMENT_REQUEST = "INVALID_SETTLEMENT_REQUEST"
 private const val AFTERPARTY_RESPONSE_REQUIRED = "AFTERPARTY_RESPONSE_REQUIRED"
 private const val AFTERPARTY_VOTING_CLOSED = "AFTERPARTY_VOTING_CLOSED"
+private const val SETTLEMENT_VOTING_OPEN = "SETTLEMENT_VOTING_OPEN"
 private const val SETTLEMENT_REVISION_CONFLICT = "SETTLEMENT_REVISION_CONFLICT"
 private const val SETTLEMENT_FINANCIAL_EDIT_LOCKED = "SETTLEMENT_FINANCIAL_EDIT_LOCKED"
 
@@ -45,6 +46,7 @@ private suspend fun ResponseException.toAfterpartyFailure(): AfterpartyFailure {
         INVALID_AFTERPARTY_REQUEST, INVALID_SETTLEMENT_REQUEST -> AfterpartyFailure.InvalidRequest
         AFTERPARTY_RESPONSE_REQUIRED -> AfterpartyFailure.ResponseRequired
         AFTERPARTY_VOTING_CLOSED -> AfterpartyFailure.VotingClosed
+        SETTLEMENT_VOTING_OPEN -> AfterpartyFailure.SettlementVotingOpen
         SETTLEMENT_REVISION_CONFLICT -> AfterpartyFailure.RevisionConflict
         SETTLEMENT_FINANCIAL_EDIT_LOCKED -> AfterpartyFailure.FinancialEditLocked
         else ->

@@ -30,8 +30,14 @@ internal class SettlementRemoteDataSource(
     override suspend fun fetchSettlements(
         afterpartyId: Long,
         cursor: String?,
-    ): CursorResponse<SettlementItemResponse> =
-        client.afterpartyGet(listPath(afterpartyId)) { cursor?.let { append(CURSOR_QUERY_KEY, it) } }
+        all: Boolean,
+    ): CursorResponse<SettlementItemResponse> {
+        require(!all || cursor == null)
+        return client.afterpartyGet(listPath(afterpartyId)) {
+            if (all) append("all", "true")
+            cursor?.let { append(CURSOR_QUERY_KEY, it) }
+        }
+    }
 
     override suspend fun fetchSettlement(
         afterpartyId: Long,

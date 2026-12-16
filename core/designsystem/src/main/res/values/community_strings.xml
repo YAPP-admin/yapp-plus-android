@@ -36,7 +36,7 @@
     <string name="community_attendees">참석자 %1$d명</string>
     <string name="community_myself">나</string>
     <string name="community_loading_error">정보를 불러오지 못했어요.</string>
-    <string name="community_voting_closed">기한이 지났어요. 변경은 운영진에게 문의해 주세요. 정산은 다음날부터 가능해요.</string>
+    <string name="community_voting_closed">기한이 지났어요. 변경은 운영진에게 문의해 주세요. 정산은 투표 마감 후부터 가능해요.</string>
     <string name="community_missing">이 항목을 볼 수 없어요.</string>
     <string name="community_forbidden">이 작업을 수행할 수 없어요.</string>
     <string name="community_invalid">입력 또는 첨부 사진을 확인해 주세요.</string>
@@ -173,4 +173,5 @@
     <string name="community_vote_confirmation_body">기한 전까지 수정할 수 있어요.</string>
     <string name="community_paid_on">%1$s에 송금했어요</string>
     <string name="community_unpaid_notification">미송금 있음</string>
+    <string name="community_settlement_voting_open">투표 마감 후 정산할 수 있어요.</string>
 </resources>

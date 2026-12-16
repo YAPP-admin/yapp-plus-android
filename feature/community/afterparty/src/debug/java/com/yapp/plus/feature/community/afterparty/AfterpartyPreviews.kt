@@ -32,7 +32,13 @@ private val party =
         null,
     )
 private val row = SettlementItem(3, 1, "김야뿌", false, 3, 24_000, SettlementPaymentStatus.UNPAID)
-private val finishedParty = party.copy(state = AfterpartyState.ENDED, response = AfterpartyResponse.ATTENDING)
+private val finishedParty =
+    party.copy(
+        schedule = schedule.copy(startsAt = Instant.parse("2000-03-21T09:30:00Z")),
+        state = AfterpartyState.ENDED,
+        response = AfterpartyResponse.ATTENDING,
+        settlementOpen = true,
+    )
 private val ownerRow = row.copy(id = 4, isCreator = true, paymentStatus = null)
 private val ownerSummary = SettlementSummary(48_000, 24_000, 2, 1)
 
@@ -70,3 +76,27 @@ fun FinishedAfterpartyScreenPreview() =
 @Preview(name = "Afterparty vote header", showBackground = true, widthDp = 361)
 @Composable
 private fun AfterpartyBannerPreview() = YappTheme { AfterpartyBannerContent(party.title) {} }
+
+@Preview(name = "Voting closed before start", showBackground = true, widthDp = 393, heightDp = 740)
+@Composable
+private fun SettlementOpenBeforeStartPreview() =
+    YappTheme {
+        AfterpartyScreen(
+            state =
+                AfterpartyScreenState(
+                    detail =
+                        YappResult.Success(
+                            party.copy(
+                                state = AfterpartyState.CLOSED,
+                                settlementOpen = true,
+                                hyperlink = "https://example.com/afterparty",
+                            ),
+                        ),
+                    settlements = YappResult.Success(emptyList()),
+                ),
+            onBack = {},
+            onSettlementClick = {},
+            onAddSettlement = {},
+            onVote = {},
+        )
+    }

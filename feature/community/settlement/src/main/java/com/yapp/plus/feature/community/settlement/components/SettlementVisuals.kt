@@ -19,15 +19,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.components.toast.YappToast
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
+import com.yapp.plus.core.designsystem.modifier.noRippleClickable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
@@ -71,6 +74,7 @@ fun SettlementEventInfo(
             }
             YappText(detail.title, YappTypography.scaleT8Bold, YappMainColor.textPrimary)
             YappText(detail.content, YappTypography.scaleT4Regular, YappMainColor.textSecondary)
+            detail.hyperlink?.let { AfterpartyExternalLink(it) }
         }
         HorizontalDivider(color = YappMainColor.divider)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -81,6 +85,17 @@ fun SettlementEventInfo(
             proofContent?.invoke()
         }
     }
+}
+
+@Composable
+internal fun AfterpartyExternalLink(link: String) {
+    val handler = LocalUriHandler.current
+    YappText(
+        text = link,
+        style = YappTypography.scaleT4Medium.copy(textDecoration = TextDecoration.Underline),
+        color = YappMainColor.textSecondary,
+        modifier = Modifier.noRippleClickable { runCatching { handler.openUri(link) } },
+    )
 }
 
 @Composable

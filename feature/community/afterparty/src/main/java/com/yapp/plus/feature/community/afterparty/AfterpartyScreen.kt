@@ -20,9 +20,11 @@ import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.result.valueOrNull
 import com.yapp.plus.feature.community.afterparty.components.AfterpartyAttendeesSection
 import com.yapp.plus.feature.community.afterparty.components.AfterpartyContent
+import com.yapp.plus.feature.community.afterparty.components.AfterpartySettlementSection
 import com.yapp.plus.feature.community.afterparty.components.FinishedAfterpartySettlement
 import com.yapp.plus.feature.community.afterparty.model.AfterpartyScreenState
 import com.yapp.plus.feature.community.components.CommunityLoading
+import com.yapp.plus.feature.community.components.CommunityPageFooter
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -64,12 +66,8 @@ internal fun AfterpartyScreen(
 
             is YappResult.Success -> {
                 val detail = result.value
-                val showSettlements = detail.canShowSettlements(currentTime)
-                val add =
-                    onAddSettlement.takeIf {
-                        showSettlements &&
-                            state.settlements is YappResult.Success
-                    }
+                val showSettlements = detail.canShowSettlementScreen(currentTime)
+                val add = onAddSettlement.takeIf { detail.settlementOpen }
                 if (showSettlements) {
                     FinishedAfterpartySettlement(
                         detail = detail,
@@ -98,6 +96,15 @@ internal fun AfterpartyScreen(
                             onRestart = onRestartPages,
                             reachedEnd = scroll.maxValue != Int.MAX_VALUE && !scroll.canScrollForward,
                         )
+                        if (detail.settlementOpen || state.settlements.valueOrNull()?.isNotEmpty() == true) {
+                            AfterpartySettlementSection(state, onSettlementClick)
+                            CommunityPageFooter(
+                                state.settlementPage,
+                                onMoreSettlements,
+                                reachedEnd = scroll.maxValue != Int.MAX_VALUE && !scroll.canScrollForward,
+                                onRestart = onRestartPages,
+                            )
+                        }
                     }
                 }
             }

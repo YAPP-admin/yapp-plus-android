@@ -5,6 +5,7 @@ import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
 import com.yapp.plus.domain.afterparty.model.AfterpartyPage
 import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
+import com.yapp.plus.domain.afterparty.model.AfterpartyScope
 import com.yapp.plus.domain.afterparty.model.AfterpartyState
 import com.yapp.plus.domain.afterparty.model.AfterpartySummary
 import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
@@ -46,6 +47,8 @@ class FetchMySettlementsUseCaseTest {
             val result = FetchMySettlementsUseCase(afterpartyRepository, settlementRepository)()
 
             assertEquals(listOf(AfterpartyFilter.ALL), afterpartyRepository.filters)
+            assertEquals(listOf(AfterpartyScope.SETTLEMENT), afterpartyRepository.scopes)
+            assertEquals(listOf(true, true, true), settlementRepository.allRequests)
             assertEquals(listOf(1L, 2L, 3L), settlementRepository.parties)
             assertEquals(setOf(10L, 12L), settlementRepository.summaryRequests.toSet())
             assertEquals(
@@ -96,25 +99,38 @@ class FetchMySettlementsUseCaseTest {
         }
 
     @Test
-    fun requestsOnlyOneAfterpartyPageButKeepsTheWholePaymentGroup() =
+    fun requestsOneAfterpartyPageAndAllSettlementsForEachParty() =
         runBlocking {
             val party = party(3)
             val items = listOf(item(11, isCreator = false), item(12, isCreator = false))
             val afterparties = FakeAfterparties(YappResult.Success(listOf(party)), nextCursor = "next-party")
-            val settlements = FakeSettlements(mapOf(3L to YappResult.Success(items.take(1))))
-            settlements.firstSettlementCursor = "next-payment"
-            settlements.nextSettlementPage["next-payment"] = YappResult.Success(AfterpartyPage(items.drop(1), null))
+            val settlements = FakeSettlements(mapOf(3L to YappResult.Success(items)))
 
             val result = FetchMySettlementsUseCase(afterparties, settlements)("current-party")
 
             assertEquals(listOf("current-party"), afterparties.requestedCursors)
-            assertEquals(listOf(3L, 3L), settlements.parties)
+            assertEquals(listOf(3L), settlements.parties)
+            assertEquals(listOf(true), settlements.allRequests)
             assertEquals(
                 YappResult.Success(
                     AfterpartyPage(listOf(AfterpartySettlements(party, items, emptyMap())), "next-party"),
                 ),
                 result,
             )
+        }
+
+    @Test
+    fun doesNotPublishPartialGroupWhenAllResponseStillHasACursor() =
+        runBlocking {
+            val settlements = FakeSettlements(mapOf(3L to YappResult.Success(listOf(item(11, isCreator = false)))))
+            settlements.nextCursor = "unexpected"
+            val useCase =
+                FetchMySettlementsUseCase(
+                    FakeAfterparties(YappResult.Success(listOf(party(3)))),
+                    settlements,
+                )
+
+            assertEquals(YappResult.Failure(AfterpartyFailure.Unavailable), useCase())
         }
 
     private fun party(id: Long) =
@@ -130,13 +146,21 @@ class FetchMySettlementsUseCaseTest {
         private val nextCursor: String? = null,
     ) : AfterpartyRepository {
         val filters = mutableListOf<AfterpartyFilter>()
+        val scopes = mutableListOf<AfterpartyScope>()
         val requestedCursors = mutableListOf<String?>()
 
         override suspend fun fetchAfterparties(
             filter: AfterpartyFilter,
             cursor: String?,
+        ) = fetchAfterparties(filter, cursor, AfterpartyScope.INVITED)
+
+        override suspend fun fetchAfterparties(
+            filter: AfterpartyFilter,
+            cursor: String?,
+            scope: AfterpartyScope,
         ): YappResult<AfterpartyPage<AfterpartySummary>, AfterpartyFailure> {
             filters.add(filter)
+            scopes.add(scope)
             requestedCursors.add(cursor)
             return when (result) {
                 is YappResult.Failure -> result
@@ -161,20 +185,27 @@ class FetchMySettlementsUseCaseTest {
         private val byParty: Map<Long, YappResult<List<SettlementItem>, AfterpartyFailure>>,
         private val summaries: Map<Long, YappResult<SettlementSummary, AfterpartyFailure>> = emptyMap(),
     ) : SettlementRepository {
-        var firstSettlementCursor: String? = null
-        val nextSettlementPage = mutableMapOf<String, YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure>>()
+        var nextCursor: String? = null
+        val allRequests = mutableListOf<Boolean>()
         val parties = mutableListOf<Long>()
         val summaryRequests = mutableListOf<Long>()
 
         override suspend fun fetchSettlements(
             afterpartyId: Long,
             cursor: String?,
+        ) = fetchSettlements(afterpartyId, cursor, all = false)
+
+        override suspend fun fetchSettlements(
+            afterpartyId: Long,
+            cursor: String?,
+            all: Boolean,
         ): YappResult<AfterpartyPage<SettlementItem>, AfterpartyFailure> {
             parties.add(afterpartyId)
-            if (cursor != null) return nextSettlementPage.getValue(cursor)
+            allRequests.add(all)
+            check(cursor == null)
             return when (val result = byParty.getValue(afterpartyId)) {
                 is YappResult.Failure -> result
-                is YappResult.Success -> YappResult.Success(AfterpartyPage(result.value, firstSettlementCursor))
+                is YappResult.Success -> YappResult.Success(AfterpartyPage(result.value, nextCursor))
             }
         }
 

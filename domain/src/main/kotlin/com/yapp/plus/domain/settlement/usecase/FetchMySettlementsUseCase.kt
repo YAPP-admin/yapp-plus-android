@@ -3,6 +3,7 @@ package com.yapp.plus.domain.settlement.usecase
 import com.yapp.plus.domain.afterparty.model.AfterpartyFailure
 import com.yapp.plus.domain.afterparty.model.AfterpartyFilter
 import com.yapp.plus.domain.afterparty.model.AfterpartyPage
+import com.yapp.plus.domain.afterparty.model.AfterpartyScope
 import com.yapp.plus.domain.afterparty.repository.AfterpartyRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.settlement.model.AfterpartySettlements
@@ -18,7 +19,14 @@ class FetchMySettlementsUseCase(
         cursor: String? = null,
     ): YappResult<AfterpartyPage<AfterpartySettlements>, AfterpartyFailure> {
         val afterparties =
-            when (val result = afterpartyRepository.fetchAfterparties(AfterpartyFilter.ALL, cursor)) {
+            when (
+                val result =
+                    afterpartyRepository.fetchAfterparties(
+                        AfterpartyFilter.ALL,
+                        cursor,
+                        AfterpartyScope.SETTLEMENT,
+                    )
+            ) {
                 is YappResult.Failure -> return result
                 is YappResult.Success -> result.value
             }
@@ -43,21 +51,14 @@ class FetchMySettlementsUseCase(
         return YappResult.Success(AfterpartyPage(rows, afterparties.nextCursor))
     }
 
-    // A payable row belongs to a whole afterparty. Never publish a subtotal from an incomplete group.
-    private suspend fun fetchSettlementGroup(afterpartyId: Long): YappResult<List<SettlementItem>, AfterpartyFailure> {
-        val items = linkedMapOf<Long, SettlementItem>()
-        val seenCursors = mutableSetOf<String>()
-        var cursor: String? = null
-        do {
-            when (val result = settlementRepository.fetchSettlements(afterpartyId, cursor)) {
-                is YappResult.Failure -> return result
-                is YappResult.Success -> {
-                    result.value.items.forEach { items[it.id] = it }
-                    cursor = result.value.nextCursor
+    private suspend fun fetchSettlementGroup(afterpartyId: Long): YappResult<List<SettlementItem>, AfterpartyFailure> =
+        when (val result = settlementRepository.fetchSettlements(afterpartyId, cursor = null, all = true)) {
+            is YappResult.Failure -> result
+            is YappResult.Success ->
+                if (result.value.nextCursor == null) {
+                    YappResult.Success(result.value.items.distinctBy { it.id })
+                } else {
+                    YappResult.Failure(AfterpartyFailure.Unavailable)
                 }
-            }
-            if (cursor != null && !seenCursors.add(cursor)) return YappResult.Failure(AfterpartyFailure.Unavailable)
-        } while (cursor != null)
-        return YappResult.Success(items.values.toList())
-    }
+        }
 }

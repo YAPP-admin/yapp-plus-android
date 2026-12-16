@@ -1,6 +1,5 @@
 package com.yapp.plus.domain.afterparty.model
 
-import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 
 data class AfterpartyDetail(
@@ -14,18 +13,11 @@ data class AfterpartyDetail(
     val settlementOpen: Boolean = false,
     val hyperlink: String? = null,
 ) {
-    fun settlementAvailableAt(): Instant =
-        schedule.startsAt
-            .atZone(SEOUL_ZONE)
-            .toLocalDate()
-            .plusDays(1)
-            .atStartOfDay(SEOUL_ZONE)
-            .toInstant()
+    fun settlementAvailableAt(): Instant = schedule.startsAt.plusSeconds(SETTLEMENT_SCREEN_DELAY_SECONDS)
 
-    fun canShowSettlements(now: Instant): Boolean = !now.isBefore(settlementAvailableAt())
+    fun canShowSettlements(now: Instant): Boolean = canShowSettlementScreen(now)
 
-    fun canShowSettlementScreen(now: Instant): Boolean =
-        settlementOpen && !now.isBefore(schedule.startsAt.plusSeconds(SETTLEMENT_SCREEN_DELAY_SECONDS))
+    fun canShowSettlementScreen(now: Instant): Boolean = settlementOpen && !now.isBefore(settlementAvailableAt())
 
     fun canVote(now: Instant): Boolean = state == AfterpartyState.OPEN && now.isBefore(schedule.deadline)
 }

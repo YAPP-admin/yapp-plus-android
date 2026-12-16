@@ -26,28 +26,21 @@ class AfterpartySettlementAvailabilityTest {
     }
 
     @Test
-    fun switchesAtMidnightInKoreaForEveryResponse() {
+    fun votingStopsAtDeadlineForEveryResponse() {
+        val deadline = Instant.parse("2026-12-11T14:59:00Z")
         for (response in AfterpartyResponse.entries) {
             val detail =
                 AfterpartyDetail(
                     id = 1,
                     title = "회식",
                     content = "안내",
-                    schedule =
-                        AfterpartySchedule(
-                            startsAt = Instant.parse("2026-12-12T09:00:00Z"),
-                            startsAtDisplay = "",
-                            deadline = Instant.parse("2026-12-11T14:59:00Z"),
-                            deadlineDisplay = "",
-                        ),
-                    state = AfterpartyState.ENDED,
+                    schedule = AfterpartySchedule(deadline.plusSeconds(3600), "", deadline, ""),
+                    state = AfterpartyState.OPEN,
                     response = response,
                     attendingCount = null,
                 )
-
-            assertFalse(detail.canShowSettlements(Instant.parse("2026-12-12T09:00:00Z")))
-            assertFalse(detail.canShowSettlements(Instant.parse("2026-12-12T14:59:59.999999999Z")))
-            assertTrue(detail.canShowSettlements(Instant.parse("2026-12-12T15:00:00Z")))
+            assertTrue(detail.canVote(deadline.minusNanos(1)))
+            assertFalse(detail.canVote(deadline))
         }
     }
 }

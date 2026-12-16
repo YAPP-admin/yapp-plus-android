@@ -49,6 +49,10 @@ fun BoardRoute(
             onLoadMore = viewModel::fetchNextPage,
             isMarkingRead = state.isMarkingRead,
             onMarkRead = viewModel::markRead,
+            imageViewer = if (noticeId == null) null else state.imageViewer,
+            onImageClick = viewModel::openImage,
+            onImageClose = viewModel::closeImage,
+            onImageRetry = viewModel::retryImage,
         )
         YappToastHost(toastManager = toastManager)
     }

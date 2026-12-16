@@ -8,4 +8,5 @@ data class BoardUiState(
     val isLoadingMore: Boolean = false,
     val hasLoadMoreError: Boolean = false,
     val isMarkingRead: Boolean = false,
+    val imageViewer: BoardImageViewerState? = null,
 )

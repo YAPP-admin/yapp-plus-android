@@ -19,8 +19,8 @@ android {
     defaultConfig {
         applicationId = "com.yapp.plus"
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.0.5"
+        versionCode = 15
+        versionName = "1.0.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

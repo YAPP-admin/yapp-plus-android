@@ -16,6 +16,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
     var currentWeekRequestCount = 0
     var gate: CompletableDeferred<Unit>? = null
     var attendanceStatus = AttendanceStatus.NOT_OPEN
+    var sessionDate: LocalDate = LocalDate.of(2026, 10, 24)
 
     override suspend fun fetchCurrentWeekSchedule(): YappResult<
         CurrentWeekSchedule,
@@ -32,7 +33,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
                     CurrentWeekSession(
                         sessionId = 1,
                         name = "개발 세션",
-                        date = LocalDate.of(2026, 10, 24),
+                        date = sessionDate,
                         startTime = LocalTime.of(14, 0),
                         location = "DMC 첨단산업센터",
                         attendanceStatus = attendanceStatus,

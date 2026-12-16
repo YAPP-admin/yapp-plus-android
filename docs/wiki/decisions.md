@@ -1046,3 +1046,12 @@ last_verified: 2026-11-30
 - 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 뒤풀이·정산 Domain 계약. Data·화면과 My 조회는 후속 PR에서 연결합니다.
 - 적용 상태: Domain 계약을 먼저 반영합니다. Data·화면 연결과 운영 API 실응답 및 기기 화면 확인은 후속 작업입니다.
 - 대체한 결정: DEC-0109의 다음 날 정산 화면 기준을 대체합니다. 29기 정책의 화면 전환 시점과 정산 작성 가능 시점을 구분합니다.
+
+
+## DEC-0131 · 홈 지각·결석 판정의 이력 연결
+
+- 기록일: 2026-12-16
+- 결정: 홈 정규 세션의 지각·결석 표시는 본인 출석 이력의 해당 세션 판정을 사용합니다. 이력 조회 실패나 미확정 상태에서는 기존 일정 상태를 유지하고, 새로고침·출석 인증 완료 시 이력을 다시 확인합니다.
+- 근거: [Android 이슈 #369](https://github.com/YAPP-admin/yapp-plus-android/issues/369), [선행 화면 PR #370](https://github.com/YAPP-admin/yapp-plus-android/pull/370), 사용자의 남은 브랜치 반영 요청.
+- 반영: [제품 정책](product-policy.md), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈 ViewModel·Route 및 이력 테스트.
+- 적용 상태: 선행 화면에 본인 이력 조회를 연결합니다. 기기에서 서버 실응답에 따른 지각·결석 전환은 미검증입니다.

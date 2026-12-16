@@ -5,13 +5,17 @@ import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
+import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
 import com.yapp.plus.domain.notice.model.NoticeType
 import com.yapp.plus.domain.notice.repository.NoticeRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.CurrentWeekSessionUiMapper
+import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.HomeNoticeUiModel
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
 import com.yapp.plus.feature.home.model.HomeUiState
@@ -20,9 +24,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
@@ -35,10 +41,12 @@ internal class HomeViewModel
     constructor(
         private val sessionScheduleRepository: SessionScheduleRepository,
         private val noticeRepository: NoticeRepository,
+        private val attendanceReadRepository: AttendanceReadRepository,
     ) : BaseViewModel<HomeUiState, Nothing>(HomeUiState()) {
         private var scheduleJob: Job? = null
         private var noticesJob: Job? = null
         private var refreshJob: Job? = null
+        private var attendanceResultJob: Job? = null
         private var hasRequestedInitialHomeData = false
 
         init {
@@ -68,26 +76,27 @@ internal class HomeViewModel
                         ),
                 )
             }
+            refreshAttendancePresentation()
         }
 
         fun retryCurrentWeekSchedule() {
             if (scheduleJob?.isActive == true || refreshJob?.isActive == true) return
+            attendanceResultJob?.cancel()
             scheduleJob =
-                launchRequest(
-                    request = sessionScheduleRepository::fetchCurrentWeekSchedule,
-                    onStart = { it.copy(currentWeekSchedule = AttendanceUiState.Loading) },
-                    onSuccess = { state, schedule ->
-                        val scheduleState = CurrentWeekSessionUiMapper.toUiState(schedule)
-                        state.copy(currentWeekSchedule = scheduleState)
-                    },
-                    onFailure = { state, reason -> state.copy(currentWeekSchedule = scheduleState(reason)) },
-                )
+                viewModelScope.launch {
+                    updateState { it.copy(currentWeekSchedule = AttendanceUiState.Loading) }
+                    val schedule = fetchCurrentWeekScheduleState()
+                    ensureActive()
+                    updateState { it.copy(currentWeekSchedule = schedule) }
+                    refreshAttendancePresentation()
+                }
         }
 
         fun refreshHome() {
             if (uiState.value.isRefreshing || refreshJob?.isActive == true) return
             scheduleJob?.cancel()
             noticesJob?.cancel()
+            attendanceResultJob?.cancel()
             refreshJob =
                 viewModelScope.launch {
                     updateState { it.copy(isRefreshing = true) }
@@ -104,11 +113,89 @@ internal class HomeViewModel
                                 weeklyNotices = notices,
                             )
                         }
+                        refreshAttendancePresentation()
                     } finally {
                         updateState { it.copy(isRefreshing = false) }
                     }
                 }
         }
+
+        private fun refreshAttendancePresentation() {
+            attendanceResultJob?.cancel()
+            val session = (uiState.value.currentWeekSchedule as? AttendanceUiState.Content)?.value
+            val target = session?.takeIf { it.canLoadAttendanceResult() }
+            updateState {
+                it.copy(
+                    attendanceResult =
+                        it.attendanceResult?.takeIf { result ->
+                            target != null &&
+                                result.sessionId == target.sessionId &&
+                                result.status.isHomeMarkFor(target.attendanceStatus)
+                        },
+                )
+            }
+            if (target == null) return
+            attendanceResultJob =
+                viewModelScope.launch {
+                    val result = fetchAttendanceResult(target.sessionId)
+                    ensureActive()
+                    updateState { state ->
+                        val current = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
+                        if (current == null ||
+                            current.sessionId != target.sessionId ||
+                            current.attendanceStatus != target.attendanceStatus
+                        ) {
+                            state
+                        } else {
+                            val presentation = result?.takeIf { it.isHomeMarkFor(current.attendanceStatus) }
+                            state.copy(
+                                attendanceResult = presentation?.let { HomeAttendanceResult(target.sessionId, it) },
+                            )
+                        }
+                    }
+                }
+        }
+
+        private suspend fun fetchAttendanceResult(sessionId: Long): AttendanceResultStatus? {
+            var cursor: String? = null
+            val visitedCursors = mutableSetOf<String>()
+            return try {
+                do {
+                    val page = attendanceReadRepository.fetchHistory(cursor)
+                    val result = page.items.find { it.sessionId == sessionId }?.status
+                    if (result != null) return result
+                    cursor = page.nextCursor
+                } while (cursor != null && visitedCursors.add(cursor))
+                null
+            } catch (cancellationException: CancellationException) {
+                throw cancellationException
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        private fun CurrentWeekSessionUiModel.canLoadAttendanceResult(): Boolean {
+            if (type == SessionType.TEAM) return false
+            if (attendanceStatus !in
+                setOf(
+                    AttendanceStatusUiModel.CheckedIn,
+                    AttendanceStatusUiModel.NotOpen,
+                    AttendanceStatusUiModel.Absent,
+                )
+            ) {
+                return false
+            }
+            val start = sessionDate?.let { date -> startTime?.let(date::atTime) } ?: return false
+            return start <= LocalDateTime.now(SEOUL_ZONE)
+        }
+
+        private fun AttendanceResultStatus.isHomeMarkFor(status: AttendanceStatusUiModel): Boolean =
+            when (this) {
+                AttendanceResultStatus.LATE, AttendanceResultStatus.LATE_AND_EARLY_LEAVE ->
+                    status == AttendanceStatusUiModel.CheckedIn
+                AttendanceResultStatus.ABSENT -> true
+                else -> false
+            }
 
         fun retryWeeklyNotices() {
             if (noticesJob?.isActive == true || refreshJob?.isActive == true) return

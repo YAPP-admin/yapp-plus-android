@@ -33,6 +33,36 @@ import java.time.Instant
 
 class SettlementApiTest {
     @Test
+    fun requestsAllSettlementsWithoutCursorAndMapsVotingOpen() =
+        runTest {
+            apiTestClient(
+                MockEngine { request ->
+                    when (request.url.encodedPath) {
+                        "/api/afterparties/9/settlements" -> {
+                            assertEquals("true", request.url.parameters["all"])
+                            assertNull(request.url.parameters["cursor"])
+                            respond("""{"items":[],"nextCursor":null}""", headers = jsonHeaders)
+                        }
+                        "/api/afterparties/9/settlement-participants" ->
+                            respond(
+                                """{"code":"SETTLEMENT_VOTING_OPEN"}""",
+                                status = HttpStatusCode.Conflict,
+                                headers = jsonHeaders,
+                            )
+                        else -> error(request.url.encodedPath)
+                    }
+                },
+            ).use { client ->
+                val repository = SettlementRepositoryImpl(SettlementRemoteDataSource(client, client))
+                assertTrue(repository.fetchSettlements(9, cursor = null, all = true) is YappResult.Success)
+                assertEquals(
+                    YappResult.Failure(AfterpartyFailure.SettlementVotingOpen),
+                    repository.fetchCandidates(9, null),
+                )
+            }
+        }
+
+    @Test
     fun paymentResponsePreservesTheServerTimestampAndRequestedStatus() =
         runTest {
             apiTestClient(

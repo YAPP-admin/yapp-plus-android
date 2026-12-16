@@ -16,8 +16,14 @@ internal class SettlementRepositoryImpl(
     override suspend fun fetchSettlements(
         afterpartyId: Long,
         cursor: String?,
+    ) = fetchSettlements(afterpartyId, cursor, all = false)
+
+    override suspend fun fetchSettlements(
+        afterpartyId: Long,
+        cursor: String?,
+        all: Boolean,
     ) = invokeAfterpartyRequest {
-        source.fetchSettlements(afterpartyId, cursor).toDomain(SettlementItemResponse::toDomain)
+        source.fetchSettlements(afterpartyId, cursor, all).toDomain(SettlementItemResponse::toDomain)
     }
 
     override suspend fun fetchSettlement(

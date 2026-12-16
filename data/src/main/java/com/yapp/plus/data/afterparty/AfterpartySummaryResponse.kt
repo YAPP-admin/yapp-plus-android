@@ -16,6 +16,7 @@ internal data class AfterpartySummaryResponse(
     val deadlineDisplay: String,
     val respondedCount: Int,
     val state: AfterpartyState,
+    val settlementOpen: Boolean = false,
 ) {
     fun toDomain(): AfterpartySummary =
         AfterpartySummary(
@@ -24,5 +25,6 @@ internal data class AfterpartySummaryResponse(
             AfterpartySchedule(Instant.parse(startsAt), startsAtDisplay, Instant.parse(deadline), deadlineDisplay),
             state,
             respondedCount,
+            settlementOpen,
         )
 }

@@ -6,7 +6,7 @@ last_verified: 2026-11-30
 
 # 결정 기록
 
-확정된 정책의 변경 이유를 날짜순으로 남깁니다. 현재 적용 규칙은 분야별 문서에서 읽습니다. 새 결정에는 다음 `DEC-0109`부터 순서대로 ID를 부여하고, 이전 결정을 대체하면 해당 ID를 기록합니다. 이전 항목은 삭제하거나 현재 규칙처럼 수정하지 않습니다.
+확정된 정책의 변경 이유를 날짜순으로 남깁니다. Android 개발 규칙은 분야별 문서에서, 제품 정책은 [공용 정책 레포](https://github.com/YAPP-admin/yapp-plus-policy)에서 읽습니다. 아래 과거 제품 정책과 당시 문서 링크는 확인 이력이며 현재 기준이 아닙니다(DEC-0132). 새 결정에는 마지막 ID 다음 번호를 부여하고, 이전 결정을 대체하면 해당 ID를 기록합니다. 이전 항목은 삭제하거나 현재 규칙처럼 수정하지 않습니다.
 
 ## DEC-0001 · 기존 승인 규칙을 Wiki의 초기 기준으로 이전
 
@@ -14,7 +14,7 @@ last_verified: 2026-11-30
 - 결정: 승인된 아키텍처, 모듈, 설계 패턴, 코딩 규칙을 분야별 Wiki 문서의 초기 기준으로 삼습니다.
 - 이유: 에이전트 작업 지침과 실제 프로젝트 규칙을 분리하고 중복을 줄입니다.
 - 근거: [이슈 #3](https://github.com/YAPP-admin/yapp-plus-android/issues/3), [PR #4](https://github.com/YAPP-admin/yapp-plus-android/pull/4), 기존 `AGENTS.md`와 프로젝트 스킬.
-- 반영: [아키텍처](architecture.md), [모듈 구조](module-structure.md), [설계 패턴](design-patterns.md), [코딩 컨벤션](coding-conventions.md), [제품 정책](product-policy.md).
+- 반영: [아키텍처](architecture.md), [모듈 구조](module-structure.md), [설계 패턴](design-patterns.md), [코딩 컨벤션](coding-conventions.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md).
 - 대체한 결정: 없음.
 
 ## DEC-0002 · 세션 정책 갱신과 지식 후보 승격 절차 도입
@@ -99,7 +99,7 @@ last_verified: 2026-11-30
 - 결정: 앱 초기 화면은 카카오 로그인 UI로 제공합니다. 회원가입 안내 문구·버튼과 “또는” 구분선은 표시하지 않습니다.
 - 이유: 사용자가 로그인 화면의 회원가입 진입 요소와 구분선을 제거하도록 확정했습니다.
 - 근거: 사용자 명시 요청 및 승인, [이슈 #27](https://github.com/YAPP-admin/yapp-plus-android/issues/27), [Figma 로그인·회원가입](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487).
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `:feature:login`과 앱 초기 화면.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `:feature:login`과 앱 초기 화면.
 - 적용 상태: 로그인·가입 UI를 별도 모듈로 제공하고 앱은 로그인 화면으로 시작합니다.
 - 대체한 결정: 없음.
 
@@ -109,7 +109,7 @@ last_verified: 2026-11-30
 - 결정: 카카오 버튼 → 이름 입력 → 휴대폰 번호 입력 → 운영진 승인 대기의 UI 데모 경로를 Navigation 2로 연결합니다. 실제 인증·가입 서버 처리는 포함하지 않습니다.
 - 이유: 화면 표현을 독립 모듈로 분리한 뒤 App에서 승인된 데모 흐름을 연결하기 위해 단계별 PR로 진행합니다.
 - 근거: 이번 세션의 사용자 승인, [이슈 #27](https://github.com/YAPP-admin/yapp-plus-android/issues/27).
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`.
 - 적용 상태: 모듈 분리 PR #29 병합 후 [이슈 #35](https://github.com/YAPP-admin/yapp-plus-android/issues/35)에서 Navigation Compose 2.10.2의 타입 기반 목적지와 App의 공통 ViewModel·`SavedStateHandle`로 데모 흐름을 구현했습니다. 뒤로 가기·반복 탭·입력값 유지·복원을 연결하고 입력 검증 없이 다음 버튼을 활성화합니다. 현재 개발 버전의 입력·인증 연결 범위는 DEC-0037을 따릅니다.
 - 대체한 결정: 현재 개발 버전의 인증 연결 범위는 DEC-0037에서 정합니다.
 
@@ -119,7 +119,7 @@ last_verified: 2026-11-30
 - 결정: 승인 대기 화면의 “앱 둘러보기” 동작으로 홈·일정·게시판·My 탭을 가진 정적 UI 데모에 진입합니다. 실제 기기 스크린샷을 위한 임시 홈 시작 경로는 debug 변형에만 추가하고 release의 기존 로그인 진입 흐름을 유지합니다. 탭 화면의 회원·일정·출석 표시는 실제 사용자 데이터나 서버 확정 결과가 아닙니다.
 - 이유: 인증 서버가 없는 상태에서 승인 대기 이후의 메인 화면과 하단 탭을 확인할 수 있도록 합니다.
 - 근거: 사용자 요청 및 [이슈 #37](https://github.com/YAPP-admin/yapp-plus-android/issues/37), [Figma 아이콘 모음](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=3-57816).
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:attendance`, `:app`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:attendance`, `:app`.
 - 적용 상태: 정적 탭 화면과 공통 하단 내비게이션, 탭 선택·복원, 승인 대기에서 App의 타입 기반 메인 목적지로 이동하는 흐름을 [PR #42](https://github.com/YAPP-admin/yapp-plus-android/pull/42)까지 구현했습니다. 초안의 고유 표현인 홈의 데모 출석 이력과 홈·일정·My의 데모 데이터 안내도 연결했습니다. debug는 홈 탭으로 시작하고 release는 카카오 로그인으로 시작합니다. 실제 기기 캡처는 후속 작업입니다. 실제 인증·출석 API와 정책은 포함하지 않습니다.
 - 대체한 결정: 없음.
 
@@ -129,7 +129,7 @@ last_verified: 2026-11-30
 - 결정: 승인 대기 화면의 “앱 둘러보기” 버튼을 제거하고 가입 UI 데모는 승인 대기에서 끝납니다. 메인 탭 확인을 위한 debug 홈 시작 경로는 유지합니다.
 - 이유: 사용자 요청에 따라 승인 대기 화면의 하단 액션을 제거해 현재 Figma 표현과 맞춥니다.
 - 근거: 이번 세션의 사용자 명시 요청, [이슈 #44](https://github.com/YAPP-admin/yapp-plus-android/issues/44), [Figma 승인 대기](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40229).
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:signup`, `:app`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:signup`, `:app`.
 - 적용 상태: 승인 대기 액션·문자열과 App의 메인 이동 콜백을 제거하고 가입 흐름·입력 복원 기기 테스트를 갱신했습니다. 완료·문제 상태의 액션은 제공합니다.
 - 대체한 결정: DEC-0012의 승인 대기에서 메인 탭으로 진입하는 결정. 정적 탭 데모와 debug 홈 시작 경로는 유지합니다. 현재 개발 버전의 가입 연결 상태는 DEC-0037을 따릅니다.
 
@@ -139,7 +139,7 @@ last_verified: 2026-11-30
 - 결정: 정관·운영세칙 ver 6.0 (2026)을 기준으로 한 회원 구분, 앱 권한 역할과의 차이, 기수·직군 용어, 출석 점수·상태와 확인된 화면 정책을 Wiki의 기준으로 기록합니다. 출처가 확인 필요·미정·개선안으로 표시한 내용은 미확정으로 유지합니다.
 - 이유: 기존 제품 정책은 출석 판정 기준을 미확정으로 두었지만, 최신 문서에서 점수·상태와 화면 동작의 기준 및 근거가 확인되었습니다. 동시에 경계값·일부 대상 자격과 화면 제안은 출처에서 미결정으로 표시하므로 확정 규칙과 분리합니다.
 - 근거: [화면 및 기능별 정책 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892), [용어 정의서 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84802e8e37d0e9ffee3fb9). 두 문서는 YAPP 정관·운영세칙 ver 6.0 (2026)을 출처로 명시합니다.
-- 반영: [회원·역할 정책](membership-policy.md), [제품 정책](product-policy.md), [Wiki 목차](README.md).
+- 반영: [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [Wiki 목차](README.md).
 - 적용 상태: 앱 화면은 기존 UI 데모 상태입니다. 출석·회원 자격 판정이나 인증·가입 API는 연결하지 않았으며, 출석 경계와 서버 계약을 제품 정책의 미확정 항목으로 유지합니다.
 - 대체한 결정: 없음.
 
@@ -169,7 +169,7 @@ last_verified: 2026-11-30
 - 결정: 로그인 화면에는 Google 로그인 버튼만 표시합니다. 버튼은 Credential Manager로 Google ID 토큰과 임의 nonce를 받아 메모리 콜백으로 App에 전달합니다. 서버 검증과 YAPP 세션 발급 계약이 없으므로 ID 토큰을 발급해도 로그인 완료나 가입 데모 진입으로 처리하지 않습니다. 로그·영구 저장은 하지 않습니다.
 - 이유: 사용자가 카카오 버튼을 Google 로그인으로 교체한 뒤 Cloud OAuth 클라이언트 설정과 Android ID 토큰 발급까지 요청했고, 서버 연결은 ID 토큰 발급까지만으로 범위를 확정했습니다.
 - 근거: 사용자 요청 및 범위 확인, [이슈 #79](https://github.com/YAPP-admin/yapp-plus-android/issues/79), [Figma 로그인](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487), Google Cloud `yapp-plus` 프로젝트 External/Testing 설정.
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:login`, App 인증 콜백.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:login`, App 인증 콜백.
 - 적용 상태: `com.yapp.plus`와 debug SHA-1 Android OAuth 클라이언트, ID 토큰 audience Web OAuth 클라이언트를 구성했습니다. 현재 release 서명 지문은 없어 등록하지 않았습니다. 앱은 기본 Google 프로필 범위의 ID 토큰과 nonce를 획득하지만 서버 검증·YAPP 세션 발급은 미구현입니다. Testing 상태이므로 등록된 테스트 사용자만 로그인할 수 있습니다.
 - 대체한 결정: DEC-0010의 로그인 제공자와 DEC-0011의 데모 진입 제공자만 대체합니다. 가입 UI 요소 제거와 가입 화면의 표시·입력 상태는 유지하되 Google ID 토큰만으로 진입하지 않습니다.
 
@@ -189,7 +189,7 @@ last_verified: 2026-11-30
 - 결정: 인증된 API 요청의 401은 refresh token으로 갱신하고 원래 요청을 한 번 재시도합니다. 동시에 전송된 요청은 갱신의 성공·실패를 공유해 refresh token 회전 API의 중복 호출을 막습니다.
 - 이유: 여러 화면의 API가 같은 만료 토큰으로 요청해도 동일한 refresh token을 반복 사용하지 않도록 합니다.
 - 근거: 이번 세션의 사용자 명시 요청, [이슈 #76](https://github.com/YAPP-admin/yapp-plus-android/issues/76), 개발 서버 OpenAPI의 `POST /api/auth/session-renewals` 계약.
-- 반영: [설계 패턴](design-patterns.md), [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`, Network·Data 및 App 조립.
+- 반영: [설계 패턴](design-patterns.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`, Network·Data 및 App 조립.
 - 적용 상태: Network의 세션별 갱신 공유와 401 재시도 기반을 구현했습니다. Data 갱신 API 연결과 App DI는 후속 PR입니다.
 - 대체한 결정: 없음.
 
@@ -199,7 +199,7 @@ last_verified: 2026-11-30
 - 결정: 홈 화면에 고정된 최근 출석 이력, 데모 배지와 데모 데이터 안내를 표시하지 않습니다. 출석 기록 API가 연동되기 전까지 홈은 이번 주 세션 조회 API의 상태만 표시합니다. 세션의 예시 값은 debug 전용 Preview에서만 사용합니다.
 - 이유: 홈의 데모 코드를 제거해 실제 출석 기록이 없는 상태에서 정적 이력이 사용자 화면에 나타나지 않게 합니다.
 - 근거: 이번 세션의 사용자 명시 요청과 현재 홈의 API 연결 상태.
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:main:home`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), `README.md`, `:feature:main:home`.
 - 적용 상태: 정적 이력 카드와 데모 안내를 제거하고, 무상태 화면의 데모 세션 대체값과 Preview 전용 값을 분리했습니다.
 - 대체한 결정: DEC-0012의 홈 데모 출석 이력·안내 부분만 대체합니다. debug 홈 시작 경로와 다른 화면의 데모 UI는 유지합니다.
 
@@ -229,7 +229,7 @@ last_verified: 2026-11-30
 - 결정: 수정된 Figma 홈 메인과 알림·출석 입력/완료·사전 보고 화면을 반영하고, 확인된 출석 인증·보고 API를 연결합니다. 서버 성공 뒤에만 완료 UI를 표시하며 조회 계약이 없는 공지·알림 예시는 debug Preview에만 둡니다.
 - 이유: 홈에서 이어지는 전체 화면을 반영하라는 사용자 요청과 실제 API의 상태·일회성 변경 결과를 일치시키기 위함입니다.
 - 근거: 사용자 확정, [Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40284), [이슈 #82](https://github.com/YAPP-admin/yapp-plus-android/issues/82), 개발 서버 OpenAPI와 backend dev의 출석 검증·보고 계약.
-- 반영: [제품 정책](product-policy.md), [모듈 구조](module-structure.md), [공통 컴포넌트](design-system-components.md), [디자인시스템](design-system.md).
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [모듈 구조](module-structure.md), [공통 컴포넌트](design-system-components.md), [디자인시스템](design-system.md).
 - 적용 상태: 홈·연결 화면 UI와 API 호출·입력·제출 상태를 구현합니다. 지각은 사용자 지시에 따라 1시간/3시간 선택 단계를 우선 적용하며 디자이너 확인 뒤 조정합니다. 알림·공지·출석 기록 조회와 프로세스 종료 뒤 완료 상태 복원은 후속입니다.
 - 대체한 결정: DEC-0020의 출석 이력 데모 제거를 유지하면서 홈 레이아웃과 연결 흐름만 확장합니다. 출석 판정·점수 정책을 새로 확정하지 않습니다.
 
@@ -249,7 +249,7 @@ last_verified: 2026-11-30
 - 결정: App은 DataStore 기반 토큰 저장소와 Network 세션 조율자를 singleton으로 연결합니다. Data는 인증되지 않은 HTTP client로 `POST /api/auth/session-renewals`를 호출해 회전된 access/refresh token 쌍을 반환합니다. 인증된 API의 401은 갱신 결과를 동시 요청과 공유하고 원래 요청을 한 번 재시도합니다.
 - 이유: 저장·복원된 세션이 실제 API 요청의 만료 처리와 연결돼야 프로세스 재시작 뒤에도 회전형 refresh token을 사용할 수 있습니다.
 - 근거: 사용자 요청과 [이슈 #76](https://github.com/YAPP-admin/yapp-plus-android/issues/76), DataStore 도입 [이슈 #83](https://github.com/YAPP-admin/yapp-plus-android/issues/83), 서버 OpenAPI의 갱신 계약.
-- 반영: `:data`, `:core:network`, `:app`, [제품 정책](product-policy.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), `README.md`, `AGENTS.md`.
+- 반영: `:data`, `:core:network`, `:app`, [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), `README.md`, `AGENTS.md`.
 - 적용 상태: DataStore 토큰 복원, 갱신 API 호출, App singleton 조립과 401 재시도를 연결했습니다. 초기 Google ID 토큰 검증·YAPP 세션 발급은 후속입니다.
 - 대체한 결정: DEC-0019의 Data API·App 조립 후속 부분과 DEC-0024의 App DI·401 연결 후속 부분만 완료합니다. 기존 갱신·동시 요청 공유 정책과 토큰 저장 정책은 유지합니다.
 
@@ -280,7 +280,7 @@ last_verified: 2026-11-30
 - 이유: 확인된 설정 화면을 제공하면서 미구현 계정 삭제·푸시 연동을 완료된 기능처럼 오인하게 하지 않기 위해서입니다.
 - 근거: 사용자 요청과 [이슈 #104](https://github.com/YAPP-admin/yapp-plus-android/issues/104).
 - 적용 상태: 설정 UI와 App 이동을 유지합니다. 개발 버전의 인증 실행은 DEC-0037에 따라 연결 전까지 비활성화하고 알림 토글은 숨깁니다.
-- 반영: [제품 정책](product-policy.md), [아키텍처](architecture.md), [모듈 구조](module-structure.md), `README.md`, `AGENTS.md`, `:feature:setting`, App, My Feature.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [아키텍처](architecture.md), [모듈 구조](module-structure.md), `README.md`, `AGENTS.md`, `:feature:setting`, App, My Feature.
 - 대체한 결정: 없음.
 
 ## DEC-0036 · 비공개 테스트와 실제 개발 브랜치 분리
@@ -289,7 +289,7 @@ last_verified: 2026-11-30
 - 결정: `release/v1.0.1`은 임시 비공개 테스트 버전으로 보존하고 실제 서비스 개발은 `develop`에서 진행합니다. 같은 앱 ID `com.yapp.plus`와 Play 비공개 테스트 트랙을 사용합니다. 임시 브랜치를 개발 브랜치에 통째로 병합하지 않으며 필요한 수정만 선별해 반영합니다.
 - 이유: 배포 중인 테스트 버전을 유지하면서 실제 서비스의 서버 계약에 맞는 개발을 이어가기 위해서입니다.
 - 근거: 현재 세션의 사용자 확정 요청과 [이슈 #125](https://github.com/YAPP-admin/yapp-plus-android/issues/125).
-- 반영: [제품 정책](product-policy.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), `README.md`, `AGENTS.md`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), `README.md`, `AGENTS.md`.
 - 적용 상태: `release/v1.0.1` 작업 폴더와 브랜치를 보존합니다. 개발 전환은 최신 `develop` 기반의 순차 PR로 진행합니다.
 - 대체한 결정: 일반 릴리즈의 develop 재병합 절차에서 임시 `release/v1.0.1`은 제외합니다.
 
@@ -299,7 +299,7 @@ last_verified: 2026-11-30
 - 결정: 임시 테스트 백엔드의 구현·전용 계약·SQL·테스트·운영 문서를 개발 브랜치에서 제거합니다. 일정·출석 인증·보고는 기존 YAPP 어댑터로 연결하고 Google 크레덴셜 획득 코드는 유지합니다. 서버 인증 교환·가짜 가입 완료·프로필 저장은 연결하지 않으며 계약 없는 조회는 준비 중으로 표시합니다.
 - 이유: 실제 서버에 없는 API나 로그인 성공을 만들지 않고 서버 구현에 맞춰 기능을 이어가기 위해서입니다.
 - 근거: 사용자의 전체 제거 요청과 Google 크레덴셜만 유지하라는 후속 확정, [이슈 #125](https://github.com/YAPP-admin/yapp-plus-android/issues/125), 백엔드 dev 코드와 OpenAPI.
-- 반영: App·Domain·Data·Login·Signup·Home·Board·My·Setting, [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [제품 정책](product-policy.md), [회원·역할 정책](membership-policy.md).
+- 반영: App·Domain·Data·Login·Signup·Home·Board·My·Setting, [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md).
 - 적용 상태: YAPP 서버 어댑터와 토큰 저장·갱신 기반을 유지하고 임시 테스트 전용 파일과 관련 결정 기록을 개발 문서에서 정리했습니다. 해당 테스트 버전의 소스·문서·배포 데이터는 임시 릴리즈에 보존합니다. 실제 Google 인증·가입·회원 조회·공지·삭제 연결은 서버 계약 확인 후 구현합니다.
 - 대체한 결정: 이전 임시 테스트의 인증·프로필·공지·출석 이력·삭제 연결을 개발 버전에서 종료합니다. 일반 계층 경계와 출석 정책은 유지합니다.
 
@@ -309,7 +309,7 @@ last_verified: 2026-11-30
 - 결정: `develop`의 앱 화면을 사용자가 지정한 Figma 앱 화면 페이지와 비교해 수정합니다. 실제 프레임의 `scale/t*` 타이포그래피, 배치·간격·색상·그래픽을 적용하며 Android 시스템 영역과 승인된 앱 데이터·기능 범위는 유지합니다.
 - 이유: 개발 중인 앱의 원본 디자인 불일치를 해결하고, 미연동 기능을 화면 정합성을 위해 임의로 활성화하지 않기 위해서입니다.
 - 근거: 현재 세션의 사용자 요청과 [이슈 #126](https://github.com/YAPP-admin/yapp-plus-android/issues/126).
-- 반영: [디자인시스템](design-system.md), [제품 정책](product-policy.md), Core 디자인시스템·Login·SignUp·Home·Board·Schedule·My·Setting·App.
+- 반영: [디자인시스템](design-system.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), Core 디자인시스템·Login·SignUp·Home·Board·Schedule·My·Setting·App.
 - 적용 상태: `develop`에서 PR #127·#128을 병합했고 후속 UI 정리 PR도 반영했습니다. 서버 계약이 없는 회원 정보·점수·공지 기능은 연결 전까지 준비 중으로 유지하며 실제 Google 인증·출석 서버 E2E는 이번 화면 비교 범위에 포함하지 않습니다.
 - 대체한 결정: 없음. 비공개 테스트와 실제 서비스 개발의 브랜치 분리 결정은 DEC-0036을 따르고, 서버 연동 범위는 DEC-0037을 따릅니다.
 
@@ -319,9 +319,9 @@ last_verified: 2026-11-30
 - 결정: Google Credential Manager의 Web Client ID와 매 로그인별 SHA-256 nonce를 사용해 ID Token·원본 nonce를 `POST /api/auth/oidc/google/native-authentications`로 검증합니다. `SIGNED_IN`의 YAPP token 쌍을 암호화 저장하고, `SIGNUP_REQUIRED`는 일회용 registration token을 메모리에만 유지해 `POST /api/users`의 이름·E.164 전화번호 제출로 이어갑니다. 앱 시작 시 저장된 세션을 복원해 인증 목적지를 정합니다.
 - 이유: 개발 버전의 Google 로그인과 기존 가입 UI를 실제 서버 계약에 연결하고, 인증 정보의 수명과 세션 복원 경계를 분명히 하기 위함입니다.
 - 근거: 사용자 제공 API 계약, [백엔드 APIDOC의 Google Native OIDC 인증 및 가입 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/APIDOC.md), [Android Credential Manager 공식 구현 안내](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation).
-- 반영: `:domain`의 인증 계약과 전화번호 변환, `:data`의 인증·가입 DataSource와 Repository, App Hilt·세션 복원·내비게이션, Login·Signup Feature, `AGENTS.md`, `README.md`, [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [제품 정책](product-policy.md).
+- 반영: `:domain`의 인증 계약과 전화번호 변환, `:data`의 인증·가입 DataSource와 Repository, App Hilt·세션 복원·내비게이션, Login·Signup Feature, `AGENTS.md`, `README.md`, [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md).
 - 적용 상태: dev API와 통신하도록 로컬 `local.properties`에 제공된 개발 API host를 지정했습니다. 2026-10-27 실기기에서 실제 Google 로그인, 가입, 암호화 세션 저장과 프로세스 재시작 후 메인 복원을 확인했습니다. 인증 후 Navigation의 메인 스레드 위반을 수정했고 앱 빌드·lint, 관련 모듈 단위 테스트 43건을 통과했습니다.
-- 추가 확인: 같은 날 사용자 요청으로 dev 계정을 `DELETE /api/users/me`로 탈퇴시켜 성공 `204`, 기존 세션 거절 `401`, 로컬 token 삭제와 로그인 복귀를 확인했습니다. 서버는 계정·동아리 통합 탈퇴를 제공합니다. 연결 상태는 [제품 정책](product-policy.md#계정-기수-통합-탈퇴)을 따릅니다.
+- 추가 확인: 같은 날 사용자 요청으로 dev 계정을 `DELETE /api/users/me`로 탈퇴시켜 성공 `204`, 기존 세션 거절 `401`, 로컬 token 삭제와 로그인 복귀를 확인했습니다. 서버는 계정·동아리 통합 탈퇴를 제공합니다. 연결 상태는 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#계정-기수-통합-탈퇴)을 따릅니다.
 - 대체한 결정: DEC-0037의 Google 인증 교환·가입 연결 후속 상태를 완료합니다. 공지·회원 프로필·출석 조회 미연동 범위는 유지합니다. 로그아웃·통합 탈퇴 적용 상태는 이후 DEC-0041에서 정합니다.
 
 ## DEC-0040 · 가입 필드 오류와 이름 수정 시 전화번호 유지
@@ -330,7 +330,7 @@ last_verified: 2026-11-30
 - 결정: 가입은 이름·전화번호를 함께 제출하고 서버의 `fieldErrors`를 입력별로 표시합니다. 이름만 오류이면 이름 입력으로 돌아가고, 수정 후 기존 전화번호로 바로 재제출합니다. 두 필드 모두 오류이면 이름을 먼저 고친 뒤 전화번호도 수정합니다. 전화번호 중복은 전화번호 입력 오류로 처리합니다.
 - 이유: 오류가 난 입력으로 돌아가 수정하게 하면서 오류가 없는 전화번호의 재입력을 생략하기 위함입니다.
 - 근거: 사용자의 명시적 구현 요청, dev 서버의 입력 오류 응답과 [백엔드 가입 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/APIDOC.md#8-user-가입-완료).
-- 반영: `RegistrationFieldError`, 가입 오류 DTO·Repository 매핑, Signup ViewModel·Route·입력창·Preview·테스트, App 인증 후 화면 이동과 opt-in 실서버 가입 E2E, [제품 정책](product-policy.md), [설계 패턴](design-patterns.md).
+- 반영: `RegistrationFieldError`, 가입 오류 DTO·Repository 매핑, Signup ViewModel·Route·입력창·Preview·테스트, App 인증 후 화면 이동과 opt-in 실서버 가입 E2E, [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [설계 패턴](design-patterns.md).
 - 적용 상태: 이름 화면 복귀·전화번호 유지·이름 화면 재제출·수정 상태 복원·동시 필드 오류·전화번호 중복 처리를 로컬 작업 트리에 구현했습니다. 관련 단위 테스트 22건, 변경 모듈 ktlint, App debug 빌드·lint를 통과했습니다. 2026-10-27 Samsung 실기기와 실제 dev 서버에서 Google 신규 인증 → 이름 101자 제출 `400` → 이름 화면 오류 표시 → 이름만 수정 → 동일한 E.164 전화번호로 재제출 `200` → 가입 완료·메인 진입·Activity 재생성을 E2E로 통과했고 프로세스 종료·재시작 후에도 메인 세션 복원을 확인했습니다. 번호 중복 `409`의 입력창 표시도 별도로 확인했습니다. 가입 토큰은 메모리 전용으로 유지하며 만료 시 기존 로그인 복귀를 따릅니다.
 - 대체한 결정: DEC-0039의 일반적인 가입 실패 처리에 필드별 복구 동작을 구체화합니다.
 
@@ -340,7 +340,7 @@ last_verified: 2026-11-30
 - 결정: 로그아웃은 `DELETE /api/auth/sessions/current`에 현재 refresh token을 전달하고 서버 성공 뒤 로컬 token 쌍을 삭제해 로그인 화면으로 이동합니다. 실패하면 현재 세션을 보존하고 재시도할 수 있게 합니다. `DELETE /api/users/me`는 앱 계정만 삭제하는 API가 아니라 모든 기수 소속과 세션을 종료하고 개인정보를 비식별화하는 통합 탈퇴입니다. 사용자가 확인한 뒤 Bearer access token으로 요청하고, 서버 성공 뒤에만 로컬 token을 삭제해 로그인 화면으로 이동합니다.
 - 이유: 기존 설정의 앱 계정 삭제 안내를 실제 서버 계약과 일치시키고, 서버에서 처리되지 않은 탈퇴를 로컬 세션 삭제로 완료 처리하지 않기 위함입니다.
 - 근거: 사용자의 확정 요청과 [이슈 #149](https://github.com/YAPP-admin/yapp-plus-android/issues/149), [백엔드 인증·로그아웃 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/api/src/main/kotlin/backend/yappplus/auth/AuthController.kt), [백엔드 통합 탈퇴 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/api/src/main/kotlin/backend/yappplus/auth/UserWithdrawalController.kt).
-- 반영: [제품 정책](product-policy.md), [회원·역할 정책](membership-policy.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), `AGENTS.md`, `README.md`, Domain·Data 인증 Repository와 설정 문구·App 인증 흐름.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), `AGENTS.md`, `README.md`, Domain·Data 인증 Repository와 설정 문구·App 인증 흐름.
 - 적용 상태: 빌드 복구 [PR #154](https://github.com/YAPP-admin/yapp-plus-android/pull/154), Domain [PR #153](https://github.com/YAPP-admin/yapp-plus-android/pull/153), Data [PR #155](https://github.com/YAPP-admin/yapp-plus-android/pull/155), 설정 안내 [PR #156](https://github.com/YAPP-admin/yapp-plus-android/pull/156)을 순서대로 반영했습니다. App 실행 콜백·성공 후 로그인 복귀·오류 재시도·중복 방지와 취소 후 로딩 해제를 연결했습니다. App 단위 테스트 8건, API 35 에뮬레이터 UI 테스트 6건, App debug 빌드·lint·KtLint를 통과했습니다. 실제 Settings 서버 E2E는 확인하지 못했습니다.
 - 대체한 결정: DEC-0033의 앱 계정 삭제와 YAPP 동아리 탈퇴를 별도 처리한다는 정책을 대체합니다. 설정 화면 구조와 다른 알림·약관 정책은 유지합니다.
 
@@ -350,7 +350,7 @@ last_verified: 2026-11-30
 - 결정: 사용자가 제공한 [기능 명세서 `🟠APP (ver 2)` 탭](https://docs.google.com/spreadsheets/d/1K-2VwMPkoT8kq-bujUIMetTPKal11Iql2GUmMd1M7eE/edit?gid=848576421#gid=848576421)을 화면의 목표 요구로 기록합니다. Android에는 Google 로그인을 적용하며 시트의 iOS 전용 Apple 로그인 요구를 Android로 확대하지 않습니다.
 - 이유: 갱신된 기능 명세와 후속 화면 요구를 현재 제품 정책에서 추적하기 위해서입니다.
 - 근거: 사용자의 2026-10-26 Wiki 갱신 요청과 시트의 변경 표시. Drive 개정 이력은 제공되지 않아 변경 열과 기존 APP 탭을 대조했습니다.
-- 반영: [제품 정책](product-policy.md)의 `앱 기능 명세서 ver 2` 절.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md)의 `앱 기능 명세서 ver 2` 절.
 - 적용 상태: 문서에 목표와 현재 구현을 구분해 기록했습니다. DEC-0039의 YAPP 서버 인증·가입 결정은 현재 구현 기준으로 유지합니다. 멤버십 연결·승인, 팀 사진 출석·검수, 공식 회원·출석 조회, 공지·알림 서버 연결은 후속입니다. 탈퇴 보존 문구의 범위와 기간은 미확정으로 유지합니다.
 - 대체한 결정: 없음.
 
@@ -360,7 +360,7 @@ last_verified: 2026-11-30
 - 결정: My의 출석 점수·이력은 확인된 사용자 API에 연결하고, 화면·별도 이력 이동·설정·확인 팝업은 Figma를 따릅니다. Figma에 없는 앱 버전·탈퇴 문의 이메일·확장 안내를 제거합니다. 서버와 탈퇴 문구의 차이를 설명한 뒤 사용자가 Figma 원문을 명시적으로 재확인했습니다. 서버의 통합 탈퇴·비식별화·이력 보존·실패 시 세션 보존은 변경하지 않습니다. 미지원 API에 대해서는 사용자가 “api 연결만 비워놔”라고 명시했으므로 Figma UI를 유지하고 조회값을 `—`로 표시하며 API·문의 URL 연결만 비워 둡니다. 알림 토글은 화면 상태만 변경합니다.
 - 이유: 준비 중 화면에서 제공되는 실제 출석 조회로 전환하고, 요청된 UI/UX 기준과 구현을 맞추기 위해서입니다.
 - 근거: 사용자의 마이페이지 구현 요청·탈퇴 문구 후속 답변, [Figma](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40302), [이슈 #160](https://github.com/YAPP-admin/yapp-plus-android/issues/160), [서버 API 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/APIDOC.md).
-- 반영: [제품 정책](product-policy.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [회원·역할 정책](membership-policy.md), [디자인시스템](design-system-components.md), AGENTS·README, Domain·Data·My·Setting·App.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [아키텍처](architecture.md), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md), [디자인시스템](design-system-components.md), AGENTS·README, Domain·Data·My·Setting·App.
 - 적용 상태: 로컬 구현과 빌드·lint·ktlint·단위 58건·API 35 UI 13건 검증을 완료했습니다. 사용자용 프로필·지각 면제권·알림 설정·문의 URL과 진행률 산식은 미확인입니다. 해당 UI는 유지하고 API 연결과 산식만 비워 두었습니다. 서버 응답을 임의 계산이나 예시 값으로 대체하지 않습니다. Domain 계약·Data·공통/설정 UI와 My 요약 컴포넌트는 PR #162~#171로 병합했습니다. 2026-10-30 추가 적용: PR #174·#175·#178로 My 프로필·메인·별도 내역 UI와 조회·이동을 반영했습니다.
 - 대체한 결정: DEC-0033/DEC-0038의 앱 버전·추가 탈퇴 안내 유지, DEC-0041의 화면 안내 문구, DEC-0042의 My 출석 조회 미연결 상태를 갱신하며 My·설정의 미지원 필드 숨김을 이 작업에 한해 UI 유지로 대체합니다. 통합 탈퇴 서버 계약과 다른 기능 범위는 유지합니다.
 
@@ -389,7 +389,7 @@ last_verified: 2026-11-30
 2026-11-09. My에서 변경된 이름과 소속 정보를 확인할 수 있도록 본인 프로필 조회를 추가하기로 했습니다.
 
 - My는 `GET /api/users/me`에서 서버가 선택한 소속과 이름을 조회합니다. 정상 무소속을 조회 실패와 구분하며, 지원하지 않는 회원 구분·직군은 해당 항목만 `—`로 표시합니다. [이슈 #185](https://github.com/YAPP-admin/yapp-plus-android/issues/185), [백엔드 프로필 조회 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c26950683839f46d6778c2ba0e651a77cec27146/APIDOC.md#L1235-L1258)
-- 소속 유무와 미기록 직군은 Domain에서 각각 표현합니다. 아직 지원하지 않는 회원 구분·직군 값은 `UNKNOWN`으로 표현합니다. 표시 문구와 세션 이름을 사용하는 조건은 [회원·역할 정책](membership-policy.md#my-프로필의-회원-구분과-직군)과 [제품 정책](product-policy.md#my-본인-프로필-조회)에 반영했습니다.
+- 소속 유무와 미기록 직군은 Domain에서 각각 표현합니다. 아직 지원하지 않는 회원 구분·직군 값은 `UNKNOWN`으로 표현합니다. 표시 문구와 세션 이름을 사용하는 조건은 [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md#my-프로필의-회원-구분과-직군)과 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#my-본인-프로필-조회)에 반영했습니다.
 - Domain과 UI에 이어 인증 Data 어댑터와 My Feature 연결을 구현했습니다. DEC-0043과 DEC-0044의 My 프로필 계약 미확인 범위를 갱신합니다.
 
 ## DEC-0047 · Android 런처와 푸시의 YAPP 아이콘
@@ -406,7 +406,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-09
 - 결정: My의 이용 문의를 선택하면 YAPP 카카오톡 채널을 엽니다.
 - 근거: 사용자가 제공한 [YAPP 카카오톡 채널](https://pf.kakao.com/_aGxofd).
-- 반영: [제품 정책](product-policy.md), [설계 패턴](design-patterns.md), App의 My 탭 이동 연결.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [설계 패턴](design-patterns.md), App의 My 탭 이동 연결.
 - 적용 상태: My 이용 문의의 콜백에서 채널 주소를 엽니다.
 - 대체한 결정: DEC-0043의 문의 링크 연결 대기 상태를 갱신합니다.
 
@@ -417,7 +417,7 @@ last_verified: 2026-11-30
 - UI 보완(2026-11-09 사용자 지적): 기기별 동작의 의미를 화면 문구 추가 승인으로 해석하지 않습니다. 임의로 추가했던 상시 설명 문구를 제거하고 Figma의 알림 행을 유지합니다.
 - 이유: 서버에 확인된 기기 등록·해제 계약으로 사용자가 선택한 기기의 푸시 수신을 제어하기 위해서입니다. 서버에 없는 계정별 boolean 계약은 만들지 않습니다.
 - 근거: 사용자의 기기별 알림 구현 승인(세션 합의), [이슈 #199](https://github.com/YAPP-admin/yapp-plus-android/issues/199), [백엔드 API 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/e2c2612a8652dc9c76f6ce7b6c26e97dbe8348c6/APIDOC.md).
-- 반영: [제품 정책](product-policy.md#기기별-알림-설정), [모듈 구조](module-structure.md), Domain의 NotificationPreferenceRepository 계약. 설정 UI·DataStore 저장과 App 기기 등록·해제 조율자, ViewModel·Route를 연결했습니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정), [모듈 구조](module-structure.md), Domain의 NotificationPreferenceRepository 계약. 설정 UI·DataStore 저장과 App 기기 등록·해제 조율자, ViewModel·Route를 연결했습니다.
 - 적용 상태: 저장소·자동 동기화·설정 화면의 조회·변경·권한·재시도 연결을 완료했습니다. 실제 서버와 Firebase를 통한 발송·수신 E2E는 별도 확인이 필요합니다.
 - 대체한 결정: DEC-0043의 알림 토글 화면 상태 및 API 연결 대기 정책을 기기별 연결로 갱신합니다. 탈퇴 문구·이력 보존·면제권 계약의 범위는 유지합니다.
 
@@ -427,7 +427,7 @@ last_verified: 2026-11-30
 - 결정: 조회 실패 시 스위치 자리에 restart_alt 원형 버튼을 표시합니다. 재조회 중에는 비활성화하고 성공하면 스위치로 복원합니다. 조회 실패의 별도 텍스트 재시도 행을 제거하며 ON/OFF 변경 실패의 재시도는 유지합니다.
 - 이유: 알림 제어 위치에서 조회를 다시 시도할 수 있도록 합니다.
 - 근거: 사용자의 디자인 변경 요청, [Google restart_alt 아이콘](https://fonts.google.com/icons?icon.query=restart_alt), [PR #201](https://github.com/YAPP-admin/yapp-plus-android/pull/201).
-- 반영: [제품 정책](product-policy.md#android-시스템-알림-설정), 설정 UI·Preview·UI 테스트. 아이콘은 공식 SVG에서 변환하고 Apache-2.0 라이선스를 앱 assets에 포함합니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#android-시스템-알림-설정), 설정 UI·Preview·UI 테스트. 아이콘은 공식 SVG에서 변환하고 Apache-2.0 라이선스를 앱 assets에 포함합니다.
 - 적용 상태: UI는 PR #201에 반영했고 App ViewModel·Route에서 실제 재조회와 중복 요청 방지를 연결했습니다.
 - 대체한 결정: 기존 알림 조회 실패의 텍스트 재시도 행을 원형 버튼으로 변경합니다.
 
@@ -437,7 +437,7 @@ last_verified: 2026-11-30
 - 결정: 서버가 가입 요청을 처리할 때 사전 등록 명단을 기준으로 자동 승인 여부를 결정합니다. Android 가입 흐름에서 별도 승인 대기 화면과 대기 상태 복원을 제외합니다.
 - 이유: 자동 승인과 운영진 검토용 `PENDING` 모두 가입 성공 시 `SIGNED_IN`을 반환하므로 앱은 공통 가입 완료 흐름을 사용합니다.
 - 근거: 사용자가 확정한 가입 정책을 기록한 로컬 커밋 `5e8510d`, [백엔드 자동 승인 정책](https://github.com/YAPP-admin/yapp-plus-backend/issues/91), [이슈 #206](https://github.com/YAPP-admin/yapp-plus-android/issues/206).
-- 반영: [제품 정책의 회원가입과 승인](product-policy.md#회원가입과-승인), [회원·역할 정책](membership-policy.md).
+- 반영: [제품 정책의 회원가입과 승인](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#회원가입과-승인), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md).
 - 적용 상태: 현재 앱은 가입 성공 시 세션을 저장하고 완료 화면을 거쳐 메인으로 이동합니다.
 - 대체한 결정: DEC-0042의 가입 후 운영진 연결을 기본으로 하던 흐름과 앱의 승인 대기·복원 요구.
 
@@ -454,14 +454,14 @@ last_verified: 2026-11-30
 
 - 2026-11-14 사용자가 세션까지의 거리를 기기에서 확인하고 코드 출석 흐름을 유지하기로 결정했습니다.
 - 홈과 일정에 조회한 도로명주소와 상세주소를 표시합니다. 홈은 유효한 기준 좌표가 있는 세션에서 위치 권한 확인과 일회성 거리 조회를 제공합니다. 기기 위치·거리 결과는 서버로 보내거나 영구 저장하지 않습니다.
-- [제품 정책](product-policy.md#세션-주소와-기기-거리-확인)에 반영하고 세션 조회 매핑, 홈·일정 UI, Android 위치 요청을 연결했습니다. [Android 이슈 #209](https://github.com/YAPP-admin/yapp-plus-android/issues/209), [백엔드 이슈 #107](https://github.com/YAPP-admin/yapp-plus-backend/issues/107)
+- [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#세션-주소와-기기-거리-확인)에 반영하고 세션 조회 매핑, 홈·일정 UI, Android 위치 요청을 연결했습니다. [Android 이슈 #209](https://github.com/YAPP-admin/yapp-plus-android/issues/209), [백엔드 이슈 #107](https://github.com/YAPP-admin/yapp-plus-backend/issues/107)
 
 ## DEC-0055 · 사전 보고 마감과 홈 출석 후 이동
 
 - 기록일: 2026-11-18
 - 결정: 모든 사전 보고는 세션 시작 전까지만 제출하며 세션 정보가 없으면 제출하지 않습니다. 출석 코드 확인은 4자리 입력 후 활성화하고, 출석 완료 버튼으로 My 점수를 확인합니다. 문서화된 활동 기수 없음은 일반 오류와 구분합니다.
 - 근거: 사용자의 미구현 항목 구현·PR·병합 요청과 [Figma 확인 댓글](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x#2010796754), [이슈 #210](https://github.com/YAPP-admin/yapp-plus-android/issues/210).
-- 반영: [제품 정책](product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18), Domain 접수 마감, Data 오류 변환, 홈·일정 UI와 App 이동.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18), Domain 접수 마감, Data 오류 변환, 홈·일정 UI와 App 이동.
 - 적용 상태: Android 구현에 적용합니다. 서버 마감 강제는 후속이며 팀 사진은 사용자 확인에 따라 계약 대기로 유지합니다.
 - 대체한 결정: 결석 사전 보고의 시작 2일 전 접수 제한. 감점 인정 정책은 변경하지 않습니다.
 
@@ -470,7 +470,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-22
 - 결정: 홈은 이번 주 세션 조회의 `CHECKED_IN`을 인증 완료로, `PENDING_APPROVAL`을 사진 검토 대기로 표시합니다. 직접 코드 인증에 성공하면 완료 화면을 열며, 홈을 다시 조회할 때는 현재 서버 상태를 표시합니다. 인증 완료 카드는 DEC-0055의 점수 확인 버튼을 제공합니다.
 - 근거: [백엔드 이번 주 세션 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/0f2ddbdf0c9aa6a8b754225d9c6938ab70097322/APIDOC.md#L312-L322), [Figma 상태 복원 논의](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2013000555), 사용자 구현 요청과 [Android 이슈 #215](https://github.com/YAPP-admin/yapp-plus-android/issues/215).
-- 적용 상태: [제품 정책](product-policy.md#수정된-홈-화면과-연결-흐름), Domain·Data 응답 상태와 홈 카드에 적용했습니다. 사진 제출 상세 조회는 당시 회원용 계약 확인을 기다렸으며, 이후 확인한 범위는 [사용자 팀 출석 조회](product-policy.md#사용자-팀-출석-조회)를 따릅니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#수정된-홈-화면과-연결-흐름), Domain·Data 응답 상태와 홈 카드에 적용했습니다. 사진 제출 상세 조회는 당시 회원용 계약 확인을 기다렸으며, 이후 확인한 범위는 [사용자 팀 출석 조회](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사용자-팀-출석-조회)를 따릅니다.
 - 대체한 결정: 없음.
 
 ## DEC-0057 · Android 코드 출석 위치 조건
@@ -478,7 +478,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-23
 - 결정: Android도 코드 제출 직전에 정확한 위치를 확인합니다. 새 측정의 오차 50m 이하와 세션까지 거리 100m 이내를 모두 충족한 경우 코드 검증 API를 호출합니다.
 - 근거: 사용자가 Android와 iOS의 코드 출석 조건을 맞추도록 요청했습니다. [iOS 기능 명세](https://github.com/YAPP-admin/yapp-plus-frontend/blob/cc90b35ed70b9c1cca466f1d256fd20739017aef/specs/026-location-attendance/spec.md), [Android 이슈 #217](https://github.com/YAPP-admin/yapp-plus-android/issues/217)
-- 적용 상태: [코드 출석 위치 조건](product-policy.md#코드-출석-위치-조건)과 Android의 출석 확인 흐름에 적용했습니다. 위치 확인 결과는 기기에서 현재 시도에만 사용합니다.
+- 적용 상태: [코드 출석 위치 조건](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#코드-출석-위치-조건)과 Android의 출석 확인 흐름에 적용했습니다. 위치 확인 결과는 기기에서 현재 시도에만 사용합니다.
 - 대체한 결정: DEC-0054의 코드 입력 뒤 위치 조건 없이 제출하던 동작. 홈의 거리 확인은 유지합니다.
 
 ## DEC-0058 · Android 사전 출결 보고 사유 필수
@@ -486,7 +486,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-23
 - 결정: 지각·조퇴·결석 사전 보고에는 30자 이내의 사유가 필요하며, 빈 값과 공백뿐인 값은 제출을 차단합니다.
 - 근거: 사용자의 Android·iOS 정합성 구현 요청, [iOS 사전 출결 보고 명세](https://github.com/YAPP-admin/yapp-plus-frontend/blob/cc90b35ed70b9c1cca466f1d256fd20739017aef/specs/020-member-attendance-submit/spec.md), [Android 이슈 #222](https://github.com/YAPP-admin/yapp-plus-android/issues/222)
-- 적용 상태: [제품 정책](product-policy.md#사전-보고-사유-검증), Android Domain 규칙, 홈 확인 버튼과 ViewModel의 제출 경로에 반영했습니다. 백엔드 요청은 기존 형식을 사용합니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사전-보고-사유-검증), Android Domain 규칙, 홈 확인 버튼과 ViewModel의 제출 경로에 반영했습니다. 백엔드 요청은 기존 형식을 사용합니다.
 - 대체한 결정: 제품 정책에서 Android 홈 사유를 선택 입력으로 허용하던 규칙.
 
 ## DEC-0059 · 이번 주 세션 유형과 종료 시각
@@ -501,7 +501,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-24
 - 결정: 팀 사진 검토 카드에서 접근 권한이 있는 제출 사진을 열람합니다. 열람 시 사용자 조회로 같은 사진의 유효한 링크를 확인한 뒤 불러옵니다.
 - 근거: [백엔드 사용자 사진 조회 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/9269de0f3e7a08b81d61d34beab9270554eb3ad8/APIDOC.md#L299-L331), [Figma 팀 사진 검토](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1091-4728), [Android 이슈 #225](https://github.com/YAPP-admin/yapp-plus-android/issues/225).
-- 적용 상태: [제품 정책](product-policy.md#사용자-팀-출석-조회)과 Android 홈에 반영했습니다. 이미지 링크가 없으면 열람을 제공하지 않으며 이미지 캐시에는 저장하지 않습니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사용자-팀-출석-조회)과 Android 홈에 반영했습니다. 이미지 링크가 없으면 열람을 제공하지 않으며 이미지 캐시에는 저장하지 않습니다.
 
 ## DEC-0061 · 일정 조회 결과와 공통 ViewModel
 
@@ -515,15 +515,15 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-25
 - 결정: Android 커뮤니티에서 초대 목록·단일 참석 응답·참석자 조회를 제공하고, 정산은 사용자 계약의 자격·증빙·revision·납부 상태를 따릅니다.
 - 근거: [사용자 뒤풀이 및 정산 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/45e4cdf55d43f5cfcbb0a876a9ec48d52e06f3d4/APIDOC.md#afterparty--기수-초대-및-참석-조사), [Figma 뒤풀이](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1421-13412), [Android 이슈 #238](https://github.com/YAPP-admin/yapp-plus-android/issues/238).
-- 적용 상태: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산) 및 Android 커뮤니티·홈·My·알림 이동에 적용했습니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산) 및 Android 커뮤니티·홈·My·알림 이동에 적용했습니다.
 
 ## DEC-0063 · 알림 토글에서 Android 시스템 설정 열기
 
 - 기록일: 2026-11-25
 - 결정: 설정 화면에서 별도의 “휴대폰 설정에서 알림 허용하기” 행을 제거합니다. 알림 토글은 현재 상태와 무관하게 Android 앱 알림 설정을 열고, 돌아온 뒤 Android 권한·알림 채널 상태를 표시합니다. 기기별 선택은 시스템 상태에 맞추고 서버 등록·해제는 백그라운드에서 동기화합니다. 서버 실패는 화면의 설정 실패·재시도 UI로 노출하지 않습니다.
 - 이유: 사용자가 별도 행 대신 상단 알림 토글에서 시스템 알림 설정 기능을 제공하라고 명확히 요청했습니다.
-- 근거: 사용자 명시 요청(2026-11-25), [기기별 알림 설정](product-policy.md#기기별-알림-설정), [이슈 #199](https://github.com/YAPP-admin/yapp-plus-android/issues/199).
-- 반영: [제품 정책](product-policy.md#기기별-알림-설정), [설계 패턴](design-patterns.md), AGENTS.md, App 알림 Route·ViewModel·기기 동기화와 `:feature:setting`의 토글 섹션.
+- 근거: 사용자 명시 요청(2026-11-25), [기기별 알림 설정](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정), [이슈 #199](https://github.com/YAPP-admin/yapp-plus-android/issues/199).
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정), [설계 패턴](design-patterns.md), AGENTS.md, App 알림 Route·ViewModel·기기 동기화와 `:feature:setting`의 토글 섹션.
 - 대체한 결정: DEC-0050의 Android 권한과 앱 선택을 별도로 화면에서 조작하는 흐름. 기기별 선택 저장과 YAPP 서버 기기 API 계약은 유지합니다.
 - 적용 상태: 앱 알림 설정을 토글에서 열고 화면 복귀 시 시스템 상태와 저장 선택을 맞춘 뒤 자동 동기화를 요청합니다.
 
@@ -555,14 +555,14 @@ last_verified: 2026-11-30
 - 결정: Figma 홈 세션 카드에 맞춰 독립 거리 확인·재확인 버튼과 측정 결과를 제거합니다. 기기 위치는 코드 출석 확인 흐름에서 조회합니다.
 - 근거: 사용자가 홈에 거리 확인 버튼이 없음을 확인했습니다. [Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16033)
 - 대체한 결정: DEC-0054와 DEC-0057에서 유지하던 홈 수동 거리 확인.
-- 적용 상태: [제품 정책](product-policy.md#세션-주소와-기기-거리-확인)과 Android 홈의 화면·Preview·테스트에 반영했습니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#세션-주소와-기기-거리-확인)과 Android 홈의 화면·Preview·테스트에 반영했습니다.
 
 ## DEC-0068 · 홈 사전 보고 안내 표시 조건
 
 - 기록일: 2026-11-25
 - 결정: 홈의 출결 보고 안내를 조회된 세션의 시작 전에 표시합니다.
 - 근거: 사용자가 세션 시작 전이라는 렌더링 조건을 확인했습니다. [Figma 메인 - None](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16229)
-- 적용 상태: [제품 정책](product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18)과 Android 홈에서 기존 사전 보고 마감 조건을 사용합니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18)과 Android 홈에서 기존 사전 보고 마감 조건을 사용합니다.
 
 ## DEC-0069 · 홈 세션 주소와 비활성 출석 버튼
 
@@ -570,7 +570,7 @@ last_verified: 2026-11-30
 - 결정: 홈 세션 카드의 장소 정보는 장소명과 도로명주소를 사용합니다. 비활성 출석 버튼은 Figma의 버튼·글자 색을 사용하며 세션 시작 안내는 `7일 14:00에 세션이 시작돼요` 형식으로 표시합니다.
 - 근거: 사용자가 홈 상세주소 제외와 비활성 출석 버튼의 색·날짜 형식을 확인했습니다. [Figma 메인 - None](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16229)
 - 대체한 결정: DEC-0054의 홈 상세주소 표시.
-- 적용 상태: [제품 정책](product-policy.md#세션-주소와-기기-거리-확인)과 [홈 디자인 토큰](design-system.md#수정된-홈-디자인-토큰)에 반영했습니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#세션-주소와-기기-거리-확인)과 [홈 디자인 토큰](design-system.md#수정된-홈-디자인-토큰)에 반영했습니다.
 
 ## DEC-0070 · 커뮤니티 뒤풀이 목록의 Figma 디자인
 
@@ -584,15 +584,15 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-25
 - 결정: 정산 작성·수정 폼과 인원·은행 선택에 Figma 디자인을 적용합니다. 인원 조회와 검색은 사용자 API의 정산 후보 범위를 따릅니다. 소수점 옵션은 계산 결과에 적용합니다.
 - 근거: 사용자가 정산하기 화면에 Figma 디자인을 적용해 달라고 요청했습니다. [Figma 정산하기](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-16848), [정산할 사람](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17112), [Notion 12차 회의](https://app.notion.com/p/yapp-workspace/12-41f2106a0e848169a49bff10af13b2ef)
-- 적용 상태: Android 정산 폼과 [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산)에 반영했습니다.
+- 적용 상태: Android 정산 폼과 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산)에 반영했습니다.
 
 ## DEC-0072 · 알림 토글에서 Android 앱 알림 설정 열기
 
 - 기록일: 2026-11-25
 - 결정: 설정 화면에서 별도의 “휴대폰 설정에서 알림 허용하기” 행을 표시하지 않습니다. 알림 토글을 ON으로 바꾸려는데 Android 권한이나 알림 채널이 꺼져 있으면 토글 동작으로 앱 알림 설정을 엽니다. 설정에서 돌아와 알림을 허용한 경우 기존 기기 등록 요청을 진행하고, 서버 성공 뒤에만 ON 선택을 저장합니다. 허용되지 않은 경우 기존 선택을 다시 조회하며 변경하지 않습니다.
 - 이유: 사용자가 별도 안내 행을 제거하고 알림 토글에서 같은 휴대폰 설정 기능을 제공하도록 요청했습니다.
-- 근거: 사용자 명시 요청(2026-11-25), [기기별 알림 설정](product-policy.md#기기별-알림-설정)의 기존 선택·기기 등록 계약. 확인한 [Figma UI 페이지](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487)에는 설정 화면과 알림 권한 문구가 없었고, 연결된 [Notion 정책 원문](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892)은 현재 연동 계정에서 찾을 수 없었습니다.
-- 반영: [제품 정책](product-policy.md#기기별-알림-설정), App의 알림 설정 Route·ViewModel, `:feature:setting`의 상태·섹션·리소스와 Preview.
+- 근거: 사용자 명시 요청(2026-11-25), [기기별 알림 설정](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정)의 기존 선택·기기 등록 계약. 확인한 [Figma UI 페이지](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487)에는 설정 화면과 알림 권한 문구가 없었고, 연결된 [Notion 정책 원문](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892)은 현재 연동 계정에서 찾을 수 없었습니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정), App의 알림 설정 Route·ViewModel, `:feature:setting`의 상태·섹션·리소스와 Preview.
 - 적용 상태: OS 권한 확인, 앱 알림 설정 진입, 돌아온 뒤 허용 상태 확인과 기존 서버 등록 흐름을 연결했습니다. OFF 저장과 서버 성공 뒤 선택 확정 규칙은 유지합니다.
 - 대체한 결정: 없음. DEC-0050의 기기별 알림 선택·서버 등록·권한 분리 원칙을 유지하며 설정 진입 동작을 구체화합니다.
 
@@ -601,7 +601,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-25
 - 결정: Android에 Figma의 정산 등록 완료, 정산 현황, 송금, 보낼 돈·받을 돈을 연결합니다. 서버가 돌려준 요청 인원과 수금 현황을 표시하고, 정산 상태는 사용자 API로 변경합니다.
 - 근거: 사용자가 남은 정산 흐름에 Figma 디자인을 적용해 달라고 요청했습니다. [Figma 정산 등록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-16692), [Figma 정산 현황](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1805-19959), [사용자 정산 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#L1557-L1572)
-- 적용 상태: Android와 [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산)에 반영했습니다. 송금 완료 날짜와 정산 목록의 미확인 표시는 사용자 응답에 필요한 값이 추가될 때까지 보류합니다.
+- 적용 상태: Android와 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산)에 반영했습니다. 송금 완료 날짜와 정산 목록의 미확인 표시는 사용자 응답에 필요한 값이 추가될 때까지 보류합니다.
 
 ## DEC-0075 · 홈 정규 세션의 출석 완료 카드
 
@@ -609,14 +609,14 @@ last_verified: 2026-11-30
 - 결정: 홈에서 정규 세션의 `CHECKED_IN`을 달력의 주황색 출석 배지와 회색 비활성 `출석했어요!` 버튼으로 표시합니다. 출석 점수와 내역은 My 탭에서 확인합니다.
 - 근거: 사용자가 홈 출석 완료 카드를 Figma에 맞게 적용해 달라고 요청했습니다. [Figma 출석 후 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-18070) · [앱 기능 명세](https://docs.google.com/spreadsheets/d/1K-2VwMPkoT8kq-bujUIMetTPKal11Iql2GUmMd1M7eE/edit#gid=848576421&range=E12:J12) · [Android 이슈 #261](https://github.com/YAPP-admin/yapp-plus-android/issues/261)
 - 대체한 결정: DEC-0055·DEC-0056의 홈 출석 완료 카드에서 My 점수 확인으로 이동하는 동작.
-- 적용 상태: Android 홈 카드, [제품 정책](product-policy.md#수정된-홈-화면과-연결-흐름)과 [홈 디자인 토큰](design-system.md#수정된-홈-디자인-토큰)에 반영했습니다.
+- 적용 상태: Android 홈 카드, [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#수정된-홈-화면과-연결-흐름)과 [홈 디자인 토큰](design-system.md#수정된-홈-디자인-토큰)에 반영했습니다.
 
 ## DEC-0076 · 이번 주 세션의 필수 장소명
 
 - 기록일: 2026-11-25
 - 결정: 이번 주 세션 객체의 `location`은 필수 문자열입니다. 장소명이 누락되거나 null인 세션 응답은 기존 일정 조회 실패 경로로 처리합니다.
 - 근거: 사용자가 이번 주 세션 `location`의 non-null 계약을 확인했습니다. [백엔드 주간 세션 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/dev/APIDOC.md#사용자-앱-이번-주-세션) · [Android 모델 변경](https://github.com/YAPP-admin/yapp-plus-android/commit/762a6d7d9bfafde214f92e3e64092bb4b2c6b6c3)
-- 적용 상태: [제품 정책](product-policy.md#현재-서버-연결)과 Data·Home 테스트에 반영했습니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#현재-서버-연결)과 Data·Home 테스트에 반영했습니다.
 
 ## DEC-0077 · 홈 복귀 자동 조회 제거와 팀 출석 모듈 분리
 
@@ -631,14 +631,14 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-25
 - 결정: 본인의 팀 세션 출석이 확정되면 홈에서 승인 안내를 표시합니다. 사진 업로드 단계의 실패는 선택을 보존해 재시도할 수 있게 안내합니다. 제출 결과가 불확실한 경우 홈에서 상태를 확인하도록 안내합니다.
 - 근거: 사용자가 확인한 디자인 차이 수정을 요청했습니다. [Figma 팀 출석 승인](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1167-23597) · [Figma 업로드 실패](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1167-24549) · [사용자 팀 사진 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/d3110417a8b24644629a966b80cbf5bf1db4e9f1/APIDOC.md#L337-L361) · [Android 이슈 #264](https://github.com/YAPP-admin/yapp-plus-android/issues/264)
-- 적용 상태: 홈의 팀 사진 흐름과 [제품 정책](product-policy.md#사용자-팀-출석-조회)에 반영했습니다.
+- 적용 상태: 홈의 팀 사진 흐름과 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사용자-팀-출석-조회)에 반영했습니다.
 
 ## DEC-0079 · 커뮤니티 모임 탭 활성화
 
 - 기록일: 2026-11-25
 - 결정: 커뮤니티에서 `모임`을 선택할 수 있게 하고 `전체·소모임·번개` 필터를 표시합니다. 모임 목록 API 연결 전에는 준비 중 안내를 표시합니다.
 - 근거: 사용자가 소모임 탭 활성화를 요청했습니다. [Figma 모임 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1792-40688) · [Android 이슈 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268)
-- 적용 상태: 커뮤니티 화면과 [제품 정책](product-policy.md#커뮤니티-모임)에 반영했습니다.
+- 적용 상태: 커뮤니티 화면과 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-모임)에 반영했습니다.
 - 대체: DEC-0070의 모임 탭 비활성 표시를 대체합니다.
 
 ## DEC-0080 · 홈 사전 보고 말풍선의 주간 표시 시간
@@ -647,7 +647,7 @@ last_verified: 2026-11-30
 - 결정: 홈의 사전 보고 말풍선은 조회된 세션이 속한 주의 월요일 오전 9시부터 세션 시작 직전까지 표시합니다. 두 시각은 서울 기준입니다.
 - 근거: 사용자가 월요일 오전 9시부터 표시하고 세션 시작 시 숨기도록 요청했습니다. [Android 이슈 #277](https://github.com/YAPP-admin/yapp-plus-android/issues/277)
 - 원본 확인: Figma 홈에서 말풍선 문구와 위치를 확인했습니다. Notion 원문은 연동 계정에서 열리지 않았습니다. [Figma 홈 말풍선](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16229) · [Notion 정책 원문](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892)
-- 적용 상태: Android 홈과 [제품 정책](product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18)에 반영했습니다.
+- 적용 상태: Android 홈과 [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#홈-사전-보고와-활동-기간-안내-2026-11-18)에 반영했습니다.
 - 대체한 결정: DEC-0068의 말풍선 표시 조건.
 
 ## DEC-0081 · Debug와 Release 앱 설치 분리
@@ -656,7 +656,7 @@ last_verified: 2026-11-30
 - 결정: Debug 앱은 `applicationId` `com.yapp.plus.debug`와 런처 이름 `Yapp (Debug)`를 사용합니다. Release 앱은 기존 `com.yapp.plus`와 `Yapp`을 유지합니다. Debug와 Release를 한 기기에 함께 설치할 수 있으며 Firebase Android 앱과 Google OAuth Android 클라이언트는 각 앱 ID에 맞게 등록합니다.
 - 이유: 사용자가 디버그 앱과 릴리즈 앱을 분리하도록 요청했습니다.
 - 근거: 사용자 명시 요청(2026-11-25), [Android 이슈 #280](https://github.com/YAPP-admin/yapp-plus-android/issues/280).
-- 반영: [제품 정책](product-policy.md#개발과-비공개-테스트-배포), [모듈 구조](module-structure.md), [README](../../README.md), [기여 규칙](../../CONTRIBUTING.md), [AGENTS.md](../../AGENTS.md), App Gradle 설정과 Debug 앱 이름.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#개발과-비공개-테스트-배포), [모듈 구조](module-structure.md), [README](../../README.md), [기여 규칙](../../CONTRIBUTING.md), [AGENTS.md](../../AGENTS.md), App Gradle 설정과 Debug 앱 이름.
 - 적용 상태: Gradle Debug applicationId 접미사와 Debug 런처 이름을 적용했습니다. Firebase 설정 파일은 비밀 설정 파일이므로 저장소 외부에서 각 앱 ID로 관리합니다.
 - 대체한 결정: 없음. Release 앱 ID와 Play 배포 경로는 유지합니다.
 
@@ -666,7 +666,7 @@ last_verified: 2026-11-30
 - 결정: Release 앱 런처 이름은 `YAPP+`, Debug 앱 이름은 `YAPP+ (Debug)`로 표시합니다. 앱 ID는 Release `com.yapp.plus`, Debug `com.yapp.plus.debug`를 유지하고 기존 아이콘을 바꾸지 않습니다.
 - 이유: 사용자가 앱 이름을 `YAPP+`로 변경하도록 요청했습니다.
 - 근거: 사용자 명시 요청(2026-11-25), Google Play Console 화면에서 확인한 최신 프로덕션 `1.0.2 (5)`.
-- 반영: [제품 정책](product-policy.md#개발과-비공개-테스트-배포), [모듈 구조](module-structure.md), [README](../../README.md), [기여 규칙](../../CONTRIBUTING.md), [AGENTS.md](../../AGENTS.md), App 이름 리소스.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#개발과-비공개-테스트-배포), [모듈 구조](module-structure.md), [README](../../README.md), [기여 규칙](../../CONTRIBUTING.md), [AGENTS.md](../../AGENTS.md), App 이름 리소스.
 - 적용 상태: 런처 이름을 반영하고 다음 릴리즈를 `versionName` `1.0.3`, `versionCode` `6`으로 설정했습니다. Release AAB는 `release/v1.0.3`에서 생성합니다.
 - 대체한 결정: DEC-0047의 Android 앱 표시 이름과 DEC-0081의 variant 런처 이름만 대체합니다. 아이콘과 앱 ID는 유지합니다.
 
@@ -675,14 +675,14 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-26
 - 결정: 로그인 오류 팝업에 Figma의 문구와 `닫기`·`제보하기` 버튼을 표시합니다. 제보 버튼은 기존 YAPP 카카오톡 문의 채널을 엽니다.
 - 근거: 사용자가 첨부한 디자인과 수정 요청, [Figma 로그인 오류 팝업](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=375-11316), [기존 문의 채널 DEC-0049](#dec-0049--my-이용-문의-채널), [Android 이슈 #232](https://github.com/YAPP-admin/yapp-plus-android/issues/232). 연결된 계정에서 Notion 정책 원문을 열 수 없었습니다.
-- 반영: Android 로그인 화면, [제품 정책](product-policy.md#오류-안내와-복구), [공통 컴포넌트](design-system-components.md).
+- 반영: Android 로그인 화면, [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#오류-안내와-복구), [공통 컴포넌트](design-system-components.md).
 
 ## DEC-0084 · 출결 보고 완료, 팀 사진 반려, 공지 상세 오류 화면
 
 - 기록일: 2026-11-26
 - 결정: 출결 보고 완료 토스트는 Figma의 색상·타이포그래피·여백을 적용합니다. 팀 사진 반려 시트는 서버에서 제공한 반려 사유를 표시하고, 내용이 없으면 해당 영역을 표시하지 않습니다. 공지 상세 조회 실패는 뒤로가기와 왼쪽 정렬 제목·설명, 일러스트가 있는 화면으로 표시합니다.
 - 근거: 사용자 디자인 정합성 수정 요청, [Figma 출결 보고 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=526-13920), [Figma 팀 사진 반려](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1167-24774), [Figma 공지 상세 오류](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40786), [서버 팀 사진 조회 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/710ebabad349cb5d8b5c47a896cc5ca7df68bbe8/APIDOC.md#L339-L362). 연결된 계정에서 Notion 정책 원문을 열 수 없었습니다.
-- 반영: 홈·팀 출석·게시판, [공통 컴포넌트](design-system-components.md#홈-figma-변형), [제품 정책](product-policy.md#오류-안내와-복구).
+- 반영: 홈·팀 출석·게시판, [공통 컴포넌트](design-system-components.md#홈-figma-변형), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#오류-안내와-복구).
 - 관련 이슈: [#263 출결 보고 토스트](https://github.com/YAPP-admin/yapp-plus-android/issues/263), [#264 팀 출석 안내](https://github.com/YAPP-admin/yapp-plus-android/issues/264), [#232 Android 오류 화면](https://github.com/YAPP-admin/yapp-plus-android/issues/232).
 
 ## DEC-0087 · 회원 탈퇴 진행 상태의 로딩 표시
@@ -691,7 +691,7 @@ last_verified: 2026-11-30
 - 결정: 통합 탈퇴 요청 중에는 “탈퇴 처리 중이에요” 텍스트를 화면에서 숨기고, 기존 컴팩트 확인 팝업 안에 브랜드 색상의 원형 로딩 인디케이터를 표시합니다. 취소·확인 동작은 계속 숨기며 접근성 레이블은 유지합니다.
 - 이유: 사용자가 탈퇴 중 텍스트 대신 로딩 프로그래스바를 표시하도록 요청했습니다.
 - 근거: 사용자 명시 요청(2026-11-26), [Figma 탈퇴 확인 팝업](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-48230). 진행 상태 표현은 사용자의 이번 요청을 적용합니다.
-- 반영: [제품 정책](product-policy.md#figma-기준-my와-설정), [디자인시스템 공통 컴포넌트](design-system-components.md), `:core:designsystem`의 `YappAlertDialog`, `:feature:setting`의 `AccountDeletionDialog`.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#figma-기준-my와-설정), [디자인시스템 공통 컴포넌트](design-system-components.md), `:core:designsystem`의 `YappAlertDialog`, `:feature:setting`의 `AccountDeletionDialog`.
 - 적용 상태: 서버 탈퇴 진행 중에만 텍스트 대신 원형 인디케이터를 표시합니다. 확인 문구와 서버 성공·실패 처리 계약은 유지합니다.
 - 대체한 결정: 없음.
 
@@ -701,7 +701,7 @@ last_verified: 2026-11-30
 - 결정: 이번 주 세션 조회에서 `TEAM`의 `location: null`을 정상 응답으로 읽습니다. `REGULAR`의 장소명은 필수 문자열입니다.
 - 이유: 장소명이 없는 팀 세션도 홈에서 기존 팀 출석 카드와 출석 상태를 표시해야 합니다.
 - 근거: 실기기에서 받은 서버 응답과 [백엔드 이번 주 세션 응답 모델](https://github.com/YAPP-admin/yapp-plus-backend/blob/b4a9242cf50590240127c0093b41e9dd52111fb2/api/src/main/kotlin/backend/yappplus/session/CurrentWeekSessionController.kt#L38-L52), [Figma 팀 출석 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=810-11509), [Android 이슈 #290](https://github.com/YAPP-admin/yapp-plus-android/issues/290).
-- 반영: [제품 정책](product-policy.md#현재-서버-연결), `:data`의 이번 주 세션 응답 모델과 매핑.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#현재-서버-연결), `:data`의 이번 주 세션 응답 모델과 매핑.
 - 적용 상태: Data는 `TEAM`의 null 장소명을 기존 모델의 빈 문자열로 변환하고 서버의 세션 유형·시각·출석 상태를 전달합니다.
 - 대체한 결정: DEC-0076의 팀 세션 필수 장소명.
 
@@ -711,7 +711,7 @@ last_verified: 2026-11-30
 - 결정: 정규 세션의 코드 출석은 세션 시작 20분 전부터 세션 종료 시각까지 가능합니다.
 - 이유: Notion의 출석 가능 시간과 11월 25일 Figma 코멘트의 시작 30분 전부터 당일 23:59까지라는 안내가 달라 사용자에게 적용 기준을 확인했습니다.
 - 근거: 사용자 확인, [Notion 화면 및 기능별 정책 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892), [Figma 코멘트](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2022617813).
-- 적용 상태: [제품 정책](product-policy.md#세션과-출석-대상)에 확인 근거를 추가했습니다. Android의 코드 출석 가능 여부는 이번 주 세션 조회의 서버 상태를 따릅니다.
+- 적용 상태: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#세션과-출석-대상)에 확인 근거를 추가했습니다. Android의 코드 출석 가능 여부는 이번 주 세션 조회의 서버 상태를 따릅니다.
 
 ## DEC-0090 · 공통 ViewModel의 일회성 이벤트 Channel
 
@@ -739,7 +739,7 @@ last_verified: 2026-11-30
 - 결정: 홈 탭에 진입할 때 Android 13 이상에서 알림 권한이 없고 저장된 알림 선택이 ON이면 알림 권한을 먼저 요청합니다. 정밀 위치 권한이 없으면 대략적·정확한 위치 권한을 이어서 요청합니다. 홈 진입에 따른 각 권한 자동 요청은 권한별 한 번만 표시합니다. 위치 조회는 출석 가능한 세션에서 사용자가 코드 출석을 확인할 때만 수행합니다.
 - 이유: 사용자가 홈 진입 시 알림·위치 권한을 요청하도록 명시했습니다. 기존 알림 OFF 선택과 코드 확인 시 위치 조회 정책은 유지합니다.
 - 근거: 사용자 명시 요청(2026-11-26), [Figma 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=418-16033)에는 앱 자체 권한 안내 UI가 없습니다. [Android 이슈 #288](https://github.com/YAPP-admin/yapp-plus-android/issues/288). 연결된 Notion 정책 원문은 이전 확인에서 계정에 404로 열렸습니다.
-- 반영: [제품 정책](product-policy.md#코드-출석-위치-조건), [제품 정책](product-policy.md#기기별-알림-설정), [설계 패턴](design-patterns.md), App의 MainActivity·홈 탭 진입 콜백.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#코드-출석-위치-조건), [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#기기별-알림-설정), [설계 패턴](design-patterns.md), App의 MainActivity·홈 탭 진입 콜백.
 - 적용 상태: 홈 탭 진입을 App의 권한 요청 시작점으로 연결하고, 필요한 권한 요청을 순서대로 표시합니다.
 - 대체한 결정: DEC-0057의 코드 확인 시 위치 권한 요청 시점. 알림의 설치별 선택과 시스템 설정 동작(DEC-0050, DEC-0072)은 유지합니다.
 
@@ -759,7 +759,7 @@ last_verified: 2026-11-30
 - 결정: 팀 출석 인증 사진을 전체 화면 검은 배경에서 원본 비율로 표시합니다. 제목과 확인 버튼은 유지하고, 확인 버튼이나 시스템 뒤로 가기로 닫을 수 있습니다. 로딩·사진 없음·오류 상태도 같은 검은 화면에서 표시합니다.
 - 이유: 사용자가 인증 사진을 볼 때 화면 전체를 검은 배경으로 표시해 달라고 요청했습니다.
 - 근거: 사용자 명시 요청(2026-11-27), [Figma 팀 사진 검토 카드](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1091-4728), [Android 이슈 #297](https://github.com/YAPP-admin/yapp-plus-android/issues/297). Figma에는 사진 카드만 있고 뷰어 표현은 없으며, 연결된 Notion 정책 원문은 404로 확인할 수 없어 기존 제품 정책을 사용했습니다.
-- 반영: [제품 정책](product-policy.md#사용자-팀-출석-조회), `:feature:main:home:team`의 사진 뷰어와 Preview.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사용자-팀-출석-조회), `:feature:main:home:team`의 사진 뷰어와 Preview.
 - 적용 상태: 전체 화면 Dialog와 검은 배경, 비율 유지 사진 표시, 상태별 안내를 적용했습니다.
 - 대체한 결정: 없음.
 
@@ -769,7 +769,7 @@ last_verified: 2026-11-30
 - 결정: 홈 팀 세션 카드의 제목에 이번 주 세션 응답의 `session.name`을 사용합니다.
 - 이유: 홈에서 이번 주 팀 세션의 실제 이름을 확인할 수 있어야 합니다.
 - 근거: 사용자 명시 요청(2026-11-27). Figma의 업로드 가능과 검토 중 상태에서 제목의 문장 형식을 확인했습니다. Notion 정책 원문은 404를 반환했습니다. [Figma 업로드 가능 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=810-11509) · [Figma 검토 중 홈](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1091-4728) · [Notion 정책 원문](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892) · [Android 이슈 #305](https://github.com/YAPP-admin/yapp-plus-android/issues/305)
-- 반영: [제품 정책](product-policy.md#수정된-홈-화면과-연결-흐름), `:feature:main:home:team`의 팀 세션 카드와 Preview.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#수정된-홈-화면과-연결-흐름), `:feature:main:home:team`의 팀 세션 카드와 Preview.
 - 적용 상태: 서버 이름으로 `이번 주는 … 세션이에요` 제목을 표시합니다.
 - 대체한 결정: 없음.
 
@@ -779,7 +779,7 @@ last_verified: 2026-11-30
 - 결정: 메인 홈과 일정 알림 경유 홈은 메인 내비게이션에 저장된 `sessionId`별 팀 출석 완료 확인 기록을 공유합니다. 동일 세션·개인 출석 상태인 홈 탭 복귀에서는 진행 중이거나 완료된 팀 사진 조회를 재사용합니다.
 - 이유: 홈 진입 경로가 바뀌어도 확인한 완료 시트가 닫힌 상태를 유지하고, 탭을 오갈 때 같은 사진 조회를 줄입니다.
 - 근거: 사용자 승인, [Android 이슈 #302](https://github.com/YAPP-admin/yapp-plus-android/issues/302). [Figma 팀 출석 승인](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1167-23597)에서 완료 시트와 확인 버튼을 확인했습니다. [Notion 정책 원문](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892)은 연결된 계정에서 404를 반환했습니다.
-- 반영: [제품 정책](product-policy.md#사용자-팀-출석-조회), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈·팀 출석 Route와 App 내비게이션.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사용자-팀-출석-조회), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈·팀 출석 Route와 App 내비게이션.
 - 적용 상태: 완료 확인을 메인 목적지 범위의 `SavedStateHandle`에 저장합니다. 홈 탭을 떠날 때 사진 제출·열람 흐름을 정리하고 재진입 시 기존 조회를 사용합니다. 세션·출석 상태 변경과 명시적 갱신 시 다시 조회합니다.
 - 대체한 결정: DEC-0078 적용 당시의 홈 진입 경로별 완료 확인 범위.
 
@@ -809,7 +809,7 @@ last_verified: 2026-11-30
 - 결정: 모든 앱 디자인은 Android와 iOS에 동일한 기준을 적용합니다. QA의 `[앱-iOS]` 태그는 발견 플랫폼이며 Android 적용을 제외하는 근거가 아닙니다. 확정된 최종 디자인 수정 요청을 양쪽에 적용하고, 기존 Figma 프레임에 이전 표현이 남아 있으면 그 미반영 상태도 기록합니다.
 - 이유: 보고 Checkmark 요청을 iOS 태그 때문에 Android 적용 결정 필요로 분류한 QA 판정에 대해 사용자가 플랫폼 공통 디자인 기준을 명시했습니다.
 - 근거: 사용자 명시 확인(2026-11-30), [디자이너 최종 Checkmark 요청](https://discord.com/channels/1017275030180212916/1575141225298796634/threads/1576597121686306916).
-- 반영: [제품 정책](product-policy.md#플랫폼-공통-디자인), [원본 확인 절차](README.md#figmanotion-원본-확인), [DQA-03](../qa/2026-11-30-design-qa.md#dqa-03--보고-선택-표시의-checkmark-미반영), 개인 `design-qa` 스킬.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#플랫폼-공통-디자인), [원본 확인 절차](README.md#figmanotion-원본-확인), [DQA-03](../qa/2026-11-30-design-qa.md#dqa-03--보고-선택-표시의-checkmark-미반영), 개인 `design-qa` 스킬.
 - 적용 상태: DQA-03을 Checkmark 미반영 불일치로 정정하고 QA·스킬에 공통 기준을 반영했습니다. 앱 코드 수정과 다중 선택 동작 검증은 수행하지 않았습니다.
 - 대체한 결정: 없음. DEC-0100의 플랫폼 적용 판정 기준을 구체화합니다.
 
@@ -819,7 +819,7 @@ last_verified: 2026-11-30
 - 결정: 보고 사유 입력란·외부 글자 수, 회색 비활성 보고 버튼, 최종 Checkmark 요청, 빨간색 탈퇴 확인 버튼을 Android에 반영합니다. 오류 안내의 일반 확인 버튼에는 위험 동작 색을 적용하지 않습니다.
 - 이유: 사용자가 디자인 QA에서 당장 수정 가능한 항목부터 반영하도록 요청했습니다.
 - 근거: [로컬 Figma와 Play 앱의 DQA-01~04](../qa/2026-11-30-design-qa.md), [구현 이슈 #309](https://github.com/YAPP-admin/yapp-plus-android/issues/309), DEC-0101의 공통 디자인 기준.
-- 반영: [사전 보고 사유 검증](product-policy.md#사전-보고-사유-검증), Home 보고 UI, Settings 탈퇴 확인과 공통 Dialog의 위험 동작 변형.
+- 반영: [사전 보고 사유 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사전-보고-사유-검증), Home 보고 UI, Settings 탈퇴 확인과 공통 Dialog의 위험 동작 변형.
 - 적용 상태: 개발 소스에 반영하고 빌드·lint, 기존 홈 단위 테스트 26개와 모의 UI 테스트 4개를 검증했습니다. 기존 Play 설치 버전의 결함 기록과 구분하며, 보고 유형 하나를 받는 기존 서버 계약은 유지합니다. 다중 선택 연동과 서비스 배포는 후속 작업입니다.
 - 대체한 결정: 없음. DEC-0101의 디자인 기준을 구현에 적용합니다.
 
@@ -849,7 +849,7 @@ last_verified: 2026-11-30
 - 결정: 사용자 확인에 따라 iOS 비교 저장소는 `yapp-plus-frontend`입니다. 최신 계약의 보고 조회·수정·복수 선택·원문 검증, 종료 날짜·TEAM 상태·제출 가능 여부, 알림 목적지, 인증 거절 후 로그인 복귀와 기존 장소 행 지도 이동을 반영합니다.
 - 이유: 이전 사유 검증·단일 제출·새 상태 및 목적지 누락이 서버와 달라 제출 거절이나 홈 조회·이동 실패를 일으킬 수 있습니다.
 - 근거: 사용자 요청과 iOS 주소 정정, [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/tree/04309b992259ced3ab064559e4eabb20688105fd), [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/tree/e361b49205503c8067a197ef3b61fb6e84603ae1), [이슈 #315](https://github.com/YAPP-admin/yapp-plus-android/issues/315).
-- 반영: [제품 정책](product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
 - 적용 상태: 영역별 연결 PR의 마지막 기능 연결에서 전체 적용을 완료합니다. 이번 작업의 연결 PR 방식은 사용자 승인에 따른 예외이며 일반 병합 정책을 변경하지 않습니다. 검증 결과는 비교 기록을 따릅니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
 - 대체한 결정: DEC-0102의 단일 유형·후속 복수 선택 적용 상태와 이전 사유 길이·공백 제거 기준을 최신 계약으로 갱신합니다. 기존 Figma 배치와 Checkmark 기준은 유지합니다.
 
@@ -859,7 +859,7 @@ last_verified: 2026-11-30
 - 결정: 출석 이력은 서버 상세 출결을 표시하고 지각과 조퇴가 함께 있으면 각각 표시합니다. 이전 운영 API의 단일 출결 응답도 읽습니다. My는 선택된 기수 옆에 배정된 팀명을 표시합니다. 팀 사진 승인 알림은 푸시와 알림함에서 홈을 엽니다.
 - 이유: 서버에서 제공한 출결 구분, 소속 팀, 알림 이동을 Android 사용자에게 전달하면서 서버·앱의 배포 시차를 지원합니다.
 - 근거: [사용자 앱 서버 변경 공지](https://discord.com/channels/1017275030180212916/1546139043920744448/1579158296449912993), [백엔드 dev 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md), [Figma 출결](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2032641956), [Figma 소속 팀](https://www.figma.com/file/LUFGoDnVmwJT43QhecBI8x#2028976214), [YAP-7](https://linear.app/yappplus/issue/YAP-7), [YAP-8](https://linear.app/yappplus/issue/YAP-8), [YAP-10](https://linear.app/yappplus/issue/YAP-10).
-- 반영: [제품 정책](product-policy.md#figma-기준-my와-설정-2026-10-29), [회원·역할 정책](membership-policy.md#my-프로필의-회원-구분과-직군).
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#figma-기준-my와-설정-2026-10-29), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md#my-프로필의-회원-구분과-직군).
 - 적용 상태: Android 작업 브랜치에 반영했습니다. 강제 업데이트는 [YAP-53](https://linear.app/yappplus/issue/YAP-53)의 서버 계약 확인을 기다립니다.
 
 ## DEC-0107 · Android Linear 서브 이슈와 GitHub 작업 연결
@@ -875,7 +875,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-08
 - 결정: 뒤풀이는 1차까지만 제공하고, 2차와 차수별 참석 투표는 제공 범위에서 제외합니다. 참석 여부는 1차에 대한 단일 응답으로 처리합니다.
 - 이유·근거: 사용자가 이번 세션에서 뒤풀이를 1차까지만 진행하는 것으로 정책이 결정됐음을 명시했습니다. 이 정책은 Android Wiki에 기록하며, 다른 담당자가 작성한 [YAP-13](https://linear.app/yappplus/issue/YAP-13)의 본문과 상태는 원래대로 유지합니다.
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산).
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산).
 - 적용 상태: Android는 이미 단일 참석 응답을 사용하므로 이번 결정에 따른 코드 변경은 없습니다. 정산 세부 정책은 기존 논의 중 상태를 유지합니다.
 - 대체한 결정: DEC-0062의 단일 참석 응답을 유지하면서, 차수별 투표를 API 계약 미확인 상태에서 제품 제공 범위 제외로 확정합니다. 기존 정산 계약은 변경하지 않습니다.
 
@@ -884,7 +884,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-09
 - 결정: 회식일 다음 날 한국시간 00:00부터 모든 응답 상태에서 정산 목록과 정산 추가 진입점을 표시합니다. 이전에는 미응답·OPEN·마감 전이면 투표, 응답했으면 내 응답과 마감 전 수정, 마감된 미응답이면 마감 안내를 표시합니다.
 - 근거: 사용자가 [Discord 화면 렌더링 조건](https://discord.com/channels/1017275030180212916/1580069770445979648)을 확인해 반영하도록 요청했습니다.
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), Domain 날짜 경계와 Android 상세 화면 분기.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), Domain 날짜 경계와 Android 상세 화면 분기.
 - 적용 상태: 작업 브랜치에 반영했습니다. 실제 정산 요청의 권한과 성공 여부는 서버가 판정합니다.
 
 ## DEC-0110 · 받을 돈 정산 현황의 증빙 사진 표시
@@ -892,7 +892,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-09
 - 결정: 받을 돈의 정산 현황에서 회식 날짜 아래에 증빙 사진 행을 표시합니다. 미송금·송금 완료·전체 완료 상태에 동일한 위치를 사용하고 사진이 없으면 행을 생략합니다. 기존 사진 보기와 만료 URL 재조회 동작을 재사용합니다.
 - 근거: 사용자의 Figma 변경 반영 요청, [Figma 정산 현황](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1805-19959), 공통 [YAP-73](https://linear.app/yappplus/issue/YAP-73), Android [YAP-74](https://linear.app/yappplus/issue/YAP-74).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), Community의 정산 현황·공통 사진 보기 UI.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), Community의 정산 현황·공통 사진 보기 UI.
 - 적용 상태: Android 작업 브랜치에 반영합니다. 기존 정산 상세 photos 계약을 사용하며 서버와 iOS의 검토·적용은 공통 부모 이슈에서 별도로 추적합니다.
 
 ## DEC-0111 · Feature 모듈의 main 중간 경로 제거
@@ -925,7 +925,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-09
 - 결정: 사용자 모임 목록 API를 연결하기 전에는 모임 탭에 필터를 표시하지 않고 회색 공사 일러스트와 `아직 준비 중이에요` 문구를 본문 중앙에 표시합니다. 뒤풀이 목록의 조회와 필터 복원은 유지합니다.
 - 근거: 사용자의 새 Figma 화면 구현 요청, [Figma 준비중](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2946-17412), [Android 이슈 #350](https://github.com/YAPP-admin/yapp-plus-android/issues/350).
-- 반영: [제품 정책](product-policy.md#커뮤니티-모임), Community 모임 탭·Preview·탭 전환 테스트.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-모임), Community 모임 탭·Preview·탭 전환 테스트.
 - 적용 상태: Android 작업 브랜치에서 구현·검증합니다. 모임 API 연결과 실제 목록 필터는 후속 범위입니다.
 - 대체한 결정: 기존 준비중 상태의 모임 필터 제공·선택 유지 표현을 새 Figma 기준으로 대체합니다. 뒤풀이와 정산 동작은 유지합니다.
 
@@ -934,7 +934,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-09
 - 결정: 최초 참석·불참 제출 시 선택값에 맞는 투표 확인 창을 표시합니다. 확인 창의 `투표하기`를 눌렀을 때만 요청하며 취소·뒤로 가기는 선택을 유지하고 요청하지 않습니다. 기존 마감·중복 요청 방지와 응답 수정 흐름은 유지합니다.
 - 근거: 사용자의 참석·불참 투표 확인 구현 요청, [Figma 참석](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2908-35498), [Figma 불참](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2909-35657), [이슈 #351](https://github.com/YAPP-admin/yapp-plus-android/issues/351).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 최초 제출 UI·공통 확인 다이얼로그 variant·상태별 Preview·UI 테스트.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), 최초 제출 UI·공통 확인 다이얼로그 variant·상태별 Preview·UI 테스트.
 - 적용 상태: 작업 브랜치에서 구현·검증합니다. 투표 API와 ViewModel 계약은 유지합니다.
 
 ## DEC-0119 · 뒤풀이·정산 목록의 커서 페이징
@@ -951,7 +951,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-11
 - 결정: 조회된 본인 송금 대상 중 미송금이 하나라도 있으면 `보낼 돈` 글자 오른쪽 위에 6dp 주황색 점을 표시합니다. 탭·필터와 무관하게 유지하며 모두 송금 완료면 숨깁니다. 미조회 페이지의 상태를 추정하지 않습니다.
 - 근거: 사용자 제공 Figma 캡처와 iOS와 동일하게 적용하라는 요청, [iOS 표시 조건](https://github.com/YAPP-admin/yapp-plus-frontend/blob/1f0b83d628faf2662fb8cb4341b0ae8964791072/apps/web/src/pages/settlement/ui/settlement-list-page.tsx#L41), [Android 이슈 #358](https://github.com/YAPP-admin/yapp-plus-android/issues/358).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), CommunityTab 알림 옵션과 내 정산 목록·Preview·UI 테스트.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), CommunityTab 알림 옵션과 내 정산 목록·Preview·UI 테스트.
 - 적용 상태: Android 작업 브랜치에 구현했습니다. 기존 조회·송금 계약을 유지합니다.
 
 ## DEC-0121 · 정산 문구 원본 반영과 송금 시각 계약 확인
@@ -960,7 +960,7 @@ last_verified: 2026-11-30
 - 결정: 사용자 요청에 따라 보낼 돈 완료 필터와 되돌리기 확인창 설명을 Figma 원문에 맞춥니다.
 - 근거: [Figma 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1755-18107), [Figma 확인창](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2460-13645), [이슈 #355](https://github.com/YAPP-admin/yapp-plus-android/issues/355).
 - 확인 사실: 서버 dev `3999fe97`의 상세·납부 변경 응답에 `statusChangedAt`이 있습니다. `PAID`일 때만 날짜를 표시하며 상세에서 정산자는 null입니다. [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679). 배포 환경 응답은 확인하지 않았습니다.
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 완료 필터·확인창 문자열과 기존 UI 테스트 기대값.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), 완료 필터·확인창 문자열과 기존 UI 테스트 기대값.
 - 적용 상태: 문구는 작업 브랜치에 반영했습니다. Android 날짜 DTO·Domain·화면 연결은 후속 범위입니다.
 - 대체한 결정: DEC-0073의 날짜 응답 부재에 따른 보류 근거를 최신 계약 확인으로 갱신합니다. 날짜 연동 구현을 완료한 것으로 보지 않습니다.
 
@@ -970,7 +970,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-11
 - 결정: 사용자의 시각 반영 요청에 따라 상세·납부 변경 응답의 `statusChangedAt`을 Android에 연결합니다. Figma의 `MM.dd에 송금했어요`를 한국 시각 기준으로 표시하고 미송금 또는 시각 미제공이면 숨깁니다. 기기 현재 시각으로 날짜를 만들지 않습니다.
 - 근거: [Figma 송금 완료](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1801-18887), [서버 명세](https://github.com/YAPP-admin/yapp-plus-backend/blob/3999fe97a184fc5f2d5260854bcce2f01fb20c2b/APIDOC.md#L1679), [관련 이슈 #355](https://github.com/YAPP-admin/yapp-plus-android/issues/355).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 상세 DTO·Domain 시각, 납부 변경 결과 계약, ViewModel·카드·Preview·테스트.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), 상세 DTO·Domain 시각, 납부 변경 결과 계약, ViewModel·카드·Preview·테스트.
 - 적용 상태: 작업 브랜치에 반영했습니다. 배포 환경 실제 응답은 확인하지 않았습니다.
 - 대체한 결정: DEC-0121의 Android 날짜 연결 후속 상태를 구현 상태로 갱신합니다.
 
@@ -1006,7 +1006,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-11
 - 결정: YAP-96의 공개 최소 빌드 API를 세션 복원 전에 호출하고 설치 versionCode가 기준 미만일 때만 업데이트 안내로 진입을 막습니다. 0·동일·초과·조회 실패는 기존 진입을 허용하고, 안내는 Figma 문구와 단일 버튼을 따릅니다. 정책을 저장하지 않고 다음 앱 시작에서 재조회합니다.
 - 근거: 사용자의 서버 v2.0.0 반영 요청, [YAP-96](https://linear.app/yappplus/issue/YAP-96), [서버 후보](https://github.com/YAPP-admin/yapp-plus-backend/tree/dd2fcaad56c8b55f079aad49d2bb28876942c3c5), [Figma 강제 업데이트](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2775-15459).
-- 반영: [제품 정책](product-policy.md#최소-지원-빌드와-업데이트), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Domain·Data·Splash·App. 정산 후보에 관한 기존 참석자 한정 설명도 현재 전체 승인 회원 계약으로 정정합니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#최소-지원-빌드와-업데이트), [설계 패턴](design-patterns.md), [모듈 구조](module-structure.md), Domain·Data·Splash·App. 정산 후보에 관한 기존 참석자 한정 설명도 현재 전체 승인 회원 계약으로 정정합니다.
 - 적용 상태: Android 작업 트리에 구현했습니다. 운영 정책 변경·배포·iOS 구현은 수행하지 않습니다. 이전 DEC-0106의 강제 업데이트 계약 대기 상태를 대체합니다.
 
 
@@ -1015,7 +1015,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-12
 - 결정: 전체 정산 후보를 한 번 조회한 뒤 후보의 `generationIds`와 `GET /api/generations`의 `generationId`를 연결해 클라이언트에서 기수를 필터링합니다. 첫 진입에는 가장 최신 기수를 선택하고 이름 검색을 함께 적용합니다. 복수 기수 소속 후보는 각 해당 기수 목록에 표시하며 선택 상태는 `userId` 기준으로 유지합니다.
 - 근거: [공통 요청 YAP-62](https://linear.app/yappplus/issue/YAP-62/정산-후보-응답에-기수-필터용-소속-기수-정보-추가), [서버 필드 YAP-104](https://linear.app/yappplus/issue/YAP-104/backend-정산-후보-응답에-소속-기수-id-목록-추가), [Figma 후보 선택](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1752-17112).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 정산 후보 Domain·Data 모델, 기수 목록 Repository와 API 어댑터, 후보 선택 UI.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), 정산 후보 Domain·Data 모델, 기수 목록 Repository와 API 어댑터, 후보 선택 UI.
 - 적용 상태: Android 작업 브랜치에 구현했습니다. `ktlintCheck`, App assemble/lint, Data·후보 모듈 단위 테스트를 통과했습니다. 실제 API 배포 환경과 기기 UI 동작은 확인하지 않았습니다. API 조회 실패 시 후보 조회와 이름 검색은 유지하고 기수 목록을 재시도할 수 있습니다.
 
 
@@ -1034,8 +1034,9 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-15
 - 결정: 29기 정책서의 확정 항목을 제품 정책과 회원 구분의 기준에 반영합니다. 정규 출석은 시작 후 1분을 경계로 코드·위치 인증과 지각 버튼을 구분합니다. 결석 보고의 일반 감점 기준은 세션 이틀 전 23:59이며, 지각·조퇴·결석은 정책서의 감점표를 따릅니다. 정산 화면은 뒤풀이 시작 1분 후부터 표시합니다.
 - 근거: 사용자가 공유한 [YAPP+ 기능별·화면별 정책서 (29기)](https://app.notion.com/p/yapp-workspace/YAPP-29-4372106a0e84809abe44ef33ca01b5a1)의 2026-12-15 기준과 플랫폼별 반영 현황.
-- 반영: [제품 정책](product-policy.md), [회원·역할 정책](membership-policy.md). 승인 상태별 접근, 출석 대상, 보고 마감, 알림, My, 게시판과 커뮤니티의 목표 및 기존 구현의 차이를 기록합니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [회원·역할 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/membership-policy.md). 승인 상태별 접근, 출석 대상, 보고 마감, 알림, My, 게시판과 커뮤니티의 목표 및 기존 구현의 차이를 기록합니다.
 - 적용 상태: 문서에 반영했습니다. Android 화면·상태 분기와 서버 계약의 후속 항목은 정책서와 대조해 구현해야 합니다. 이 기록으로 API가 배포되었거나 앱 동작이 변경된 것으로 보지 않습니다.
+- 2026-12-16 계약 재확인: [서버 dev](https://github.com/YAPP-admin/yapp-plus-backend/blob/78dc90974e835c485a13bb1dd389b267a41d4843/APIDOC.md#앱-공통-승인-권한과-로그인-응답)의 로그인·가입 응답에 `user.reviewStatus`가 있고 업무 API의 승인 검사 및 일부 조회 예외도 구현돼 있습니다. Android의 상태 파싱·저장·복원·접근 분기는 미반영입니다. 이전 백업의 대기 회원 메인 진입 전면 차단은 현재 정책의 일부 조회 허용 범위에 맞춰 다시 연결해야 합니다. 서버 운영 배포와 실응답은 확인하지 않았습니다.
 - 대체한 결정: DEC-0089의 정규 출석 종료 시각, DEC-0080의 말풍선 시작 시각, DEC-0109의 정산 화면 전환 시각을 새 기준으로 대체합니다. DEC-0127의 정산 후보 기수 필터는 유지합니다.
 
 ## DEC-0130 · 뒤풀이 정산 마감과 조회 범위
@@ -1043,7 +1044,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-15
 - 결정: 신규 정산은 서버 `settlementOpen`에 따라 투표 마감부터 허용합니다. 참석 응답은 생성 조건에 사용하지 않습니다. 29기 정책의 뒤풀이 시작 1분 후 화면 전환은 유지하고, 마감 후 전환 전에도 정산 진입점을 제공합니다. 기존 정산은 투표 마감과 무관하게 기존 권한을 적용합니다.
 - 근거: 사용자 승인, [YAP-141](https://linear.app/yappplus/issue/YAP-141), [YAP-67](https://linear.app/yappplus/issue/YAP-67), [YAP-65](https://linear.app/yappplus/issue/YAP-65), [YAP-69](https://linear.app/yappplus/issue/YAP-69), [YAP-142](https://linear.app/yappplus/issue/YAP-142), [서버 v3 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4047bd2e2994ffc91797c389eec13fc3cbe13117/APIDOC.md).
-- 반영: [제품 정책](product-policy.md#커뮤니티-뒤풀이와-정산), 뒤풀이·정산 Domain 계약. Domain·Data와 My 전용 조회 범위, 화면·상태와 마감 전 오류 처리를 연결했습니다.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#커뮤니티-뒤풀이와-정산), 뒤풀이·정산 Domain 계약. Domain·Data와 My 전용 조회 범위, 화면·상태와 마감 전 오류 처리를 연결했습니다.
 - 적용 상태: Domain·Data·My·화면 연결을 반영했습니다. 모의 API를 사용하는 API 36 에뮬레이터의 정산 진입·생성 흐름을 확인했습니다. 운영 API 실응답에 따른 실제 사용자 정산은 미검증입니다.
 - 대체한 결정: DEC-0109의 다음 날 정산 화면 기준을 대체합니다. 29기 정책의 화면 전환 시점과 정산 작성 가능 시점을 구분합니다.
 
@@ -1053,5 +1054,14 @@ last_verified: 2026-11-30
 - 기록일: 2026-12-16
 - 결정: 홈 정규 세션의 지각·결석 표시는 본인 출석 이력의 해당 세션 판정을 사용합니다. 이력 조회 실패나 미확정 상태에서는 기존 일정 상태를 유지하고, 새로고침·출석 인증 완료 시 이력을 다시 확인합니다.
 - 근거: [Android 이슈 #369](https://github.com/YAPP-admin/yapp-plus-android/issues/369), [선행 화면 PR #370](https://github.com/YAPP-admin/yapp-plus-android/pull/370), 사용자의 남은 브랜치 반영 요청.
-- 반영: [제품 정책](product-policy.md), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈 ViewModel·Route 및 이력 테스트.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈 ViewModel·Route 및 이력 테스트.
 - 적용 상태: 선행 화면에 본인 이력 조회를 연결합니다. 기기에서 서버 실응답에 따른 지각·결석 전환은 미검증입니다.
+
+## DEC-0132 · 제품 정책의 기준을 공용 정책 레포로 통합
+
+- 기록일: 2026-12-18
+- 결정: 제품 정책은 [yapp-plus-policy](https://github.com/YAPP-admin/yapp-plus-policy)를 기준으로 읽고 `.policy/`에 별도로 클론합니다. 작업 시작 시 최신화하고 필요한 기능 파일의 정책 ID·반영 상태·확인 항목을 읽습니다. Android 문서에는 제품 정책을 복사하지 않습니다.
+- 근거: 사용자의 공용 정책 레포 도입 및 기존 별도 정책 제거 요청, 정책 README의 제품 레포 지침, [이슈 #382](https://github.com/YAPP-admin/yapp-plus-android/issues/382).
+- 반영: 로컬 제품·회원 정책 두 문서 삭제, AGENTS.md·README·Wiki·정합성 검토 스킬의 참조 및 유지보수 절차 변경. 과거 기록은 삭제 전 커밋의 문서로 연결하고 미커밋 서버 계약 메모는 [확인 기록](server-integration-notes.md)에 보존합니다.
+- 적용 상태: 정책 출처와 지침을 전환했습니다. 앱 동작과 공용 정책의 플랫폼별 반영 상태는 변경하지 않았습니다. 공용 정책 확인 SHA: `96f7493a983cb276987106d34b5ffc80da568be6`.
+- 대체한 결정: DEC-0001·DEC-0002의 로컬 제품 정책 관리와 이후 제품 정책 결정의 현재 기준 지위를 대체합니다. 과거 구현·검증 이력과 Android 아키텍처·코딩 규칙은 유지합니다.

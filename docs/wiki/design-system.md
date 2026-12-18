@@ -176,4 +176,4 @@ Figma의 Bold 표기는 해당 스타일의 실제 글꼴 굵기를 따릅니다
 | `graphic_auth_problem.png` | `222:40103` |
 | `graphic_auth_pending.png` | `222:40239` |
 
-화면 크기·시스템 바·키보드 영역은 Android의 실제 inset을 따릅니다. Figma의 iOS 상태 바와 홈 인디케이터는 앱 UI로 그리지 않습니다. 지원하지 않는 메뉴와 테스트 프로필 표현은 [제품 정책](product-policy.md)을 따릅니다.
+화면 크기·시스템 바·키보드 영역은 Android의 실제 inset을 따릅니다. Figma의 iOS 상태 바와 홈 인디케이터는 앱 UI로 그리지 않습니다. 메뉴와 프로필 표현은 [공용 정책](https://github.com/YAPP-admin/yapp-plus-policy)의 관련 정책 ID와 Figma를 확인합니다.

@@ -46,12 +46,12 @@ Android DI는 Hilt를 사용하며 App이 `@HiltAndroidApp` 진입점을 소유�
 - Login Feature는 Google Credential Manager 크레덴셜을 획득합니다. App은 메모리 콜백으로 받은 ID 토큰·원본 nonce를 Data의 `AuthRepository`에 전달하고, 인증 결과의 YAPP 토큰 쌍을 `TokenStore`에 저장합니다. Signup Feature는 일회용 가입 토큰·이름·E.164 전화번호를 서버에 제출합니다.
 - My 출석 조회는 `AttendanceReadRepository` → Data의 `AttendanceReadDataSource` → 인증 client를 사용하는 서버 어댑터로 연결합니다. 공지 목록·상세·읽음은 `NoticeRepository` → `NoticeDataSource`로 연결합니다. My 프로필은 `UserProfileReadRepository`로 서버에서 조회하고 로딩·실패 시 `UserProfileRepository`로 세션에 저장한 이름을 읽습니다. 설정은 Domain Repository로 로그아웃·통합 탈퇴를 요청하고 진행·오류 상태를 처리합니다. 성공 시 설정의 완료 콜백으로 App이 로그인 화면을 엽니다. Splash 화면은 자체 ViewModel로 저장된 로그인 정보를 확인하고 결과에 맞는 화면 이동 콜백을 호출합니다. App은 그 콜백을 목적지에 연결합니다. 실행 중 토큰 갱신 거절에 따른 로그인 복귀는 `AppNavigationRoute`가 처리합니다.
 
-적용 상태: Google 네이티브 로그인·가입과 YAPP 세션 저장·복원·갱신, 로그아웃·통합 탈퇴, 일정·출석 검증·보고를 App에 조립했습니다. 팀 사진·푸시 기기 어댑터는 준비됐으며 실제 UI·Firebase 연결과 회원 조회 범위는 [제품 정책](product-policy.md#현재-서버-연결)을 따릅니다.
+적용 상태: Google 네이티브 로그인·가입과 YAPP 세션 저장·복원·갱신, 로그아웃·통합 탈퇴, 일정·출석 검증·보고를 App에 조립했습니다. 현재 모듈 연결은 [모듈 구조](module-structure.md)를, 제품 목표 동작은 [공용 정책](https://github.com/YAPP-admin/yapp-plus-policy)의 관련 정책 ID와 반영 상태를 확인합니다.
 
 ## 정책과 표현
 
 - 흐름은 `사용자 입력 → ViewModel → Repository/UseCase → UiState → Compose`입니다. Compose는 상태를 표시하고 입력을 전달하며, ViewModel은 화면 상태와 요청을 조율합니다.
 - UseCase는 업무 규칙, 여러 Repository의 조합, 재사용이 필요할 때 추가합니다. 단순 전달용 클래스를 일괄 생성하지 않습니다.
-- 출석 정책과 API 계약은 [제품 정책](product-policy.md)에 확인된 내용만 적용합니다. 화면 표시와 서버 확정 결과를 구분합니다.
+- 출석 정책은 [공용 정책](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/attendance.md)의 관련 정책 ID를, API 계약은 서버 사용자 API 문서를 확인합니다. 화면 표시와 서버 확정 결과를 구분합니다.
 
 경계 변경 전 호출부, Gradle 의존성, 객체 조립 위치와 관련 테스트를 확인합니다. 변경 후 계약 호환성과 의존성 방향을 검토하고 영향받는 모듈부터 검증합니다.

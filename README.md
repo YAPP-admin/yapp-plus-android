@@ -14,7 +14,7 @@
 
 YAPP access/refresh token 쌍은 암호화해 저장·복원하고, 인증 요청의 401은 세션 갱신 뒤 한 번 재시도합니다. 임시 테스트 백엔드·데이터 어댑터·SQL은 개발 버전에서 제거했습니다. 일정·출석 인증·세션 갱신·로그아웃·통합 탈퇴는 확인된 YAPP API 계약을 사용합니다. Firebase 푸시 기기 등록·수신을 연결했습니다. 팀 사진의 사용자용 팀원·사진 조회와 제출은 `:feature:home:team`에서 연결합니다.
 
-설정의 로그아웃과 회원 탈퇴는 Figma 확인 문구·진행·오류·재시도 흐름을 사용합니다. Figma에 없는 앱 버전·탈퇴 문의 이메일·확장 안내를 제거했고 알림 토글은 현재 기기의 수신 선택을 저장하며 서버 성공 뒤 반영합니다. 계정 전체 설정이나 다른 기기의 수신 여부는 바꾸지 않습니다. 탈퇴 API는 모든 기수 회원 자격과 세션을 종료하고 개인정보를 비식별화하는 통합 탈퇴입니다. 서버 응답이 성공한 경우에만 로컬 세션을 지우고 로그인 화면으로 이동합니다. 기준은 [제품 정책](docs/wiki/product-policy.md#계정-기수-통합-탈퇴)입니다.
+설정의 로그아웃과 회원 탈퇴는 Figma 확인 문구·진행·오류·재시도 흐름을 사용합니다. Figma에 없는 앱 버전·탈퇴 문의 이메일·확장 안내를 제거했고 알림 토글은 현재 기기의 수신 선택을 저장하며 서버 성공 뒤 반영합니다. 계정 전체 설정이나 다른 기기의 수신 여부는 바꾸지 않습니다. 탈퇴 API는 모든 기수 회원 자격과 세션을 종료하고 개인정보를 비식별화하는 통합 탈퇴입니다. 서버 응답이 성공한 경우에만 로컬 세션을 지우고 로그인 화면으로 이동합니다. 제품 정책은 [MEM-04](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/members.md)의 기준을 확인합니다.
 
 ## 아키텍처와 모듈
 
@@ -25,7 +25,18 @@ MVVM + 단방향 상태 흐름(UDF)을 사용하고, 비즈니스 규칙은 필�
 
 ## 프로젝트 지식
 
-[YAPP LLM Wiki](docs/wiki/README.md)는 앱 정책, 아키텍처, 설계 패턴, 코딩 규칙의 기준 문서입니다. 확정된 정책은 분야별 문서와 [결정 기록](docs/wiki/decisions.md)에 함께 반영합니다. 아직 공식화되지 않은 재사용 지식은 [후보함](docs/wiki/inbox/README.md)에서 사용 근거를 검토합니다. Codex의 세션 갱신 절차는 [AGENTS.md](AGENTS.md)에 있습니다.
+[공용 정책 레포](https://github.com/YAPP-admin/yapp-plus-policy)는 제품 정책의 기준입니다. [YAPP LLM Wiki](docs/wiki/README.md)는 Android 아키텍처, 설계 패턴, 코딩 규칙과 구현 확인 기록을 관리합니다. 제품 정책은 복사하지 않고 정책 ID로 참조하며, Android 개발 규칙 변경은 분야별 문서와 [결정 기록](docs/wiki/decisions.md)에 함께 반영합니다. 아직 공식화되지 않은 재사용 지식은 [후보함](docs/wiki/inbox/README.md)에서 사용 근거를 검토합니다. Codex의 세션 갱신 절차는 [AGENTS.md](AGENTS.md)에 있습니다.
+
+## 공용 정책 준비
+
+제품 정책을 사용하는 작업 전에 프로젝트 루트에서 준비합니다. `.policy/`는 Git에서 제외하며 제품 저장소에 정책 본문을 복사하지 않습니다.
+
+```bash
+git clone https://github.com/YAPP-admin/yapp-plus-policy.git .policy
+git -C .policy pull --ff-only
+```
+
+매 작업 시작 시 `git -C .policy pull --ff-only`로 갱신하고, `.policy/README.md`의 키워드 표에서 필요한 파일을 골라 관련 정책과 반영 상태·확인 항목을 읽습니다. 갱신에 실패하면 이를 알리고, 정책이 없거나 충돌하는 항목은 추측하지 않습니다. 새 worktree에서도 `.policy/` 클론이 필요합니다.
 
 ## 개발 환경
 
@@ -123,4 +134,4 @@ OpenAI Docs는 사용자 정의 프롬프트를 더 이상 권장하지 않지�
 
 ### 수정된 홈 화면
 
-홈은 이번 주 세션·달력·출석 코드 입력/완료 흐름을 표시하고, 출석 검증은 YAPP API를 사용합니다. 보고 UI와 주간 공지·게시판 목록·상세·읽음은 서버 API를 사용합니다. 홈 알림함에서 받은 알림을 확인하고 공지 상세를 열 수 있습니다. 별도 출석 점수 메뉴는 숨깁니다. 상태와 적용 범위는 [제품 정책](docs/wiki/product-policy.md), 작업 기록은 [#82](https://github.com/YAPP-admin/yapp-plus-android/issues/82)를 참고합니다.
+홈은 이번 주 세션·달력·출석 코드 입력/완료 흐름을 표시하고, 출석 검증은 YAPP API를 사용합니다. 보고 UI와 주간 공지·게시판 목록·상세·읽음은 서버 API를 사용합니다. 홈 알림함에서 받은 알림을 확인하고 공지 상세를 열 수 있습니다. 별도 출석 점수 메뉴는 숨깁니다. 목표 동작은 [출석 정책](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/attendance.md)의 정책 ID와 반영 상태를 확인하고, 작업 기록은 [#82](https://github.com/YAPP-admin/yapp-plus-android/issues/82)를 참고합니다.

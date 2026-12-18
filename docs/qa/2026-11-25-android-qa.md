@@ -5,7 +5,7 @@
 ## 비교 기준
 
 - [Figma 앱 화면](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487)에서 로그인·가입, 홈·출결 보고·팀 사진·알림, 일정, 게시판 목록·상세, 커뮤니티, My·설정의 관련 프레임을 확인했습니다.
-- [Notion 화면 및 기능별 정책 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892) 원문은 Notion 데스크톱 앱에서 세션, 출석 대상·시간·점수, 가입과 미결정 항목을 읽었습니다. 연결에서 열리지 않은 [용어 정의서](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84802e8e37d0e9ffee3fb9)와 원문에서 읽지 못한 세부 항목은 [로컬 정책](../wiki/product-policy.md)과 [결정 기록](../wiki/decisions.md)으로 보완했습니다. 원문을 확인한 범위만 Notion 검증으로 집계합니다.
+- [Notion 화면 및 기능별 정책 2026](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84800f9abfef181b090892) 원문은 Notion 데스크톱 앱에서 세션, 출석 대상·시간·점수, 가입과 미결정 항목을 읽었습니다. 연결에서 열리지 않은 [용어 정의서](https://app.notion.com/p/yapp-workspace/2026-3fa2106a0e84802e8e37d0e9ffee3fb9)와 원문에서 읽지 못한 세부 항목은 [로컬 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md)과 [결정 기록](../wiki/decisions.md)으로 보완했습니다. 원문을 확인한 범위만 Notion 검증으로 집계합니다.
 - [백엔드 dev API 계약 `4c6bbf7`](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md)에서 사용자 API의 실제 응답 및 이동 계약을 확인했습니다. API 계약은 실행 중인 운영 서버의 배포 상태와 구분합니다.
 - API 36 에뮬레이터에서 기준 화면 14개를 캡처해 주요 프레임과 비교했습니다. 샘플 데이터 화면은 레이아웃·색상·문구를 확인하는 데 사용했습니다. 실제 화면 경로와 상태 전이는 별도의 Android 테스트에서 확인했습니다.
 
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | 높음 | **세션 자동 알림에서 일정 이동 누락.** `SESSION_REMINDER` 알림은 알림함에 내용이 표시되지만 눌러도 일정으로 이동하지 않습니다. 푸시도 세션 ID와 일정 이동 대상을 앱 시작 인자로 전달하지 않습니다. 알림함과 푸시 두 진입점에 영향이 있습니다. | [서버 일정 이동 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#세션-자동-알림과-일정-화면-이동), [알림 DTO](../../data/src/main/java/com/yapp/plus/data/notification/NotificationResponse.kt), [알림함 이동](../../feature/home/src/main/java/com/yapp/plus/feature/home/HomeNotificationsScreen.kt), [푸시 처리](../../app/src/main/java/com/yapp/plus/notification/PushNotifications.kt) |
 | 보통 | **My에서 운영진 회원 구분 누락.** 본인 프로필이 `membershipStatus: STAFF`를 반환하면 Android는 `UNKNOWN`으로 변환하고 회원 구분을 `—`로 표시합니다. | [서버 프로필 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/4c6bbf7351e5433e7e0a07858eca6ace52102ace/APIDOC.md#L1448), [프로필 매핑](../../data/src/main/java/com/yapp/plus/data/profile/UserProfileData.kt), [My 표시](../../feature/my/src/main/java/com/yapp/plus/feature/my/components/MyProfile.kt) |
-| 보통 | **가입 입력 화면 불일치.** 빈 이름 화면의 비활성 `다음`은 Figma에서 회색이며, Android 캡처에서는 연한 주황색입니다. 휴대폰 입력은 앱 명세를 반영한 Wiki의 `010-1234-5678` 형태와 달리 Android에서 `01012345678`로 표시합니다. 서버에 보내는 E.164 변환은 별도로 구현되어 있습니다. | [Figma 이름 입력](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=321-11558), [앱 명세 반영](../wiki/product-policy.md#앱-기능-명세서-ver-2), [가입 입력 코드](../../feature/signup/src/main/java/com/yapp/plus/feature/signup/SignUpContent.kt) |
+| 보통 | **가입 입력 화면 불일치.** 빈 이름 화면의 비활성 `다음`은 Figma에서 회색이며, Android 캡처에서는 연한 주황색입니다. 휴대폰 입력은 앱 명세를 반영한 Wiki의 `010-1234-5678` 형태와 달리 Android에서 `01012345678`로 표시합니다. 서버에 보내는 E.164 변환은 별도로 구현되어 있습니다. | [Figma 이름 입력](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=321-11558), [앱 명세 반영](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#앱-기능-명세서-ver-2), [가입 입력 코드](../../feature/signup/src/main/java/com/yapp/plus/feature/signup/SignUpContent.kt) |
 | 보통 | **뒤풀이 투표 제출 버튼 위치.** Figma는 하단에 고정된 제출 버튼을 사용합니다. Android에서는 버튼이 참석 선택 바로 뒤에 놓여 상세 콘텐츠와 함께 스크롤됩니다. 이 차이는 단일 응답 정책에서도 발생합니다. | [Figma 뒤풀이 투표](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=1437-6177), [투표 화면](../../feature/community/src/main/java/com/yapp/plus/feature/community/AfterpartyRoute.kt) |
 | 보통 | **뒤풀이 상세와 정산 현황의 중복 로딩 표시.** 투표한 사용자가 뒤풀이 상세를 열면 참석자와 정산 목록이 각각 로딩 표시를 렌더링할 수 있습니다. 정산자 화면에서도 수금 요약과 대상자 목록을 동시에 기다리면 같은 현상이 발생할 수 있습니다. 목록 첫 진입에서 두 개가 뜨던 문제는 수정됐으며 테스트로 확인했습니다. 이 두 상세 화면의 동시 로딩은 코드 경로로 확인했습니다. | [뒤풀이 상세](../../feature/community/src/main/java/com/yapp/plus/feature/community/AfterpartyRoute.kt), [정산 현황](../../feature/community/src/main/java/com/yapp/plus/feature/community/SettlementRoute.kt) |
 | 보통 | **정산 알림의 접근성 안내가 이동 대상과 다름.** 알림함의 정산 알림은 정산 상세로 이동하지만 클릭 접근성 문구는 `공지 상세 보기`입니다. | [정산 알림 이동과 클릭 라벨](../../feature/home/src/main/java/com/yapp/plus/feature/home/HomeNotificationsScreen.kt), [알림 문구](../../feature/home/src/main/res/values/strings.xml) |
@@ -34,14 +34,14 @@
 
 | 화면 | 확인한 동작과 비교 | 남은 확인 |
 | --- | --- | --- |
-| 시작·로그인·가입 | 로그인 시작·뒤로·복원, Google 진입 UI, 신규 가입 이름·전화번호·오류 화면과 입력 상태 보존을 확인했습니다. Figma의 Apple은 앱 명세상 iOS 대상입니다. Notion의 가입코드·기수 직접 입력과 오래된 승인 대기 화면은 이후 [가입 응답 계약과 Android 결정](../wiki/product-policy.md#회원가입과-승인)에서 달라졌습니다. | 실제 Google 계정 인증·신규 등록·운영진 승인 |
+| 시작·로그인·가입 | 로그인 시작·뒤로·복원, Google 진입 UI, 신규 가입 이름·전화번호·오류 화면과 입력 상태 보존을 확인했습니다. Figma의 Apple은 앱 명세상 iOS 대상입니다. Notion의 가입코드·기수 직접 입력과 오래된 승인 대기 화면은 이후 [가입 응답 계약과 Android 결정](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#회원가입과-승인)에서 달라졌습니다. | 실제 Google 계정 인증·신규 등록·운영진 승인 |
 | 홈·코드 출석·사전 보고 | 주간 카드, 빠른 메뉴, 오류 안내, 4자리 입력, 서버 응답을 따르는 완료·검토 대기, 보고 유형과 사유 검증을 확인했습니다. 선택 테두리·라디오 링은 Figma의 검정 계열로 반영돼 있습니다. Notion의 미결정 감점 경계는 클라이언트가 판단하지 않습니다. | 운영 세션으로 출석·보고 제출 |
 | 팀 사진 출석 | Figma의 사진 선택·촬영 안내와 앱의 관련 경로·미리보기·팀원 선택 코드를 확인했습니다. 대기·복귀 갱신과 일부 변환은 테스트로 확인했습니다. | 실기기 카메라, 업로드 URL, 서버 제출·운영진 승인·반려 |
 | 일정 | [Figma 일정](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=222-40678)과 날짜·행·세션 유형을 비교했습니다. 일정 탭 이동과 모의 세션의 장소·주소, 누락 장소 표시를 확인했습니다. | 운영 기수의 전체 일정 |
 | 게시판 | 목록·상세 화면을 비교했습니다. 카테고리 선택, 모의 상세·읽음 확인, 실패 시 기존 오류 화면을 테스트했습니다. | 운영 데이터의 첨부 링크 만료·외부 제출 링크 |
 | 알림함·푸시 | 모의 공지 알림에서 상세 이동·복귀와 로그인 대기 이동을 확인했습니다. 정산·세션 알림은 사용자 계약과 코드 경로를 점검했습니다. | 실제 FCM 수신·정산 딥링크·세션 일정 이동 |
 | 커뮤니티·정산 | 모의 목록의 단일 로딩, 당겨서 새로고침, 투표 후 참석자 조회, 개인 납부 표시를 실행했습니다. 목록·투표·정산 작성·수금 현황의 디자인은 프레임과 코드로 대조했습니다. | 증빙 업로드, 정산 생성·수정, 수금자 화면과 My 정산의 실제 데이터 |
-| My·설정 | 샘플 My·설정 화면을 Figma와 비교했습니다. 점수·이력·규칙·빈 상태, 알림 설정 상태 보존, 로그아웃·탈퇴 확인·취소·실패·성공 후 이동을 모의 응답으로 확인했습니다. 면제권과 진행률은 [기존 미연동 정책](../wiki/product-policy.md#figma-기준-my와-설정-2026-10-29)을 따릅니다. 탈퇴 문구와 서버의 이력 비식별화·보존은 기존 승인된 차이입니다. | 실제 푸시 등록, 공개 약관 접근, 실제 서버 로그아웃·탈퇴 |
+| My·설정 | 샘플 My·설정 화면을 Figma와 비교했습니다. 점수·이력·규칙·빈 상태, 알림 설정 상태 보존, 로그아웃·탈퇴 확인·취소·실패·성공 후 이동을 모의 응답으로 확인했습니다. 면제권과 진행률은 [기존 미연동 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#figma-기준-my와-설정-2026-10-29)을 따릅니다. 탈퇴 문구와 서버의 이력 비식별화·보존은 기존 승인된 차이입니다. | 실제 푸시 등록, 공개 약관 접근, 실제 서버 로그아웃·탈퇴 |
 | 공통 UI | 탭 이동, 압축 화면의 설정 액션, 공통 버튼의 클릭·비활성화와 리플 제거를 확인했습니다. 정산 알림의 클릭 라벨은 위에 기록했습니다. | 실기기·태블릿·TalkBack 전체 탐색, 큰 글자 및 화면 회전 전수 확인 |
 
 ## 실행 결과

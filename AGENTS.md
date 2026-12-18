@@ -9,7 +9,7 @@
 - 공통 Gradle convention plugin은 `build-logic/` included build에서 관리하고, 라이브러리 버전은 `gradle/libs.versions.toml`에 둔다.
 - 홈과 일정 탭의 일정 조회는 Domain의 `YappResult`와 `:core:ui`의 `BaseViewModel`을 사용한다. 요청별 상태 처리 기준은 [설계 패턴](docs/wiki/design-patterns.md#홈과-일정-탭의-일정-조회)을 따른다.
 - 실제 개발은 YAPP 서버의 일정·출석 인증·사전 보고 DataSource와 Repository를 App Hilt에서 조립한다. My의 출석 점수·이력은 사용자 API에 연결한다. 공지 목록·상세·읽음과 홈 사전 보고는 사용자 API에 연결한다. 이름은 로그인·가입 응답의 `user.name`을 세션과 함께 저장·복원한다. Firebase 푸시는 앱에서 기기 등록·수신과 공지 이동을 연결한다. 팀 사진 제출 호출을 조립했으며 팀원·사진 조회는 확인된 사용자 API 계약을 기준으로 Data와 화면에 연결한다. My는 이름·기수·회원 구분·직군을 사용자 API에서 조회한다. 지각 면제권은 Figma UI를 유지하고 계약 확인 뒤 연동한다. 알림 토글은 Android 앱 알림 설정을 열고 돌아온 시스템 상태를 설치별 선택에 저장한 뒤 현재 기기의 푸시 등록·해제를 백그라운드로 동기화한다. 이용 문의는 YAPP 카카오톡 채널을 연다. 미확인 조회값은 `—`로 표시한다. 임시 테스트 전용 구현·SQL·운영 문서는 개발 버전에서 제거한다.
-- Google Credential Manager의 ID 토큰·원본 nonce를 YAPP native-authentication API에 교환하고, `SIGNED_IN` 세션 저장과 `SIGNUP_REQUIRED` 가입 흐름을 연결했다. 회원가입은 `POST /api/users` 성공 세션을 저장한다. 로그아웃은 현재 refresh token으로 서버 세션을 종료하고, 통합 탈퇴는 인증된 `DELETE /api/users/me`로 모든 기수 소속·세션을 종료한다. 두 작업은 서버 성공 뒤에만 로컬 세션을 지우고 로그인 화면으로 이동하며, 실패하면 세션을 보존한다. ID 토큰·nonce·가입 토큰은 로그나 영구 저장소에 남기지 않는다. 회원 프로필 조회 범위는 [제품 정책](docs/wiki/product-policy.md#현재-서버-연결)을 따른다.
+- Google Credential Manager의 ID 토큰·원본 nonce를 YAPP native-authentication API에 교환하고, `SIGNED_IN` 세션 저장과 `SIGNUP_REQUIRED` 가입 흐름을 연결했다. 회원가입은 `POST /api/users` 성공 세션을 저장한다. 로그아웃은 현재 refresh token으로 서버 세션을 종료하고, 통합 탈퇴는 인증된 `DELETE /api/users/me`로 모든 기수 소속·세션을 종료한다. 두 작업은 서버 성공 뒤에만 로컬 세션을 지우고 로그인 화면으로 이동하며, 실패하면 세션을 보존한다. ID 토큰·nonce·가입 토큰은 로그나 영구 저장소에 남기지 않는다. 회원 정책은 `.policy/members.md`를, 확인 당시 서버 계약과 미반영 범위는 [서버 연결 확인 기록](docs/wiki/server-integration-notes.md)을 참고한다.
 - YAPP access/refresh token 쌍은 Data와 `:core:datastore`를 통해 암호화 저장·복원한다. `SplashScreen`이 앱 시작 시 저장된 로그인 정보를 확인하고 메인 또는 로그인 이동 콜백을 호출하며 App은 콜백을 목적지에 연결한다. 설정은 로그아웃·탈퇴의 결과를 처리하고 성공 콜백으로 로그인 이동을 요청한다. App singleton이 Data 저장소와 갱신 API를 Network에 연결한다. 인증 요청의 401은 세션 갱신 뒤 한 번 재시도하며, 확정된 갱신 거절에 따른 로그인 복귀는 `AppNavigationRoute`가 담당한다.
 - 설정 UI는 Figma를 기준으로 앱 버전·확장 탈퇴 안내를 제거하고 확인 문구를 유지한다. 알림 토글은 Android 앱 알림 설정을 열고, 돌아온 뒤 시스템 권한 상태를 기기별 선택과 동기화한다. 푸시 기기 등록·해제는 백그라운드 동기화로 처리하며 설정 화면에 서버 실패 재시도를 표시하지 않는다. 서버의 통합 탈퇴·이력 보존 계약은 바꾸지 않는다.
 - 홈, 게시판, My, 일정 탭은 각각 `:feature:home`, `:feature:board`, `:feature:my`, `:feature:schedule`로 분리한다. 홈의 코드 출석·팀 사진 출석·팀 출석 완료 확인·알림함은 각각 `:feature:home:attendance`, `:feature:home:team`, `:feature:home:approval`, `:feature:home:notification` 하위 모듈에 둔다. 설정은 `:feature:setting`, 커뮤니티 뒤풀이·정산은 `:feature:community`에 두며 탭·정산·설정 화면 이동 상태는 App이 소유한다. 실제 모듈 현황은 [모듈 구조](docs/wiki/module-structure.md)에 기록한다.
@@ -18,9 +18,20 @@
 - 구현 요청은 필요한 이슈 작성, 구현, 검증과 리뷰까지 진행한다. 커밋과 PR 생성·갱신은 사용자가 해당 작업을 명시적으로 요청한 경우에만 수행한다. 푸시는 PR 생성·갱신 요청에 필요한 경우에만 한다. 사용자가 범위를 제한하면 그 범위를 따른다. 이미 승인된 작업을 다시 승인받지 않는다.
 - 요청이 설계 논의나 조사에 한정되면 먼저 결과를 정리한다. 제품 정책·API 계약 등 구현에 필요한 정보가 없으면 해당 정보만 질문한다.
 
+## 공용 제품 정책
+
+- 회원·권한·출석·점수·알림·공지·커뮤니티의 동작이나 문구를 설계·수정·리뷰하기 전에는
+  `.policy/README.md`의 키워드 표에서 해당하는 파일만 골라 읽습니다.
+- 작업을 시작할 때 `git -C .policy pull --ff-only`로 정책을 최신 상태로 갱신합니다. 실패하면 사용자에게
+  알립니다.
+- `.policy/`가 없으면 정책을 추측하지 않고 사용자에게 정책 저장소를 받아 달라고 안내합니다.
+- 기존 문서·명세·코드가 정책과 다르면 정책을 따르고 차이를 알립니다. 정책에 없거나 요청이 정책과
+  충돌하면 구현 전에 사용자에게 확인합니다.
+- 제품 레포 문서에는 정책 내용을 복사하지 않고 정책 ID로 참조한다. `[미반영]` 정책을 구현하면 공용 레포의 반영 상태도 갱신하고, 다른 플랫폼·서버가 남아 있으면 표시는 유지한다.
+
 ## 프로젝트 스킬과 승인된 규칙
 
-장기 정책과 도메인 지식의 기준은 [YAPP LLM Wiki](docs/wiki/README.md)다. 아래 스킬은 해당 Wiki 규칙을 작업에 적용하는 안내다. 작업에 해당하는 스킬과 연결된 Wiki 문서를 읽고 구현·리뷰·검증에 적용한다.
+제품 정책의 기준은 [공용 정책 레포](https://github.com/YAPP-admin/yapp-plus-policy)이며 로컬 `.policy/`에서 읽는다. Android 아키텍처·설계·코딩과 작업 절차의 기준은 [YAPP LLM Wiki](docs/wiki/README.md)다. 아래 스킬은 해당 Wiki 규칙을 작업에 적용하는 안내다. 작업에 해당하는 스킬과 연결된 Wiki 문서를 읽고 구현·리뷰·검증에 적용한다.
 
 | 작업 | 스킬 |
 | --- | --- |
@@ -32,13 +43,13 @@
 
 - Kotlin 변경에는 [코딩 컨벤션](docs/wiki/coding-conventions.md)을 항상 적용한다. 서식 기준은 `.editorconfig`에도 기록한다.
 - 승인된 모듈 상태·의존성·파일 배치는 [모듈 구조](docs/wiki/module-structure.md), 화면·데이터 구현은 [설계 패턴](docs/wiki/design-patterns.md)을 따른다.
-- 출석 정책과 API 계약은 [제품 정책](docs/wiki/product-policy.md)에서 확인된 요구사항만 구현한다.
+- 제품 정책은 `.policy/README.md`에서 기능별 파일을 선택하고 정책 ID로 참조한다. API 계약은 서버 사용자 API 문서에서 확인하며, 정책과 구현이 다르면 차이를 기록한다.
 - 사용자에게 보이는 UI나 제품 동작을 바꾸기 전에 [Figma·Notion 원본 확인 절차](docs/wiki/README.md#figmanotion-원본-확인)를 적용한다. 근거가 없는 화면 요소나 상태는 임의로 추가하지 않는다.
 - 다른 프로젝트 문서는 참고 자료다. 승인되지 않은 규칙·구현체·작업 승인 절차를 그대로 적용하지 않는다.
 
 ## 세션 정책과 지식 후보의 자동 유지보수
 
-- 매 작업에서 확정된 정책, 반복해 사용할 지식, Wiki와 코드의 불일치가 생겼는지 확인한다. [Wiki 갱신 절차](docs/wiki/README.md)를 따라 확정된 정책은 해당 기준 문서와 [결정 기록](docs/wiki/decisions.md)에 같은 작업에서 반영한다. 사용자가 문서 갱신을 따로 요청할 필요는 없다.
+- 매 작업에서 정책과 구현의 차이, 반복해 사용할 지식, Wiki와 코드의 불일치를 확인한다. 제품 정책의 본문과 반영 상태는 공용 정책 레포에서 관리하고 Android 문서에는 정책 ID와 구현·검증 결과를 기록한다. Android 설계·개발 규칙의 확정 변경은 [Wiki 갱신 절차](docs/wiki/README.md)에 따라 해당 기준 문서와 [결정 기록](docs/wiki/decisions.md)에 함께 반영한다.
 - 제안·질문·단순 참조를 확정 정책으로 만들지 않는다. 근거가 부족한 재사용 지식은 [후보함](docs/wiki/inbox/README.md)에 보관하고 실제 사용 이력을 기록한다. 승격 기준을 충족해도 자동 승격하지 않는다. 새 정책의 의미는 사용자의 확정에 따른다.
 - 문서와 구현이 다르면 기존 Wiki·코드·테스트와 승인된 요구사항을 비교한다. 기술적 사실만으로 제품 정책을 바꾸지 않는다. 정책이 확정됐지만 구현은 후속인 경우 문서에 적용 상태를 적는다.
 - PR 전 `python3 scripts/check_wiki.py`를 실행하고 정책 문서·결정 기록·후보 상태를 검토한다. 서브에이전트는 사용자가 요청한 경우에만 사용한다.

@@ -127,4 +127,6 @@ last_verified: 2026-12-09
 
 ### 소모임 공통 표시 컴포넌트
 
-`:feature:community:gathering`은 작성자·인증 카드·반응 수와 조회 로딩·실패 피드백을 자체 표시 컴포넌트로 제공합니다. 입력은 Domain 모델과 콜백이며 요청·변경·화면 이동은 포함하지 않습니다. 목록의 이미지 참조는 URL로 추측하지 않고 확인된 사진 수로 표시합니다. 화면·ViewModel 연결은 #268 후속입니다.
+`:feature:community:gathering`은 작성자·인증 카드·반응 수와 조회 로딩·실패 피드백을 자체 표시 컴포넌트로 제공합니다. 입력은 Domain 모델과 콜백이며 요청·변경·화면 이동은 포함하지 않습니다. 목록의 이미지 참조는 URL로 추측하지 않고 확인된 사진 수로 표시합니다. 개발 빌드의 화면과 ViewModel은 [PR #394](https://github.com/YAPP-admin/yapp-plus-android/pull/394)에서 연결했습니다.
+
+활동 목록은 서버 순서를 유지하며 앞 글과 주차가 다를 때만 제목을 표시합니다. 글 상세에는 주차 칩을 유지하고 댓글 행에는 경과 시간을 표시합니다. 본인 글의 더보기 메뉴와 삭제 확인창은 기존 `canDelete`와 요청 진행 상태를 따릅니다. [소모임 디자인 QA #395](https://github.com/YAPP-admin/yapp-plus-android/issues/395)

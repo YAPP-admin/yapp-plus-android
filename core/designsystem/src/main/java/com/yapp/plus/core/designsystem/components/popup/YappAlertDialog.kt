@@ -47,7 +47,7 @@ private val authErrorTitleStyle =
     )
 
 private fun defaultCompactWidth(variant: YappAlertDialogVariant): Dp =
-    if (variant == YappAlertDialogVariant.CompactConfirmation) {
+    if (variant.isConfirmation) {
         compactConfirmationDialogMaxWidth
     } else {
         compactDialogMaxWidth
@@ -70,7 +70,7 @@ fun YappAlertDialog(
     content: (@Composable () -> Unit)? = null,
 ) {
     val isCompact = variant.isCompact
-    val isConfirmation = variant == YappAlertDialogVariant.CompactConfirmation
+    val isConfirmation = variant.isConfirmation
     val shape = RoundedCornerShape(if (isCompact && !isConfirmation) 16.dp else 20.dp)
     val elevation = if (isCompact) 0.dp else 36.dp
     val horizontalPadding = if (isCompact) 20.dp else 16.dp
@@ -100,7 +100,9 @@ fun YappAlertDialog(
         }
     val dimAmount =
         when (variant) {
-            YappAlertDialogVariant.CompactConfirmation -> COMPACT_CONFIRMATION_DIALOG_DIM_AMOUNT
+            YappAlertDialogVariant.CompactConfirmation,
+            YappAlertDialogVariant.CompactCriticalConfirmation,
+            -> COMPACT_CONFIRMATION_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.AuthError -> AUTH_ERROR_DIALOG_DIM_AMOUNT
             YappAlertDialogVariant.Compact,
             YappAlertDialogVariant.CompactCritical,

@@ -1,25 +1,33 @@
 package com.yapp.plus.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.domain.gathering.model.GatheringCard
+import com.yapp.plus.domain.gathering.model.GatheringComment
 import com.yapp.plus.domain.gathering.model.GatheringFailure
 import com.yapp.plus.domain.gathering.model.GatheringFilter
 import com.yapp.plus.domain.gathering.model.GatheringParticipant
 import com.yapp.plus.domain.gathering.model.GatheringParticipants
 import com.yapp.plus.domain.gathering.model.GatheringPost
 import com.yapp.plus.domain.gathering.model.GatheringWeek
+import com.yapp.plus.domain.profile.model.UserPosition
 import com.yapp.plus.feature.community.gathering.GatheringDetailScreen
 import com.yapp.plus.feature.community.gathering.GatheringDetailState
 import com.yapp.plus.feature.community.gathering.GatheringListScreen
@@ -31,6 +39,7 @@ import com.yapp.plus.testing.NavigationTestActivity
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 class GatheringUiTest {
     @get:Rule val compose = createAndroidComposeRule<NavigationTestActivity>()
@@ -65,7 +74,7 @@ class GatheringUiTest {
         var opened: Long? = null
         var filter: GatheringFilter? = null
         compose.setContent {
-            YappTheme {
+            TestScreen {
                 GatheringListScreen(
                     GatheringListState(
                         page =
@@ -92,7 +101,7 @@ class GatheringUiTest {
     @Test fun detailShowsParticipantsAndReadOnlyRegistration() {
         compose.setContent {
             var activity by remember { mutableStateOf(false) }
-            YappTheme {
+            TestScreen {
                 GatheringDetailScreen(
                     GatheringDetailState(
                         participants =
@@ -108,13 +117,22 @@ class GatheringUiTest {
                                         "정야뿌",
                                         true,
                                         33,
-                                        null,
+                                        UserPosition.MOBILE,
                                     ),
                                 ),
                             ),
-                        weeks = listOf(GatheringWeek(1, true), GatheringWeek(2, false)),
+                        weeks = (1..6).map { GatheringWeek(it, it != 2 && it != 6) },
                         canWrite = true,
-                        activity = GatheringPageState(items = emptyList(), isLoaded = true),
+                        activity =
+                            GatheringPageState(
+                                items =
+                                    listOf(
+                                        post,
+                                        post.copy(id = 6, authorName = "김야뿌"),
+                                        post.copy(id = 5, week = 5, authorName = "이야뿌"),
+                                    ),
+                                isLoaded = true,
+                            ),
                     ),
                     activity,
                     { activity = it },
@@ -128,20 +146,48 @@ class GatheringUiTest {
             }
         }
         compose.onNodeWithText("정야뿌").assertIsDisplayed()
+        compose.onNodeWithText("소모임장").assertIsDisplayed()
+        compose.onNodeWithText("33기").assertIsDisplayed()
         capture("gathering-participants")
         compose.onNodeWithText("활동 인증").performClick()
-        compose.onNodeWithText("인증하기").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("활동 인증 등록은 아직 준비 중이에요.").assertIsDisplayed()
+        compose.onNodeWithText("1주").assertIsDisplayed()
+        compose.onNodeWithText("이번 주").assertIsDisplayed()
+        compose.onNodeWithText("6주차").assertIsDisplayed()
         capture("gathering-activity")
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasText("5주차"))
+        compose.onNodeWithText("6주차").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("김야뿌").assertIsDisplayed()
+        compose.onNodeWithText("5주차").assertIsDisplayed()
+        capture("gathering-weeks")
+        list.performScrollToNode(hasText("인증하기"))
+        compose.onNodeWithText("인증하기").assertIsNotEnabled()
+        compose.onNodeWithText("활동 인증 등록은 아직 준비 중이에요.").assertIsDisplayed()
     }
 
     @Test fun deletionConfirmationCanCancelAndConfirm() {
         var deleted = 0
+        val now = Instant.now()
+
+        fun comment(
+            id: Long,
+            name: String,
+            body: String,
+            secondsAgo: Long,
+        ) = GatheringComment(id, 2, name, null, body, now.minusSeconds(secondsAgo).toString(), false)
+
+        val comments =
+            listOf(
+                comment(1, "정야뿌", "오늘 코드 리뷰 진짜 도움 됐어요!", 65),
+                comment(2, "이야뿌", "다음 주 발제 제가 할게요", 7400),
+                comment(3, "강야뿌", "노션 정리 공유 부탁드려요", 90000),
+            )
         compose.setContent {
-            YappTheme {
+            TestScreen {
                 GatheringPostScreen(
                     GatheringPostState(
                         post = post,
+                        comments = GatheringPageState(items = comments, isLoaded = true),
                         userId = 3,
                         canWrite = true,
                     ),
@@ -156,23 +202,36 @@ class GatheringUiTest {
                 )
             }
         }
-        compose.onNodeWithText("삭제").performScrollTo().performClick()
-        compose.onNodeWithText("인증 게시물을 삭제할까요?").assertIsDisplayed()
+        compose.onNodeWithText("1분 전").assertIsDisplayed()
+        compose.onNodeWithText("2시간 전").assertIsDisplayed()
+        compose.onNodeWithText("1일 전").assertIsDisplayed()
+        compose.onNodeWithText("6주차").assertIsDisplayed()
+        compose.onNodeWithText("삭제").assertDoesNotExist()
+        capture("gathering-post")
+        compose.onNodeWithContentDescription("더보기").performClick()
+        compose.onNodeWithText("삭제").assertIsDisplayed()
+        capture("gathering-menu")
+        compose.onNodeWithText("삭제").performClick()
+        compose.onNodeWithText("활동 인증을 삭제할까요?").assertIsDisplayed()
+        compose.onNodeWithText("삭제한 게시물은 되돌릴 수 없어요.").assertIsDisplayed()
         capture("gathering-delete")
         compose.onNodeWithText("취소").performClick()
         compose.runOnIdle { assertEquals(0, deleted) }
+        compose.onNodeWithContentDescription("더보기").performClick()
         compose.onNodeWithText("삭제").performClick()
-        compose.onAllNodesWithText("삭제").onLast().performClick()
+        compose.onNodeWithText("삭제").performClick()
         compose.runOnIdle { assertEquals(1, deleted) }
     }
 
     @Test fun commentFailureKeepsPostAndRetriesIndependently() {
         var retries = 0
         compose.setContent {
-            YappTheme {
+            TestScreen {
                 GatheringPostScreen(
                     GatheringPostState(
                         post = post,
+                        userId = 2,
+                        canWrite = true,
                         comments = GatheringPageState(failure = GatheringFailure.Unavailable),
                     ),
                     {},
@@ -187,8 +246,14 @@ class GatheringUiTest {
             }
         }
         compose.onNodeWithText(post.body!!).assertIsDisplayed()
+        compose.onNodeWithContentDescription("더보기").assertDoesNotExist()
         compose.onNodeWithText("다시 시도").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, retries) }
+    }
+
+    @Composable
+    private fun TestScreen(content: @Composable () -> Unit) {
+        YappTheme { Box(Modifier.systemBarsPadding()) { content() } }
     }
 
     private fun capture(name: String) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -36,10 +35,17 @@ internal fun GatheringPostCard(
     onOpen: () -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth().noRippleClickable(onClick = onOpen).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier
+            .fillMaxWidth()
+            .noRippleClickable(onClick = onOpen)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GatheringAuthor(post.authorName, post.createdAt, post.week, post.authorProfileImageUrl)
+        GatheringAuthor(
+            name = post.authorName,
+            createdAt = post.createdAt,
+            avatarUrl = post.authorProfileImageUrl,
+        )
         if (post.photoUrls.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 post.photoUrls.take(3).forEachIndexed { index, url ->
@@ -62,14 +68,13 @@ internal fun GatheringPostCard(
         }
         GatheringReactions(post, false, {}, false)
     }
-    HorizontalDivider(thickness = 6.dp, color = YappMainColor.basement)
 }
 
 @Composable
 internal fun GatheringAuthor(
     name: String?,
     createdAt: String,
-    week: Int,
+    week: Int? = null,
     avatarUrl: String? = null,
 ) {
     Row(
@@ -90,16 +95,16 @@ internal fun GatheringAuthor(
                 YappMainColor.textSubtle,
             )
         }
-        YappText(
-            stringResource(R.string.gathering_week, week),
-            YappTypography.scaleT2Medium,
-            YappMainColor.textSecondary,
-            Modifier
-                .background(
-                    YappMainColor.neutralWeakAlpha,
-                    RoundedCornerShape(4.dp),
-                ).padding(4.dp),
-        )
+        if (week != null) {
+            YappText(
+                stringResource(R.string.gathering_week, week),
+                YappTypography.scaleT2Bold,
+                YappMainColor.textSecondary,
+                Modifier
+                    .background(YappMainColor.neutralWeakAlpha, RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
     }
 }
 

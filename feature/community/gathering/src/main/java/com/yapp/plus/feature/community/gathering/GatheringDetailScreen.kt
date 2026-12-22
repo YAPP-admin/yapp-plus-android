@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,18 +13,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
@@ -36,6 +40,7 @@ import com.yapp.plus.core.ui.mapper.positionLabelRes
 import com.yapp.plus.core.ui.mapper.profileAvatarRes
 import com.yapp.plus.domain.gathering.model.GatheringParticipant
 import com.yapp.plus.domain.gathering.model.GatheringWeek
+import com.yapp.plus.feature.community.gathering.components.GatheringBadge
 
 @Composable
 fun GatheringDetailScreen(
@@ -68,13 +73,13 @@ fun GatheringDetailScreen(
                             Modifier.fillMaxWidth().height(180.dp),
                         )
                         Column(
-                            Modifier.padding(20.dp),
+                            Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            YappText(
-                                stringResource(R.string.gathering_title),
-                                YappTypography.scaleT2Medium,
-                                YappMainColor.informativeContrast,
+                            GatheringBadge(
+                                text = stringResource(R.string.gathering_title),
+                                background = YappMainColor.informativeWeak,
+                                foreground = YappMainColor.session,
                             )
                             YappText(
                                 info.title,
@@ -83,7 +88,7 @@ fun GatheringDetailScreen(
                             )
                             YappText(
                                 info.subtitle,
-                                YappTypography.scaleT3Regular,
+                                YappTypography.scaleT4Regular,
                                 YappMainColor.textSecondary,
                             )
                         }
@@ -111,11 +116,15 @@ fun GatheringDetailScreen(
                     }
                 }
                 if (isActivitySelected) {
-                    item { GatheringWeeks(state.weeks) }
-                    items(
-                        state.activity.items,
-                        key = { it.id },
-                    ) { post -> GatheringPostCard(post, { onPost(post.id) }) }
+                    item { GatheringWeeks(state.weeks, state.canWrite) }
+                    val posts = state.activity.items
+                    itemsIndexed(posts, key = { _, post -> post.id }) { index, post ->
+                        HorizontalDivider(thickness = 8.dp, color = YappMainColor.basement)
+                        if (posts.getOrNull(index - 1)?.week != post.week) {
+                            GatheringWeekHeader(post.week)
+                        }
+                        GatheringPostCard(post) { onPost(post.id) }
+                    }
                     if (state.activity.isLoaded &&
                         state.activity.items.isEmpty() &&
                         state.activity.failure == null
@@ -167,9 +176,12 @@ fun GatheringDetailScreen(
                         }
                     }
                 } else {
-                    items(
-                        state.participants?.participants.orEmpty(),
-                    ) { participant -> GatheringParticipantRow(participant) }
+                    itemsIndexed(state.participants?.participants.orEmpty()) { index, participant ->
+                        GatheringParticipantRow(
+                            participant,
+                            Modifier.padding(top = if (index == 0) 20.dp else 12.dp),
+                        )
+                    }
                 }
             }
         }
@@ -177,9 +189,14 @@ fun GatheringDetailScreen(
 }
 
 @Composable
-internal fun GatheringParticipantRow(participant: GatheringParticipant) {
+internal fun GatheringParticipantRow(
+    participant: GatheringParticipant,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -189,7 +206,7 @@ internal fun GatheringParticipantRow(participant: GatheringParticipant) {
         } else {
             Box(Modifier.size(40.dp).background(YappMainColor.neutralWeakAlpha, CircleShape))
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             YappText(participant.name, YappTypography.scaleT4Bold, YappMainColor.textPrimary)
             val position =
                 participant.position.positionLabelRes()?.let { stringResource(it) }
@@ -202,65 +219,101 @@ internal fun GatheringParticipantRow(participant: GatheringParticipant) {
                     )
                 }
                     ?: stringResource(R.string.gathering_unknown)
-            YappText(
-                "$position | $generation",
-                YappTypography.scaleT3Regular,
-                YappMainColor.textSubtle,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                YappText(position, YappTypography.scaleT3Medium, YappMainColor.textSubtle)
+                VerticalDivider(Modifier.height(10.dp), color = YappMainColor.dividerWeak)
+                YappText(generation, YappTypography.scaleT3Medium, YappMainColor.textSubtle)
+            }
         }
         if (participant.isLeader) {
-            YappText(
-                stringResource(R.string.gathering_leader),
-                YappTypography.scaleT2Medium,
-                YappMainColor.brand,
+            GatheringBadge(
+                text = stringResource(R.string.gathering_leader),
+                background = YappMainColor.brandWeakSurface,
+                foreground = YappMainColor.brandContrast,
             )
         }
     }
 }
 
 @Composable
-internal fun GatheringWeeks(weeks: List<GatheringWeek>) {
+internal fun GatheringWeekHeader(week: Int) {
+    YappText(
+        text = stringResource(R.string.gathering_week, week),
+        style = YappTypography.scaleT5Bold,
+        color = YappMainColor.textPrimary,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics { heading() }
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+    )
+    HorizontalDivider(color = YappMainColor.dividerMuted)
+}
+
+@Composable
+internal fun GatheringWeeks(
+    weeks: List<GatheringWeek>,
+    canWrite: Boolean,
+) {
     Column(
-        Modifier.fillMaxWidth().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         YappText(
             stringResource(R.string.gathering_record),
-            YappTypography.scaleT4Bold,
+            YappTypography.scaleT5Bold,
             YappMainColor.textPrimary,
         )
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            weeks.forEach { week ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val description =
-                        stringResource(
-                            if (week.isCompleted) {
-                                R.string.gathering_complete
-                            } else {
-                                R.string.gathering_incomplete
-                            },
-                        )
-                    Image(
-                        painterResource(
-                            if (week.isCompleted) {
-                                R.drawable.gathering_stamp_complete
-                            } else {
-                                R.drawable.gathering_stamp_none
-                            },
-                        ),
-                        description,
-                        Modifier.size(36.dp),
-                    )
-                    YappText(
-                        stringResource(R.string.gathering_week, week.week),
-                        YappTypography.scaleT2Medium,
-                        YappMainColor.textSubtle,
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val width = (maxWidth / weeks.size.coerceAtLeast(1)).coerceAtLeast(48.dp)
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                for (week in weeks) {
+                    // 종료된 모임도 마지막 주차를 반환하므로 활동 중임이 확인될 때만 강조한다.
+                    GatheringWeekStamp(
+                        week = week,
+                        isCurrent = canWrite && week == weeks.last(),
+                        modifier = Modifier.width(width),
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun GatheringWeekStamp(
+    week: GatheringWeek,
+    isCurrent: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val stamp =
+        when {
+            week.isCompleted -> R.drawable.gathering_stamp_complete
+            isCurrent -> R.drawable.gathering_stamp_current
+            else -> R.drawable.gathering_stamp_none
+        }
+    val status = if (week.isCompleted) R.string.gathering_complete else R.string.gathering_incomplete
+    Column(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Image(painterResource(stamp), stringResource(status), Modifier.size(36.dp))
+        YappText(
+            text =
+                if (isCurrent) {
+                    stringResource(R.string.gathering_this_week)
+                } else {
+                    stringResource(R.string.gathering_week_short, week.week)
+                },
+            style = if (isCurrent) YappTypography.scaleT2Bold else YappTypography.scaleT2Medium,
+            color = if (isCurrent) YappMainColor.textPrimary else YappMainColor.textSubtle,
+        )
     }
 }

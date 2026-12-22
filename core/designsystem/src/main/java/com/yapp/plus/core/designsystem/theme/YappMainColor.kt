@@ -17,6 +17,7 @@ object YappMainColor {
     val textFaint = YappColor.foregroundFaint
     val textDisabled = YappColor.foregroundDisabled
     val divider = Color(0x0D000000)
+    val dividerWeak = Color(0x24000F33)
     val dividerMuted = Color(0x0F000000)
     val border = YappColor.strokeNeutralWeak
     val textSubtle = YappColor.foregroundSubtle

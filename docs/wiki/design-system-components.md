@@ -47,6 +47,10 @@ YappText(
 
 `YappChip`의 `color`·`size`·`style`과 `YappDropdown`의 `placeholder`·`size`는 호출부에서 명시합니다. 기존 Preview는 이전 기본값을 직접 전달해 같은 표현을 유지합니다. `Modifier`와 Dropdown의 `enabled` 기본값은 유지합니다.
 
+## 확인 팝업
+
+`YappAlertDialogVariant.CompactConfirmation`과 `CompactCriticalConfirmation`은 최대 너비 272dp, 모서리 20dp, 버튼 높이 40dp를 공유합니다. [활동 인증 삭제 확인창](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=3010-19119)은 `CompactCriticalConfirmation`을 사용해 오른쪽 삭제 버튼에 `critical` 색을 적용합니다.
+
 ## 로그인·회원가입용 변형
 
 [Figma 로그인·회원가입](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=9-58487)에서 확인한 변형만 명시적으로 선택합니다. 기존 기본값과 호출부 표현은 유지합니다.

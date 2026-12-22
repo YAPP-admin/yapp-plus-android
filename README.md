@@ -135,3 +135,5 @@ OpenAI Docs는 사용자 정의 프롬프트를 더 이상 권장하지 않지�
 ### 수정된 홈 화면
 
 홈은 이번 주 세션·달력·출석 코드 입력/완료 흐름을 표시하고, 출석 검증은 YAPP API를 사용합니다. 보고 UI와 주간 공지·게시판 목록·상세·읽음은 서버 API를 사용합니다. 홈 알림함에서 받은 알림을 확인하고 공지 상세를 열 수 있습니다. 별도 출석 점수 메뉴는 숨깁니다. 목표 동작은 [출석 정책](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/attendance.md)의 정책 ID와 반영 상태를 확인하고, 작업 기록은 [#82](https://github.com/YAPP-admin/yapp-plus-android/issues/82)를 참고합니다.
+
+소모임 이미지·아이콘 UI 기반은 `:feature:community:gathering`에 둡니다. 실제 사용자 화면 연결은 [#268](https://github.com/YAPP-admin/yapp-plus-android/issues/268)의 후속이며 현재 모임 준비 중 화면은 유지합니다.

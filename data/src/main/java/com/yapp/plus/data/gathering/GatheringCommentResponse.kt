@@ -1,6 +1,8 @@
 package com.yapp.plus.data.gathering
 
+import com.yapp.plus.domain.gathering.model.GatheringComment
 import kotlinx.serialization.Serializable
+import java.time.Instant
 
 @Serializable
 internal data class GatheringCommentResponse(
@@ -14,4 +16,18 @@ internal data class GatheringCommentResponse(
     val editedAt: String?,
     val canEdit: Boolean,
     val canDelete: Boolean,
-)
+) {
+    fun toDomain(): GatheringComment {
+        require(id > 0)
+        Instant.parse(createdAt)
+        return GatheringComment(
+            id,
+            authorId,
+            authorName,
+            authorProfileImageUrl.imageUrl(),
+            body,
+            createdAt,
+            edited,
+        )
+    }
+}

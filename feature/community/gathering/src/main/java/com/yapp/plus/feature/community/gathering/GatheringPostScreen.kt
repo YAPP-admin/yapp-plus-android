@@ -2,6 +2,7 @@ package com.yapp.plus.feature.community.gathering
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,16 +17,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.yapp.plus.core.designsystem.components.button.YappButton
-import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialog
 import com.yapp.plus.core.designsystem.components.popup.YappAlertDialogVariant
@@ -35,6 +40,10 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.gathering.model.GatheringComment
 import com.yapp.plus.domain.gathering.model.GatheringFailure
+import com.yapp.plus.feature.community.gathering.components.GatheringPostMenu
+import kotlinx.coroutines.delay
+import java.time.Instant
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun GatheringPostScreen(
@@ -48,14 +57,36 @@ fun GatheringPostScreen(
     onImageError: () -> Unit,
     onImageRetry: () -> Unit,
 ) {
-    var confirming by remember { mutableStateOf(false) }
+    val canAct = !state.isDeleting && !state.isChangingLike && !state.isLoading
+    var confirming by remember(state.post?.id, state.canDelete, canAct) { mutableStateOf(false) }
+    val owner = LocalLifecycleOwner.current
+    val hasComments = state.post != null && state.comments.items.isNotEmpty()
+    val now =
+        produceState(Instant.now(), owner, hasComments) {
+            if (!hasComments) return@produceState
+            owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    value = Instant.now()
+                    delay(1.minutes)
+                }
+            }
+        }
     var selectedPhoto by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
-        YappDetailHeader(
-            stringResource(R.string.gathering_activity),
-            stringResource(R.string.gathering_back),
-            onBack,
-        )
+        Box(Modifier.fillMaxWidth()) {
+            YappDetailHeader(
+                title = stringResource(R.string.gathering_activity),
+                backDescription = stringResource(R.string.gathering_back),
+                onBack = onBack,
+            )
+            if (state.canDelete) {
+                GatheringPostMenu(
+                    enabled = canAct,
+                    onDelete = { confirming = true },
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
+            }
+        }
         LazyColumn(Modifier.fillMaxSize()) {
             item { GatheringFeedback(state.failure, state.isLoading, onRetry) }
             state.post?.let { post ->
@@ -112,18 +143,10 @@ fun GatheringPostScreen(
                         }
                         GatheringReactions(
                             post,
-                            !state.isChangingLike && !state.isDeleting && !state.isLoading,
+                            canAct,
                             onLike,
                             true,
                         )
-                        if (state.canDelete) {
-                            YappButton(
-                                stringResource(R.string.gathering_delete),
-                                { confirming = true },
-                                variant = YappButtonVariant.SolidNeutralWeak,
-                                enabled = !state.isDeleting && !state.isChangingLike,
-                            )
-                        }
                         if (state.actionFailure != null) {
                             GatheringFeedback(state.actionFailure, false, onRetry)
                             YappText(
@@ -152,7 +175,7 @@ fun GatheringPostScreen(
             items(
                 if (state.post == null) emptyList() else state.comments.items,
                 key = { it.id },
-            ) { comment -> GatheringCommentRow(comment) }
+            ) { comment -> GatheringCommentRow(comment, now.value) }
             if (state.post != null &&
                 state.comments.isLoaded &&
                 state.comments.items.isEmpty() &&
@@ -199,7 +222,7 @@ fun GatheringPostScreen(
                 onDelete()
             },
             onDismiss = { confirming = false },
-            variant = YappAlertDialogVariant.CompactConfirmation,
+            variant = YappAlertDialogVariant.CompactCriticalConfirmation,
         )
     }
     val photo = selectedPhoto
@@ -211,18 +234,32 @@ fun GatheringPostScreen(
 }
 
 @Composable
-internal fun GatheringCommentRow(comment: GatheringComment) {
+internal fun GatheringCommentRow(
+    comment: GatheringComment,
+    now: Instant = Instant.now(),
+) {
+    val createdAt = remember(comment.createdAt) { Instant.parse(comment.createdAt) }
+    val time = GatheringCommentTime.from(createdAt, now)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         GatheringImage(comment.authorProfileImageUrl, null, Modifier.size(32.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                YappText(comment.authorName, YappTypography.scaleT4Bold, YappMainColor.textPrimary)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 YappText(
-                    gatheringDate(comment.createdAt),
-                    YappTypography.scaleT2Medium,
+                    comment.authorName,
+                    YappTypography.scaleT3Bold,
+                    YappMainColor.textPrimary,
+                    Modifier.weight(1f),
+                )
+                YappText(
+                    stringResource(time.label, time.count),
+                    YappTypography.scaleT2Regular,
                     YappMainColor.textSubtle,
                 )
             }

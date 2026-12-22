@@ -29,27 +29,24 @@ internal fun GatheringMemberPreview() {
     YappTheme { GatheringParticipantRow(previewMember) }
 }
 
+private val previewWeeks = (1..6).map { GatheringWeek(it, isCompleted = it != 2 && it != 6) }
+
 @Preview(showBackground = true, widthDp = 393)
 @Composable
 internal fun GatheringWeeksPreview() {
-    YappTheme {
-        GatheringWeeks(
-            listOf(
-                GatheringWeek(
-                    1,
-                    true,
-                ),
-                GatheringWeek(
-                    2,
-                    false,
-                ),
-                GatheringWeek(
-                    3,
-                    true,
-                ),
-            ),
-        )
-    }
+    YappTheme { GatheringWeeks(previewWeeks, canWrite = true) }
+}
+
+@Preview(showBackground = true)
+@Composable
+internal fun GatheringWeekStampPreview() {
+    YappTheme { GatheringWeekStamp(GatheringWeek(6, false), isCurrent = true) }
+}
+
+@Preview(showBackground = true, widthDp = 393)
+@Composable
+internal fun GatheringWeekHeaderPreview() {
+    YappTheme { GatheringWeekHeader(6) }
 }
 
 @Preview(showBackground = true, widthDp = 393)
@@ -59,16 +56,10 @@ internal fun GatheringActivityPreview() {
         GatheringDetailScreen(
             GatheringDetailState(
                 participants = previewParticipants,
-                weeks =
-                    listOf(
-                        GatheringWeek(
-                            6,
-                            true,
-                        ),
-                    ),
+                weeks = previewWeeks,
                 activity =
                     GatheringPageState(
-                        items = listOf(previewPost),
+                        items = listOf(previewPost, previewPost.copy(id = 8, week = 5)),
                         isLoaded = true,
                     ),
                 canWrite = true,

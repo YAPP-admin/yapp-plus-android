@@ -38,3 +38,35 @@ private fun CriticalActionButtonPreview() {
         )
     }
 }
+
+@Preview(widthDp = 393, heightDp = 852, showBackground = true)
+@Composable
+private fun CriticalConfirmationPreview() {
+    YappTheme {
+        YappAlertDialog(
+            onDismissRequest = {},
+            title = "활동 인증을 삭제할까요?",
+            body = "삭제한 게시물은 되돌릴 수 없어요.",
+            confirmText = "삭제",
+            dismissText = "취소",
+            onConfirm = {},
+            onDismiss = {},
+            variant = YappAlertDialogVariant.CompactCriticalConfirmation,
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CriticalConfirmationButtonPreview() {
+    YappTheme {
+        YappPopupActionButton(
+            text = "삭제",
+            primary = true,
+            height = 40.dp,
+            modifier = Modifier.width(112.dp),
+            variant = YappAlertDialogVariant.CompactCriticalConfirmation,
+            onClick = {},
+        )
+    }
+}

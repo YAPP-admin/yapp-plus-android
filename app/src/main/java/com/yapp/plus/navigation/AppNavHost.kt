@@ -22,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.yapp.plus.BuildConfig
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.domain.auth.model.AuthResult
@@ -29,6 +30,8 @@ import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyRoute
+import com.yapp.plus.feature.community.gathering.GatheringDetailRoute
+import com.yapp.plus.feature.community.gathering.GatheringPostRoute
 import com.yapp.plus.feature.community.mysettlement.MySettlementsRoute
 import com.yapp.plus.feature.community.settlement.SettlementEditorRoute
 import com.yapp.plus.feature.community.settlement.SettlementRoute
@@ -138,6 +141,9 @@ internal fun AppNavHost(
                 scheduleSessionId = sessionId,
                 onAfterpartyClick = { navController.navigateFrom(entry, AppNavigationDestination.Afterparty(it)) },
                 onSettlementsClick = { navController.navigateFrom(entry, AppNavigationDestination.MySettlements) },
+                onGatheringClick = {
+                    navController.navigateFrom(entry, AppNavigationDestination.Gathering(it))
+                },
                 onNotificationsClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.Notifications)
                 },
@@ -210,6 +216,26 @@ internal fun AppNavHost(
                     navController.navigateFrom(entry, AppNavigationDestination.NotificationSchedule(it))
                 },
             )
+        }
+        if (BuildConfig.DEBUG) {
+            composable<AppNavigationDestination.Gathering> { entry ->
+                val target = entry.toRoute<AppNavigationDestination.Gathering>()
+                GatheringDetailRoute(
+                    onBack = { navController.navigateBackFrom(entry, onExit) },
+                    onPost = {
+                        navController.navigateFrom(
+                            entry,
+                            AppNavigationDestination.GatheringPost(target.id, it),
+                        )
+                    },
+                )
+            }
+            composable<AppNavigationDestination.GatheringPost> { entry ->
+                GatheringPostRoute(
+                    onBack = { navController.navigateBackFrom(entry, onExit) },
+                    onDeleted = { navController.navigateBackFrom(entry, onExit) },
+                )
+            }
         }
         composable<AppNavigationDestination.Afterparty> { entry ->
             val id = entry.toRoute<AppNavigationDestination.Afterparty>().id
@@ -287,6 +313,8 @@ internal fun NavDestination.isAuthenticatedDestination(): Boolean =
         hasRoute<AppNavigationDestination.Notifications>() ||
         hasRoute<AppNavigationDestination.NotificationPost>() ||
         hasRoute<AppNavigationDestination.NotificationSchedule>() ||
+        hasRoute<AppNavigationDestination.Gathering>() ||
+        hasRoute<AppNavigationDestination.GatheringPost>() ||
         hasRoute<AppNavigationDestination.Afterparty>() ||
         hasRoute<AppNavigationDestination.Settlement>() ||
         hasRoute<AppNavigationDestination.SettlementEditor>() ||

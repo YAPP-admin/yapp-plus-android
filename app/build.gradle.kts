@@ -42,6 +42,7 @@ dependencies {
     implementation(project(":feature:home:notification"))
     implementation(project(":feature:board"))
     implementation(project(":feature:community"))
+    implementation(project(":feature:community:gathering"))
     implementation(project(":feature:community:afterparty"))
     implementation(project(":feature:community:settlement"))
     implementation(project(":feature:community:my-settlement"))

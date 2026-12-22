@@ -8,6 +8,8 @@ last_verified: 2026-11-30
 
 YAPP 출석 Android 앱의 설계 결정과 개발 규칙을 찾고 유지하는 문서입니다. 제품 정책은 [공용 정책 레포](https://github.com/YAPP-admin/yapp-plus-policy)에서 관리하고, 이 Wiki에는 복사하지 않고 정책 ID로 참조합니다. 현재 적용되는 규칙은 분야별 문서에, 변경 이유와 이전 결정은 [결정 기록](decisions.md)에 둡니다. 코드와 문서의 실제 상태가 다르면 변경 작업에서 함께 바로잡습니다.
 
+Android 플랫폼의 약칭은 `AN`입니다. Android 담당 하위 이슈 제목은 `[AN]` 접두어를 사용합니다. [DEC-0134](decisions.md#dec-0134--android-플랫폼-약칭을-an으로-통일).
+
 | 분야 | 기준 문서 |
 | --- | --- |
 | 제품 정책·회원·출석·알림·게시판·커뮤니티·용어 | [공용 정책 README의 키워드 표](https://github.com/YAPP-admin/yapp-plus-policy#읽을-파일) |

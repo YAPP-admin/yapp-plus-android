@@ -39,7 +39,10 @@ import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
-fun CommunityRoute(onAfterpartyClick: (Long) -> Unit) {
+fun CommunityRoute(
+    gatheringsContent: (@Composable () -> Unit)? = null,
+    onAfterpartyClick: (Long) -> Unit,
+) {
     val viewModel: CommunityViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     CommunityList(
@@ -48,6 +51,7 @@ fun CommunityRoute(onAfterpartyClick: (Long) -> Unit) {
         onRefresh = viewModel::pullToRefresh,
         onMore = viewModel::loadMore,
         onAfterpartyClick = onAfterpartyClick,
+        gatheringsContent = gatheringsContent,
     )
 }
 
@@ -59,6 +63,7 @@ internal fun CommunityList(
     onMore: () -> Unit,
     onAfterpartyClick: (Long) -> Unit,
     now: Instant = Instant.now(),
+    gatheringsContent: (@Composable () -> Unit)? = null,
 ) {
     var section by rememberSaveable { mutableStateOf(CommunityTab.Afterparties) }
     val sectionState = rememberSaveableStateHolder()
@@ -81,7 +86,8 @@ internal fun CommunityList(
                         onAfterpartyClick = onAfterpartyClick,
                         now = now,
                     )
-                CommunityTab.Gatherings -> CommunityGatherings()
+                CommunityTab.Gatherings ->
+                    if (gatheringsContent != null) gatheringsContent() else CommunityGatherings()
             }
         }
     }

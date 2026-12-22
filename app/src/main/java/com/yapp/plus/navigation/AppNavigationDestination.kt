@@ -37,6 +37,17 @@ internal sealed interface AppNavigationDestination {
     ) : AppNavigationDestination
 
     @Serializable
+    data class Gathering(
+        val id: Long,
+    ) : AppNavigationDestination
+
+    @Serializable
+    data class GatheringPost(
+        val id: Long,
+        val postId: Long,
+    ) : AppNavigationDestination
+
+    @Serializable
     data object MySettlements : AppNavigationDestination
 
     @Serializable

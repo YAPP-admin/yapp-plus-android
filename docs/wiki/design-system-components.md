@@ -104,3 +104,7 @@ YappText(
 ### 토큰·테마
 
 - 토큰·테마 적용 상태: 공통 중립·브랜드·위험 색을 `YappColor` 역할 별칭으로 통합했습니다. Button/Input 메트릭의 실제 값을 보존해 간격·모서리 토큰을 참조하며 라이트 Material 팔레트를 연결하고 dynamicColor 기본값을 false로 바꿨습니다. 다크 팔레트·기존 Auth 색·Pretendard JP는 유지합니다.
+
+## 콘텐츠 탭과 필터 선택
+
+`components/tab/YappContentTab.kt`와 `components/chip/YappFilterChip.kt`는 커뮤니티에서 사용하던 탭·필터의 표현을 공유합니다. 선택 상태·문구·입력 콜백만 받으며 화면 이동과 조회를 소유하지 않습니다. 기존 CommunityTab·CommunityFilterChip은 이 컴포넌트에 위임해 표시와 콜백을 유지합니다. 소모임은 Designsystem을 직접 소비하므로 다른 Feature에 의존하지 않습니다. 두 컴포넌트의 Preview는 `src/debug`에 있습니다.

@@ -3,13 +3,8 @@ package com.yapp.plus.data.gathering
 import com.yapp.plus.core.network.NetworkRequestError
 import com.yapp.plus.core.network.NetworkRequestResult
 import com.yapp.plus.core.network.invokeRequest
-import com.yapp.plus.domain.gathering.model.GatheringActivity
-import com.yapp.plus.domain.gathering.model.GatheringComments
 import com.yapp.plus.domain.gathering.model.GatheringFailure
 import com.yapp.plus.domain.gathering.model.GatheringFilter
-import com.yapp.plus.domain.gathering.model.GatheringLike
-import com.yapp.plus.domain.gathering.model.GatheringPage
-import com.yapp.plus.domain.gathering.model.GatheringWeek
 import com.yapp.plus.domain.gathering.repository.GatheringRepository
 import com.yapp.plus.domain.result.YappResult
 
@@ -20,8 +15,7 @@ internal class GatheringRepositoryImpl(
         filter: GatheringFilter,
         cursor: String?,
     ) = request {
-        val page = source.fetchGatherings(filter.name, cursor.validatedCursor())
-        GatheringPage(page.items.map { it.toDomain() }, page.nextCursor.validatedCursor())
+        source.fetchGatherings(filter.name, cursor.validatedCursor()).toDomain()
     }
 
     override suspend fun fetchParticipants(id: Long) =
@@ -35,22 +29,7 @@ internal class GatheringRepositoryImpl(
         cursor: String?,
     ) = request(GatheringFailure.NotStarted) {
         require(id > 0)
-        val page = source.fetchActivity(id, cursor.validatedCursor())
-        require(
-            page.weeks
-                .map { it.week }
-                .distinct()
-                .size == page.weeks.size,
-        )
-        GatheringActivity(
-            page.weeks.map {
-                require(it.week in 1..14)
-                GatheringWeek(it.week, it.completed)
-            },
-            page.canWrite,
-            page.items.map { it.toDomain() },
-            page.nextCursor.validatedCursor(),
-        )
+        source.fetchActivity(id, cursor.validatedCursor()).toDomain()
     }
 
     override suspend fun fetchPost(
@@ -67,8 +46,7 @@ internal class GatheringRepositoryImpl(
         cursor: String?,
     ) = request {
         require(id > 0 && postId > 0)
-        val page = source.fetchComments(id, postId, cursor.validatedCursor())
-        GatheringComments(page.items.map { it.toDomain() }, page.nextCursor.validatedCursor())
+        source.fetchComments(id, postId, cursor.validatedCursor()).toDomain()
     }
 
     override suspend fun changeLike(
@@ -77,9 +55,7 @@ internal class GatheringRepositoryImpl(
         isLiked: Boolean,
     ) = request {
         require(id > 0 && postId > 0)
-        val result = source.changeLike(id, postId, isLiked)
-        require(result.likeCount >= 0)
-        GatheringLike(result.likedByMe, result.likeCount)
+        source.changeLike(id, postId, isLiked).toDomain()
     }
 
     override suspend fun deletePost(

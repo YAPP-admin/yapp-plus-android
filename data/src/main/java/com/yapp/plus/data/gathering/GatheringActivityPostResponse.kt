@@ -1,5 +1,6 @@
 package com.yapp.plus.data.gathering
 
+import com.yapp.plus.domain.gathering.model.GatheringPost
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,4 +16,23 @@ internal data class GatheringActivityPostResponse(
     val likeCount: Long,
     val commentCount: Long,
     val likedByMe: Boolean,
-)
+) {
+    fun toDomain(): GatheringPost {
+        validatePost(id, week, createdAt, likeCount, commentCount)
+        require(photoCount in 1..10)
+        return GatheringPost(
+            id,
+            week,
+            createdAt,
+            authorId,
+            authorName,
+            null,
+            body,
+            photoPreviewReferences.mapNotNull { it.imageUrl() },
+            photoCount,
+            likeCount,
+            commentCount,
+            likedByMe,
+        )
+    }
+}

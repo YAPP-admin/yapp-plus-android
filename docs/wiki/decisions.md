@@ -1065,3 +1065,20 @@ last_verified: 2026-11-30
 - 반영: 로컬 제품·회원 정책 두 문서 삭제, AGENTS.md·README·Wiki·정합성 검토 스킬의 참조 및 유지보수 절차 변경. 과거 기록은 삭제 전 커밋의 문서로 연결하고 미커밋 서버 계약 메모는 [확인 기록](server-integration-notes.md)에 보존합니다.
 - 적용 상태: 정책 출처와 지침을 전환했습니다. 앱 동작과 공용 정책의 플랫폼별 반영 상태는 변경하지 않았습니다. 공용 정책 확인 SHA: `96f7493a983cb276987106d34b5ffc80da568be6`.
 - 대체한 결정: DEC-0001·DEC-0002의 로컬 제품 정책 관리와 이후 제품 정책 결정의 현재 기준 지위를 대체합니다. 과거 구현·검증 이력과 Android 아키텍처·코딩 규칙은 유지합니다.
+
+## DEC-0133 · 소모임의 실제 API 연결 범위를 개발 빌드에 구현
+
+- 기록일: 2026-12-22
+- 결정: 사용자가 승인한 회원 웹의 실제 API 연결 범위를 Android 개발 빌드에 구현합니다. 목록·참여자·활동·인증 상세·사진·댓글 조회와 좋아요·본인 글 삭제를 포함합니다. App이 이동을 소유하고 전용 `:feature:community:gathering` 모듈이 화면과 상태를 소유합니다.
+- 근거: 이번 세션의 계획 승인 및 구현 요청, [#268](https://github.com/YAPP-admin/yapp-plus-android/issues/268), [YAP-257](https://linear.app/yappplus/issue/YAP-257), [서버 연결 확인 기록](server-integration-notes.md#소모임-개발-api-연결-2026-12-22), 공용 정책 COM-03·MEM-05.
+- 반영: App 내비게이션·Hilt 조립, Domain·Data 계약, 전용 Feature, [모듈 구조](module-structure.md), AGENTS.md와 README.
+- 적용 상태: 개발 빌드에 실제 API 어댑터를 연결합니다. Release의 준비 중 화면과 신규 인증·편집·댓글 변경의 후속 상태를 보존합니다. 검증 상태는 [검증 기록](../qa/2026-12-22-gathering-api.md)에서 확인합니다.
+- 대체한 결정: DEC-0116의 준비 중 화면은 Release에 유지하고 개발 빌드의 모임 콘텐츠만 대체합니다.
+
+## DEC-0134 · Android 플랫폼 약칭을 AN으로 통일
+
+- 기록일: 2026-12-22
+- 결정: Android 플랫폼의 약칭은 `AN`으로 쓰고, 담당 하위 이슈 제목에는 `[AN]`을 사용합니다.
+- 근거: 이번 세션의 사용자 명시적 표기 수정 요청.
+- 반영: [Wiki 안내](README.md), 정합성 검토 스킬과 이번 Android 작업 이슈 제목.
+- 적용 상태: 현재 소모임 작업과 이후 Android 작업의 표기에 적용합니다.

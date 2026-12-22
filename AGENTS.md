@@ -13,7 +13,7 @@
 - YAPP access/refresh token 쌍은 Data와 `:core:datastore`를 통해 암호화 저장·복원한다. `SplashScreen`이 앱 시작 시 저장된 로그인 정보를 확인하고 메인 또는 로그인 이동 콜백을 호출하며 App은 콜백을 목적지에 연결한다. 설정은 로그아웃·탈퇴의 결과를 처리하고 성공 콜백으로 로그인 이동을 요청한다. App singleton이 Data 저장소와 갱신 API를 Network에 연결한다. 인증 요청의 401은 세션 갱신 뒤 한 번 재시도하며, 확정된 갱신 거절에 따른 로그인 복귀는 `AppNavigationRoute`가 담당한다.
 - 설정 UI는 Figma를 기준으로 앱 버전·확장 탈퇴 안내를 제거하고 확인 문구를 유지한다. 알림 토글은 Android 앱 알림 설정을 열고, 돌아온 뒤 시스템 권한 상태를 기기별 선택과 동기화한다. 푸시 기기 등록·해제는 백그라운드 동기화로 처리하며 설정 화면에 서버 실패 재시도를 표시하지 않는다. 서버의 통합 탈퇴·이력 보존 계약은 바꾸지 않는다.
 - 홈, 게시판, My, 일정 탭은 각각 `:feature:home`, `:feature:board`, `:feature:my`, `:feature:schedule`로 분리한다. 홈의 코드 출석·팀 사진 출석·팀 출석 완료 확인·알림함은 각각 `:feature:home:attendance`, `:feature:home:team`, `:feature:home:approval`, `:feature:home:notification` 하위 모듈에 둔다. 설정은 `:feature:setting`, 커뮤니티 뒤풀이·정산은 `:feature:community`에 두며 탭·정산·설정 화면 이동 상태는 App이 소유한다. 실제 모듈 현황은 [모듈 구조](docs/wiki/module-structure.md)에 기록한다.
-- 소모임 이미지·로컬 아이콘 UI 기반은 `:feature:community:gathering`이 소유한다. 실제 화면·상태·App 연결은 #268 후속이며 기존 모임 준비 중 화면을 유지한다.
+- 개발 빌드의 소모임 조회·인증 글 좋아요·댓글 조회·본인 글 삭제는 `:feature:community:gathering`에 둔다. App이 목록 콘텐츠와 상세 이동을 연결하며 Release의 모임 준비 중 화면은 유지한다. 신규 인증 등록·글 편집·댓글 변경은 후속이다.
 - 직군 프로필 아바타의 공용 VectorDrawable은 `:core:designsystem`이 소유하고 My·커뮤니티가 공유한다. `UserPosition`의 아바타·문자열 리소스 매핑은 `:core:ui`가 공유하고, 미확인 직군의 기본 표시 값은 각 화면에서 결정한다.
 - 프로젝트 Codex 기본 모델은 `.codex/config.toml`의 `gpt-6-luna`, 추론 수준 `max`다. 사용자가 선택한 세션 모델은 존중한다.
 - 구현 요청은 필요한 이슈 작성, 구현, 검증과 리뷰까지 진행한다. 커밋과 PR 생성·갱신은 사용자가 해당 작업을 명시적으로 요청한 경우에만 수행한다. 푸시는 PR 생성·갱신 요청에 필요한 경우에만 한다. 사용자가 범위를 제한하면 그 범위를 따른다. 이미 승인된 작업을 다시 승인받지 않는다.

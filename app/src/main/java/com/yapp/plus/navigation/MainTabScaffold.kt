@@ -17,12 +17,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import com.yapp.plus.BuildConfig
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.CommunityRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyBanner
+import com.yapp.plus.feature.community.gathering.GatheringListRoute
 import com.yapp.plus.feature.home.HomeRoute
 import com.yapp.plus.feature.my.MyRoute
 import com.yapp.plus.feature.schedule.ScheduleRoute
@@ -40,6 +42,7 @@ internal fun MainTabScaffold(
     settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     scheduleSessionId: Long? = null,
     onAfterpartyClick: ((Long) -> Unit)? = null,
+    onGatheringClick: ((Long) -> Unit)? = null,
     onSettlementsClick: (() -> Unit)? = null,
 ) {
     val toastManager = remember { YappToastManager() }
@@ -118,7 +121,16 @@ internal fun MainTabScaffold(
                         onNoticeClick = { selectedNoticeId = it },
                         onBack = { selectedNoticeId = null },
                     )
-                MainTab.Community -> CommunityRoute { onAfterpartyClick?.invoke(it) }
+                MainTab.Community ->
+                    CommunityRoute(
+                        gatheringsContent =
+                            if (BuildConfig.DEBUG && onGatheringClick != null) {
+                                { GatheringListRoute(onGatheringClick) }
+                            } else {
+                                null
+                            },
+                        onAfterpartyClick = { onAfterpartyClick?.invoke(it) },
+                    )
                 MainTab.My ->
                     if (isSettingsVisible) {
                         val onSettingsBack = { isSettingsVisible = false }

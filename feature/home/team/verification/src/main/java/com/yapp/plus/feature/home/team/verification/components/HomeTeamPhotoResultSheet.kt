@@ -45,6 +45,7 @@ internal fun HomeTeamPhotoResultSheet(
     onRetry: () -> Unit = {},
     onContactStaff: () -> Unit = {},
     onDismiss: () -> Unit = onConfirm,
+    onShown: (() -> Unit)? = null,
 ) {
     val title =
         when (state) {
@@ -59,8 +60,9 @@ internal fun HomeTeamPhotoResultSheet(
             is Rejected ->
                 state.retryDeadlineLabel?.takeIf { it.isNotBlank() }?.let {
                     stringResource(DesignSystemR.string.home_team_result_rejected_deadline, it)
-                } ?: stringResource(DesignSystemR.string.home_team_result_rejected_description)
-                    .takeIf { state.canRetry }
+                } ?: state.blockedDescription
+                    ?: stringResource(DesignSystemR.string.home_team_result_rejected_description)
+                        .takeIf { state.canRetry }
             is ConfirmedAbsent -> stringResource(DesignSystemR.string.home_team_result_absent_description)
             UploadFailed -> stringResource(DesignSystemR.string.home_team_result_upload_failed_description)
         }
@@ -83,6 +85,7 @@ internal fun HomeTeamPhotoResultSheet(
         dismissText = null,
         showActions = false,
         variant = YappBottomSheetVariant.Home,
+        onShown = onShown,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

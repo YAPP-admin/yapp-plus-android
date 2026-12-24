@@ -8,6 +8,7 @@ sealed interface HomeTeamPhotoResultSheetState {
         val reason: String?,
         val canRetry: Boolean,
         val showStaffContact: Boolean = false,
+        val blockedDescription: String? = null,
     ) : HomeTeamPhotoResultSheetState
 
     data class ConfirmedAbsent(

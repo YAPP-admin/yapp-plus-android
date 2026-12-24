@@ -7,8 +7,12 @@ import com.yapp.plus.data.attendance.team.TeamAttendanceReadRepositoryImpl
 import com.yapp.plus.data.attendance.team.TeamAttendanceRepositoryImpl
 import com.yapp.plus.data.attendance.team.TeamPhotoDataSource
 import com.yapp.plus.data.attendance.team.TeamPhotoRemoteDataSource
+import com.yapp.plus.data.attendance.team.TeamVerificationsDataSource
+import com.yapp.plus.data.attendance.team.TeamVerificationsRemoteDataSource
+import com.yapp.plus.data.attendance.team.TeamVerificationsRepositoryImpl
 import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
 import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
+import com.yapp.plus.domain.attendance.repository.TeamVerificationsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,4 +45,14 @@ internal object TeamAttendanceDataModule {
     @Singleton
     fun provideTeamAttendanceRead(source: TeamAttendanceReadDataSource): TeamAttendanceReadRepository =
         TeamAttendanceReadRepositoryImpl(source)
+
+    @Provides
+    @Singleton
+    fun provideTeamVerificationsDataSource(client: HttpClient): TeamVerificationsDataSource =
+        TeamVerificationsRemoteDataSource(client)
+
+    @Provides
+    @Singleton
+    fun provideTeamVerificationsRepository(source: TeamVerificationsDataSource): TeamVerificationsRepository =
+        TeamVerificationsRepositoryImpl(source)
 }

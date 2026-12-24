@@ -36,7 +36,7 @@ import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
 import com.yapp.plus.feature.home.model.shouldShowReportTip
-import com.yapp.plus.feature.home.team.HomeTeamAttendanceRoute
+import com.yapp.plus.feature.home.team.verification.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
 import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DesignSystemR

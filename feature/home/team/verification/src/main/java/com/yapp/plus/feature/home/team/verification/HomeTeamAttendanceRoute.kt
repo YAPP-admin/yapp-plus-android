@@ -129,6 +129,7 @@ private fun HomeTeamAttendanceCard(
                 { modifier -> HomeTeamSubmittedPhotoThumbnail(image, modifier) }
             },
     )
+
     if (viewingResult && cardState != HomeTeamPhotoSessionUiState.Approved) {
         val result =
             when {

@@ -167,7 +167,7 @@ private fun rememberSubmittedPhotoRequest(image: TeamAttendancePhotoImage): Imag
         ImageRequest
             .Builder(context)
             .data(image.url)
-            .memoryCachePolicy(CachePolicy.DISABLED)
+            .memoryCachePolicy(CachePolicy.ENABLED)
             .diskCachePolicy(CachePolicy.DISABLED)
             .build()
     }

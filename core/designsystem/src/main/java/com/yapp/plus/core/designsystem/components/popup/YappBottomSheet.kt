@@ -20,6 +20,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ fun YappBottomSheet(
     variant: YappBottomSheetVariant = YappBottomSheetVariant.Default,
     isDismissible: Boolean = true,
     shape: Shape = RoundedCornerShape(if (variant == YappBottomSheetVariant.Home) 16.dp else 20.dp),
+    onShown: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val isHome = variant == YappBottomSheetVariant.Home
@@ -63,6 +65,10 @@ fun YappBottomSheet(
             skipPartiallyExpanded = true,
             confirmValueChange = { it != SheetValue.Hidden || canDismiss },
         )
+    val currentOnShown by rememberUpdatedState(onShown)
+    LaunchedEffect(actualSheetState.currentValue) {
+        if (actualSheetState.currentValue == SheetValue.Expanded) currentOnShown?.invoke()
+    }
     val handle: @Composable (() -> Unit)? =
         if (showHandle) {
             { YappBottomSheetHandle(contentDescription = contentDescription, isHome = isHome) }

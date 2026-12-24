@@ -10,6 +10,9 @@
     <string name="home_team_result_rejected_title">팀 세션 인증이 반려됐어요</string>
     <string name="home_team_result_rejected_deadline">%1$s 전까지 다시 업로드해 주세요</string>
     <string name="home_team_result_rejected_description">다시 업로드해 주세요</string>
+    <string name="home_team_result_rejected_deadline_passed">재업로드 기한이 지났어요</string>
+    <string name="home_team_result_rejected_unavailable">현재 다시 업로드할 수 없어요</string>
+    <string name="home_team_result_photo_not_confirmed">사진에서 확인되지 않았어요</string>
     <string name="home_team_result_absent_title">결석으로 처리됐어요</string>
     <string name="home_team_result_absent_description">확인이 필요하면 운영진에게 문의해 주세요</string>
     <string name="home_team_result_upload_failed_title">인증 사진을 업로드하지 못했어요</string>

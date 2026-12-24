@@ -10,7 +10,7 @@ android {
 dependencies {
     implementation(project(":feature:home:attendance"))
     implementation(project(":feature:home:approval"))
-    implementation(project(":feature:home:team"))
+    implementation(project(":feature:home:team:verification"))
     implementation(project(":domain"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))

@@ -11,6 +11,7 @@ import com.yapp.plus.domain.notice.model.NoticeSummary
 import com.yapp.plus.domain.notice.model.NoticeType
 import com.yapp.plus.domain.session.model.AttendanceStatus
 import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.HomeNoticeUiState
@@ -31,6 +32,38 @@ import java.time.LocalTime
 class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun homeReentryRefreshesOnlyTeamScheduleAndKeepsContent() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository =
+                FakeSessionScheduleRepository().apply {
+                    sessionType = SessionType.TEAM
+                    attendanceStatus = AttendanceStatus.PENDING_APPROVAL
+                }
+            val notices = FakeHomeNoticeRepository()
+            val model = HomeViewModel(repository, notices, FakeAttendanceReadRepository())
+            advanceUntilIdle()
+            model.onHomeEntered()
+            assertEquals(1, repository.currentWeekRequestCount)
+            val current = model.uiState.value.currentWeekSchedule
+            val revision = model.uiState.value.teamScheduleRevision
+            val gate = CompletableDeferred<Unit>()
+            repository.gate = gate
+            repository.attendanceStatus = AttendanceStatus.CHECKED_IN
+            model.onHomeEntered()
+            runCurrent()
+            assertEquals(current, model.uiState.value.currentWeekSchedule)
+            assertFalse(model.uiState.value.isTeamScheduleFresh)
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(2, repository.currentWeekRequestCount)
+            assertEquals(1, notices.requestCount)
+            assertEquals(revision + 1, model.uiState.value.teamScheduleRevision)
+            assertTrue(model.uiState.value.isTeamScheduleFresh)
+            val session = (model.uiState.value.currentWeekSchedule as AttendanceUiState.Content).value
+            assertEquals(AttendanceStatusUiModel.CheckedIn, session.attendanceStatus)
+        }
 
     @Test
     fun inactiveGenerationShowsNormalState() =

@@ -48,6 +48,7 @@ internal class HomeViewModel
         private var refreshJob: Job? = null
         private var attendanceResultJob: Job? = null
         private var hasRequestedInitialHomeData = false
+        private var hasEnteredHome = false
 
         init {
             loadInitialHomeData()
@@ -84,13 +85,51 @@ internal class HomeViewModel
             attendanceResultJob?.cancel()
             scheduleJob =
                 viewModelScope.launch {
-                    updateState { it.copy(currentWeekSchedule = AttendanceUiState.Loading) }
+                    updateState {
+                        it.copy(
+                            currentWeekSchedule = AttendanceUiState.Loading,
+                            isTeamScheduleFresh = false,
+                        )
+                    }
                     val schedule = fetchCurrentWeekScheduleState()
                     ensureActive()
-                    updateState { it.copy(currentWeekSchedule = schedule) }
+                    updateState { it.withCheckedSchedule(schedule) }
                     refreshAttendancePresentation()
                 }
         }
+
+        fun onHomeEntered() {
+            if (!hasEnteredHome) {
+                hasEnteredHome = true
+                return
+            }
+            val session = (uiState.value.currentWeekSchedule as? AttendanceUiState.Content)?.value ?: return
+            if (session.type != SessionType.TEAM ||
+                scheduleJob?.isActive == true ||
+                refreshJob?.isActive == true
+            ) {
+                return
+            }
+            updateState { it.copy(isTeamScheduleFresh = false) }
+            scheduleJob =
+                viewModelScope.launch {
+                    val schedule = fetchCurrentWeekScheduleState()
+                    ensureActive()
+                    if (schedule != AttendanceUiState.Error) {
+                        updateState { it.withCheckedSchedule(schedule) }
+                        refreshAttendancePresentation()
+                    }
+                }
+        }
+
+        private fun HomeUiState.withCheckedSchedule(
+            schedule: AttendanceUiState<CurrentWeekSessionUiModel>,
+        ): HomeUiState =
+            copy(
+                currentWeekSchedule = schedule,
+                teamScheduleRevision = teamScheduleRevision + 1,
+                isTeamScheduleFresh = schedule is AttendanceUiState.Content,
+            )
 
         fun refreshHome() {
             if (uiState.value.isRefreshing || refreshJob?.isActive == true) return
@@ -99,7 +138,7 @@ internal class HomeViewModel
             attendanceResultJob?.cancel()
             refreshJob =
                 viewModelScope.launch {
-                    updateState { it.copy(isRefreshing = true) }
+                    updateState { it.copy(isRefreshing = true, isTeamScheduleFresh = false) }
                     try {
                         val (schedule, notices) =
                             coroutineScope {
@@ -108,10 +147,7 @@ internal class HomeViewModel
                                 scheduleRequest.await() to noticesRequest.await()
                             }
                         updateState {
-                            it.copy(
-                                currentWeekSchedule = schedule,
-                                weeklyNotices = notices,
-                            )
+                            it.withCheckedSchedule(schedule).copy(weeklyNotices = notices)
                         }
                         refreshAttendancePresentation()
                     } finally {

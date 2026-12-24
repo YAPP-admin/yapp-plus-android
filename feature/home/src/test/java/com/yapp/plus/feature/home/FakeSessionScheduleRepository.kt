@@ -6,6 +6,7 @@ import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
 import com.yapp.plus.domain.session.model.CurrentWeekSchedule
 import com.yapp.plus.domain.session.model.CurrentWeekSession
 import com.yapp.plus.domain.session.model.ScheduleFailure
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate
@@ -16,6 +17,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
     var currentWeekRequestCount = 0
     var gate: CompletableDeferred<Unit>? = null
     var attendanceStatus = AttendanceStatus.NOT_OPEN
+    var sessionType: SessionType? = null
     var sessionDate: LocalDate = LocalDate.of(2026, 10, 24)
 
     override suspend fun fetchCurrentWeekSchedule(): YappResult<
@@ -37,6 +39,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
                         startTime = LocalTime.of(14, 0),
                         location = "DMC 첨단산업센터",
                         attendanceStatus = attendanceStatus,
+                        type = sessionType,
                     ),
             )
         return YappResult.Success(schedule)

@@ -11,8 +11,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.repeatOnLifecycle
 import com.yapp.plus.core.designsystem.components.popup.YappBottomSheet
 import com.yapp.plus.core.designsystem.components.popup.YappBottomSheetVariant
@@ -65,6 +67,8 @@ fun HomeRoute(
     val session = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
 
     val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onHomeEntered() }
     val now by produceState(Instant.now(), session?.sessionId) {
         while (true) {
             value = Instant.now()
@@ -89,12 +93,18 @@ fun HomeRoute(
     }
     HomeTeamApprovalRoute(
         sessionId = session?.takeIf { it.type == SessionType.TEAM }?.sessionId,
-    ) { isAcknowledged, onAcknowledgeApproval ->
+    ) { shownResults, onResultShown ->
         HomeTeamAttendanceRoute(
             schedule = state.currentWeekSchedule,
             now = now,
-            canShowApproval = interaction.sheet == HomeSheet.None && !isAcknowledged,
-            onAcknowledgeApproval = onAcknowledgeApproval,
+            scheduleRevision = state.teamScheduleRevision,
+            canShowResult =
+                interaction.sheet == HomeSheet.None &&
+                    lifecycleState.isAtLeast(Lifecycle.State.RESUMED) &&
+                    state.isTeamScheduleFresh &&
+                    !state.isRefreshing,
+            shownResults = shownResults,
+            onResultShown = onResultShown,
             onContactStaff = onContactStaff,
             onRefreshSchedule = viewModel::retryCurrentWeekSchedule,
             weekCalendar = { target ->
@@ -111,16 +121,13 @@ fun HomeRoute(
                     dayHeight = teamCalendarDayHeight,
                 )
             },
-        ) { teamSessionCard, showTeamPhotoUploadTip, onRefreshTeam ->
+        ) { teamSessionCard, showTeamPhotoUploadTip ->
             Box(modifier.fillMaxSize()) {
                 HomeScreen(
                     state = state.currentWeekSchedule,
                     isLoading = state.isLoading,
                     isRefreshing = state.isRefreshing,
-                    onRefresh = {
-                        viewModel.refreshHome()
-                        onRefreshTeam()
-                    },
+                    onRefresh = viewModel::refreshHome,
                     modifier = Modifier.fillMaxSize(),
                     noticeState = state.weeklyNotices,
                     attendanceResult = state.attendanceResult,

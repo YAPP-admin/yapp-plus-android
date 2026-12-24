@@ -1,0 +1,110 @@
+package com.yapp.plus.feature.home.team.verifications
+
+import com.yapp.plus.core.ui.model.AttendanceUiState
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
+import com.yapp.plus.domain.attendance.model.TeamVerificationProgress
+import com.yapp.plus.domain.attendance.model.TeamVerificationSession
+import com.yapp.plus.domain.attendance.model.TeamVerificationThumbnail
+import com.yapp.plus.domain.attendance.repository.TeamVerificationsRepository
+import com.yapp.plus.domain.result.YappResult
+import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
+import com.yapp.plus.domain.session.repository.SessionScheduleRepository
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
+
+class TeamVerificationListViewModelTest {
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule()
+
+    @Test
+    fun returningFromDetailWithValidPhotosDoesNotFetchAgain() =
+        runTest {
+            val repository = FakeVerificationRepository()
+            val schedule = FakeScheduleRepository()
+            val viewModel = TeamVerificationListViewModel(repository, schedule)
+            val before = viewModel.uiState.value
+
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:01:00Z"))
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:02:00Z"))
+
+            assertEquals(1, schedule.calls)
+            assertEquals(1, repository.progressCalls)
+            assertEquals(1, repository.sessionsCalls)
+            assertEquals(before, viewModel.uiState.value)
+        }
+
+    @Test
+    fun expiredPhotosRefreshOnlySessionsAndRetainProgress() =
+        runTest {
+            val repository = FakeVerificationRepository()
+            val schedule = FakeScheduleRepository()
+            val viewModel = TeamVerificationListViewModel(repository, schedule)
+            val before = (viewModel.uiState.value as AttendanceUiState.Content).value
+            repository.expiresAt = Instant.parse("2026-12-24T04:10:00Z")
+
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:05:00Z"))
+            val after = (viewModel.uiState.value as AttendanceUiState.Content).value
+
+            assertEquals(1, schedule.calls)
+            assertEquals(1, repository.progressCalls)
+            assertEquals(2, repository.sessionsCalls)
+            assertEquals(before.progress, after.progress)
+            assertEquals(
+                repository.expiresAt,
+                after.sessions
+                    .single()
+                    .photos
+                    .single()
+                    .image
+                    ?.expiresAt,
+            )
+        }
+
+    private class FakeScheduleRepository : SessionScheduleRepository {
+        var calls = 0
+
+        override suspend fun fetchCurrentWeekSchedule() = error("Unexpected request")
+
+        override suspend fun fetchCurrentGenerationSchedule(): YappResult<CurrentGenerationSchedule, Nothing> {
+            calls += 1
+            return YappResult.Success(CurrentGenerationSchedule(29, 29, emptyList()))
+        }
+    }
+
+    private class FakeVerificationRepository : TeamVerificationsRepository {
+        var progressCalls = 0
+        var sessionsCalls = 0
+        var expiresAt: Instant = Instant.parse("2026-12-24T04:05:00Z")
+
+        override suspend fun fetchCurrentWeekProgress(): YappResult<TeamVerificationProgress, Nothing> {
+            progressCalls += 1
+            return YappResult.Success(TeamVerificationProgress(7, "7주차", 1, 1, emptyList()))
+        }
+
+        override suspend fun fetchSessions(generationId: Long): YappResult<List<TeamVerificationSession>, Nothing> {
+            sessionsCalls += 1
+            assertEquals(29L, generationId)
+            return YappResult.Success(
+                listOf(
+                    TeamVerificationSession(
+                        7,
+                        "7주차",
+                        listOf(
+                            TeamVerificationThumbnail(
+                                1,
+                                1,
+                                "App 1팀",
+                                TeamAttendancePhotoImage("https://example.test/photo", expiresAt),
+                            ),
+                        ),
+                    ),
+                ),
+            )
+        }
+
+        override suspend fun fetchFeed(sessionId: Long) = error("Unexpected request")
+    }
+}

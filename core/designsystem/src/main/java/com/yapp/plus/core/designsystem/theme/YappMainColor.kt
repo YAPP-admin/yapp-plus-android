@@ -33,6 +33,7 @@ object YappMainColor {
     val brandWeakSurface = YappColor.brandWeakSurface
     val brandContrast = YappColor.brandContrast
     val success = YappColor.success
+    val verificationPositive = Color(0xFF079171)
     val assignment = Color(0xFF10AB7D)
     val assignmentWeak = Color(0xFFEDFAF6)
 }

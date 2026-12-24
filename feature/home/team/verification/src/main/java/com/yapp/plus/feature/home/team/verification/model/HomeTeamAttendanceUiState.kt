@@ -5,14 +5,18 @@ import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendanceResultKey
+import com.yapp.plus.domain.attendance.model.TeamAttendanceResultKind
 import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
 import com.yapp.plus.domain.profile.model.UserPosition
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import java.time.Instant
 import java.time.LocalDateTime
 
 internal data class HomeTeamAttendanceUiState(
     val sessionId: Long? = null,
+    val scheduleRevision: Long = 0,
     val latest: AttendanceUiState<TeamAttendancePhoto?> = AttendanceUiState.Loading,
     val isAbsent: Boolean = false,
     val guide: Boolean = false,
@@ -36,6 +40,31 @@ internal data class HomeTeamAttendanceUiState(
     fun isCheckedIn(session: CurrentWeekSessionUiModel): Boolean =
         sessionId == session.sessionId &&
             session.attendanceStatus == AttendanceStatusUiModel.CheckedIn
+
+    fun automaticResult(
+        session: CurrentWeekSessionUiModel,
+        now: Instant,
+    ): TeamAttendanceResultKey? {
+        if (sessionId != session.sessionId ||
+            session.type != SessionType.TEAM ||
+            latest !is AttendanceUiState.Content
+        ) {
+            return null
+        }
+        val start = session.sessionDate?.let { date -> session.startTime?.let(date::atTime) } ?: return null
+        if (now.atZone(SEOUL_ZONE).toLocalDateTime().isBefore(start)) return null
+        val result =
+            when (session.attendanceStatus) {
+                AttendanceStatusUiModel.CheckedIn -> TeamAttendanceResultKind.COMPLETED
+                AttendanceStatusUiModel.Absent -> TeamAttendanceResultKind.ABSENT
+                AttendanceStatusUiModel.Rejected ->
+                    TeamAttendanceResultKind.REJECTED.takeIf {
+                        photo?.status == TeamAttendancePhotoStatus.REJECTED && photo?.selectedMe == true
+                    }
+                else -> null
+            } ?: return null
+        return TeamAttendanceResultKey(session.sessionId, photo?.photoId, result)
+    }
 
     fun card(
         session: CurrentWeekSessionUiModel,

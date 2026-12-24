@@ -16,13 +16,13 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | `:core:designsystem` | `com.yapp.plus.core.designsystem` | 테마·공통 컴포넌트·인증 공통 표현·My와 커뮤니티가 공유하는 직군 프로필 아바타 구현됨 |
 | `:core:ui` | `com.yapp.plus.core.ui` | 홈·게시판·일정이 공유하는 `BaseViewModel`, 요청 실행·일회성 이벤트 Channel과 생명주기 기반 `ObserveAsEvents`, 공통 날짜/시간 DateFormatter, 팀 인증 목록·피드 공용 UI 구현됨 |
 | `:core:preview` | `com.yapp.plus.core.preview` | debug 전용 범용 Preview provider·입력 fixture 구현됨 |
-| `:feature:home` | `com.yapp.plus.feature.home` | 이번 주 세션·사전 보고·주간 공지 화면과 요청을 조율; 팀 사진 출석·팀 출석 완료 확인·코드 출석 모듈을 조립하고 초기 일정·공지 조회는 ViewModel 생애 동안 한 번 요청 |
+| `:feature:home` | `com.yapp.plus.feature.home` | 이번 주 세션·사전 보고·주간 공지 화면과 요청을 조율; 팀 사진 출석·팀 출석 완료 확인·코드 출석 모듈을 조립하고 초기 일정·공지 조회 및 팀 세션 홈 재진입 시 일정 갱신을 관리 |
 | `:feature:home:attendance` | `com.yapp.plus.feature.home.attendance` | 코드 출석 입력·위치 검증·완료 화면 및 애니메이션 컴포넌트 구현됨; Home 및 App에서 연결 |
 | `:feature:home:notification` | `com.yapp.plus.feature.home.notification` | 알림함 목록·페이지네이션·새로고침 및 세션/공지/정산 클릭 이동 ViewModel·UI 구현됨; App에서 연결 |
-| `:feature:home:team:verification` | `com.yapp.plus.feature.home.team.verification` | 내 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 완료 시트를 연결 |
+| `:feature:home:team:verification` | `com.yapp.plus.feature.home.team.verification` | 내 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 개인 승인·결석·반려 결과 시트를 연결 |
 | `:feature:home:team:verifications` | `com.yapp.plus.feature.home.team.verifications` | 팀별 인증 현황·기수별 승인 사진 목록과 홈 배너; App 내비게이션으로 연결 |
 | `:feature:home:team:verification-feed` | `com.yapp.plus.feature.home.team.verificationfeed` | 주차별 승인 인증 피드 화면·상태·개별 게시물; App 내비게이션으로 연결 |
-| `:feature:home:approval` | `com.yapp.plus.feature.home.approval` | 팀 출석 완료 시트의 `sessionId`별 확인 기록을 자체 ViewModel에 저장하고 자체 Route로 홈에 제공 |
+| `:feature:home:approval` | `com.yapp.plus.feature.home.approval` | 팀 출석 결과 안내의 사용자·세션별 사진 ID와 개인 결과의 노출 이력을 Domain 저장소를 통해 관리하고 Route로 홈에 제공 |
 | `:feature:schedule` | `com.yapp.plus.feature.schedule` | 현재 기수 일정 API Route·ViewModel·UI 매핑 및 일정 화면·모델 구현됨; App에서 연결 |
 | `:feature:board` | `com.yapp.plus.feature.board` | 공지 분류·커서 목록·Markdown 상세·과제·첨부 이미지·읽음 확인 API 연결 |
 | `:feature:community:gathering` | `com.yapp.plus.feature.community.gathering` | 개발 빌드의 소모임 목록·참여자·주차별 활동·인증 상세·사진·댓글 조회와 좋아요·본인 글 삭제 |

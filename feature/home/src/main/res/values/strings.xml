@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="home_late_attended">지각했어요</string>
-    <string name="home_late_marker">지각</string>
-    <string name="home_absent_attended">결석했어요</string>
-    <string name="home_absent_marker">결석</string>
-</resources>

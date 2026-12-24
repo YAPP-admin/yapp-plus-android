@@ -40,17 +40,25 @@ internal class HomeTeamAttendanceViewModel
         private var operation: Job? = null
         private var session: CurrentWeekSessionUiModel? = null
 
-        fun updateSession(target: CurrentWeekSessionUiModel?) {
+        fun updateSession(
+            target: CurrentWeekSessionUiModel?,
+            revision: Long = uiState.value.scheduleRevision,
+        ) {
             val previous = session
             val sessionChanged = target?.sessionId != previous?.sessionId
             val attendanceChanged = target?.attendanceStatus != previous?.attendanceStatus
+            val revisionChanged = revision != uiState.value.scheduleRevision
+            if (!sessionChanged && !attendanceChanged && !revisionChanged) return
+            if (!sessionChanged && uiState.value.isActive) return
             session = target
-            if (!sessionChanged && !attendanceChanged) return
 
             lookup?.cancel()
             if (sessionChanged) {
                 cancelFlow()
-                updateState { HomeTeamAttendanceUiState(sessionId = target?.sessionId) }
+                updateState { HomeTeamAttendanceUiState(sessionId = target?.sessionId, scheduleRevision = revision) }
+            }
+            if (!sessionChanged) {
+                updateState { it.copy(scheduleRevision = revision, latest = AttendanceUiState.Loading) }
             }
             refresh()
         }
@@ -160,6 +168,7 @@ internal class HomeTeamAttendanceViewModel
             updateState {
                 HomeTeamAttendanceUiState(
                     sessionId = it.sessionId,
+                    scheduleRevision = it.scheduleRevision,
                     latest = it.latest,
                     isAbsent = it.isAbsent,
                 )

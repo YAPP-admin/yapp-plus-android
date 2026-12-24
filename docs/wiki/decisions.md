@@ -1092,3 +1092,14 @@ last_verified: 2026-11-30
 - 반영: [모듈 구조](module-structure.md), [코딩 컨벤션](coding-conventions.md), AGENTS.md, Designsystem 문자열 XML 및 모든 기존 Feature 참조.
 - 적용 상태: 게시판·소모임·홈·스플래시의 기존 문자열 정의 및 참조를 이동했습니다. 기존 문구와 리소스 키는 유지합니다.
 - 대체한 결정: DEC-0116의 Feature 전용 문구를 해당 모듈에서 소유하도록 한 부분을 대체합니다.
+
+
+## DEC-0136 · 홈 팀 출석 결과 안내의 iOS 동작 일치
+
+- 기록일: 2026-12-24
+- 결정: 홈의 팀 출석 결과 안내는 시작된 팀 세션의 최신 개인 출결과 사진 조회가 정상이고 활성 홈인 경우에 표시합니다. 실제 표시된 결과를 사용자·세션별 최신 사진 ID 및 개인 결과로 기록하여 재실행 후 중복 안내를 막고 사진이나 결과 변경 시 다시 안내합니다.
+- 이유: 홈 복귀 시 서버에서 바뀐 결과를 놓치거나 앱 재시작 때 동일한 완료 안내가 반복되는 문제를 방지합니다.
+- 근거: 사용자의 iOS 동작 일치 요청, 공용 정책 HOME-03, [iOS 결과 모델](https://github.com/YAPP-admin/yapp-plus-frontend/blob/e0c3a02c8aa555c5abae105e42f8dac48fb8546a/apps/web/src/pages/home/model/team-attendance-result.ts), [Android 이슈 #264](https://github.com/YAPP-admin/yapp-plus-android/issues/264).
+- 반영: [설계 패턴](design-patterns.md#viewmodel과-요청), [모듈 구조](module-structure.md), 도메인 계약 및 DataStore 구현, 홈·approval·verification Route.
+- 적용 상태: 개인 승인·결석·본인 선택 반려만 표시합니다. 홈 재진입 시 팀 세션 일정과 최신 사진을 갱신하며 실제 펼쳐진 시트만 기록합니다. 사진·URL·이름 저장이나 서버 출결 판정 변경은 하지 않습니다.
+- 대체한 결정: DEC-0096의 내비게이션 상태 기반 확인 기록과 같은 팀 세션 재진입 시 조회 재사용 부분, DEC-0097의 확인 방식. 모듈 소유권은 유지합니다.

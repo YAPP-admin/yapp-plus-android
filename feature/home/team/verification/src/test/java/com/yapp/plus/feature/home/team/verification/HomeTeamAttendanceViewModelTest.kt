@@ -1,6 +1,7 @@
 package com.yapp.plus.feature.home.team.verification
 
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
+import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.domain.attendance.model.AttendanceDetail
 import com.yapp.plus.domain.attendance.model.AttendanceHistoryEntry
@@ -9,12 +10,14 @@ import com.yapp.plus.domain.attendance.model.TeamAttendanceMember
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhoto
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoStatus
+import com.yapp.plus.domain.attendance.model.TeamAttendanceResultKind
 import com.yapp.plus.domain.attendance.model.TeamAttendanceRoster
 import com.yapp.plus.domain.attendance.model.TeamPhotoSubmission
 import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
 import com.yapp.plus.domain.attendance.repository.TeamAttendanceReadRepository
 import com.yapp.plus.domain.attendance.repository.TeamAttendanceRepository
 import com.yapp.plus.domain.session.model.SessionType
+import com.yapp.plus.feature.home.team.verification.model.HomeTeamAttendanceUiState
 import com.yapp.plus.feature.home.team.verification.model.HomeTeamPhotoInput
 import com.yapp.plus.feature.home.team.verification.model.HomeTeamPhotoViewerUiState
 import kotlinx.coroutines.CompletableDeferred
@@ -33,6 +36,34 @@ import java.time.ZoneOffset
 
 class HomeTeamAttendanceViewModelTest {
     @get:Rule val mainDispatcher = MainDispatcherRule()
+
+    @Test
+    fun automaticResultRequiresStartedTeamSessionSuccessfulLookupAndPersonalResult() {
+        val rejectedPhoto = photo(1L, Instant.MAX).copy(status = TeamAttendancePhotoStatus.REJECTED, selectedMe = true)
+        val state =
+            HomeTeamAttendanceUiState(sessionId = session.sessionId, latest = AttendanceUiState.Content(rejectedPhoto))
+        val rejected = session.copy(attendanceStatus = AttendanceStatusUiModel.Rejected)
+        assertEquals(TeamAttendanceResultKind.REJECTED, state.automaticResult(rejected, open)?.kind)
+        assertNull(
+            state
+                .copy(
+                    latest = AttendanceUiState.Content(rejectedPhoto.copy(selectedMe = false)),
+                ).automaticResult(rejected, open),
+        )
+        assertNull(state.automaticResult(rejected, open.minusSeconds(86400)))
+        assertNull(state.copy(latest = AttendanceUiState.Error).automaticResult(rejected, open))
+        assertNull(
+            state.automaticResult(session.copy(attendanceStatus = AttendanceStatusUiModel.PendingApproval), open),
+        )
+        assertEquals(
+            TeamAttendanceResultKind.COMPLETED,
+            state.automaticResult(session.copy(attendanceStatus = AttendanceStatusUiModel.CheckedIn), open)?.kind,
+        )
+        assertEquals(
+            TeamAttendanceResultKind.ABSENT,
+            state.automaticResult(session.copy(attendanceStatus = AttendanceStatusUiModel.Absent), open)?.kind,
+        )
+    }
 
     @Test
     fun submitsOnlyDuringSessionAndAlwaysIncludesSelf() {
@@ -149,6 +180,23 @@ class HomeTeamAttendanceViewModelTest {
             viewModel.uiState.value.photo
                 ?.photoId,
         )
+    }
+
+    @Test
+    fun newScheduleRevisionRefreshesPhotoEvenWhenPersonalStatusIsUnchanged() {
+        val repository = FakeTeamAttendance().apply { latestPhoto = photo(1L, Instant.MAX) }
+        val viewModel = home(repository)
+        repository.latestPhoto = photo(2L, Instant.MAX)
+        viewModel.updateSession(session, revision = 1L)
+        assertEquals(2, repository.photoReads)
+        assertEquals(
+            2L,
+            viewModel.uiState.value.photo
+                ?.photoId,
+        )
+        viewModel.discardFlow()
+        viewModel.updateSession(session, revision = 1L)
+        assertEquals(2, repository.photoReads)
     }
 
     @Test

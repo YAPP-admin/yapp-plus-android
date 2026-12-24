@@ -29,6 +29,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.gathering.model.GatheringCard
 import com.yapp.plus.domain.gathering.model.GatheringFilter
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun GatheringListScreen(
@@ -45,9 +46,9 @@ fun GatheringListScreen(
         ) {
             val labels =
                 listOf(
-                    R.string.gathering_all,
-                    R.string.gathering_filter,
-                    R.string.gathering_flash,
+                    DesignSystemR.string.gathering_all,
+                    DesignSystemR.string.gathering_filter,
+                    DesignSystemR.string.gathering_flash,
                 )
             GatheringFilter.entries.forEachIndexed { index, filter ->
                 YappFilterChip(
@@ -69,7 +70,7 @@ fun GatheringListScreen(
                 if (state.page.isLoaded && state.page.items.isEmpty() && state.page.failure == null) {
                     item {
                         YappText(
-                            stringResource(R.string.gathering_empty),
+                            stringResource(DesignSystemR.string.gathering_empty),
                             YappTypography.scaleT4Regular,
                             YappMainColor.textSubtle,
                             Modifier.padding(20.dp),
@@ -87,7 +88,7 @@ fun GatheringListScreen(
                     item {
                         LaunchedEffect(state.page.items.size) { onMore() }
                         YappButton(
-                            stringResource(R.string.gathering_more),
+                            stringResource(DesignSystemR.string.gathering_more),
                             onMore,
                             enabled = !state.page.isLoading,
                         )
@@ -131,7 +132,7 @@ internal fun GatheringCardRow(
                 )
                 YappText(
                     stringResource(
-                        R.string.gathering_members_count,
+                        DesignSystemR.string.gathering_members_count,
                         card.participantCount,
                         card.capacity,
                     ),

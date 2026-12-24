@@ -36,7 +36,7 @@ import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
 import com.yapp.plus.feature.home.model.shouldShowReportTip
-import com.yapp.plus.feature.home.team.HomeTeamAttendanceRoute
+import com.yapp.plus.feature.home.team.verification.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
 import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DesignSystemR
@@ -54,6 +54,7 @@ fun HomeRoute(
     onAttendanceComplete: () -> Unit = {},
     onContactStaff: () -> Unit = {},
     afterpartyBanner: (@Composable () -> Unit)? = null,
+    teamVerificationBanner: (@Composable () -> Unit)? = null,
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,6 +125,7 @@ fun HomeRoute(
                     noticeState = state.weeklyNotices,
                     attendanceResult = state.attendanceResult,
                     afterpartyBanner = afterpartyBanner,
+                    teamVerificationBanner = teamVerificationBanner,
                     showReportTip =
                         shouldShowReportTip(session?.sessionDate, session?.startTime, now),
                     showTeamPhotoUploadTip = showTeamPhotoUploadTip,

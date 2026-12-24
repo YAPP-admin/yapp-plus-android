@@ -54,6 +54,7 @@ fun HomeScreen(
     onRefresh: () -> Unit = {},
     teamSessionCard: (@Composable () -> Unit)? = null,
     afterpartyBanner: (@Composable () -> Unit)? = null,
+    teamVerificationBanner: (@Composable () -> Unit)? = null,
     showReportTip: Boolean = false,
     showTeamPhotoUploadTip: Boolean = false,
     attendanceResult: HomeAttendanceResult? = null,
@@ -98,7 +99,12 @@ fun HomeScreen(
                         .padding(top = 14.dp, bottom = 14.dp),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(-SessionCardHeaderOverlap)) {
-                        afterpartyBanner?.invoke()
+                        if (afterpartyBanner != null || teamVerificationBanner != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                afterpartyBanner?.invoke()
+                                teamVerificationBanner?.invoke()
+                            }
+                        }
                         Box {
                             teamSessionCard?.invoke() ?: HomeSessionCard(
                                 state = state,
@@ -139,4 +145,4 @@ fun HomeScreen(
     }
 }
 
-private val SessionCardHeaderOverlap = 16.dp
+private val SessionCardHeaderOverlap = 12.dp

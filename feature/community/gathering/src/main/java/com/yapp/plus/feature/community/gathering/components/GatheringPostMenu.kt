@@ -25,6 +25,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.feature.community.gathering.GatheringGraphic
 import com.yapp.plus.feature.community.gathering.R
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun GatheringPostMenu(
@@ -42,7 +43,7 @@ internal fun GatheringPostMenu(
             ) {
                 GatheringGraphic(
                     R.raw.gathering_more,
-                    stringResource(R.string.gathering_post_menu),
+                    stringResource(DesignSystemR.string.gathering_post_menu),
                     Modifier.size(24.dp),
                 )
             }
@@ -57,7 +58,7 @@ internal fun GatheringPostMenu(
             shadowElevation = 8.dp,
         ) {
             YappText(
-                text = stringResource(R.string.gathering_delete),
+                text = stringResource(DesignSystemR.string.gathering_delete),
                 style = YappTypography.scaleT5Regular,
                 color = YappMainColor.critical,
                 modifier =

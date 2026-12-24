@@ -44,6 +44,7 @@ import com.yapp.plus.feature.community.gathering.components.GatheringPostMenu
 import kotlinx.coroutines.delay
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun GatheringPostScreen(
@@ -75,8 +76,8 @@ fun GatheringPostScreen(
     Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         Box(Modifier.fillMaxWidth()) {
             YappDetailHeader(
-                title = stringResource(R.string.gathering_activity),
-                backDescription = stringResource(R.string.gathering_back),
+                title = stringResource(DesignSystemR.string.gathering_activity),
+                backDescription = stringResource(DesignSystemR.string.gathering_back),
                 onBack = onBack,
             )
             if (state.canDelete) {
@@ -110,7 +111,7 @@ fun GatheringPostScreen(
                         ) { index ->
                             GatheringImage(
                                 post.photoUrls[index],
-                                stringResource(R.string.gathering_photo, index + 1),
+                                stringResource(DesignSystemR.string.gathering_photo, index + 1),
                                 Modifier
                                     .fillMaxWidth()
                                     .height(260.dp)
@@ -120,7 +121,7 @@ fun GatheringPostScreen(
                         }
                         YappText(
                             stringResource(
-                                R.string.gathering_photo_index,
+                                DesignSystemR.string.gathering_photo_index,
                                 pager.currentPage + 1,
                                 post.photoCount,
                             ),
@@ -150,7 +151,7 @@ fun GatheringPostScreen(
                         if (state.actionFailure != null) {
                             GatheringFeedback(state.actionFailure, false, onRetry)
                             YappText(
-                                stringResource(R.string.gathering_action_failed),
+                                stringResource(DesignSystemR.string.gathering_action_failed),
                                 YappTypography.scaleT3Regular,
                                 YappMainColor.critical,
                             )
@@ -163,7 +164,7 @@ fun GatheringPostScreen(
                     HorizontalDivider(thickness = 8.dp, color = YappMainColor.basement)
                     YappText(
                         stringResource(
-                            R.string.gathering_comments_count,
+                            DesignSystemR.string.gathering_comments_count,
                             post.commentCount,
                         ),
                         YappTypography.scaleT5Bold,
@@ -183,7 +184,7 @@ fun GatheringPostScreen(
             ) {
                 item {
                     YappText(
-                        stringResource(R.string.gathering_comments_empty),
+                        stringResource(DesignSystemR.string.gathering_comments_empty),
                         YappTypography.scaleT4Regular,
                         YappMainColor.textSubtle,
                         Modifier.padding(16.dp),
@@ -201,7 +202,7 @@ fun GatheringPostScreen(
                 item {
                     LaunchedEffect(state.comments.items.size) { onMoreComments() }
                     YappButton(
-                        stringResource(R.string.gathering_more),
+                        stringResource(DesignSystemR.string.gathering_more),
                         onMoreComments,
                         enabled = !state.comments.isLoading,
                     )
@@ -212,10 +213,10 @@ fun GatheringPostScreen(
     if (confirming && state.canDelete) {
         YappAlertDialog(
             onDismissRequest = { confirming = false },
-            title = stringResource(R.string.gathering_delete_title),
-            body = stringResource(R.string.gathering_delete_body),
-            confirmText = stringResource(R.string.gathering_delete),
-            dismissText = stringResource(R.string.gathering_cancel),
+            title = stringResource(DesignSystemR.string.gathering_delete_title),
+            body = stringResource(DesignSystemR.string.gathering_delete_body),
+            confirmText = stringResource(DesignSystemR.string.gathering_delete),
+            dismissText = stringResource(DesignSystemR.string.gathering_cancel),
             onConfirm = {
                 confirming = false
                 selectedPhoto = null
@@ -266,7 +267,7 @@ internal fun GatheringCommentRow(
             YappText(comment.body, YappTypography.scaleT4Regular, YappMainColor.textPrimary)
             if (comment.isEdited) {
                 YappText(
-                    stringResource(R.string.gathering_edited),
+                    stringResource(DesignSystemR.string.gathering_edited),
                     YappTypography.scaleT2Medium,
                     YappMainColor.textSubtle,
                 )
@@ -290,8 +291,8 @@ internal fun GatheringPhotoViewer(
     ) {
         Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
             YappDetailHeader(
-                stringResource(R.string.gathering_activity),
-                stringResource(R.string.gathering_close),
+                stringResource(DesignSystemR.string.gathering_activity),
+                stringResource(DesignSystemR.string.gathering_close),
                 onClose,
             )
             val pager =
@@ -306,14 +307,14 @@ internal fun GatheringPhotoViewer(
             androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.weight(1f)) { index ->
                 GatheringImage(
                     urls[index],
-                    stringResource(R.string.gathering_photo, index + 1),
+                    stringResource(DesignSystemR.string.gathering_photo, index + 1),
                     Modifier.fillMaxSize(),
                     onError,
                     contentScale = ContentScale.Fit,
                 )
             }
             YappText(
-                stringResource(R.string.gathering_photo_index, pager.currentPage + 1, urls.size),
+                stringResource(DesignSystemR.string.gathering_photo_index, pager.currentPage + 1, urls.size),
                 YappTypography.scaleT3Regular,
                 YappMainColor.textSecondary,
             )

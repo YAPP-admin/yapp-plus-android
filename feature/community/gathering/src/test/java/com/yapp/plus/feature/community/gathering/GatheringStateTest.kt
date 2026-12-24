@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 class GatheringStateTest {
     @Test fun refreshingStartsANewCursorChain() {
@@ -57,14 +58,14 @@ class GatheringStateTest {
         val now = Instant.parse("2026-12-22T00:00:00Z")
         val cases =
             mapOf(
-                -1L to GatheringCommentTime(R.string.gathering_now),
-                59L to GatheringCommentTime(R.string.gathering_now),
-                60L to GatheringCommentTime(R.string.gathering_minutes_ago, 1),
-                3599L to GatheringCommentTime(R.string.gathering_minutes_ago, 59),
-                3600L to GatheringCommentTime(R.string.gathering_hours_ago, 1),
-                86399L to GatheringCommentTime(R.string.gathering_hours_ago, 23),
-                86400L to GatheringCommentTime(R.string.gathering_days_ago, 1),
-                172800L to GatheringCommentTime(R.string.gathering_days_ago, 2),
+                -1L to GatheringCommentTime(DesignSystemR.string.gathering_now),
+                59L to GatheringCommentTime(DesignSystemR.string.gathering_now),
+                60L to GatheringCommentTime(DesignSystemR.string.gathering_minutes_ago, 1),
+                3599L to GatheringCommentTime(DesignSystemR.string.gathering_minutes_ago, 59),
+                3600L to GatheringCommentTime(DesignSystemR.string.gathering_hours_ago, 1),
+                86399L to GatheringCommentTime(DesignSystemR.string.gathering_hours_ago, 23),
+                86400L to GatheringCommentTime(DesignSystemR.string.gathering_days_ago, 1),
+                172800L to GatheringCommentTime(DesignSystemR.string.gathering_days_ago, 2),
             )
         for ((seconds, expected) in cases) {
             assertEquals(expected, GatheringCommentTime.from(now.minusSeconds(seconds), now))

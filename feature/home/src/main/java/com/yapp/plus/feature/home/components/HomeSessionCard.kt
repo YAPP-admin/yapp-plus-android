@@ -41,7 +41,6 @@ import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.homeSessionStartFormat
 import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.time.SEOUL_ZONE
-import com.yapp.plus.feature.home.R
 import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.mapUrl
 import java.time.LocalDate
@@ -171,14 +170,14 @@ internal fun HomeSessionContent(
         YappButton(
             text =
                 when {
-                    isAbsent -> stringResource(R.string.home_absent_attended)
+                    isAbsent -> stringResource(DesignSystemR.string.home_absent_attended)
                     isCheckedIn &&
                         attendanceResult in
                         setOf(
                             AttendanceResultStatus.LATE,
                             AttendanceResultStatus.LATE_AND_EARLY_LEAVE,
                         )
-                    -> stringResource(R.string.home_late_attended)
+                    -> stringResource(DesignSystemR.string.home_late_attended)
                     else -> attendanceButtonText(session, now)
                 },
             onClick = onAttendanceClick,

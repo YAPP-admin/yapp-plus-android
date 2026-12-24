@@ -26,6 +26,7 @@ import com.yapp.plus.feature.community.CommunityRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyBanner
 import com.yapp.plus.feature.community.gathering.GatheringListRoute
 import com.yapp.plus.feature.home.HomeRoute
+import com.yapp.plus.feature.home.team.verifications.TeamVerificationsBanner
 import com.yapp.plus.feature.my.MyRoute
 import com.yapp.plus.feature.schedule.ScheduleRoute
 import com.yapp.plus.feature.setting.SettingsScreen
@@ -42,6 +43,7 @@ internal fun MainTabScaffold(
     settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     scheduleSessionId: Long? = null,
     onAfterpartyClick: ((Long) -> Unit)? = null,
+    onVerificationsClick: (() -> Unit)? = null,
     onGatheringClick: ((Long) -> Unit)? = null,
     onSettlementsClick: (() -> Unit)? = null,
 ) {
@@ -105,6 +107,10 @@ internal fun MainTabScaffold(
                         toastManager = toastManager,
                         onNotificationsClick = onNotificationsClick,
                         afterpartyBanner = onAfterpartyClick?.let { navigate -> { AfterpartyBanner(navigate) } },
+                        teamVerificationBanner =
+                            onVerificationsClick?.let { navigate ->
+                                { TeamVerificationsBanner(navigate) }
+                            },
                         onSessionsClick = { selectedTab = MainTab.Schedule },
                         onNoticeClick = {
                             selectedNoticeId = it

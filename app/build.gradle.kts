@@ -40,6 +40,8 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:home:attendance"))
     implementation(project(":feature:home:notification"))
+    implementation(project(":feature:home:team:verifications"))
+    implementation(project(":feature:home:team:verification-feed"))
     implementation(project(":feature:board"))
     implementation(project(":feature:community"))
     implementation(project(":feature:community:gathering"))

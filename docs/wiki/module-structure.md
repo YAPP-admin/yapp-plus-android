@@ -14,12 +14,14 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | --- | --- | --- |
 | `:app` | `com.yapp.plus` namespace; Debug `com.yapp.plus.debug` / `YAPP+ (Debug)`, Release `com.yapp.plus` / `YAPP+` | 앱 진입점·세션 복원에 따른 시작 목적지·Google 인증 결과와 가입 이동·토큰 갱신 거절 처리와 내비게이션·YAPP Data 조립·토큰 저장/갱신·탭 내비게이션·Firebase 푸시 등록과 공지 이동·기기별 알림 ViewModel과 Android 권한 조율 |
 | `:core:designsystem` | `com.yapp.plus.core.designsystem` | 테마·공통 컴포넌트·인증 공통 표현·My와 커뮤니티가 공유하는 직군 프로필 아바타 구현됨 |
-| `:core:ui` | `com.yapp.plus.core.ui` | 홈·게시판·일정이 공유하는 `BaseViewModel`, 요청 실행·일회성 이벤트 Channel과 생명주기 기반 `ObserveAsEvents`, 공통 날짜/시간 DateFormatter 구현됨 |
+| `:core:ui` | `com.yapp.plus.core.ui` | 홈·게시판·일정이 공유하는 `BaseViewModel`, 요청 실행·일회성 이벤트 Channel과 생명주기 기반 `ObserveAsEvents`, 공통 날짜/시간 DateFormatter, 팀 인증 목록·피드 공용 UI 구현됨 |
 | `:core:preview` | `com.yapp.plus.core.preview` | debug 전용 범용 Preview provider·입력 fixture 구현됨 |
 | `:feature:home` | `com.yapp.plus.feature.home` | 이번 주 세션·사전 보고·주간 공지 화면과 요청을 조율; 팀 사진 출석·팀 출석 완료 확인·코드 출석 모듈을 조립하고 초기 일정·공지 조회는 ViewModel 생애 동안 한 번 요청 |
 | `:feature:home:attendance` | `com.yapp.plus.feature.home.attendance` | 코드 출석 입력·위치 검증·완료 화면 및 애니메이션 컴포넌트 구현됨; Home 및 App에서 연결 |
 | `:feature:home:notification` | `com.yapp.plus.feature.home.notification` | 알림함 목록·페이지네이션·새로고침 및 세션/공지/정산 클릭 이동 ViewModel·UI 구현됨; App에서 연결 |
-| `:feature:home:team` | `com.yapp.plus.feature.home.team` | 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 완료 시트를 연결 |
+| `:feature:home:team:verification` | `com.yapp.plus.feature.home.team.verification` | 내 팀 출석 조회·팀원/사진 제출·열람의 화면·상태·리소스를 소유하고 홈이 전달한 상태와 콜백으로 완료 시트를 연결 |
+| `:feature:home:team:verifications` | `com.yapp.plus.feature.home.team.verifications` | 팀별 인증 현황·기수별 승인 사진 목록과 홈 배너; App 내비게이션으로 연결 |
+| `:feature:home:team:verification-feed` | `com.yapp.plus.feature.home.team.verificationfeed` | 주차별 승인 인증 피드 화면·상태·개별 게시물; App 내비게이션으로 연결 |
 | `:feature:home:approval` | `com.yapp.plus.feature.home.approval` | 팀 출석 완료 시트의 `sessionId`별 확인 기록을 자체 ViewModel에 저장하고 자체 Route로 홈에 제공 |
 | `:feature:schedule` | `com.yapp.plus.feature.schedule` | 현재 기수 일정 API Route·ViewModel·UI 매핑 및 일정 화면·모델 구현됨; App에서 연결 |
 | `:feature:board` | `com.yapp.plus.feature.board` | 공지 분류·커서 목록·Markdown 상세·과제·첨부 이미지·읽음 확인 API 연결 |
@@ -39,7 +41,7 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | `build-logic` | Gradle convention plugins | 별도 included build; 앱 모듈이 아님 |
 | `:core:datastore` | `com.yapp.plus.core.datastore` | DataStore 세션 레코드·Keystore 암호화·백업 제외 파일 저장과 별도 기기 알림 선택 저장 구현됨; Data에서 사용 |
 
-24개 Gradle 모듈의 공통 설정은 `build-logic` convention plugin으로 관리합니다. App은 Hilt 진입점을 가지며, 공통 HTTP client는 `:core:network/di`, 기능별 DataSource·Repository 바인딩은 `:data/di`에서 관리합니다. `:core:network`는 Ktor Android client, JSON 직렬화, 환경별 base URL과 인증·세션 갱신 조율을 제공합니다. `:data`는 Network의 영구 저장 계약을 `:core:datastore`에 연결합니다. 저장된 최신 토큰 쌍은 첫 인증 요청 전에 복원합니다. 세션 일정 조회의 Domain 계약, `:data`의 DataSource·DTO 매핑·Repository 구현, 홈·일정 Feature의 ViewModel·UI 변환이 연결되어 있습니다. Domain과 Data의 기능별 분리는 규모와 의존 관계에 따라 결정합니다.
+Gradle 모듈의 공통 설정은 `build-logic` convention plugin으로 관리합니다. App은 Hilt 진입점을 가지며, 공통 HTTP client는 `:core:network/di`, 기능별 DataSource·Repository 바인딩은 `:data/di`에서 관리합니다. `:core:network`는 Ktor Android client, JSON 직렬화, 환경별 base URL과 인증·세션 갱신 조율을 제공합니다. `:data`는 Network의 영구 저장 계약을 `:core:datastore`에 연결합니다. 저장된 최신 토큰 쌍은 첫 인증 요청 전에 복원합니다. 세션 일정 조회의 Domain 계약, `:data`의 DataSource·DTO 매핑·Repository 구현, 홈·일정 Feature의 ViewModel·UI 변환이 연결되어 있습니다. Domain과 Data의 기능별 분리는 규모와 의존 관계에 따라 결정합니다.
 
 코드 출석의 위치 검증은 `:domain`의 `SessionDistanceRepository`와 `:data`의 Android 위치 어댑터를 Data Hilt 모듈에서 연결합니다. `:feature:home`의 출석 코드 Route가 위치 권한과 화면 생명주기를 다루고 ViewModel이 현재 시도의 위치 조회와 코드 제출을 조율합니다.
 
@@ -63,9 +65,9 @@ App은 다섯 탭과 공지·뒤풀이·정산 ID 기반 화면 이동, 설정 �
 - Designsystem의 테마는 `core/designsystem/src/main/java/com/yapp/plus/core/designsystem/theme/`에 있습니다. 공통 컴포넌트도 이 모듈의 `components/`에서 관리합니다.
 - My와 커뮤니티 정산에서 공유하는 직군 프로필 아바타 VectorDrawable은 `core/designsystem/src/main/res/drawable/graphic_profile_avatar_*.xml`에 둡니다. `UserPosition`의 아바타·문자열 리소스 매핑은 `:core:ui`의 `mapper`에 두고, 게시판 과제의 직군 라벨에도 같은 매핑을 사용하고, 미확인 직군의 기본 표시는 각 화면에서 결정합니다.
 - 인증의 공통 표현은 Designsystem의 `components/auth/`에 둡니다. 표시값과 콜백만 받고 Feature 상태·목적지·인증 정책을 알지 못합니다. 기능별 문구·로그인 공급자 로고·상태 변환은 Feature가 소유합니다.
-- 기능 전용 문자열은 해당 Feature 모듈에서 관리하고 공통 컴포넌트와 여러 모듈이 공유하는 문구는 `:core:designsystem`에 둡니다. 홈의 단일 모듈 전용 문구 91개를 각 Feature의 `src/main/res/values/home_strings.xml`로 이동했습니다. 그 밖의 기존 기능별 XML은 현재 위치를 유지합니다. 같은 키에 문구가 다르면 별도 리소스 이름을 사용하며 자동 생성 리소스는 생성 모듈에 둡니다.
+- 모든 수동 정의 문자열 리소스(Feature 전용 문구 포함)는 `:core:designsystem/src/main/res/values/`에서 기능별 XML로 관리합니다. 동일 이름 충돌을 피하고, Feature는 Designsystem R.string을 참조합니다. 자동 생성 리소스는 생성 모듈에 둡니다. [DEC-0135](decisions.md#dec-0135--문자열-리소스의-designsystem-중앙화).
 - Preview 전용 소스·리소스는 각 모듈의 `src/debug/`에 두며, Preview 문자열은 `:core:designsystem/src/debug/res/values/`에 둡니다. Preview 패키지 경로는 대응하는 `components/` 하위 경로와 맞춥니다. `:core:preview`도 debug 소스에만 provider·fixture를 제공하며 Designsystem·Feature·Domain·Data·Navigation에 의존하지 않습니다. 소비 모듈은 필요한 경우에만 `debugImplementation(project(":core:preview"))`으로 연결합니다. `src/main`은 debug 타입을 참조하지 않고 앱 release 의존성 그래프에 Preview 모듈을 포함하지 않습니다.
-- 사용자 문구는 해당 Android 모듈의 `src/main/res/values/strings.xml`에 둡니다.
+- 사용자 문구는 Designsystem의 기능별 문자열 XML에 둡니다.
 - 범용 파일·모듈을 미리 만들지 않습니다. 여러 사용처의 실제 공통 책임이 확인되면 공통화합니다.
 
 ## 모듈 변경 절차

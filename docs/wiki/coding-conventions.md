@@ -46,7 +46,7 @@ Kotlin·Gradle Kotlin 코드에 적용합니다. 기계가 읽는 서식은 [.ed
 
 ## UI 리소스와 정보 관리
 
-- 사용자 문구는 `strings.xml`에서 관리합니다. 값 삽입에는 `%1$s`, `%2$d` 같은 위치 지정 placeholder를 사용합니다.
+- 사용자 문구는 `:core:designsystem`의 기능별 문자열 XML에서 관리하고 Designsystem R.string으로 참조합니다. 값 삽입에는 `%1$s`, `%2$d` 같은 위치 지정 placeholder를 사용합니다.
 - 공통 텍스트·버튼·색상·타이포그래피는 `:core:designsystem`에서 제공하고 반복되는 변형은 공통 컴포넌트의 variant로 추가합니다.
 - 새로 만들거나 이동·수정하는 모든 UI 컴포넌트에 개별 Preview를 추가합니다. 화면 전체의 Preview로 하위 컴포넌트의 Preview를 대신하지 않습니다. Preview 전용 코드·리소스는 `src/debug`에 두고, 범용 데이터는 `:core:preview`에서 재사용합니다. 기존 전체 UI의 일괄 변경은 각 작업 범위에 포함하지 않습니다.
 - API 키, 서명 정보, 개인 로컬 설정을 커밋하지 않습니다.

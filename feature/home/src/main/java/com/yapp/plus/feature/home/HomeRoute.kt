@@ -54,6 +54,7 @@ fun HomeRoute(
     onAttendanceComplete: () -> Unit = {},
     onContactStaff: () -> Unit = {},
     afterpartyBanner: (@Composable () -> Unit)? = null,
+    teamVerificationBanner: (@Composable () -> Unit)? = null,
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,6 +125,7 @@ fun HomeRoute(
                     noticeState = state.weeklyNotices,
                     attendanceResult = state.attendanceResult,
                     afterpartyBanner = afterpartyBanner,
+                    teamVerificationBanner = teamVerificationBanner,
                     showReportTip =
                         shouldShowReportTip(session?.sessionDate, session?.startTime, now),
                     showTeamPhotoUploadTip = showTeamPhotoUploadTip,

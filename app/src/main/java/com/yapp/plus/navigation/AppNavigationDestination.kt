@@ -17,6 +17,15 @@ internal sealed interface AppNavigationDestination {
     data object AttendanceComplete : AppNavigationDestination
 
     @Serializable
+    data object TeamVerifications : AppNavigationDestination
+
+    @Serializable
+    data class TeamVerificationFeed(
+        val sessionId: Long,
+        val sessionTitle: String,
+    ) : AppNavigationDestination
+
+    @Serializable
     data object Notifications : AppNavigationDestination
 
     @Serializable

@@ -37,6 +37,8 @@ import com.yapp.plus.feature.community.settlement.SettlementEditorRoute
 import com.yapp.plus.feature.community.settlement.SettlementRoute
 import com.yapp.plus.feature.home.attendance.HomeAttendanceCompleteScreen
 import com.yapp.plus.feature.home.notification.HomeNotificationsRoute
+import com.yapp.plus.feature.home.team.verificationfeed.TeamVerificationFeedRoute
+import com.yapp.plus.feature.home.team.verifications.TeamVerificationListRoute
 import com.yapp.plus.feature.login.LoginRoute
 import com.yapp.plus.feature.signup.SignUpRoute
 import com.yapp.plus.notification.PUSH_TARGET_HOME
@@ -141,6 +143,9 @@ internal fun AppNavHost(
                 scheduleSessionId = sessionId,
                 onAfterpartyClick = { navController.navigateFrom(entry, AppNavigationDestination.Afterparty(it)) },
                 onSettlementsClick = { navController.navigateFrom(entry, AppNavigationDestination.MySettlements) },
+                onVerificationsClick = {
+                    navController.navigateFrom(entry, AppNavigationDestination.TeamVerifications)
+                },
                 onGatheringClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.Gathering(it))
                 },
@@ -193,6 +198,25 @@ internal fun AppNavHost(
         composable<AppNavigationDestination.Main> { entry -> mainContent(entry, null) }
         composable<AppNavigationDestination.NotificationSchedule> { entry ->
             mainContent(entry, entry.toRoute<AppNavigationDestination.NotificationSchedule>().sessionId)
+        }
+        composable<AppNavigationDestination.TeamVerifications> { entry ->
+            TeamVerificationListRoute(
+                onBack = { navController.navigateBackFrom(entry, onExit) },
+                onSessionClick = { sessionId, sessionTitle ->
+                    navController.navigateFrom(
+                        entry,
+                        AppNavigationDestination.TeamVerificationFeed(sessionId, sessionTitle),
+                    )
+                },
+            )
+        }
+        composable<AppNavigationDestination.TeamVerificationFeed> { entry ->
+            val destination = entry.toRoute<AppNavigationDestination.TeamVerificationFeed>()
+            TeamVerificationFeedRoute(
+                sessionId = destination.sessionId,
+                sessionTitle = destination.sessionTitle,
+                onBack = { navController.navigateBackFrom(entry, onExit) },
+            )
         }
         composable<AppNavigationDestination.AttendanceComplete> { entry ->
             HomeAttendanceCompleteScreen(
@@ -310,6 +334,8 @@ internal fun AppNavHost(
 internal fun NavDestination.isAuthenticatedDestination(): Boolean =
     hasRoute<AppNavigationDestination.Main>() ||
         hasRoute<AppNavigationDestination.AttendanceComplete>() ||
+        hasRoute<AppNavigationDestination.TeamVerifications>() ||
+        hasRoute<AppNavigationDestination.TeamVerificationFeed>() ||
         hasRoute<AppNavigationDestination.Notifications>() ||
         hasRoute<AppNavigationDestination.NotificationPost>() ||
         hasRoute<AppNavigationDestination.NotificationSchedule>() ||

@@ -12,7 +12,7 @@
 
 인증 세션의 HTTP 401 자동 갱신, 원래 요청 1회 재시도와 동시 갱신 중복 방지를 구현했습니다. Data가 Google 로그인·가입·세션 갱신 API를 연결하고, Network가 토큰 쌍 복원·교체와 인증 처리를 소유합니다. `:core:datastore`가 Keystore로 암호화한 토큰 쌍을 백업 제외 경로에 저장하며 API 환경별로 분리합니다.
 
-YAPP access/refresh token 쌍은 암호화해 저장·복원하고, 인증 요청의 401은 세션 갱신 뒤 한 번 재시도합니다. 임시 테스트 백엔드·데이터 어댑터·SQL은 개발 버전에서 제거했습니다. 일정·출석 인증·세션 갱신·로그아웃·통합 탈퇴는 확인된 YAPP API 계약을 사용합니다. Firebase 푸시 기기 등록·수신을 연결했습니다. 팀 사진의 사용자용 팀원·사진 조회와 제출은 `:feature:home:team`에서 연결합니다.
+YAPP access/refresh token 쌍은 암호화해 저장·복원하고, 인증 요청의 401은 세션 갱신 뒤 한 번 재시도합니다. 임시 테스트 백엔드·데이터 어댑터·SQL은 개발 버전에서 제거했습니다. 일정·출석 인증·세션 갱신·로그아웃·통합 탈퇴는 확인된 YAPP API 계약을 사용합니다. Firebase 푸시 기기 등록·수신을 연결했습니다. 팀 사진의 사용자용 팀원·사진 조회와 제출은 `:feature:home:team:verification`에서 연결합니다. 전체 팀 인증 목록은 `:feature:home:team:verifications`, 주차별 피드는 `:feature:home:team:verification-feed`에서 각각 관리합니다.
 
 설정의 로그아웃과 회원 탈퇴는 Figma 확인 문구·진행·오류·재시도 흐름을 사용합니다. Figma에 없는 앱 버전·탈퇴 문의 이메일·확장 안내를 제거했고 알림 토글은 현재 기기의 수신 선택을 저장하며 서버 성공 뒤 반영합니다. 계정 전체 설정이나 다른 기기의 수신 여부는 바꾸지 않습니다. 탈퇴 API는 모든 기수 회원 자격과 세션을 종료하고 개인정보를 비식별화하는 통합 탈퇴입니다. 서버 응답이 성공한 경우에만 로컬 세션을 지우고 로그인 화면으로 이동합니다. 제품 정책은 [MEM-04](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/members.md)의 기준을 확인합니다.
 

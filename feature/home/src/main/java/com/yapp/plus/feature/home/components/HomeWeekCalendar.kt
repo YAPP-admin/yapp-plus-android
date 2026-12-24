@@ -170,8 +170,8 @@ internal fun HomeMarkedDate(
         text =
             stringResource(
                 when {
-                    isAbsent -> R.string.home_absent_marker
-                    isLate -> R.string.home_late_marker
+                    isAbsent -> DesignSystemR.string.home_absent_marker
+                    isLate -> DesignSystemR.string.home_late_marker
                     else -> DesignSystemR.string.home_attendance_marker
                 },
             ),

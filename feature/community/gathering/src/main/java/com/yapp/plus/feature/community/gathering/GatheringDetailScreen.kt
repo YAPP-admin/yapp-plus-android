@@ -41,6 +41,7 @@ import com.yapp.plus.core.ui.mapper.profileAvatarRes
 import com.yapp.plus.domain.gathering.model.GatheringParticipant
 import com.yapp.plus.domain.gathering.model.GatheringWeek
 import com.yapp.plus.feature.community.gathering.components.GatheringBadge
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 fun GatheringDetailScreen(
@@ -56,8 +57,8 @@ fun GatheringDetailScreen(
 ) {
     Column(Modifier.fillMaxSize().background(YappMainColor.surface)) {
         YappDetailHeader(
-            stringResource(R.string.gathering_title),
-            stringResource(R.string.gathering_back),
+            stringResource(DesignSystemR.string.gathering_title),
+            stringResource(DesignSystemR.string.gathering_back),
             onBack,
         )
         YappPullToRefreshBox(
@@ -77,7 +78,7 @@ fun GatheringDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             GatheringBadge(
-                                text = stringResource(R.string.gathering_title),
+                                text = stringResource(DesignSystemR.string.gathering_title),
                                 background = YappMainColor.informativeWeak,
                                 foreground = YappMainColor.session,
                             )
@@ -104,12 +105,12 @@ fun GatheringDetailScreen(
                 item {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                         YappContentTab(
-                            stringResource(R.string.gathering_participants),
+                            stringResource(DesignSystemR.string.gathering_participants),
                             !isActivitySelected,
                             Modifier.weight(1f),
                         ) { onTab(false) }
                         YappContentTab(
-                            stringResource(R.string.gathering_activity),
+                            stringResource(DesignSystemR.string.gathering_activity),
                             isActivitySelected,
                             Modifier.weight(1f),
                         ) { onTab(true) }
@@ -131,7 +132,7 @@ fun GatheringDetailScreen(
                     ) {
                         item {
                             YappText(
-                                stringResource(R.string.gathering_activity_empty),
+                                stringResource(DesignSystemR.string.gathering_activity_empty),
                                 YappTypography.scaleT4Regular,
                                 YappMainColor.textSubtle,
                                 Modifier.padding(20.dp),
@@ -149,7 +150,7 @@ fun GatheringDetailScreen(
                         item {
                             LaunchedEffect(state.activity.items.size) { onMore() }
                             YappButton(
-                                stringResource(R.string.gathering_more),
+                                stringResource(DesignSystemR.string.gathering_more),
                                 onMore,
                                 enabled = !state.activity.isLoading,
                             )
@@ -162,12 +163,12 @@ fun GatheringDetailScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 YappText(
-                                    stringResource(R.string.gathering_prepare),
+                                    stringResource(DesignSystemR.string.gathering_prepare),
                                     YappTypography.scaleT3Regular,
                                     YappMainColor.textSubtle,
                                 )
                                 YappButton(
-                                    stringResource(R.string.gathering_certify),
+                                    stringResource(DesignSystemR.string.gathering_certify),
                                     {},
                                     Modifier.fillMaxWidth(),
                                     enabled = false,
@@ -210,15 +211,15 @@ internal fun GatheringParticipantRow(
             YappText(participant.name, YappTypography.scaleT4Bold, YappMainColor.textPrimary)
             val position =
                 participant.position.positionLabelRes()?.let { stringResource(it) }
-                    ?: stringResource(R.string.gathering_unknown)
+                    ?: stringResource(DesignSystemR.string.gathering_unknown)
             val generation =
                 participant.generationNumber?.let {
                     stringResource(
-                        R.string.gathering_generation,
+                        DesignSystemR.string.gathering_generation,
                         it,
                     )
                 }
-                    ?: stringResource(R.string.gathering_unknown)
+                    ?: stringResource(DesignSystemR.string.gathering_unknown)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -230,7 +231,7 @@ internal fun GatheringParticipantRow(
         }
         if (participant.isLeader) {
             GatheringBadge(
-                text = stringResource(R.string.gathering_leader),
+                text = stringResource(DesignSystemR.string.gathering_leader),
                 background = YappMainColor.brandWeakSurface,
                 foreground = YappMainColor.brandContrast,
             )
@@ -241,7 +242,7 @@ internal fun GatheringParticipantRow(
 @Composable
 internal fun GatheringWeekHeader(week: Int) {
     YappText(
-        text = stringResource(R.string.gathering_week, week),
+        text = stringResource(DesignSystemR.string.gathering_week, week),
         style = YappTypography.scaleT5Bold,
         color = YappMainColor.textPrimary,
         modifier =
@@ -266,7 +267,7 @@ internal fun GatheringWeeks(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         YappText(
-            stringResource(R.string.gathering_record),
+            stringResource(DesignSystemR.string.gathering_record),
             YappTypography.scaleT5Bold,
             YappMainColor.textPrimary,
         )
@@ -298,7 +299,12 @@ internal fun GatheringWeekStamp(
             isCurrent -> R.drawable.gathering_stamp_current
             else -> R.drawable.gathering_stamp_none
         }
-    val status = if (week.isCompleted) R.string.gathering_complete else R.string.gathering_incomplete
+    val status =
+        if (week.isCompleted) {
+            DesignSystemR.string.gathering_complete
+        } else {
+            DesignSystemR.string.gathering_incomplete
+        }
     Column(
         modifier = modifier.semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -308,9 +314,9 @@ internal fun GatheringWeekStamp(
         YappText(
             text =
                 if (isCurrent) {
-                    stringResource(R.string.gathering_this_week)
+                    stringResource(DesignSystemR.string.gathering_this_week)
                 } else {
-                    stringResource(R.string.gathering_week_short, week.week)
+                    stringResource(DesignSystemR.string.gathering_week_short, week.week)
                 },
             style = if (isCurrent) YappTypography.scaleT2Bold else YappTypography.scaleT2Medium,
             color = if (isCurrent) YappMainColor.textPrimary else YappMainColor.textSubtle,

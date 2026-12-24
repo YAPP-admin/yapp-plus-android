@@ -42,7 +42,6 @@ import coil3.request.ImageRequest
 import coil3.size.Size
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
 import com.yapp.plus.core.designsystem.theme.YappShimmerColor
-import com.yapp.plus.feature.board.R
 import com.yapp.plus.feature.board.model.BoardImageViewerState
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
@@ -82,7 +81,7 @@ internal fun BoardImageViewerContent(
         ) {
             Icon(
                 painter = painterResource(DesignSystemR.drawable.ic_close),
-                contentDescription = stringResource(R.string.board_image_close),
+                contentDescription = stringResource(DesignSystemR.string.board_image_close),
                 tint = Color.White,
             )
         }
@@ -173,9 +172,9 @@ private fun BoardImageLoading() {
 @Composable
 private fun BoardImageError(onRetry: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.board_image_error), color = Color.White)
+        Text(stringResource(DesignSystemR.string.board_image_error), color = Color.White)
         TextButton(onClick = onRetry) {
-            Text(stringResource(R.string.board_image_retry), color = Color.White)
+            Text(stringResource(DesignSystemR.string.board_image_retry), color = Color.White)
         }
     }
 }

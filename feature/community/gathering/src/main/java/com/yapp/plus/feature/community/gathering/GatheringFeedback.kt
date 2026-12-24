@@ -18,6 +18,7 @@ import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.gathering.model.GatheringFailure
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun GatheringFeedback(
@@ -39,11 +40,11 @@ internal fun GatheringFeedback(
         if (failure != null) {
             val message =
                 when (failure) {
-                    GatheringFailure.Forbidden -> R.string.gathering_forbidden
-                    GatheringFailure.NotFound -> R.string.gathering_not_found
-                    GatheringFailure.NotStarted -> R.string.gathering_not_started
-                    GatheringFailure.Closed -> R.string.gathering_closed
-                    GatheringFailure.Unavailable -> R.string.gathering_error
+                    GatheringFailure.Forbidden -> DesignSystemR.string.gathering_forbidden
+                    GatheringFailure.NotFound -> DesignSystemR.string.gathering_not_found
+                    GatheringFailure.NotStarted -> DesignSystemR.string.gathering_not_started
+                    GatheringFailure.Closed -> DesignSystemR.string.gathering_closed
+                    GatheringFailure.Unavailable -> DesignSystemR.string.gathering_error
                 }
             YappText(
                 stringResource(message),
@@ -51,7 +52,7 @@ internal fun GatheringFeedback(
                 YappMainColor.textSecondary,
             )
             YappButton(
-                stringResource(R.string.gathering_retry),
+                stringResource(DesignSystemR.string.gathering_retry),
                 onRetry,
                 variant = YappButtonVariant.SolidNeutralWeak,
             )

@@ -28,6 +28,7 @@ import com.yapp.plus.core.designsystem.modifier.noRippleToggleable
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.gathering.model.GatheringPost
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun GatheringPostCard(
@@ -51,14 +52,14 @@ internal fun GatheringPostCard(
                 post.photoUrls.take(3).forEachIndexed { index, url ->
                     GatheringImage(
                         url,
-                        stringResource(R.string.gathering_photo, index + 1),
+                        stringResource(DesignSystemR.string.gathering_photo, index + 1),
                         Modifier.weight(1f).height(140.dp),
                     )
                 }
             }
         } else {
             YappText(
-                stringResource(R.string.gathering_photos_count, post.photoCount),
+                stringResource(DesignSystemR.string.gathering_photos_count, post.photoCount),
                 YappTypography.scaleT3Regular,
                 YappMainColor.textSubtle,
             )
@@ -85,7 +86,7 @@ internal fun GatheringAuthor(
         GatheringImage(avatarUrl, null, Modifier.size(32.dp).clip(CircleShape))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             YappText(
-                name ?: stringResource(R.string.gathering_deleted_author),
+                name ?: stringResource(DesignSystemR.string.gathering_deleted_author),
                 YappTypography.scaleT4Bold,
                 YappMainColor.textPrimary,
             )
@@ -97,7 +98,7 @@ internal fun GatheringAuthor(
         }
         if (week != null) {
             YappText(
-                stringResource(R.string.gathering_week, week),
+                stringResource(DesignSystemR.string.gathering_week, week),
                 YappTypography.scaleT2Bold,
                 YappMainColor.textSecondary,
                 Modifier
@@ -121,7 +122,7 @@ internal fun GatheringReactions(
     ) {
         val likeText =
             stringResource(
-                if (post.isLikedByMe) R.string.gathering_unlike else R.string.gathering_like,
+                if (post.isLikedByMe) DesignSystemR.string.gathering_unlike else DesignSystemR.string.gathering_like,
             )
         val modifier =
             if (isInteractive) {

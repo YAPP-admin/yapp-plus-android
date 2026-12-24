@@ -16,14 +16,14 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.yapp.plus.core.designsystem.modifier.shimmerEffect
 import com.yapp.plus.domain.notice.model.NoticeImage
-import com.yapp.plus.feature.board.R
+import com.yapp.plus.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun BoardNoticeImage(
     image: NoticeImage,
     onClick: () -> Unit = {},
 ) {
-    val openLabel = stringResource(R.string.board_image_open)
+    val openLabel = stringResource(DesignSystemR.string.board_image_open)
     SubcomposeAsyncImage(
         model =
             ImageRequest

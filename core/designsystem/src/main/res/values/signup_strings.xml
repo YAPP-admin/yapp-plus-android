@@ -19,6 +19,12 @@
     <string name="auth_problem_title">앗, 문제가 발생했어요!</string>
     <string name="auth_problem_description">운영진에게 문의하면 빠르게 해결할 수 있어요</string>
     <string name="auth_contact">운영진에게 문의하기</string>
+    <string name="auth_rejected_title">가입이 반려됐어요</string>
+    <string name="auth_rejected_description">운영진에게 문의해 주세요.</string>
+    <string name="auth_review_check_again">다시 로그인하여 승인 상태 확인하기</string>
+    <string name="auth_review_unavailable">가입 승인 상태를 확인하지 못했어요</string>
+    <string name="auth_review_operation_failed">계정 처리 실패</string>
+    <string name="auth_review_operation_retry">잠시 후 다시 시도해 주세요.</string>
     <string name="auth_signup_submit">회원가입</string>
     <string name="auth_signup_submitting">가입 중...</string>
     <string name="auth_signup_error_title">회원가입을 완료하지 못했어요</string>

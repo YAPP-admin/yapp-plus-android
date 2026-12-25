@@ -7,4 +7,5 @@ data class AfterpartySummary(
     val state: AfterpartyState,
     val respondedCount: Int,
     val settlementOpen: Boolean = false,
+    val response: AfterpartyResponse? = null,
 )

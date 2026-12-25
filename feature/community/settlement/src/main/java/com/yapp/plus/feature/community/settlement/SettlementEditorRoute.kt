@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import com.yapp.plus.feature.community.settlement.components.SettlementAccountFi
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorPhotos
 import com.yapp.plus.feature.community.settlement.components.SettlementPerPersonField
+import com.yapp.plus.feature.community.settlement.components.SettlementRequestConfirmationSheet
 import com.yapp.plus.feature.community.settlement.components.SettlementRosterSummary
 import com.yapp.plus.feature.community.settlement.components.SettlementTotalField
 import com.yapp.plus.feature.community.settlement.model.SettlementEditorState
@@ -132,6 +134,9 @@ internal fun SettlementEditorScreen(
     onOpenCandidates: () -> Unit,
 ) {
     val editable = !state.financialLocked && !state.saving && !state.blocked
+    val draft = state.draft()
+    val canSubmit = !state.loading && !state.saving && !state.blocked && state.savedId == null && draft != null
+    var isConfirmationVisible by remember { mutableStateOf(false) }
     val title = if (isEdit) R.string.community_settlement_editor_edit else R.string.community_settlement_editor
     Column(
         Modifier
@@ -168,8 +173,23 @@ internal fun SettlementEditorScreen(
         }
         SettlementEditorAction(
             text = settlementSubmitLabel(state, isEdit),
-            enabled = !state.saving && !state.blocked && state.draft() != null,
-            onClick = onSave,
+            enabled = canSubmit,
+            onClick = {
+                if (isEdit) onSave() else isConfirmationVisible = true
+            },
+        )
+    }
+    if (isConfirmationVisible && !isEdit && canSubmit) {
+        val candidatesById = state.candidates.associateBy { it.userId }
+        SettlementRequestConfirmationSheet(
+            totalAmount = draft.totalAmount,
+            recipients = draft.recipientUserIds.map(candidatesById::get),
+            perPersonAmount = draft.perPersonAmount,
+            onConfirm = {
+                isConfirmationVisible = false
+                onSave()
+            },
+            onDismiss = { isConfirmationVisible = false },
         )
     }
 }

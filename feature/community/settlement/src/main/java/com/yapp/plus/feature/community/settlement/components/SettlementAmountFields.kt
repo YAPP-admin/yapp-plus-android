@@ -33,6 +33,8 @@ import java.text.NumberFormat
 import java.util.Locale
 import com.yapp.plus.core.designsystem.R as DesignSystemR
 
+private const val SETTLEMENT_DECIMAL_PLACES = 3
+
 @Composable
 internal fun SettlementTotalField(
     state: SettlementEditorState,
@@ -109,15 +111,10 @@ internal fun SettlementSplitSummary(
         }
     val amount =
         if (showsDecimal) {
-            val formatted =
-                NumberFormat.getNumberInstance(Locale.KOREA).apply {
-                    maximumFractionDigits = 2
-                }
-            val divided =
-                BigDecimal
-                    .valueOf(total ?: 0)
-                    .divide(BigDecimal.valueOf(state.peopleCount.toLong()), 2, RoundingMode.HALF_UP)
-            stringResource(DesignSystemR.string.community_money, formatted.format(divided))
+            stringResource(
+                DesignSystemR.string.community_money,
+                formatDecimalSettlementShare(total ?: 0, state.peopleCount),
+            )
         } else {
             money((total ?: 0) / state.peopleCount)
         }
@@ -135,4 +132,22 @@ internal fun SettlementSplitSummary(
         YappText(formula, YappTypography.scaleT4Regular, YappMainColor.brandContrast, Modifier.weight(1f))
         YappText(amount, YappTypography.scaleT6Bold, YappMainColor.brand)
     }
+}
+
+internal fun formatDecimalSettlementShare(
+    total: Long,
+    peopleCount: Int,
+): String {
+    val amount =
+        BigDecimal.valueOf(total).divide(
+            BigDecimal.valueOf(peopleCount.toLong()),
+            SETTLEMENT_DECIMAL_PLACES,
+            RoundingMode.HALF_UP,
+        )
+    return NumberFormat
+        .getNumberInstance(Locale.KOREA)
+        .apply {
+            minimumFractionDigits = SETTLEMENT_DECIMAL_PLACES
+            maximumFractionDigits = SETTLEMENT_DECIMAL_PLACES
+        }.format(amount)
 }

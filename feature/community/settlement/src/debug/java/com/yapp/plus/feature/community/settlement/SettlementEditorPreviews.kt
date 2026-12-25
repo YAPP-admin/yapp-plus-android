@@ -15,11 +15,13 @@ import com.yapp.plus.feature.community.candidates.SettlementCandidatesRoute
 import com.yapp.plus.feature.community.settlement.components.SettlementAccountFields
 import com.yapp.plus.feature.community.settlement.components.SettlementBankField
 import com.yapp.plus.feature.community.settlement.components.SettlementBankSheet
+import com.yapp.plus.feature.community.settlement.components.SettlementConfirmationParticipantRow
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorAction
 import com.yapp.plus.feature.community.settlement.components.SettlementEditorPhotos
 import com.yapp.plus.feature.community.settlement.components.SettlementPerPersonField
 import com.yapp.plus.feature.community.settlement.components.SettlementPhotoTile
 import com.yapp.plus.feature.community.settlement.components.SettlementPhotoTrigger
+import com.yapp.plus.feature.community.settlement.components.SettlementRequestConfirmationSheet
 import com.yapp.plus.feature.community.settlement.components.SettlementRosterSummary
 import com.yapp.plus.feature.community.settlement.components.SettlementSplitSummary
 import com.yapp.plus.feature.community.settlement.components.SettlementTotalField
@@ -133,3 +135,27 @@ private fun SettlementPhotoTriggerPreview() = YappTheme { SettlementPhotoTrigger
 private fun SettlementPhotoTilePreview() {
     YappTheme { SettlementPhotoTile(null, isCover = true, editable = true) {} }
 }
+
+@Preview(showBackground = true, widthDp = 393)
+@Composable
+private fun SettlementRequestConfirmationSheetPreview() =
+    YappTheme {
+        SettlementRequestConfirmationSheet(
+            totalAmount = 100001,
+            recipients = listOf(designer, planner),
+            perPersonAmount = 33333,
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+
+@Preview(showBackground = true, widthDp = 361)
+@Composable
+private fun SettlementConfirmationParticipantRowPreview() =
+    YappTheme {
+        SettlementConfirmationParticipantRow(
+            candidate = designer,
+            amount = 33333,
+            isOwner = false,
+        )
+    }

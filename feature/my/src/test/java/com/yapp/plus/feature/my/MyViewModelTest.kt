@@ -425,6 +425,7 @@ class MyViewModelTest {
             )
         val state = AttendanceHistoryPage(12, 7, entries, null).toUiState()
         assertEquals(5, state.summary.remainingSessionCount)
+        assertEquals(58, state.summary.progressPercent)
         assertEquals(
             listOf(
                 listOf(MyAttendanceStatus.Pending),
@@ -436,6 +437,13 @@ class MyViewModelTest {
             ),
             state.items.map { it.statuses },
         )
+    }
+
+    @Test
+    fun sessionProgressUsesStartedSessionsAndHandlesEmptyGeneration() {
+        assertEquals(null, AttendanceHistoryPage(0, 0, emptyList(), null).toUiState().summary.progressPercent)
+        assertEquals(0, AttendanceHistoryPage(10, 0, emptyList(), null).toUiState().summary.progressPercent)
+        assertEquals(100, AttendanceHistoryPage(10, 10, emptyList(), null).toUiState().summary.progressPercent)
     }
 
     private fun history(model: MyViewModel): MyAttendanceHistoryState.Content =

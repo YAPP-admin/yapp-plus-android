@@ -10,7 +10,13 @@ internal object MyAttendanceHistoryMapper {
             summary =
                 MySessionSummary(
                     totalSessionCount = page.totalSessionCount,
-                    remainingSessionCount = page.totalSessionCount - page.startedSessionCount,
+                    remainingSessionCount = (page.totalSessionCount - page.startedSessionCount).coerceAtLeast(0),
+                    progressPercent =
+                        if (page.totalSessionCount > 0) {
+                            (page.startedSessionCount.toLong() * 100 / page.totalSessionCount).toInt().coerceIn(0, 100)
+                        } else {
+                            null
+                        },
                 ),
             items =
                 page.items.map {

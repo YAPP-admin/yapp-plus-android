@@ -58,6 +58,7 @@ fun HomeScreen(
     showReportTip: Boolean = false,
     showTeamPhotoUploadTip: Boolean = false,
     attendanceResult: HomeAttendanceResult? = null,
+    isActiveStaff: Boolean = false,
 ) {
     if (isLoading) {
         Box(
@@ -111,6 +112,7 @@ fun HomeScreen(
                                 now = now,
                                 onAttendanceClick = onAttendanceClick,
                                 attendanceResult = attendanceResult,
+                                isActiveStaff = isActiveStaff,
                             )
                         }
                     }
@@ -120,6 +122,7 @@ fun HomeScreen(
                         onReportClick = onReportClick,
                         showReportTip = showReportTip,
                         showTeamPhotoUploadTip = showTeamPhotoUploadTip,
+                        showReportAction = !isActiveStaff,
                     )
                     Spacer(Modifier.height(40.dp))
                     Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = 220.dp)) {

@@ -40,6 +40,7 @@ import com.yapp.plus.core.ui.model.AttendanceUiState
 import com.yapp.plus.core.ui.model.CurrentWeekSessionUiModel
 import com.yapp.plus.core.ui.model.homeSessionStartFormat
 import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
+import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.HomeAttendanceResult
 import com.yapp.plus.feature.home.model.mapUrl
@@ -55,6 +56,7 @@ fun HomeSessionCard(
     onAttendanceClick: () -> Unit = {},
     now: LocalDateTime = LocalDateTime.now(SEOUL_ZONE),
     attendanceResult: HomeAttendanceResult? = null,
+    isActiveStaff: Boolean = false,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -92,6 +94,7 @@ fun HomeSessionCard(
                         now = now,
                         onAttendanceClick = onAttendanceClick,
                         attendanceResult = attendanceResult?.takeIf { it.sessionId == state.value.sessionId }?.status,
+                        isActiveStaff = isActiveStaff,
                     )
             }
         }
@@ -115,6 +118,7 @@ internal fun HomeSessionContent(
     now: LocalDateTime,
     onAttendanceClick: () -> Unit,
     attendanceResult: AttendanceResultStatus? = null,
+    isActiveStaff: Boolean = false,
 ) {
     val attendanceStatus = session.attendanceStatus
     val isCheckedIn = attendanceStatus == AttendanceStatusUiModel.CheckedIn
@@ -125,7 +129,12 @@ internal fun HomeSessionContent(
     val mapUrl = session.mapUrl()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         HomeSessionVenue(
-            location = session.location,
+            location =
+                if (session.type == SessionType.TEAM) {
+                    stringResource(DesignSystemR.string.home_team_result_session_location, session.teamTimeLabel())
+                } else {
+                    session.location
+                },
             onClick =
                 mapUrl?.let { url ->
                     {
@@ -161,6 +170,14 @@ internal fun HomeSessionContent(
             isSessionAttended = isCheckedIn,
             attendanceResult = attendanceResult,
         )
+    }
+    if (isActiveStaff) {
+        YappText(
+            stringResource(DesignSystemR.string.home_staff_not_attendance_target),
+            YappTypography.scaleT4Medium,
+            YappHomeColor.muted,
+        )
+        return
     }
     val minimumActionSize =
         if (isMarked) 0.dp else LocalMinimumInteractiveComponentSize.current

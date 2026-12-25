@@ -92,10 +92,10 @@ fun HomeRoute(
         }
     }
     HomeTeamApprovalRoute(
-        sessionId = session?.takeIf { it.type == SessionType.TEAM }?.sessionId,
+        sessionId = session?.takeIf { it.type == SessionType.TEAM && !state.isActiveStaff }?.sessionId,
     ) { shownResults, onResultShown ->
         HomeTeamAttendanceRoute(
-            schedule = state.currentWeekSchedule,
+            schedule = if (state.isActiveStaff) AttendanceUiState.Inactive else state.currentWeekSchedule,
             now = now,
             scheduleRevision = state.teamScheduleRevision,
             canShowResult =
@@ -134,16 +134,17 @@ fun HomeRoute(
                     afterpartyBanner = afterpartyBanner,
                     teamVerificationBanner = teamVerificationBanner,
                     showReportTip =
-                        shouldShowReportTip(session?.sessionDate, session?.startTime, now),
-                    showTeamPhotoUploadTip = showTeamPhotoUploadTip,
+                        !state.isActiveStaff && shouldShowReportTip(session?.sessionDate, session?.startTime, now),
+                    showTeamPhotoUploadTip = showTeamPhotoUploadTip && !state.isActiveStaff,
+                    isActiveStaff = state.isActiveStaff,
                     onNotificationsClick = onNotificationsClick,
                     onAttendanceClick = {
-                        session?.takeUnless { it.type == SessionType.TEAM }?.let {
+                        session?.takeUnless { it.type == SessionType.TEAM || state.isActiveStaff }?.let {
                             interactionViewModel.openAttendanceCode(it.sessionId)
                         }
                     },
                     onSessionsClick = onSessionsClick,
-                    onReportClick = interactionViewModel::openReport,
+                    onReportClick = { if (!state.isActiveStaff) interactionViewModel.openReport() },
                     onNoticeClick = onNoticeClick,
                     teamSessionCard = teamSessionCard,
                 )

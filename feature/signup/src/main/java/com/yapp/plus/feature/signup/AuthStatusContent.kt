@@ -36,11 +36,12 @@ fun AuthStatusContent(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     isActionEnabled: Boolean = true,
+    bottomActions: (@Composable () -> Unit)? = null,
 ) {
     AuthLayout(
         onBack = onBack,
         modifier = modifier,
-        bottom = { AuthStatusAction(status, onAction, isActionEnabled) },
+        bottom = bottomActions ?: { AuthStatusAction(status, onAction, isActionEnabled) },
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -92,7 +93,7 @@ internal fun AuthStatusAction(
         AuthStatus.Pending -> Unit
         AuthStatus.Complete ->
             AuthPrimaryAction(stringResource(DesignSystemR.string.auth_start), onAction, isEnabled)
-        AuthStatus.Problem ->
+        AuthStatus.Rejected, AuthStatus.ReviewUnavailable, AuthStatus.Problem ->
             Column(
                 modifier =
                     Modifier

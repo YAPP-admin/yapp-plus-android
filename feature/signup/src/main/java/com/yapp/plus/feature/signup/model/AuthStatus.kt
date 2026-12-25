@@ -19,6 +19,16 @@ enum class AuthStatus(
         descriptionResource = DesignSystemR.string.auth_complete_description,
         graphicResource = DesignSystemR.drawable.graphic_auth_complete,
     ),
+    Rejected(
+        titleResource = DesignSystemR.string.auth_rejected_title,
+        descriptionResource = DesignSystemR.string.auth_rejected_description,
+        graphicResource = DesignSystemR.drawable.graphic_auth_problem,
+    ),
+    ReviewUnavailable(
+        titleResource = DesignSystemR.string.auth_review_unavailable,
+        descriptionResource = DesignSystemR.string.auth_review_operation_retry,
+        graphicResource = DesignSystemR.drawable.graphic_auth_problem,
+    ),
     Problem(
         titleResource = DesignSystemR.string.auth_problem_title,
         descriptionResource = DesignSystemR.string.auth_problem_description,

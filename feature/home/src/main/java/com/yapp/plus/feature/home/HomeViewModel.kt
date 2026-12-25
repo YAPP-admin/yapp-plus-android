@@ -111,7 +111,10 @@ internal class HomeViewModel
                 state.copy(
                     currentWeekSchedule =
                         AttendanceUiState.Content(
-                            session.copy(attendanceStatus = AttendanceStatusUiModel.CheckedIn),
+                            session.copy(
+                                attendanceStatus = AttendanceStatusUiModel.CheckedIn,
+                                attendanceDisplayStatus = null,
+                            ),
                         ),
                 )
             }
@@ -198,6 +201,11 @@ internal class HomeViewModel
         private fun refreshAttendancePresentation() {
             attendanceResultJob?.cancel()
             val session = (uiState.value.currentWeekSchedule as? AttendanceUiState.Content)?.value
+            val displayStatus = session?.attendanceDisplayStatus
+            if (session != null && displayStatus != null) {
+                updateState { it.copy(attendanceResult = HomeAttendanceResult(session.sessionId, displayStatus)) }
+                return
+            }
             val target = session?.takeIf { it.canLoadAttendanceResult() }
             updateState {
                 it.copy(
@@ -218,7 +226,8 @@ internal class HomeViewModel
                         val current = (state.currentWeekSchedule as? AttendanceUiState.Content)?.value
                         if (current == null ||
                             current.sessionId != target.sessionId ||
-                            current.attendanceStatus != target.attendanceStatus
+                            current.attendanceStatus != target.attendanceStatus ||
+                            current.attendanceDisplayStatus != null
                         ) {
                             state
                         } else {

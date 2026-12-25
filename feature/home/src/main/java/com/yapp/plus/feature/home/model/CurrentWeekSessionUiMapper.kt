@@ -16,6 +16,7 @@ internal object CurrentWeekSessionUiMapper {
                 startTimeLabel = session.startTime.format(AppDateFormatter.timeAmPmHour),
                 location = session.location,
                 attendanceStatus = session.attendanceStatus.toUiModel(),
+                attendanceDisplayStatus = session.attendanceDisplayStatus,
                 sessionId = session.sessionId,
                 weekStartDate = schedule.weekStartDate,
                 weekEndDate = schedule.weekEndDate,

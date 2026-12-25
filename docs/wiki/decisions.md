@@ -1056,6 +1056,7 @@ last_verified: 2026-11-30
 - 근거: [Android 이슈 #369](https://github.com/YAPP-admin/yapp-plus-android/issues/369), [선행 화면 PR #370](https://github.com/YAPP-admin/yapp-plus-android/pull/370), 사용자의 남은 브랜치 반영 요청.
 - 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md), [설계 패턴](design-patterns.md#viewmodel과-요청), 홈 ViewModel·Route 및 이력 테스트.
 - 적용 상태: 선행 화면에 본인 이력 조회를 연결합니다. 기기에서 서버 실응답에 따른 지각·결석 전환은 미검증입니다.
+- 후속 반영 (2026-12-26): [서버 v3.1.0 계약 #324](https://github.com/YAPP-admin/yapp-plus-backend/pull/324)과 [Android 이슈 #422](https://github.com/YAPP-admin/yapp-plus-android/issues/422)에 따라 정규·팀 세션의 선택적 `attendanceDisplayStatus`를 홈 표시의 우선 판정으로 사용합니다. 기존 이력 연결은 누락·미지원 필드의 호환 경로로 유지하며 인증 흐름은 기존 서버 상태를 따릅니다. 공용 정책 HOME-01·ATT-02 참조. DTO 및 홈 상태 테스트를 추가했고, 실서비스 계정·기기 UI 검증은 수행하지 않았습니다.
 
 ## DEC-0132 · 제품 정책의 기준을 공용 정책 레포로 통합
 

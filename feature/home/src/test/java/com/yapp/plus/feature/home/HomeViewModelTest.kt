@@ -270,6 +270,64 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun currentWeekResultOverridesHistoryAndKeepsAttendanceFlow() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val schedule =
+                FakeSessionScheduleRepository().apply {
+                    attendanceStatus = AttendanceStatus.NOT_OPEN
+                    attendanceDisplayStatus = AttendanceResultStatus.EARLY_LEAVE
+                    sessionDate = LocalDate.of(2000, 1, 1)
+                }
+            val history = historyWithStatus(AttendanceResultStatus.ABSENT)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
+            advanceUntilIdle()
+
+            for (status in AttendanceResultStatus.entries) {
+                schedule.attendanceDisplayStatus = status
+                viewModel.refreshHome()
+                advanceUntilIdle()
+
+                assertEquals(HomeAttendanceResult(1, status), viewModel.uiState.value.attendanceResult)
+                assertEquals(AttendanceStatusUiModel.NotOpen, viewModel.currentAttendanceStatus())
+            }
+            assertTrue(history.requestedCursors.isEmpty())
+        }
+
+    @Test
+    fun teamDisplayResultIsAuthoritativeAndLegacyFallbackDoesNotQueryHistory() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val schedule =
+                FakeSessionScheduleRepository().apply {
+                    sessionType = SessionType.TEAM
+                    attendanceStatus = AttendanceStatus.PENDING_APPROVAL
+                    attendanceDisplayStatus = AttendanceResultStatus.UNDECIDED
+                }
+            val history = historyWithStatus(AttendanceResultStatus.ABSENT)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
+            advanceUntilIdle()
+
+            assertEquals(
+                HomeAttendanceResult(1, AttendanceResultStatus.UNDECIDED),
+                viewModel.uiState.value.attendanceResult,
+            )
+
+            schedule.attendanceStatus = AttendanceStatus.CHECKED_IN
+            schedule.attendanceDisplayStatus = AttendanceResultStatus.PRESENT
+            viewModel.refreshHome()
+            advanceUntilIdle()
+            assertEquals(
+                HomeAttendanceResult(1, AttendanceResultStatus.PRESENT),
+                viewModel.uiState.value.attendanceResult,
+            )
+
+            schedule.attendanceDisplayStatus = null
+            viewModel.refreshHome()
+            advanceUntilIdle()
+            assertEquals(null, viewModel.uiState.value.attendanceResult)
+            assertTrue(history.requestedCursors.isEmpty())
+        }
+
+    @Test
     fun unavailableHistoryKeepsGenericCheckedInPresentation() =
         runTest(mainDispatcherRule.dispatcher) {
             val schedule =

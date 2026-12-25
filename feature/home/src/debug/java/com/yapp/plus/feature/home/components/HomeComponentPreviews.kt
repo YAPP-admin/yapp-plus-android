@@ -88,6 +88,22 @@ private fun HomeAbsentCalendarDayPreview() {
     }
 }
 
+@Preview(widthDp = 43)
+@Composable
+private fun HomeAdditionalAttendanceMarksPreview() {
+    YappTheme {
+        Column {
+            for (status in listOf(
+                AttendanceResultStatus.EARLY_LEAVE,
+                AttendanceResultStatus.LATE_AND_EARLY_LEAVE,
+                AttendanceResultStatus.EXCUSED_ABSENCE,
+            )) {
+                HomeMarkedDate(dayOfMonth = 7, attendanceResult = status)
+            }
+        }
+    }
+}
+
 @Preview(widthDp = 361)
 @Composable
 fun HomeQuickActionsPreview() {

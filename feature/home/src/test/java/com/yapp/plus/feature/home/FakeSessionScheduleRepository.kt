@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.home
 
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.session.model.AttendanceStatus
 import com.yapp.plus.domain.session.model.CurrentGenerationSchedule
@@ -17,6 +18,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
     var currentWeekRequestCount = 0
     var gate: CompletableDeferred<Unit>? = null
     var attendanceStatus = AttendanceStatus.NOT_OPEN
+    var attendanceDisplayStatus: AttendanceResultStatus? = null
     var sessionType: SessionType? = null
     var sessionDate: LocalDate = LocalDate.of(2026, 10, 24)
 
@@ -39,6 +41,7 @@ internal class FakeSessionScheduleRepository : SessionScheduleRepository {
                         startTime = LocalTime.of(14, 0),
                         location = "DMC 첨단산업센터",
                         attendanceStatus = attendanceStatus,
+                        attendanceDisplayStatus = attendanceDisplayStatus,
                         type = sessionType,
                     ),
             )

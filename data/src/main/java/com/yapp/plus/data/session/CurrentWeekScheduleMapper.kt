@@ -1,5 +1,6 @@
 package com.yapp.plus.data.session
 
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.session.model.AttendanceStatus
 import com.yapp.plus.domain.session.model.CurrentWeekSchedule
 import com.yapp.plus.domain.session.model.CurrentWeekSession
@@ -47,6 +48,8 @@ internal object CurrentWeekScheduleMapper {
             type = type,
             location = location,
             attendanceStatus = AttendanceStatus.valueOf(response.attendanceStatus),
+            attendanceDisplayStatus =
+                AttendanceResultStatus.entries.firstOrNull { it.name == response.attendanceDisplayStatus },
             locationDetails =
                 SessionLocationData(
                     roadAddress = response.roadAddress,
@@ -69,6 +72,7 @@ internal object CurrentWeekScheduleMapper {
             type = data.type,
             location = data.location,
             attendanceStatus = data.attendanceStatus,
+            attendanceDisplayStatus = data.attendanceDisplayStatus,
             locationDetails = data.locationDetails?.toDomain(),
         )
 }

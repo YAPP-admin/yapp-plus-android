@@ -4,4 +4,10 @@
     <string name="home_late_marker">지각</string>
     <string name="home_absent_attended">결석했어요</string>
     <string name="home_absent_marker">결석</string>
+    <string name="home_early_leave_attended">조퇴했어요</string>
+    <string name="home_early_leave_marker">조퇴</string>
+    <string name="home_late_early_leave_attended">지각하고 조퇴했어요</string>
+    <string name="home_late_early_leave_marker">지각·조퇴</string>
+    <string name="home_excused_attended">공결 처리됐어요</string>
+    <string name="home_excused_marker">공결</string>
 </resources>

@@ -171,17 +171,18 @@ class ConnectedApisUiTest {
 
     @Test fun submittedReportShowsTheServerTypeAndOriginalReason() {
         composeRule.setContent { HomeSubmittedReportPreview() }
-        composeRule.onNodeWithText("제출된 사유예요").assertIsDisplayed()
+        composeRule.onNodeWithText("보고한 출결 사유예요").assertIsDisplayed()
         composeRule.onNodeWithText("지각").assertIsDisplayed()
         composeRule.onNodeWithText("병원 진료 후 바로 출발할게요.").assertIsDisplayed()
-        composeRule.onNodeWithText("확인").assertIsDisplayed()
-        composeRule.onNodeWithText("변경하기").assertDoesNotExist()
+        composeRule.onNodeWithText("조퇴").assertIsDisplayed()
+        composeRule.onNodeWithText("2026.12.25 12:00").assertIsDisplayed()
+        composeRule.onNodeWithText("다시 보고하기").assertIsDisplayed()
         screenshot("submitted-report")
     }
 
     @Test fun submittedReportWithLegacyMissingReasonShowsDash() {
         composeRule.setContent { HomeSubmittedReportLegacyPreview() }
-        composeRule.onNodeWithText("제출된 사유예요").assertIsDisplayed()
+        composeRule.onNodeWithText("보고한 출결 사유예요").assertIsDisplayed()
         composeRule.onNodeWithText("—").assertIsDisplayed()
     }
 

@@ -22,5 +22,11 @@ internal fun HomeReportReasonField(
         enabled = enabled,
         maxLength = AttendanceReportPolicy.MAX_REASON_LENGTH,
         characterCount = AttendanceReportPolicy.reasonLength(value),
+        errorText =
+            if (AttendanceReportPolicy.reasonLength(value) > AttendanceReportPolicy.MAX_REASON_LENGTH) {
+                stringResource(DesignSystemR.string.home_report_invalid)
+            } else {
+                null
+            },
     )
 }

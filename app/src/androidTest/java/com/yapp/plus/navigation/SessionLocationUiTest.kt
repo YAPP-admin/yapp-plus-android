@@ -339,8 +339,8 @@ class SessionLocationUiTest {
             waitForText("출석하기")
             composeRule.onNodeWithText("출결 보고").performClick()
             composeRule.onNodeWithText("지각").performClick()
-            val confirm = composeRule.onNodeWithText("확인")
-            confirm.assertIsEnabled().performClick()
+            composeRule.onNodeWithText("다음").assertIsEnabled().performClick()
+            val confirm = composeRule.onNodeWithText("제출하기")
             confirm.assertIsNotEnabled()
 
             val reason = composeRule.onNode(hasSetTextAction())
@@ -352,7 +352,7 @@ class SessionLocationUiTest {
             confirm.assertIsEnabled().performClick()
             waitForText("출결 보고를 완료했어요")
             assertEquals(
-                Json.parseToJsonElement("""{"type":"LATE","reason":"개인 일정"}"""),
+                Json.parseToJsonElement("""{"types":["LATE"],"reason":"  개인 일정  "}"""),
                 Json.parseToJsonElement(reportBody.get()),
             )
         }
@@ -365,8 +365,8 @@ class SessionLocationUiTest {
             waitForText("현재 활동 기간이 아니에요.")
             composeRule.onNodeWithText(REPORT_TIP).assertDoesNotExist()
             composeRule.onNodeWithText("출결 보고").performClick()
-            composeRule.onNodeWithText("결석").performClick()
-            composeRule.onNodeWithText("확인").assertIsNotEnabled()
+            waitForText("이번 주에는 보고할 세션이 없어요.")
+            composeRule.onNodeWithText("결석").assertDoesNotExist()
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             composeRule.onNodeWithText("일정").performClick()
             waitForText("현재 활동 기간이 아니에요.")
@@ -391,14 +391,18 @@ class SessionLocationUiTest {
                     val response =
                         when (request.url.encodedPath.substringAfterLast('/')) {
                             "current-week" ->
-                                weeklySession(
-                                    includeLocation,
-                                    venueLatitude,
-                                    currentAttendanceStatus(),
-                                    weeklySessionDate,
-                                    weeklySessionType,
-                                    weeklySessionName,
-                                )
+                                if (request.url.encodedPath.contains("attendance-reports")) {
+                                    """{"reportId":null,"types":[],"reason":null,"submittedAt":null}"""
+                                } else {
+                                    weeklySession(
+                                        includeLocation,
+                                        venueLatitude,
+                                        currentAttendanceStatus(),
+                                        weeklySessionDate,
+                                        weeklySessionType,
+                                        weeklySessionName,
+                                    )
+                                }
                             "sessions" -> generationSessions(includeLocation)
                             "team-attendance-photos" -> {
                                 onTeamPhotoLookup()
@@ -410,7 +414,7 @@ class SessionLocationUiTest {
                             }
                             "attendance-reports" -> {
                                 onReport((request.body as TextContent).text)
-                                """{"sessionId":12,"submittedAt":"2026-11-18T05:00:00Z"}"""
+                                """{"reportId":123,"sessionId":12,"submittedAt":"2026-11-18T05:00:00Z"}"""
                             }
                             "me" ->
                                 if (request.url.encodedPath.contains("attendance-scores")) {

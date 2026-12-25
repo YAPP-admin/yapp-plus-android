@@ -50,6 +50,7 @@ internal class HomeInteractionViewModel
                     sheet = HomeSheet.ReportType,
                     reportType = null,
                     reportId = null,
+                    reportSubmittedAt = null,
                     reportTypes = emptySet(),
                     hasReportLoadError = false,
                     reportReason = "",
@@ -60,7 +61,12 @@ internal class HomeInteractionViewModel
             loadReport()
         }
 
+        fun retryReport() {
+            if (!uiState.value.isSubmitting && uiState.value.hasReportLoadError) loadReport()
+        }
+
         private fun loadReport() {
+            updateState { it.copy(hasReportLoadError = false) }
             updateSubmissionStage(HomeSubmissionStage.LoadingReport)
             viewModelScope.launch {
                 try {
@@ -68,7 +74,9 @@ internal class HomeInteractionViewModel
                     ensureActive()
                     updateState {
                         it.copy(
+                            sheet = if (report == null) HomeSheet.ReportType else HomeSheet.ReportSummary,
                             reportId = report?.reportId,
+                            reportSubmittedAt = report?.submittedAt,
                             reportTypes = report?.types.orEmpty(),
                             reportReason = report?.reason.orEmpty(),
                         )
@@ -84,8 +92,25 @@ internal class HomeInteractionViewModel
             }
         }
 
+        fun editReport() {
+            if (uiState.value.sheet == HomeSheet.ReportSummary && !uiState.value.isSubmitting) {
+                updateState { it.copy(sheet = HomeSheet.ReportType, errorResource = null) }
+            }
+        }
+
+        fun previousReportStep() {
+            if (uiState.value.sheet == HomeSheet.ReportReason && !uiState.value.isSubmitting) {
+                updateState { it.copy(sheet = HomeSheet.ReportType, errorResource = null) }
+            }
+        }
+
         fun selectReportType(type: AttendanceReportType) {
-            if (uiState.value.isSubmitting || uiState.value.hasReportLoadError) return
+            if (uiState.value.sheet != HomeSheet.ReportType ||
+                uiState.value.isSubmitting ||
+                uiState.value.hasReportLoadError
+            ) {
+                return
+            }
             updateState {
                 val selected = it.selectedReportTypes
                 val types =
@@ -100,8 +125,7 @@ internal class HomeInteractionViewModel
 
         fun updateReportReason(value: String) {
             if (uiState.value.isSubmitting || uiState.value.hasReportLoadError) return
-            val reason = AttendanceReportPolicy.truncateReason(value)
-            updateState { it.copy(reportReason = reason, errorResource = null) }
+            updateState { it.copy(reportReason = value, errorResource = null) }
         }
 
         fun confirmReport(
@@ -123,7 +147,15 @@ internal class HomeInteractionViewModel
             }
             if (state.sheet != HomeSheet.ReportReason) return
             if (!state.isReportReasonValid) {
-                updateState { it.copy(errorResource = DesignSystemR.string.home_report_reason_required) }
+                val error =
+                    if (state.reportReason.isBlank() ||
+                        AttendanceReportPolicy.reasonLength(state.reportReason) < 2
+                    ) {
+                        DesignSystemR.string.home_report_reason_required
+                    } else {
+                        DesignSystemR.string.home_report_invalid
+                    }
+                updateState { it.copy(errorResource = error) }
                 return
             }
             submit(

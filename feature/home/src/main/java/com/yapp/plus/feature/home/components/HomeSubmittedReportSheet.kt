@@ -1,7 +1,9 @@
 package com.yapp.plus.feature.home.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,72 +21,79 @@ import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
-import com.yapp.plus.core.designsystem.components.popup.YappBottomSheet
-import com.yapp.plus.core.designsystem.components.popup.YappBottomSheetVariant
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappHomeColor
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.AttendanceReportType
+import com.yapp.plus.domain.time.SEOUL_ZONE
+import java.time.Instant
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun HomeSubmittedReportSheet(
-    type: AttendanceReportType,
+    types: Set<AttendanceReportType>,
     reason: String?,
-    onDismiss: () -> Unit,
+    submittedAt: Instant?,
+    onEdit: () -> Unit,
 ) {
-    YappBottomSheet(
-        onDismissRequest = onDismiss,
-        onConfirm = onDismiss,
-        onDismiss = onDismiss,
-        title = null,
-        body = null,
-        confirmText = null,
-        dismissText = null,
-        showHandle = true,
-        showActions = false,
-        variant = YappBottomSheetVariant.Home,
-        shape = RoundedCornerShape(24.dp),
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        ) {
+        YappText(
+            text = stringResource(R.string.home_report_submitted_title),
+            style = YappTypography.scaleT7Bold,
+            color = YappMainColor.textPrimary,
+        )
+        YappText(
+            text = stringResource(R.string.home_report_submitted_description),
+            style = YappTypography.scaleT4Medium,
+            color = YappMainColor.textSecondary,
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            AttendanceReportType.entries.filter { it in types }.forEach { type ->
+                YappText(
+                    text = stringResource(reportTypeLabel(type)),
+                    style = YappTypography.scaleT4Bold,
+                    color = YappMainColor.brand,
+                    modifier =
+                        Modifier
+                            .background(YappHomeColor.reportBadge, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 5.5.dp),
+                )
+            }
+        }
+        submittedAt?.let {
             YappText(
-                text = stringResource(R.string.home_report_submitted_title),
-                style = YappTypography.scaleT7Bold,
-                color = YappMainColor.textPrimary,
-            )
-            Spacer(Modifier.height(20.dp))
-            YappText(
-                text = stringResource(reportTypeLabel(type)),
-                style = YappTypography.scaleT4Bold,
-                color = YappMainColor.brand,
-                modifier =
-                    Modifier
-                        .background(YappHomeColor.reportBadge, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 5.5.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-            YappText(
-                text = reason ?: stringResource(R.string.home_report_reason_missing),
-                style = YappTypography.body2NormalRegular.copy(letterSpacing = 0.sp),
-                color = YappMainColor.textPrimary,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 94.dp)
-                        .background(YappMainColor.basement, RoundedCornerShape(12.dp))
-                        .padding(16.dp),
-            )
-            Spacer(Modifier.height(24.dp))
-            YappButton(
-                text = stringResource(R.string.home_confirm),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-                variant = YappButtonVariant.BrandAction,
-                size = YappButtonSize.MainAction,
+                text = it.atZone(SEOUL_ZONE).format(DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm")),
+                style = YappTypography.scaleT4Medium,
+                color = YappMainColor.textSecondary,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
+        Spacer(Modifier.height(10.dp))
+        YappText(
+            text =
+                reason?.takeIf { it.isNotBlank() }
+                    ?: stringResource(R.string.home_report_reason_missing),
+            style = YappTypography.body2NormalRegular.copy(letterSpacing = 0.sp),
+            color = YappMainColor.textPrimary,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 94.dp)
+                    .background(YappMainColor.basement, RoundedCornerShape(12.dp))
+                    .padding(16.dp),
+        )
+        Spacer(Modifier.height(24.dp))
+        YappButton(
+            text = stringResource(R.string.home_report_edit),
+            onClick = onEdit,
+            modifier = Modifier.fillMaxWidth(),
+            variant = YappButtonVariant.BrandAction,
+            size = YappButtonSize.MainAction,
+        )
     }
 }
 

@@ -232,6 +232,11 @@ class HomeReportViewModelTest {
             model.openReport()
             advanceUntilIdle()
             assertEquals(" 기존 사유 ", model.uiState.value.reportReason)
+            assertEquals(HomeSheet.ReportSummary, model.uiState.value.sheet)
+            assertEquals(Instant.EPOCH, model.uiState.value.reportSubmittedAt)
+            model.selectReportType(AttendanceReportType.EARLY_LEAVE)
+            assertEquals(setOf(AttendanceReportType.LATE), model.uiState.value.selectedReportTypes)
+            model.editReport()
             model.selectReportType(AttendanceReportType.EARLY_LEAVE)
             model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
             model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
@@ -264,6 +269,41 @@ class HomeReportViewModelTest {
             model.confirmReport(LocalDate.of(2099, 1, 1), LocalTime.NOON)
             assertEquals(HomeSheet.ReportType, model.uiState.value.sheet)
             assertTrue(model.uiState.value.hasReportLoadError)
+            fails = false
+            model.retryReport()
+            advanceUntilIdle()
+            assertFalse(model.uiState.value.hasReportLoadError)
+            assertEquals(HomeSheet.ReportType, model.uiState.value.sheet)
+        }
+
+    @Test
+    fun previousStepPreservesReasonAndOverlengthInputIsNotTruncatedOrSubmitted() =
+        runTest {
+            var requests = 0
+            val model =
+                viewModel(
+                    repository { _, _ ->
+                        requests++
+                        42L
+                    },
+                )
+            val date = LocalDate.of(2099, 1, 1)
+            val time = LocalTime.NOON
+            model.openReport()
+            model.selectReportType(AttendanceReportType.LATE)
+            model.confirmReport(date, time)
+            val reason = "가".repeat(30) + "😀"
+            model.updateReportReason(reason)
+            assertEquals(reason, model.uiState.value.reportReason)
+            assertFalse(model.uiState.value.isReportReasonValid)
+            model.confirmReport(date, time)
+            assertEquals(0, requests)
+            assertEquals(DesignSystemR.string.home_report_invalid, model.uiState.value.errorResource)
+            model.previousReportStep()
+            assertEquals(HomeSheet.ReportType, model.uiState.value.sheet)
+            assertEquals(setOf(AttendanceReportType.LATE), model.uiState.value.selectedReportTypes)
+            model.confirmReport(date, time)
+            assertEquals(reason, model.uiState.value.reportReason)
         }
 
     private fun viewModel(repository: AttendanceRepository): HomeInteractionViewModel =

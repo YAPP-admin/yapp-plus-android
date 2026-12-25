@@ -22,6 +22,7 @@ import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import com.yapp.plus.feature.home.model.HomeInteractionUiState
 import com.yapp.plus.feature.home.model.HomeSheet
+import com.yapp.plus.feature.home.model.HomeSubmissionStage
 
 @Composable
 internal fun HomeReportSheet(
@@ -34,7 +35,48 @@ internal fun HomeReportSheet(
     unavailableMessage: Int? = null,
     selectedTypes: Set<AttendanceReportType> = setOfNotNull(state.reportType),
     hasReportLoadError: Boolean = false,
+    onEdit: () -> Unit = {},
+    onPrevious: () -> Unit = {},
+    onRetry: () -> Unit = {},
+    onDismiss: () -> Unit = {},
 ) {
+    if (unavailableMessage != null ||
+        state.submissionStage == HomeSubmissionStage.LoadingReport ||
+        hasReportLoadError
+    ) {
+        val message =
+            when {
+                unavailableMessage != null -> unavailableMessage
+                hasReportLoadError -> state.errorResource ?: R.string.home_submit_error
+                else -> R.string.home_report_loading
+            }
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            YappText(stringResource(message), YappTypography.scaleT7Bold, YappMainColor.textPrimary)
+            if (state.submissionStage != HomeSubmissionStage.LoadingReport) {
+                YappButton(
+                    text =
+                        stringResource(
+                            if (unavailableMessage ==
+                                null
+                            ) {
+                                R.string.home_report_retry
+                            } else {
+                                R.string.home_confirm
+                            },
+                        ),
+                    onClick = if (unavailableMessage == null) onRetry else onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = YappButtonVariant.BrandAction,
+                    size = YappButtonSize.CallToAction,
+                )
+            }
+        }
+        return
+    }
+    if (state.sheet == HomeSheet.ReportSummary) {
+        HomeSubmittedReportSheet(selectedTypes, state.reportReason, state.reportSubmittedAt, onEdit)
+        return
+    }
     val selecting = state.sheet == HomeSheet.ReportType
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -85,7 +127,12 @@ internal fun HomeReportSheet(
             }
             YappButton(
                 stringResource(
-                    if (state.isSubmitting) R.string.home_submitting else R.string.home_confirm,
+                    when {
+                        state.isSubmitting -> R.string.home_submitting
+                        selecting -> R.string.home_report_next
+                        state.reportId != null -> R.string.home_report_update
+                        else -> R.string.home_report_submit
+                    },
                 ),
                 onConfirm,
                 modifier =
@@ -101,6 +148,16 @@ internal fun HomeReportSheet(
                         !hasReportLoadError &&
                         (selecting || state.isReportReasonValid),
             )
+            if (!selecting) {
+                YappButton(
+                    text = stringResource(R.string.home_report_previous),
+                    onClick = onPrevious,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = YappButtonVariant.OutlinedAssistive,
+                    size = YappButtonSize.CallToAction,
+                    enabled = !state.isSubmitting,
+                )
+            }
         }
     }
 }

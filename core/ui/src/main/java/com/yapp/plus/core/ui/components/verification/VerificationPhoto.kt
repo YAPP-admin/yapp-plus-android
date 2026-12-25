@@ -29,7 +29,9 @@ import coil3.request.ImageRequest
 import coil3.size.Size
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.text.YappText
+import com.yapp.plus.core.designsystem.modifier.shimmerEffect
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappShimmerColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import kotlinx.coroutines.delay
@@ -45,25 +47,30 @@ fun VerificationPhoto(
     onLoaded: (IntSize) -> Unit = {},
     contentScale: ContentScale = ContentScale.Crop,
     fullScreen: Boolean = false,
+    isRecovering: Boolean = false,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val notifyUnavailable by rememberUpdatedState(onUnavailable)
     var expired by remember(image) { mutableStateOf(image?.expiresAt?.isAfter(Instant.now()) == false) }
+    var expirationNotified by remember(image) { mutableStateOf(false) }
     var loadFailed by remember(image) { mutableStateOf(false) }
+    var isLoading by remember(image) { mutableStateOf(image != null) }
     LaunchedEffect(image, lifecycle) {
         if (image == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             delay(Duration.between(Instant.now(), image.expiresAt).toMillis().coerceAtLeast(0))
             expired = true
             notifyUnavailable()
+            expirationNotified = true
         }
     }
+    val isExpired = expired || image?.expiresAt?.isAfter(Instant.now()) == false
     Box(
         modifier.background(if (fullScreen) Color.Black else YappMainColor.basement),
         contentAlignment = Alignment.Center,
     ) {
-        if (image != null && !expired) {
+        if (image != null && !isExpired && !loadFailed) {
             val request =
                 remember(context, image, fullScreen) {
                     ImageRequest
@@ -80,17 +87,28 @@ fun VerificationPhoto(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = contentScale,
                 onSuccess = {
-                    loadFailed = false
+                    isLoading = false
                     onLoaded(IntSize(it.result.image.width, it.result.image.height))
                 },
                 onError = {
-                    loadFailed = true
                     notifyUnavailable()
+                    isLoading = false
+                    loadFailed = true
                 },
             )
         }
-        if (image == null || expired || loadFailed) {
+        val unavailable = image == null || isExpired || loadFailed
+        val awaitingExpiryRecovery = isExpired && !expirationNotified
+        if (unavailable && (image == null || (!isRecovering && !awaitingExpiryRecovery))) {
             PhotoUnavailable(onRetry, fullScreen)
+        } else if (unavailable || isLoading) {
+            val shimmer =
+                if (fullScreen) {
+                    Modifier.shimmerEffect(YappShimmerColor.darkBase, YappShimmerColor.darkHighlight)
+                } else {
+                    Modifier.shimmerEffect()
+                }
+            Box(Modifier.fillMaxSize().then(shimmer))
         }
     }
 }

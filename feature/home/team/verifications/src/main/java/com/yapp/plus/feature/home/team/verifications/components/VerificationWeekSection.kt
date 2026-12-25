@@ -37,6 +37,7 @@ internal fun VerificationWeekSection(
     session: TeamVerificationSession,
     onClick: (Long?) -> Unit,
     imageRevision: Int = 0,
+    isRecoveringPhotos: Boolean = false,
     onPhotoUnavailable: (Long, TeamAttendancePhotoImage?) -> Unit = { _, _ -> },
     onRetry: () -> Unit = {},
 ) {
@@ -74,6 +75,7 @@ internal fun VerificationWeekSection(
                                 key(photo.photoId, imageRevision) {
                                     VerificationPhoto(
                                         image = photo.image,
+                                        isRecovering = isRecoveringPhotos,
                                         modifier = Modifier.matchParentSize(),
                                         onUnavailable = { onPhotoUnavailable(photo.photoId, photo.image) },
                                         onRetry = onRetry,

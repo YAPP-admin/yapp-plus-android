@@ -30,6 +30,9 @@ internal class TeamVerificationListViewModel
         private var generationId: Long? = null
 
         private val attemptedPhotos = mutableMapOf<Long, Instant>()
+        private val failedPhotos = mutableSetOf<Long>()
+        private val recovering = MutableStateFlow(false)
+        val isRecoveringPhotos = recovering.asStateFlow()
         private val refreshing = MutableStateFlow(false)
         val isRefreshing = refreshing.asStateFlow()
         private val revision = MutableStateFlow(0)
@@ -39,7 +42,10 @@ internal class TeamVerificationListViewModel
             refresh()
         }
 
-        fun refreshExpiredPhotos(now: Instant = Instant.now()) {
+        fun refreshExpiredPhotos(
+            now: Instant = Instant.now(),
+            retryOnResume: Boolean = false,
+        ) {
             val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
             val expiredIds =
                 current.sessions
@@ -47,7 +53,8 @@ internal class TeamVerificationListViewModel
                     .filter {
                         it.image?.expiresAt?.let { expiresAt -> !expiresAt.isAfter(now) } == true
                     }.map { it.photoId }
-            refreshPhotos(expiredIds, now)
+            val retryIds = if (retryOnResume) (expiredIds + failedPhotos).distinct() else expiredIds
+            refreshPhotos(retryIds, now, retryOnResume)
         }
 
         fun onPhotoUnavailable(
@@ -55,6 +62,7 @@ internal class TeamVerificationListViewModel
             image: TeamAttendancePhotoImage?,
         ) {
             if (image == null || currentPhoto(photoId) != image) return
+            failedPhotos += photoId
             refreshPhotos(listOf(photoId), Instant.now())
         }
 
@@ -70,22 +78,31 @@ internal class TeamVerificationListViewModel
         private fun refreshPhotos(
             photoIds: List<Long>,
             now: Instant,
+            retryOnResume: Boolean = false,
         ) {
             if (request?.isActive == true) return
             val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
             val id = generationId ?: return
             val retryable =
                 photoIds.filter { photoId ->
-                    attemptedPhotos[photoId]?.let { !now.isBefore(it.plus(photoRecoveryCooldown)) } != false
+                    retryOnResume ||
+                        attemptedPhotos[photoId]?.let { !now.isBefore(it.plus(photoRecoveryCooldown)) } != false
                 }
             if (retryable.isEmpty()) return
-            retryable.forEach { attemptedPhotos[it] = now }
+            current.sessions.flatMap { it.photos }.forEach { attemptedPhotos[it.photoId] = now }
+            recovering.value = true
             request =
                 launchRequest(
                     request = { repository.fetchSessions(id) },
                     onStart = { it },
-                    onSuccess = { _, sessions -> AttendanceUiState.Content(current.copy(sessions = sessions)) },
+                    onSuccess = { _, sessions ->
+                        failedPhotos.clear()
+                        revision.value += 1
+                        recovering.value = false
+                        AttendanceUiState.Content(current.copy(sessions = sessions))
+                    },
                     onFailure = { state, failure ->
+                        recovering.value = false
                         if (failure == TeamVerificationFailure.NOT_ELIGIBLE) AttendanceUiState.Inactive else state
                     },
                 )
@@ -94,6 +111,7 @@ internal class TeamVerificationListViewModel
         fun refresh() {
             if (request?.isActive == true) return
             attemptedPhotos.clear()
+            failedPhotos.clear()
             request =
                 launchRequest(
                     request = ::fetch,

@@ -7,8 +7,11 @@ import com.yapp.plus.domain.attendance.model.TeamVerificationFeed
 import com.yapp.plus.domain.attendance.model.TeamVerificationPost
 import com.yapp.plus.domain.attendance.repository.TeamVerificationsRepository
 import com.yapp.plus.domain.result.YappResult
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.Instant
@@ -79,9 +82,54 @@ class TeamVerificationFeedViewModelTest {
             assertEquals(AttendanceUiState.Inactive, viewModel.uiState.value)
         }
 
+    @Test
+    fun failedRecoveryUsesLoadingThenForegroundCanRetrySameUrl() =
+        runTest {
+            val repository = FakeFeedRepository()
+            val viewModel = TeamVerificationFeedViewModel(repository)
+            viewModel.load(7)
+            val photo = repository.feed.items.single()
+            val before = viewModel.uiState.value
+            val revision = viewModel.imageRevision.value
+            repository.responseGate = CompletableDeferred()
+            repository.unavailable = true
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertTrue(viewModel.isRecoveringPhotos.value)
+            assertEquals(before, viewModel.uiState.value)
+            repository.responseGate?.complete(Unit)
+            assertFalse(viewModel.isRecoveringPhotos.value)
+            assertEquals(revision, viewModel.imageRevision.value)
+
+            repository.unavailable = false
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:01:00Z"))
+            assertEquals(2, repository.requestedSessions.size)
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:01:00Z"), retryOnResume = true)
+            assertEquals(3, repository.requestedSessions.size)
+            assertEquals(revision + 1, viewModel.imageRevision.value)
+            assertFalse(viewModel.isRecoveringPhotos.value)
+        }
+
+    @Test
+    fun recoverySuccessWithSameUrlRestartsImageAndDoesNotLoop() =
+        runTest {
+            val repository = FakeFeedRepository()
+            val viewModel = TeamVerificationFeedViewModel(repository)
+            viewModel.load(7)
+            val photo = repository.feed.items.single()
+            val before = viewModel.uiState.value
+            val revision = viewModel.imageRevision.value
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(before, viewModel.uiState.value)
+            assertEquals(revision + 1, viewModel.imageRevision.value)
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(2, repository.requestedSessions.size)
+        }
+
     private class FakeFeedRepository : TeamVerificationsRepository {
         val requestedSessions = mutableListOf<Long>()
         var denied = false
+        var unavailable = false
+        var responseGate: CompletableDeferred<Unit>? = null
         val feed =
             TeamVerificationFeed(
                 7,
@@ -107,7 +155,12 @@ class TeamVerificationFeedViewModelTest {
 
         override suspend fun fetchFeed(sessionId: Long): YappResult<TeamVerificationFeed, TeamVerificationFailure> {
             requestedSessions += sessionId
-            return if (denied) YappResult.Failure(TeamVerificationFailure.NOT_ELIGIBLE) else YappResult.Success(feed)
+            responseGate?.await()
+            return when {
+                denied -> YappResult.Failure(TeamVerificationFailure.NOT_ELIGIBLE)
+                unavailable -> YappResult.Failure(TeamVerificationFailure.UNAVAILABLE)
+                else -> YappResult.Success(feed)
+            }
         }
     }
 }

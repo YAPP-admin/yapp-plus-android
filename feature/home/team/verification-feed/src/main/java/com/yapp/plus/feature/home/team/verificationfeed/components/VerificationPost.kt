@@ -29,6 +29,7 @@ internal fun VerificationPost(
     post: TeamVerificationPost,
     onOpen: () -> Unit = {},
     imageRevision: Int = 0,
+    isRecoveringPhotos: Boolean = false,
     onUnavailable: () -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
@@ -57,6 +58,7 @@ internal fun VerificationPost(
         key(post.photoId, imageRevision) {
             VerificationPhoto(
                 image = post.image,
+                isRecovering = isRecoveringPhotos,
                 modifier =
                     Modifier
                         .fillMaxWidth()

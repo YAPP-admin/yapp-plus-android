@@ -41,6 +41,7 @@ fun VerificationPhotoViewer(
     onClose: () -> Unit,
     onUnavailable: () -> Unit,
     onRetry: () -> Unit,
+    isRecovering: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -48,7 +49,7 @@ fun VerificationPhotoViewer(
     ) {
         ConfigureViewerSystemBars()
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            ZoomableVerificationPhoto(image, onUnavailable, onRetry)
+            ZoomableVerificationPhoto(image, onUnavailable, onRetry, isRecovering)
             IconButton(
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 8.dp),
@@ -68,6 +69,7 @@ private fun ZoomableVerificationPhoto(
     image: TeamAttendancePhotoImage?,
     onUnavailable: () -> Unit,
     onRetry: () -> Unit,
+    isRecovering: Boolean,
 ) {
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var imageSize by remember(image) { mutableStateOf(IntSize.Zero) }
@@ -110,6 +112,7 @@ private fun ZoomableVerificationPhoto(
             },
             contentScale = ContentScale.Fit,
             fullScreen = true,
+            isRecovering = isRecovering,
         )
     }
 }

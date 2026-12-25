@@ -23,6 +23,7 @@ internal sealed interface AppNavigationDestination {
     data class TeamVerificationFeed(
         val sessionId: Long,
         val sessionTitle: String,
+        val photoId: Long? = null,
     ) : AppNavigationDestination
 
     @Serializable

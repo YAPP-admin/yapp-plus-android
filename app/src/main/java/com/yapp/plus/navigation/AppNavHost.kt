@@ -202,10 +202,10 @@ internal fun AppNavHost(
         composable<AppNavigationDestination.TeamVerifications> { entry ->
             TeamVerificationListRoute(
                 onBack = { navController.navigateBackFrom(entry, onExit) },
-                onSessionClick = { sessionId, sessionTitle ->
+                onSessionClick = { sessionId, sessionTitle, photoId ->
                     navController.navigateFrom(
                         entry,
-                        AppNavigationDestination.TeamVerificationFeed(sessionId, sessionTitle),
+                        AppNavigationDestination.TeamVerificationFeed(sessionId, sessionTitle, photoId),
                     )
                 },
             )
@@ -215,6 +215,7 @@ internal fun AppNavHost(
             TeamVerificationFeedRoute(
                 sessionId = destination.sessionId,
                 sessionTitle = destination.sessionTitle,
+                photoId = destination.photoId,
                 onBack = { navController.navigateBackFrom(entry, onExit) },
             )
         }

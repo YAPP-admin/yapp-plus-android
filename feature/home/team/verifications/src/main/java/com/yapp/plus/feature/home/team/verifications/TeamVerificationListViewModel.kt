@@ -2,6 +2,7 @@ package com.yapp.plus.feature.home.team.verifications
 
 import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.domain.attendance.model.TeamVerificationFailure
 import com.yapp.plus.domain.attendance.repository.TeamVerificationsRepository
 import com.yapp.plus.domain.result.YappResult
@@ -10,8 +11,13 @@ import com.yapp.plus.domain.session.repository.SessionScheduleRepository
 import com.yapp.plus.feature.home.team.verifications.model.TeamVerificationListUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
+
+private val photoRecoveryCooldown = Duration.ofMinutes(4)
 
 @HiltViewModel
 internal class TeamVerificationListViewModel
@@ -23,22 +29,57 @@ internal class TeamVerificationListViewModel
         private var request: Job? = null
         private var generationId: Long? = null
 
+        private val attemptedPhotos = mutableMapOf<Long, Instant>()
+        private val refreshing = MutableStateFlow(false)
+        val isRefreshing = refreshing.asStateFlow()
+        private val revision = MutableStateFlow(0)
+        val imageRevision = revision.asStateFlow()
+
         init {
             refresh()
         }
 
         fun refreshExpiredPhotos(now: Instant = Instant.now()) {
+            val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
+            val expiredIds =
+                current.sessions
+                    .flatMap { it.photos }
+                    .filter {
+                        it.image?.expiresAt?.let { expiresAt -> !expiresAt.isAfter(now) } == true
+                    }.map { it.photoId }
+            refreshPhotos(expiredIds, now)
+        }
+
+        fun onPhotoUnavailable(
+            photoId: Long,
+            image: TeamAttendancePhotoImage?,
+        ) {
+            if (image == null || currentPhoto(photoId) != image) return
+            refreshPhotos(listOf(photoId), Instant.now())
+        }
+
+        private fun currentPhoto(photoId: Long): TeamAttendancePhotoImage? =
+            (uiState.value as? AttendanceUiState.Content)
+                ?.value
+                ?.sessions
+                ?.asSequence()
+                ?.flatMap { it.photos.asSequence() }
+                ?.firstOrNull { it.photoId == photoId }
+                ?.image
+
+        private fun refreshPhotos(
+            photoIds: List<Long>,
+            now: Instant,
+        ) {
             if (request?.isActive == true) return
             val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
             val id = generationId ?: return
-            val hasExpiredPhoto =
-                current.sessions.any { session ->
-                    session.photos.any { photo ->
-                        photo.image?.expiresAt?.let { !it.isAfter(now) } == true
-                    }
+            val retryable =
+                photoIds.filter { photoId ->
+                    attemptedPhotos[photoId]?.let { !now.isBefore(it.plus(photoRecoveryCooldown)) } != false
                 }
-            if (!hasExpiredPhoto) return
-
+            if (retryable.isEmpty()) return
+            retryable.forEach { attemptedPhotos[it] = now }
             request =
                 launchRequest(
                     request = { repository.fetchSessions(id) },
@@ -52,11 +93,17 @@ internal class TeamVerificationListViewModel
 
         fun refresh() {
             if (request?.isActive == true) return
+            attemptedPhotos.clear()
             request =
                 launchRequest(
                     request = ::fetch,
-                    onStart = { AttendanceUiState.Loading },
+                    onStart = {
+                        if (it is AttendanceUiState.Content) refreshing.value = true
+                        it
+                    },
                     onSuccess = { _, value ->
+                        refreshing.value = false
+                        revision.value += 1
                         if (value.progress == null && value.sessions.isEmpty()) {
                             AttendanceUiState.Empty
                         } else {
@@ -64,6 +111,7 @@ internal class TeamVerificationListViewModel
                         }
                     },
                     onFailure = { _, failure ->
+                        refreshing.value = false
                         if (failure == TeamVerificationFailure.NOT_ELIGIBLE) {
                             AttendanceUiState.Inactive
                         } else {

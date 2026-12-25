@@ -57,6 +57,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -147,8 +148,24 @@ class AfterpartyUiTest {
             compose.onNodeWithContentDescription("계좌번호").performTextInput("001-234")
             compose.onNodeWithContentDescription("예금주").performScrollTo().performTextInput("테스트 정산자")
             compose.onNodeWithText("소수점 포함 금액보기").performScrollTo().performClick()
-            compose.onNodeWithText("50,000.5원").assertIsDisplayed()
+            compose.onNodeWithText("50,000.500원").assertIsDisplayed()
             compose.onNodeWithText("정산 요청하기 (1명)").assertIsDisplayed().performClick()
+            waitFor("총 100,001원")
+            val sheet = hasAnyAncestor(isDialog())
+            compose.onNode(hasText("총 100,001원") and sheet).assertIsDisplayed()
+            compose.onNode(hasText("2명") and sheet).assertIsDisplayed()
+            compose.onNode(hasText("나") and sheet).assertIsDisplayed()
+            compose.onNode(hasText("50,001원") and sheet).assertIsDisplayed()
+            compose.onNode(hasText("테스트 참석자") and sheet).assertIsDisplayed()
+            compose.onNode(hasText("50,000원") and sheet).assertIsDisplayed()
+            assertNull(fixtures.createdSettlement.get())
+            androidx.test.espresso.Espresso
+                .pressBack()
+            compose.onNodeWithText("총 100,001원").assertDoesNotExist()
+            assertNull(fixtures.createdSettlement.get())
+            compose.onNodeWithText("정산 요청하기 (1명)").performClick()
+            waitFor("총 100,001원")
+            compose.onNode(hasText("정산 요청하기") and sheet).performClick()
 
             compose.waitUntil(10_000) { fixtures.createdSettlement.get() != null }
             val expected =

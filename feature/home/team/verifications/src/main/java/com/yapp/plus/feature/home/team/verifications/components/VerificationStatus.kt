@@ -4,13 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -83,23 +81,21 @@ internal fun VerificationStatus(progress: TeamVerificationProgress) {
                 )
             }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                progress.teams.forEach { team ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        VerificationAvatar(team.uploaderPosition, 40.dp, !team.approved, team.approved)
-                        YappText(
-                            team.teamName,
-                            YappTypography.scaleT2Regular,
-                            if (team.approved) YappMainColor.textSecondary else YappMainColor.textSubtle,
-                        )
-                    }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            progress.teams.forEach { team ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    VerificationAvatar(team.uploaderPosition, 40.dp, !team.approved, team.approved)
+                    YappText(
+                        team.teamName,
+                        YappTypography.scaleT2Regular,
+                        if (team.approved) YappMainColor.textSecondary else YappMainColor.textSubtle,
+                    )
                 }
             }
         }

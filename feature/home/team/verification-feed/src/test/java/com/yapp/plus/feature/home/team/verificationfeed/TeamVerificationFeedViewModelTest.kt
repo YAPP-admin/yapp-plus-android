@@ -1,6 +1,7 @@
 package com.yapp.plus.feature.home.team.verificationfeed
 
 import com.yapp.plus.core.ui.model.AttendanceUiState
+import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
 import com.yapp.plus.domain.attendance.model.TeamVerificationFailure
 import com.yapp.plus.domain.attendance.model.TeamVerificationFeed
 import com.yapp.plus.domain.attendance.model.TeamVerificationPost
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 class TeamVerificationFeedViewModelTest {
     @get:Rule
@@ -34,6 +36,49 @@ class TeamVerificationFeedViewModelTest {
             assertEquals(AttendanceUiState.Inactive, viewModel.uiState.value)
         }
 
+    @Test
+    fun restoredFeedDoesNotRefetchUnlessImageExpires() =
+        runTest {
+            val repository = FakeFeedRepository()
+            val viewModel = TeamVerificationFeedViewModel(repository)
+            viewModel.load(7)
+            viewModel.load(7)
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:01:00Z"))
+            assertEquals(listOf(7L), repository.requestedSessions)
+
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:06:00Z"))
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:06:01Z"))
+            assertEquals(listOf(7L, 7L), repository.requestedSessions)
+        }
+
+    @Test
+    fun photoErrorIsBoundedAndManualRetryReenablesRecovery() =
+        runTest {
+            val repository = FakeFeedRepository()
+            val viewModel = TeamVerificationFeedViewModel(repository)
+            viewModel.load(7)
+            val photo = repository.feed.items.single()
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(2, repository.requestedSessions.size)
+
+            viewModel.refresh(7)
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(4, repository.requestedSessions.size)
+        }
+
+    @Test
+    fun approvalRevokedDuringPhotoRecoveryClearsFeed() =
+        runTest {
+            val repository = FakeFeedRepository()
+            val viewModel = TeamVerificationFeedViewModel(repository)
+            viewModel.load(7)
+            val photo = repository.feed.items.single()
+            repository.denied = true
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(AttendanceUiState.Inactive, viewModel.uiState.value)
+        }
+
     private class FakeFeedRepository : TeamVerificationsRepository {
         val requestedSessions = mutableListOf<Long>()
         var denied = false
@@ -41,7 +86,19 @@ class TeamVerificationFeedViewModelTest {
             TeamVerificationFeed(
                 7,
                 "7주차 팀 세션",
-                listOf(TeamVerificationPost(1, 4, "App 1팀", null, null, "12.24 12:00", 4, 5, null)),
+                listOf(
+                    TeamVerificationPost(
+                        1,
+                        4,
+                        "App 1팀",
+                        null,
+                        null,
+                        "12.24 12:00",
+                        4,
+                        5,
+                        TeamAttendancePhotoImage("https://example.test/photo", Instant.parse("2026-12-24T04:05:00Z")),
+                    ),
+                ),
             )
 
         override suspend fun fetchCurrentWeekProgress() = error("Unexpected request")

@@ -63,6 +63,47 @@ class TeamVerificationListViewModelTest {
             )
         }
 
+    @Test
+    fun imageFailureAutomaticallyRetriesOnlyOnceUntilManualRefresh() =
+        runTest {
+            val repository = FakeVerificationRepository()
+            val viewModel = TeamVerificationListViewModel(repository, FakeScheduleRepository())
+            val photo =
+                (viewModel.uiState.value as AttendanceUiState.Content)
+                    .value.sessions
+                    .single()
+                    .photos
+                    .single()
+
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            viewModel.refreshExpiredPhotos(Instant.parse("2026-12-24T04:05:01Z"))
+            assertEquals(2, repository.sessionsCalls)
+
+            viewModel.refresh()
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            assertEquals(4, repository.sessionsCalls)
+        }
+
+    @Test
+    fun staleFailureDoesNotRefreshReplacedUrl() =
+        runTest {
+            val repository = FakeVerificationRepository()
+            val viewModel = TeamVerificationListViewModel(repository, FakeScheduleRepository())
+            val photo =
+                (viewModel.uiState.value as AttendanceUiState.Content)
+                    .value.sessions
+                    .single()
+                    .photos
+                    .single()
+
+            repository.expiresAt = Instant.parse("2026-12-24T04:10:00Z")
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+            viewModel.onPhotoUnavailable(photo.photoId, photo.image)
+
+            assertEquals(2, repository.sessionsCalls)
+        }
+
     private class FakeScheduleRepository : SessionScheduleRepository {
         var calls = 0
 

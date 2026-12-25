@@ -10,10 +10,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun TeamVerificationListRoute(
     onBack: () -> Unit,
-    onSessionClick: (Long, String) -> Unit,
+    onSessionClick: (Long, String, Long?) -> Unit,
 ) {
     val viewModel: TeamVerificationListViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val imageRevision by viewModel.imageRevision.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshExpiredPhotos() }
-    TeamVerificationListScreen(state, onBack, onSessionClick, viewModel::refresh)
+    TeamVerificationListScreen(
+        state = state,
+        onBack = onBack,
+        onSessionClick = onSessionClick,
+        onRetry = viewModel::refresh,
+        isRefreshing = refreshing,
+        imageRevision = imageRevision,
+        onPhotoUnavailable = viewModel::onPhotoUnavailable,
+    )
 }

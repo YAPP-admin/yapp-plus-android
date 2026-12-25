@@ -37,6 +37,7 @@ import com.yapp.plus.feature.home.components.HomeWeekCalendar
 import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
+import com.yapp.plus.feature.home.model.isTeamVerificationWeek
 import com.yapp.plus.feature.home.model.shouldShowReportTip
 import com.yapp.plus.feature.home.team.verification.HomeTeamAttendanceRoute
 import kotlinx.coroutines.delay
@@ -132,7 +133,7 @@ fun HomeRoute(
                     noticeState = state.weeklyNotices,
                     attendanceResult = state.attendanceResult,
                     afterpartyBanner = afterpartyBanner,
-                    teamVerificationBanner = teamVerificationBanner,
+                    teamVerificationBanner = teamVerificationBanner.takeIf { isTeamVerificationWeek(session, now) },
                     showReportTip =
                         !state.isActiveStaff && shouldShowReportTip(session?.sessionDate, session?.startTime, now),
                     showTeamPhotoUploadTip = showTeamPhotoUploadTip && !state.isActiveStaff,

@@ -16,6 +16,8 @@ class TokenStore(
     val sessionPresence = mutableSessionPresence.asStateFlow()
     private val mutableRefreshRejected = MutableStateFlow(false)
     val refreshRejected = mutableRefreshRejected.asStateFlow()
+    private val mutableApprovalRequired = MutableStateFlow(false)
+    val approvalRequired = mutableApprovalRequired.asStateFlow()
     private var cachedTokens: Tokens? = initialTokens
     private var isInitialized = initialTokens != null
 
@@ -24,6 +26,20 @@ class TokenStore(
             ensureInitialized()
             cachedTokens
         }
+
+    internal suspend fun requireApproval(expected: Tokens) {
+        mutex.withLock {
+            ensureInitialized()
+            if (cachedTokens?.sessionId === expected.sessionId) mutableApprovalRequired.value = true
+        }
+    }
+
+    suspend fun confirmApproval(expected: Tokens) {
+        mutex.withLock {
+            ensureInitialized()
+            if (cachedTokens?.sessionId === expected.sessionId) mutableApprovalRequired.value = false
+        }
+    }
 
     suspend fun updateTokens(tokens: Tokens?) {
         mutex.withLock { persistTokens(tokens) }
@@ -62,6 +78,9 @@ class TokenStore(
     ) {
         withContext(NonCancellable) {
             persistence?.updateTokens(updated)
+            if (cachedTokens?.sessionId !== updated?.sessionId || updated == null) {
+                mutableApprovalRequired.value = false
+            }
             cachedTokens = updated
             mutableSessionPresence.value = updated != null
             mutableRefreshRejected.value = isRefreshRejected

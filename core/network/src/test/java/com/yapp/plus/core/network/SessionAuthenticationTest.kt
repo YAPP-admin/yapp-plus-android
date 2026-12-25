@@ -8,10 +8,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -330,6 +332,49 @@ class SessionAuthenticationTest {
                 release.complete(Unit)
                 assertTrue(request.await() is ClientRequestException)
                 assertSame(replacement, store.currentTokens())
+            }
+        }
+
+    @Test
+    fun approvalRequiredIsSpecificAndDoesNotConsumeFeatureErrorBody() =
+        runTest {
+            val required = """{"code":"MEMBER_APPROVAL_REQUIRED"}"""
+            val other = """{"code":"OTHER_FORBIDDEN"}"""
+            val engine =
+                MockEngine { request ->
+                    val body = if (request.url.encodedPath.endsWith("required")) required else other
+                    respond(body, HttpStatusCode.Forbidden)
+                }
+            createClient(engine) { error("No refresh expected") }.use { client ->
+                val response = client.get("other") { expectSuccess = false }
+                assertEquals(other, response.bodyAsText())
+                assertFalse(store.approvalRequired.value)
+                val denied = client.get("required") { expectSuccess = false }
+                assertEquals(required, denied.bodyAsText())
+                assertTrue(store.approvalRequired.value)
+                store.updateTokens(Tokens("another-access", "another-refresh"))
+                assertFalse(store.approvalRequired.value)
+            }
+        }
+
+    @Test
+    fun delayedApprovalDenialCannotBlockReplacementSession() =
+        runTest {
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val engine =
+                MockEngine {
+                    started.complete(Unit)
+                    release.await()
+                    respond("""{"code":"MEMBER_APPROVAL_REQUIRED"}""", HttpStatusCode.Forbidden)
+                }
+            createClient(engine) { error("No refresh expected") }.use { client ->
+                val oldRequest = async { client.get("resource") { expectSuccess = false } }
+                started.await()
+                store.updateTokens(Tokens("replacement-access", "replacement-refresh"))
+                release.complete(Unit)
+                assertEquals(HttpStatusCode.Forbidden, oldRequest.await().status)
+                assertFalse(store.approvalRequired.value)
             }
         }
 

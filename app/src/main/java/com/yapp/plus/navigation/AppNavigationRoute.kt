@@ -3,6 +3,7 @@ package com.yapp.plus.navigation
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,8 +21,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.setting.SettingsRoute
+import com.yapp.plus.feature.signup.ReviewAccessContent
 import com.yapp.plus.feature.splash.SplashScreen
 import com.yapp.plus.notification.NotificationSettingsRoute
 import kotlinx.coroutines.flow.first
@@ -41,22 +44,65 @@ internal fun AppNavigationRoute(
     pushSettlement: SettlementNotificationTarget? = null,
     onPushSettlementOpened: () -> Unit = {},
 ) {
-    var splashDestination by remember { mutableStateOf<AppNavigationDestination?>(null) }
+    val authViewModel: AppAuthViewModel = hiltViewModel()
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    var splashDestination by remember {
+        // An Activity recreation retains this ViewModel, including logout and review state.
+        // A new process starts with null and must run the server-backed splash check.
+        mutableStateOf<AppNavigationDestination?>(
+            when (authViewModel.uiState.value.access) {
+                SessionAccess.Approved -> AppNavigationDestination.Main
+                null -> null
+                else -> AppNavigationDestination.Login
+            },
+        )
+    }
     val startDestination = splashDestination
     if (startDestination == null) {
         val context = LocalContext.current
         SplashScreen(
-            onOpenMain = { splashDestination = AppNavigationDestination.Main },
-            onOpenLogin = { splashDestination = AppNavigationDestination.Login },
+            onOpenMain = {
+                authViewModel.onSessionAccessChanged(SessionAccess.Approved)
+                splashDestination = AppNavigationDestination.Main
+            },
+            onOpenLogin = {
+                authViewModel.onSessionAccessChanged(SessionAccess.SignedOut)
+                splashDestination = AppNavigationDestination.Login
+            },
+            onOpenReview = {
+                authViewModel.onReviewRequired(it)
+                splashDestination = AppNavigationDestination.Login
+            },
             onUpdate = context::openYappStore,
             modifier = modifier,
         )
         return
     }
 
-    val authViewModel: AppAuthViewModel = hiltViewModel()
+    val access = authState.access
+    if (access?.requiresReview == true) {
+        ReviewAccessContent(
+            access = access,
+            onCheckAgain = {
+                splashDestination = AppNavigationDestination.Login
+                authViewModel.onCheckAgain()
+            },
+            onLogout = { authViewModel.onReviewOperation(withdraw = false) },
+            onWithdraw = { authViewModel.onReviewOperation(withdraw = true) },
+            onExit = onExit,
+            isBusy = authState.isReviewBusy,
+            hasOperationFailed = authState.hasReviewOperationFailed,
+            onErrorDismissed = authViewModel::onReviewErrorDismissed,
+            modifier = modifier.safeDrawingPadding(),
+        )
+        // The authenticated navigation graph is not composed while approval is uncertain.
+        LaunchedEffect(Unit) { splashDestination = AppNavigationDestination.Login }
+        return
+    }
+
     val navController = rememberNavController()
     val refreshRejected by authViewModel.refreshRejected.collectAsStateWithLifecycle(false)
+    val approvalRequired by authViewModel.approvalRequired.collectAsStateWithLifecycle(false)
     val currentEntry by navController.currentBackStackEntryAsState()
     var isNavigationReady by remember { mutableStateOf(false) }
     LaunchedEffect(navController) {
@@ -68,19 +114,53 @@ internal fun AppNavigationRoute(
         isNavigationReady = true
     }
     LaunchedEffect(refreshRejected, isNavigationReady) {
-        if (refreshRejected && isNavigationReady) navController.returnToLogin()
+        if (refreshRejected && isNavigationReady) {
+            authViewModel.onSessionAccessChanged(SessionAccess.SignedOut)
+            navController.returnToLogin()
+        }
+    }
+
+    LaunchedEffect(access, isNavigationReady) {
+        if (access == SessionAccess.SignedOut &&
+            isNavigationReady &&
+            currentEntry?.destination?.isAuthenticatedDestination() == true
+        ) {
+            navController.returnToLogin()
+        }
+    }
+
+    LaunchedEffect(approvalRequired, access) {
+        if (approvalRequired && access == SessionAccess.Approved) {
+            authViewModel.onReviewRequired(SessionAccess.Unavailable)
+        }
+    }
+
+    val canRenderMemberContent =
+        access == SessionAccess.Approved && !refreshRejected && !approvalRequired
+    val pushTarget = listOf(pushMainTarget, pushPostId, pushSessionId, pushSettlement)
+    var verifiedPushTarget by remember { mutableStateOf<List<Any?>?>(null) }
+    val hasPush = pushTarget.any { it != null }
+    LaunchedEffect(pushTarget, canRenderMemberContent, isNavigationReady) {
+        verifiedPushTarget = null
+        if (hasPush && canRenderMemberContent && isNavigationReady) {
+            if (authViewModel.checkMemberAccess()) verifiedPushTarget = pushTarget
+        }
     }
 
     val canOpenPush =
         isNavigationReady &&
-            !refreshRejected &&
-            currentEntry?.destination?.isAuthenticatedDestination() == true
+            canRenderMemberContent &&
+            currentEntry?.destination?.isAuthenticatedDestination() == true &&
+            (!hasPush || verifiedPushTarget == pushTarget)
     LaunchedEffect(canOpenPush) {
         if (canOpenPush) onSessionReady()
     }
 
     SettingsRoute(
-        onSignedOut = navController::returnToLogin,
+        onSignedOut = {
+            authViewModel.onSessionAccessChanged(SessionAccess.SignedOut)
+            navController.returnToLogin()
+        },
         notificationSettings = { NotificationSettingsRoute() },
     ) { settingsScreen ->
         Scaffold(
@@ -94,6 +174,9 @@ internal fun AppNavigationRoute(
                 onGoogleCredentialReceived = authViewModel::authenticateWithGoogle,
                 registrationToken = { authViewModel.registrationToken },
                 onRegistrationCompleted = authViewModel::onRegistrationCompleted,
+                onReviewRequired = authViewModel::onReviewRequired,
+                onApprovalGranted = { authViewModel.onSessionAccessChanged(SessionAccess.Approved) },
+                memberContentEnabled = canRenderMemberContent && isNavigationReady,
                 settingsScreen = settingsScreen,
                 onHomeEntered = onHomeEntered,
                 pushMainTarget = pushMainTarget.takeIf { canOpenPush },

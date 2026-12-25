@@ -5,6 +5,7 @@ import com.yapp.plus.domain.auth.model.AuthFailure
 import com.yapp.plus.domain.auth.model.AuthResult
 import com.yapp.plus.domain.auth.model.RegistrationFieldError
 import com.yapp.plus.domain.auth.model.RegistrationFieldError.Reason
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.signup.model.Name
 import com.yapp.plus.domain.signup.model.PhoneNumber
 import com.yapp.plus.feature.signup.model.SignUpStep
@@ -136,6 +137,21 @@ class SignUpViewModelTest {
                 Name("수정한 이름") to PhoneNumber("+821012345678"),
                 repository.registrations.last(),
             )
+        }
+
+    @Test
+    fun reviewRequiredRegistrationDoesNotReachApprovedCompletion() =
+        runBlocking {
+            for (access in listOf(SessionAccess.Pending, SessionAccess.Rejected, SessionAccess.Unavailable)) {
+                val repository = FakeAuthRepository()
+                repository.registrationResult = AuthResult.ReviewRequired(access)
+                val viewModel = readyToSubmit(repository)
+                viewModel.submit("reg-token")
+                assertEquals(access, viewModel.uiState.value.reviewAccess)
+                assertTrue(viewModel.uiState.value.step != SignUpStep.Complete)
+                assertEquals("", viewModel.uiState.value.name)
+                assertEquals("", viewModel.uiState.value.phoneNumber)
+            }
         }
 
     @Test

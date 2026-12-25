@@ -117,7 +117,7 @@ class SessionOperationNavigationUiTest {
             composeRule.setContent {
                 YappTheme { AppNavigationRoute(onExit = { hasExited = true }) }
             }
-            composeRule.onNodeWithText("MY").assertIsDisplayed()
+            awaitMemberHome()
             val failure =
                 runBlocking {
                     runCatching {
@@ -138,11 +138,62 @@ class SessionOperationNavigationUiTest {
             composeRule.setContent {
                 YappTheme { AppNavigationRoute(onExit = {}) }
             }
-            composeRule.onNodeWithText("MY").assertIsDisplayed()
+            awaitMemberHome()
             runBlocking { entryPoint.tokenStore().updateTokens(null) }
             composeRule.onNodeWithText("MY").assertIsDisplayed()
             composeRule.onNodeWithText("구글로 계속하기").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun deniedRestoredSessionNeverOpensHomeOrPendingPush() {
+        withAuthResponses(approvalDenied = true) { _, _ ->
+            composeRule.setContent {
+                YappTheme {
+                    AppNavigationRoute(onExit = {}, pushPostId = 42)
+                }
+            }
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule
+                    .onAllNodes(hasText("가입 승인 상태를 확인하지 못했어요"))
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithText("가입 승인 상태를 확인하지 못했어요").assertIsDisplayed()
+            composeRule.onNodeWithText("MY").assertDoesNotExist()
+            composeRule.onNodeWithText("게시판").assertDoesNotExist()
+            composeRule.onNodeWithText("다시 로그인하여 승인 상태 확인하기").performClick()
+            composeRule.onNodeWithText("구글로 계속하기").assertIsDisplayed()
+            composeRule.onNodeWithText("MY").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun approvalRevocationHidesAnOpenMemberScreen() {
+        withAuthResponses { entryPoint, _ ->
+            composeRule.setContent {
+                YappTheme { AppNavigationRoute(onExit = {}) }
+            }
+            awaitMemberHome()
+            runBlocking {
+                entryPoint.authenticatedClient().get("approval-probe") { expectSuccess = false }
+            }
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule
+                    .onAllNodes(hasText("가입 승인 상태를 확인하지 못했어요"))
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithText("가입 승인 상태를 확인하지 못했어요").assertIsDisplayed()
+            composeRule.onNodeWithText("MY").assertDoesNotExist()
+        }
+    }
+
+    private fun awaitMemberHome() {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("MY")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("MY").assertIsDisplayed()
     }
 
     private var hasExited = false
@@ -157,6 +208,7 @@ class SessionOperationNavigationUiTest {
                     )
                 }
             }
+            awaitMemberHome()
             composeRule.onNodeWithText("MY").performClick()
             composeRule.onNodeWithContentDescription("설정").performClick()
             if (isLogout) {
@@ -178,7 +230,10 @@ class SessionOperationNavigationUiTest {
         composeRule.runOnIdle { assertTrue(hasExited) }
     }
 
-    private fun withAuthResponses(block: (AuthE2ETestEntryPoint, AtomicInteger) -> Unit) {
+    private fun withAuthResponses(
+        approvalDenied: Boolean = false,
+        block: (AuthE2ETestEntryPoint, AtomicInteger) -> Unit,
+    ) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val entryPoint = EntryPointAccessors.fromApplication(context, AuthE2ETestEntryPoint::class.java)
         val completedRequests = AtomicInteger()
@@ -186,6 +241,13 @@ class SessionOperationNavigationUiTest {
             MockEngine { request ->
                 val path = request.url.encodedPath
                 when {
+                    path.endsWith("/approval-probe") ||
+                        (path.endsWith("/users/me/notifications") && approvalDenied) ->
+                        respond(
+                            """{"code":"MEMBER_APPROVAL_REQUIRED"}""",
+                            HttpStatusCode.Forbidden,
+                            headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
                     path.endsWith("/auth-probe") || path.endsWith("/auth/session-renewals") ->
                         respond("", HttpStatusCode.Unauthorized)
                     request.method == HttpMethod.Delete &&

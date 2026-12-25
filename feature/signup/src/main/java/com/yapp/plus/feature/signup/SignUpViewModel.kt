@@ -109,9 +109,17 @@ class SignUpViewModel
                     }
                 }
 
-                is AuthResult.ReviewRequired,
-                is AuthResult.SignupRequired,
-                ->
+                is AuthResult.ReviewRequired -> {
+                    updateState {
+                        SignUpUiState(reviewAccess = result.access)
+                    }
+                    savedStateHandle.remove<String>(NAME_KEY)
+                    savedStateHandle.remove<String>(PHONE_NUMBER_KEY)
+                    savedStateHandle.remove<String>(STEP_KEY)
+                    savedStateHandle.remove<Boolean>(CAN_SUBMIT_FROM_NAME_KEY)
+                }
+
+                is AuthResult.SignupRequired ->
                     applyFailure(AuthResult.Failed(AuthFailure.AuthenticationRejected))
 
                 is AuthResult.Failed -> applyFailure(result)

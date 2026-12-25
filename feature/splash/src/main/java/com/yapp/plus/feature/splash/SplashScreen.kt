@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.domain.auth.model.SessionAccess
 
 @Composable
 fun SplashScreen(
@@ -27,16 +28,18 @@ fun SplashScreen(
     onOpenLogin: () -> Unit,
     onUpdate: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenReview: (SessionAccess) -> Unit = {},
 ) {
     val viewModel: SplashViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val hasStoredSession = state.hasStoredSession
+    val access = state.access
 
-    LaunchedEffect(hasStoredSession) {
-        when (hasStoredSession) {
-            true -> onOpenMain()
-            false -> onOpenLogin()
+    LaunchedEffect(access) {
+        when (access) {
+            SessionAccess.Approved -> onOpenMain()
+            SessionAccess.SignedOut -> onOpenLogin()
             null -> Unit
+            else -> onOpenReview(access)
         }
     }
 

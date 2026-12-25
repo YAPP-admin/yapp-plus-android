@@ -2,6 +2,7 @@ package com.yapp.plus.feature.signup.model
 
 import com.yapp.plus.domain.auth.model.AuthFailure
 import com.yapp.plus.domain.auth.model.RegistrationFieldError
+import com.yapp.plus.domain.auth.model.SessionAccess
 
 data class SignUpUiState(
     val name: String = "",
@@ -12,4 +13,5 @@ data class SignUpUiState(
     val nameError: RegistrationFieldError.Reason? = null,
     val phoneNumberError: RegistrationFieldError.Reason? = null,
     val canSubmitFromName: Boolean = false,
+    val reviewAccess: SessionAccess? = null,
 )

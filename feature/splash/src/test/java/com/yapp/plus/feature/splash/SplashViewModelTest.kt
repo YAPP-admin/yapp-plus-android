@@ -1,6 +1,7 @@
 package com.yapp.plus.feature.splash
 
 import com.yapp.plus.domain.appversion.model.MinimumBuildPolicy
+import com.yapp.plus.domain.auth.model.SessionAccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -50,12 +51,12 @@ class SplashViewModelTest {
         }
 
     @Test
-    fun failedRestorationStartsSignedOut() =
+    fun failedRestorationRequiresReviewInsteadOfGrantingMemberAccess() =
         runTest(dispatcher) {
             val viewModel =
                 SplashViewModel(FakeSplashAuthRepository { error("Unavailable") }, FakeAppVersionRepository(), 8)
             runCurrent()
-            assertEquals(false, viewModel.uiState.value.hasStoredSession)
+            assertEquals(SessionAccess.Unavailable, viewModel.uiState.value.access)
         }
 
     @Test

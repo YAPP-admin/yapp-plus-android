@@ -3,6 +3,7 @@ package com.yapp.plus.feature.splash
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.domain.appversion.repository.AppVersionRepository
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.auth.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -43,14 +44,14 @@ internal class SplashViewModel
             }
 
         private suspend fun restoreSession() {
-            val hasStoredSession =
+            val access =
                 try {
-                    authRepository.hasStoredSession()
+                    authRepository.restoreSessionAccess()
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (_: Exception) {
-                    false
+                    SessionAccess.Unavailable
                 }
-            updateState { it.copy(hasStoredSession = hasStoredSession) }
+            updateState { it.copy(access = access) }
         }
     }

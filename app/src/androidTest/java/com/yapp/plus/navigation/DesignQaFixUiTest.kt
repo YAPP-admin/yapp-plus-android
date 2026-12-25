@@ -66,19 +66,19 @@ class DesignQaFixUiTest {
         val inputBounds = input.getUnclippedBoundsInRoot()
         val counterBounds = composeRule.onNodeWithText("0 / 30").getUnclippedBoundsInRoot()
         assertTrue(counterBounds.top >= inputBounds.bottom)
-        composeRule.onNodeWithText("확인").assertIsNotEnabled()
-        assertButtonColor("확인", 0xFFF3F4F5.toInt())
+        composeRule.onNodeWithText("제출하기").assertIsNotEnabled()
+        assertButtonColor("제출하기", 0xFFF3F4F5.toInt())
         saveReport("report-empty")
 
         val reason = "교통 지연으로\n지각 예정입니다"
         input.performTextReplacement(reason)
         composeRule.onNodeWithText("${reason.length} / 30").assertExists()
-        composeRule.onNodeWithText("확인").assertIsEnabled()
-        assertButtonColor("확인", 0xFFFF6600.toInt())
+        composeRule.onNodeWithText("제출하기").assertIsEnabled()
+        assertButtonColor("제출하기", 0xFFFF6600.toInt())
         saveReport("report-multiline")
 
         input.performTextReplacement(" \n ")
-        composeRule.onNodeWithText("확인").assertIsNotEnabled()
+        composeRule.onNodeWithText("제출하기").assertIsNotEnabled()
     }
 
     @Test
@@ -98,11 +98,11 @@ class DesignQaFixUiTest {
                 )
             }
         }
-        composeRule.onNodeWithText("확인").assertIsNotEnabled()
+        composeRule.onNodeWithText("다음").assertIsNotEnabled()
         composeRule.onNodeWithText("지각").performClick().assertIsOn()
         saveReport("report-checkmark")
         composeRule.onNodeWithText("조퇴").performClick().assertIsOn()
-        composeRule.onNodeWithText("확인").performClick()
+        composeRule.onNodeWithText("다음").performClick()
         composeRule.onNodeWithText("지각").assertIsOn()
         saveReport("report-multiple-types")
         composeRule.onNodeWithText("결석").assertIsOff()

@@ -3,6 +3,7 @@ package com.yapp.plus.feature.home.model
 import com.yapp.plus.core.ui.model.HomeAttendanceLocationIssue
 import com.yapp.plus.domain.attendance.model.AttendanceReportType
 import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
+import java.time.Instant
 
 data class HomeInteractionUiState(
     val sheet: HomeSheet = HomeSheet.None,
@@ -17,6 +18,7 @@ data class HomeInteractionUiState(
     val reportId: Long? = null,
     val reportTypes: Set<AttendanceReportType> = emptySet(),
     val hasReportLoadError: Boolean = false,
+    val reportSubmittedAt: Instant? = null,
 ) {
     val selectedReportTypes: Set<AttendanceReportType>
         get() = reportTypes.ifEmpty { setOfNotNull(reportType) }

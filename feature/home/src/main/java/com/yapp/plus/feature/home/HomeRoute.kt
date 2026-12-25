@@ -179,7 +179,16 @@ fun HomeRoute(
                     canSubmit = canReport,
                     selectedTypes = interaction.selectedReportTypes,
                     hasReportLoadError = interaction.hasReportLoadError,
-                    unavailableMessage = if (canReport) null else DesignSystemR.string.home_report_closed,
+                    unavailableMessage =
+                        when {
+                            session == null -> DesignSystemR.string.home_report_no_session
+                            !canReport -> DesignSystemR.string.home_report_closed
+                            else -> null
+                        },
+                    onEdit = interactionViewModel::editReport,
+                    onPrevious = interactionViewModel::previousReportStep,
+                    onRetry = interactionViewModel::retryReport,
+                    onDismiss = interactionViewModel::dismissSheet,
                 )
             } else {
                 HomeAttendanceCodeRoute(

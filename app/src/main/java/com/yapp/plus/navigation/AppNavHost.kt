@@ -177,7 +177,9 @@ internal fun AppNavHost(
                                 true
                             }
 
-                            is AuthResult.Failed -> false
+                            is AuthResult.ReviewRequired,
+                            is AuthResult.Failed,
+                            -> false
                         }
                     }
                 },

@@ -109,7 +109,9 @@ class SignUpViewModel
                     }
                 }
 
-                is AuthResult.SignupRequired ->
+                is AuthResult.ReviewRequired,
+                is AuthResult.SignupRequired,
+                ->
                     applyFailure(AuthResult.Failed(AuthFailure.AuthenticationRejected))
 
                 is AuthResult.Failed -> applyFailure(result)

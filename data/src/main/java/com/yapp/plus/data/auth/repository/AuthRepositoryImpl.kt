@@ -4,6 +4,7 @@ import com.yapp.plus.core.network.NetworkRequestResult
 import com.yapp.plus.core.network.auth.TokenStore
 import com.yapp.plus.core.network.auth.Tokens
 import com.yapp.plus.core.network.invokeRequest
+import com.yapp.plus.data.auth.datasource.auth.ApprovalCheckResult
 import com.yapp.plus.data.auth.datasource.auth.AuthDataSource
 import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
 import com.yapp.plus.data.auth.datasource.session.SessionProfileDataSource
@@ -11,6 +12,7 @@ import com.yapp.plus.domain.auth.model.AuthFailure
 import com.yapp.plus.domain.auth.model.AuthOperationResult
 import com.yapp.plus.domain.auth.model.AuthResult
 import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.auth.repository.AuthRepository
 import com.yapp.plus.domain.signup.model.Name
 import com.yapp.plus.domain.signup.model.PhoneNumber
@@ -47,7 +49,34 @@ class AuthRepositoryImpl(
 
     override fun observeRefreshRejection() = tokenStore.refreshRejected
 
+    override fun observeApprovalRequired() = tokenStore.approvalRequired
+
     override suspend fun hasStoredSession(): Boolean = tokenStore.currentTokens() != null
+
+    override suspend fun restoreSessionAccess(): SessionAccess {
+        val tokens = tokenStore.currentTokens() ?: return SessionAccess.SignedOut
+        val check = invokeRequest { dataSource.checkMemberApproval() }
+        val current = tokenStore.currentTokens() ?: return SessionAccess.SignedOut
+        if (current.storageKey != tokens.storageKey) return SessionAccess.Unavailable
+        return when (check) {
+            is NetworkRequestResult.Success -> {
+                if (check.data == ApprovalCheckResult.Approved) tokenStore.confirmApproval(current)
+                resolveApproval(check.data)
+            }
+            is NetworkRequestResult.Error -> SessionAccess.Unavailable
+        }
+    }
+
+    private fun resolveApproval(result: ApprovalCheckResult): SessionAccess =
+        when (result) {
+            ApprovalCheckResult.Approved -> SessionAccess.Approved
+            // The endpoint denies both PENDING and REJECTED. Only fresh Google authentication
+            // distinguishes them; never mislabel a pending member subsequently rejected.
+            ApprovalCheckResult.NotApproved,
+            ApprovalCheckResult.AuthenticationRejected,
+            ApprovalCheckResult.Unavailable,
+            -> SessionAccess.Unavailable
+        }
 
     override suspend fun logout(): AuthOperationResult =
         runSessionOperation {
@@ -79,7 +108,11 @@ class AuthRepositoryImpl(
             when (val result = responseResult) {
                 is AuthResponseResult.SignedIn -> {
                     saveSession(result)
-                    AuthResult.SignedIn
+                    if (result.access == SessionAccess.Approved) {
+                        AuthResult.SignedIn
+                    } else {
+                        AuthResult.ReviewRequired(result.access)
+                    }
                 }
 
                 is AuthResponseResult.SignupRequired ->

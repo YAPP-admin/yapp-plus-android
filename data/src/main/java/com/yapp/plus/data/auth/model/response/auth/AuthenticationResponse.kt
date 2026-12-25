@@ -2,6 +2,7 @@ package com.yapp.plus.data.auth.model.response.auth
 
 import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
 import com.yapp.plus.domain.auth.model.AuthFailure
+import com.yapp.plus.domain.auth.model.SessionAccess
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,6 +30,12 @@ internal data class AuthenticationResponse(
                 accessToken,
                 refreshToken,
                 user?.name?.takeIf(String::isNotBlank),
+                when (user?.reviewStatus) {
+                    "APPROVED" -> SessionAccess.Approved
+                    "PENDING" -> SessionAccess.Pending
+                    "REJECTED" -> SessionAccess.Rejected
+                    else -> SessionAccess.Unavailable
+                },
             )
         }
     }

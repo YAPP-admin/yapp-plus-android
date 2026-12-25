@@ -12,6 +12,7 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -39,6 +40,24 @@ class AuthRemoteDataSource(
         post(USERS_PATH) {
             setBody(UserRegistrationRequest(registrationToken, name, phoneNumber))
         }
+
+    override suspend fun checkMemberApproval(): ApprovalCheckResult {
+        // /users/me and session renewal do not return reviewStatus. This read-only endpoint
+        // requires a current APPROVED membership for every request; its content is not used.
+        val response = authenticatedClient.get(NOTIFICATIONS_PATH) { expectSuccess = false }
+        return when (response.status) {
+            HttpStatusCode.OK -> ApprovalCheckResult.Approved
+            HttpStatusCode.Unauthorized -> ApprovalCheckResult.AuthenticationRejected
+            HttpStatusCode.Forbidden ->
+                if (response.body<ApiErrorResponse>().code == ERROR_MEMBER_APPROVAL_REQUIRED) {
+                    ApprovalCheckResult.NotApproved
+                } else {
+                    ApprovalCheckResult.Unavailable
+                }
+
+            else -> ApprovalCheckResult.Unavailable
+        }
+    }
 
     override suspend fun logout(refreshToken: String) {
         val response =
@@ -105,6 +124,8 @@ class AuthRemoteDataSource(
         const val USERS_PATH = "users"
         const val CURRENT_SESSION_PATH = "auth/sessions/current"
         const val CURRENT_USER_PATH = "users/me"
+        const val NOTIFICATIONS_PATH = "users/me/notifications"
+        const val ERROR_MEMBER_APPROVAL_REQUIRED = "MEMBER_APPROVAL_REQUIRED"
 
         const val ERROR_INVALID_REQUEST = "INVALID_REQUEST"
         const val ERROR_AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"

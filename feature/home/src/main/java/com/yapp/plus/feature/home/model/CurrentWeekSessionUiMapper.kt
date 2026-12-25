@@ -18,6 +18,7 @@ internal object CurrentWeekSessionUiMapper {
                 attendanceStatus = session.attendanceStatus.toUiModel(),
                 sessionId = session.sessionId,
                 weekStartDate = schedule.weekStartDate,
+                weekEndDate = schedule.weekEndDate,
                 sessionDate = session.date,
                 startTime = session.startTime,
                 coordinates = session.locationDetails?.coordinates,

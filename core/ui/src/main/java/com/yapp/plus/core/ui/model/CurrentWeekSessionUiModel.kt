@@ -26,6 +26,7 @@ data class CurrentWeekSessionUiModel(
     val endDate: LocalDate? = sessionDate,
     val canSubmitTeamPhoto: Boolean? = null,
     val roadAddress: String? = null,
+    val weekEndDate: LocalDate? = weekStartDate?.plusDays(6),
 ) {
     fun canUploadTeamPhoto(now: Instant): Boolean {
         if (type != SessionType.TEAM || canSubmitTeamPhoto == false) return false

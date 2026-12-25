@@ -33,6 +33,7 @@ internal fun TeamVerificationFeedScreen(
     photoId: Long? = null,
     isRefreshing: Boolean = false,
     imageRevision: Int = 0,
+    isRecoveringPhotos: Boolean = false,
     onPhotoUnavailable: (Long, TeamAttendancePhotoImage?) -> Unit = { _, _ -> },
 ) {
     var selectedPhotoId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -71,6 +72,7 @@ internal fun TeamVerificationFeedScreen(
                     post = post,
                     onOpen = { selectedPhotoId = post.photoId },
                     imageRevision = imageRevision,
+                    isRecoveringPhotos = isRecoveringPhotos,
                     onUnavailable = { onPhotoUnavailable(post.photoId, post.image) },
                     onRetry = onRetry,
                 )
@@ -81,6 +83,7 @@ internal fun TeamVerificationFeedScreen(
             key(selected.photoId, imageRevision) {
                 VerificationPhotoViewer(
                     image = selected.image,
+                    isRecovering = isRecoveringPhotos,
                     onClose = { selectedPhotoId = null },
                     onUnavailable = { onPhotoUnavailable(selected.photoId, selected.image) },
                     onRetry = onRetry,

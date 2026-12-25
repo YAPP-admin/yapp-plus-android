@@ -27,6 +27,7 @@ internal fun TeamVerificationListScreen(
     onRetry: () -> Unit,
     isRefreshing: Boolean = false,
     imageRevision: Int = 0,
+    isRecoveringPhotos: Boolean = false,
     onPhotoUnavailable: (Long, TeamAttendancePhotoImage?) -> Unit = { _, _ -> },
 ) {
     VerificationScreenFrame(
@@ -53,6 +54,7 @@ internal fun TeamVerificationListScreen(
                     session = session,
                     onClick = { photoId -> onSessionClick(session.sessionId, session.title, photoId) },
                     imageRevision = imageRevision,
+                    isRecoveringPhotos = isRecoveringPhotos,
                     onPhotoUnavailable = onPhotoUnavailable,
                     onRetry = onRetry,
                 )

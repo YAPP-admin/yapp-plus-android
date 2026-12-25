@@ -26,6 +26,9 @@ internal class TeamVerificationFeedViewModel
 
         private var activeSessionId: Long? = null
         private val attemptedPhotos = mutableMapOf<Long, Instant>()
+        private val failedPhotos = mutableSetOf<Long>()
+        private val recovering = MutableStateFlow(false)
+        val isRecoveringPhotos = recovering.asStateFlow()
         private val refreshing = MutableStateFlow(false)
         val isRefreshing = refreshing.asStateFlow()
         private val revision = MutableStateFlow(0)
@@ -34,6 +37,7 @@ internal class TeamVerificationFeedViewModel
         fun load(sessionId: Long) {
             if (activeSessionId == sessionId) return
             request?.cancel()
+            recovering.value = false
             activeSessionId = sessionId
             refresh(sessionId)
         }
@@ -42,17 +46,22 @@ internal class TeamVerificationFeedViewModel
             if (request?.isActive == true) return
             activeSessionId = sessionId
             attemptedPhotos.clear()
+            failedPhotos.clear()
             fetch(sessionId, recoveringPhotos = false)
         }
 
-        fun refreshExpiredPhotos(now: Instant = Instant.now()) {
+        fun refreshExpiredPhotos(
+            now: Instant = Instant.now(),
+            retryOnResume: Boolean = false,
+        ) {
             val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
             val expiredIds =
                 current.items
                     .filter {
                         it.image?.expiresAt?.let { expiresAt -> !expiresAt.isAfter(now) } == true
                     }.map { it.photoId }
-            refreshPhotos(expiredIds, now)
+            val retryIds = if (retryOnResume) (expiredIds + failedPhotos).distinct() else expiredIds
+            refreshPhotos(retryIds, now, retryOnResume)
         }
 
         fun onPhotoUnavailable(
@@ -60,6 +69,7 @@ internal class TeamVerificationFeedViewModel
             image: TeamAttendancePhotoImage?,
         ) {
             if (image == null || currentPhoto(photoId) != image) return
+            failedPhotos += photoId
             refreshPhotos(listOf(photoId), Instant.now())
         }
 
@@ -73,15 +83,19 @@ internal class TeamVerificationFeedViewModel
         private fun refreshPhotos(
             photoIds: List<Long>,
             now: Instant,
+            retryOnResume: Boolean = false,
         ) {
             if (request?.isActive == true) return
             val sessionId = activeSessionId ?: return
             val retryable =
                 photoIds.filter { photoId ->
-                    attemptedPhotos[photoId]?.let { !now.isBefore(it.plus(photoRecoveryCooldown)) } != false
+                    retryOnResume ||
+                        attemptedPhotos[photoId]?.let { !now.isBefore(it.plus(photoRecoveryCooldown)) } != false
                 }
             if (retryable.isEmpty()) return
-            retryable.forEach { attemptedPhotos[it] = now }
+            val current = (uiState.value as? AttendanceUiState.Content)?.value ?: return
+            current.items.forEach { attemptedPhotos[it.photoId] = now }
+            recovering.value = true
             fetch(sessionId, recoveringPhotos = true)
         }
 
@@ -98,7 +112,9 @@ internal class TeamVerificationFeedViewModel
                     },
                     onSuccess = { _, value ->
                         refreshing.value = false
-                        if (!recoveringPhotos) revision.value += 1
+                        failedPhotos.clear()
+                        revision.value += 1
+                        recovering.value = false
                         if (value.items.isEmpty()) {
                             AttendanceUiState.Empty
                         } else {
@@ -107,6 +123,7 @@ internal class TeamVerificationFeedViewModel
                     },
                     onFailure = { state, failure ->
                         refreshing.value = false
+                        recovering.value = false
                         when {
                             failure == TeamVerificationFailure.NOT_ELIGIBLE -> AttendanceUiState.Inactive
                             recoveringPhotos -> state

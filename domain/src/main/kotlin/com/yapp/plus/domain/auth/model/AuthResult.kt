@@ -3,6 +3,14 @@ package com.yapp.plus.domain.auth.model
 sealed interface AuthResult {
     data object SignedIn : AuthResult
 
+    data class ReviewRequired(
+        val access: SessionAccess,
+    ) : AuthResult {
+        init {
+            require(access.requiresReview)
+        }
+    }
+
     class SignupRequired(
         val registrationToken: String,
     ) : AuthResult {

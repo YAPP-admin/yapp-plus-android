@@ -12,6 +12,8 @@ interface AuthDataSource {
         phoneNumber: String,
     ): AuthResponseResult
 
+    suspend fun checkMemberApproval(): ApprovalCheckResult = ApprovalCheckResult.Unavailable
+
     suspend fun logout(refreshToken: String)
 
     suspend fun withdraw()

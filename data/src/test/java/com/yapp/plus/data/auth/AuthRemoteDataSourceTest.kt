@@ -1,6 +1,7 @@
 package com.yapp.plus.data.auth
 
 import com.yapp.plus.core.network.auth.TokenStore
+import com.yapp.plus.data.auth.datasource.auth.ApprovalCheckResult
 import com.yapp.plus.data.auth.datasource.auth.AuthRemoteDataSource
 import com.yapp.plus.data.auth.datasource.auth.AuthResponseResult
 import com.yapp.plus.data.auth.repository.AuthRepositoryImpl
@@ -8,6 +9,7 @@ import com.yapp.plus.domain.auth.model.AuthFailure
 import com.yapp.plus.domain.auth.model.AuthResult
 import com.yapp.plus.domain.auth.model.RegistrationFieldError
 import com.yapp.plus.domain.auth.model.RegistrationFieldError.Reason
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.signup.model.Name
 import com.yapp.plus.domain.signup.model.PhoneNumber
 import io.ktor.client.HttpClient
@@ -48,7 +50,7 @@ class AuthRemoteDataSourceTest {
                     respond(
                         """
 {"result":"SIGNED_IN",
-"user":{"id":1,"name":"김야뿌"},
+"user":{"id":1,"name":"김야뿌","reviewStatus":"APPROVED"},
 "session":{"accessToken":"acc","refreshToken":"ref"}}
 """,
                         HttpStatusCode.OK,
@@ -66,6 +68,60 @@ class AuthRemoteDataSourceTest {
                 assertEquals("acc", signedIn.accessToken)
                 assertEquals("ref", signedIn.refreshToken)
                 assertEquals("김야뿌", signedIn.userName)
+                assertEquals(SessionAccess.Approved, signedIn.access)
+            }
+        }
+
+    @Test
+    fun `approval status is granted only for explicit approved value`() =
+        runTest {
+            val cases =
+                listOf(
+                    """"PENDING"""" to SessionAccess.Pending,
+                    """"REJECTED"""" to SessionAccess.Rejected,
+                    "null" to SessionAccess.Unavailable,
+                    """"future-value"""" to SessionAccess.Unavailable,
+                )
+            for ((status, expected) in cases) {
+                val body =
+                    """{"result":"SIGNED_IN","user":{"name":"야뿌","reviewStatus":$status},
+                       "session":{"accessToken":"acc","refreshToken":"ref"}}"""
+                val engine = MockEngine { respond(body, HttpStatusCode.OK, jsonHeaders) }
+                createClient(engine).use { client ->
+                    val result = AuthRemoteDataSource(client).authenticateWithGoogle("id", "nonce")
+                    assertEquals(expected, (result as AuthResponseResult.SignedIn).access)
+                }
+            }
+        }
+
+    @Test
+    fun `approved only notifications read distinguishes denied and service errors`() =
+        runTest {
+            val cases =
+                listOf(
+                    Triple(HttpStatusCode.OK, "{}", ApprovalCheckResult.Approved),
+                    Triple(
+                        HttpStatusCode.Forbidden,
+                        """{"code":"MEMBER_APPROVAL_REQUIRED"}""",
+                        ApprovalCheckResult.NotApproved,
+                    ),
+                    Triple(
+                        HttpStatusCode.Forbidden,
+                        """{"code":"OTHER_FORBIDDEN"}""",
+                        ApprovalCheckResult.Unavailable,
+                    ),
+                    Triple(HttpStatusCode.ServiceUnavailable, "{}", ApprovalCheckResult.Unavailable),
+                )
+            for ((status, body, expected) in cases) {
+                val engine =
+                    MockEngine { request ->
+                        assertEquals(HttpMethod.Get, request.method)
+                        assertEquals("/api/users/me/notifications", request.url.encodedPath)
+                        respond(body, status, jsonHeaders)
+                    }
+                createClient(engine).use { client ->
+                    assertEquals(expected, AuthRemoteDataSource(client).checkMemberApproval())
+                }
             }
         }
 

@@ -2,62 +2,115 @@ package com.yapp.plus.core.ui.components.verification
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.size.Size
 import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.domain.attendance.model.TeamAttendancePhotoImage
+import kotlinx.coroutines.delay
+import java.time.Duration
 import java.time.Instant
 
 @Composable
 fun VerificationPhoto(
     image: TeamAttendancePhotoImage?,
     modifier: Modifier = Modifier,
+    onUnavailable: () -> Unit = {},
+    onRetry: (() -> Unit)? = null,
+    onLoaded: (IntSize) -> Unit = {},
+    contentScale: ContentScale = ContentScale.Crop,
+    fullScreen: Boolean = false,
 ) {
     val context = LocalContext.current
-    Box(modifier.background(YappMainColor.basement), contentAlignment = Alignment.Center) {
-        if (image != null && image.expiresAt.isAfter(Instant.now())) {
-            var loadFailed by remember(image) { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val notifyUnavailable by rememberUpdatedState(onUnavailable)
+    var expired by remember(image) { mutableStateOf(image?.expiresAt?.isAfter(Instant.now()) == false) }
+    var loadFailed by remember(image) { mutableStateOf(false) }
+    LaunchedEffect(image, lifecycle) {
+        if (image == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            delay(Duration.between(Instant.now(), image.expiresAt).toMillis().coerceAtLeast(0))
+            expired = true
+            notifyUnavailable()
+        }
+    }
+    Box(
+        modifier.background(if (fullScreen) Color.Black else YappMainColor.basement),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (image != null && !expired) {
             val request =
-                remember(context, image) {
+                remember(context, image, fullScreen) {
                     ImageRequest
                         .Builder(context)
                         .data(image.url)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
+                        .diskCachePolicy(CachePolicy.DISABLED)
+                        .apply { if (fullScreen) size(Size.ORIGINAL) }
                         .build()
                 }
             AsyncImage(
                 model = request,
                 contentDescription = stringResource(R.string.home_team_result_submitted_photo),
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                onSuccess = { loadFailed = false },
-                onError = { loadFailed = true },
+                contentScale = contentScale,
+                onSuccess = {
+                    loadFailed = false
+                    onLoaded(IntSize(it.result.image.width, it.result.image.height))
+                },
+                onError = {
+                    loadFailed = true
+                    notifyUnavailable()
+                },
             )
-            if (loadFailed) PhotoUnavailable()
-        } else {
-            PhotoUnavailable()
+        }
+        if (image == null || expired || loadFailed) {
+            PhotoUnavailable(onRetry, fullScreen)
         }
     }
 }
 
 @Composable
-private fun PhotoUnavailable() {
-    YappText(
-        stringResource(R.string.home_team_verifications_photo_unavailable),
-        YappTypography.scaleT2Regular,
-        YappMainColor.textSubtle,
-    )
+private fun PhotoUnavailable(
+    onRetry: (() -> Unit)?,
+    fullScreen: Boolean,
+) {
+    val textColor = if (fullScreen) Color.White else YappMainColor.textSubtle
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        YappText(
+            stringResource(R.string.home_team_verifications_photo_unavailable),
+            YappTypography.scaleT2Regular,
+            textColor,
+        )
+        if (onRetry != null) {
+            TextButton(onClick = onRetry) {
+                Text(stringResource(R.string.home_team_verifications_retry), color = textColor)
+            }
+        }
+    }
 }

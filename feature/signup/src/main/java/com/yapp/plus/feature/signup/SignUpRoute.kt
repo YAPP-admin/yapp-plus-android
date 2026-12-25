@@ -2,6 +2,7 @@ package com.yapp.plus.feature.signup
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -9,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.input.YappInputState
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.signup.model.Name
 import com.yapp.plus.domain.signup.model.PhoneNumber
 import com.yapp.plus.feature.signup.components.SignUpErrorDialog
@@ -24,8 +26,14 @@ fun SignUpRoute(
     onRegistrationCompleted: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SignUpViewModel = hiltViewModel(),
+    onReviewRequired: (SessionAccess) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val reviewAccess = uiState.reviewAccess
+    if (reviewAccess != null) {
+        LaunchedEffect(reviewAccess) { onReviewRequired(reviewAccess) }
+        return
+    }
     val isNameStep = uiState.step == SignUpStep.Name
     val isSubmissionStep = !isNameStep || uiState.canSubmitFromName
     val inputError = if (isNameStep) uiState.nameError else uiState.phoneNumberError

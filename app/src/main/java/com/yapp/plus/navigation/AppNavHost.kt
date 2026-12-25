@@ -27,6 +27,7 @@ import com.yapp.plus.core.designsystem.R
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.domain.auth.model.AuthResult
 import com.yapp.plus.domain.auth.model.GoogleLoginCredential
+import com.yapp.plus.domain.auth.model.SessionAccess
 import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyRoute
@@ -59,6 +60,9 @@ internal fun AppNavHost(
     settingsScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     registrationToken: () -> String? = { null },
     onRegistrationCompleted: () -> Unit = {},
+    onReviewRequired: (SessionAccess) -> Unit = {},
+    onApprovalGranted: () -> Unit = {},
+    memberContentEnabled: Boolean = true,
     modifier: Modifier = Modifier,
     startDestination: AppNavigationDestination = AppNavigationDestination.Login,
     navController: NavHostController = rememberNavController(),
@@ -75,7 +79,7 @@ internal fun AppNavHost(
     val currentEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(pushMainTarget, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
-        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!memberContentEnabled || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         when (pushMainTarget) {
             PUSH_TARGET_HOME -> navController.openNotificationHome()
             PUSH_TARGET_NOTIFICATION_LIST ->
@@ -89,7 +93,7 @@ internal fun AppNavHost(
     LaunchedEffect(pushPostId, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
         if (pushPostId == null) return@LaunchedEffect
-        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!memberContentEnabled || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.NotificationPost(pushPostId)
         val isAlreadyOpen =
             entry.destination.hasRoute<AppNavigationDestination.NotificationPost>() &&
@@ -102,7 +106,7 @@ internal fun AppNavHost(
     LaunchedEffect(pushSessionId, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
         if (pushSessionId == null) return@LaunchedEffect
-        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!memberContentEnabled || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.NotificationSchedule(pushSessionId)
         val isAlreadyOpen =
             entry.destination.hasRoute<AppNavigationDestination.NotificationSchedule>() &&
@@ -115,7 +119,7 @@ internal fun AppNavHost(
     LaunchedEffect(pushSettlement, currentEntry) {
         val entry = currentEntry ?: return@LaunchedEffect
         val target = pushSettlement ?: return@LaunchedEffect
-        if (!entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
+        if (!memberContentEnabled || !entry.destination.isAuthenticatedDestination()) return@LaunchedEffect
         val destination = AppNavigationDestination.Settlement(target.afterpartyId, target.settlementId)
         val alreadyOpen =
             entry.destination.hasRoute<AppNavigationDestination.Settlement>() &&
@@ -168,7 +172,13 @@ internal fun AppNavHost(
                     withContext(Dispatchers.Main.immediate) {
                         when (result) {
                             AuthResult.SignedIn -> {
+                                onApprovalGranted()
                                 navController.navigateToAuthenticatedMain(entry)
+                                true
+                            }
+
+                            is AuthResult.ReviewRequired -> {
+                                onReviewRequired(result.access)
                                 true
                             }
 
@@ -177,9 +187,7 @@ internal fun AppNavHost(
                                 true
                             }
 
-                            is AuthResult.ReviewRequired,
-                            is AuthResult.Failed,
-                            -> false
+                            is AuthResult.Failed -> false
                         }
                     }
                 },
@@ -192,16 +200,22 @@ internal fun AppNavHost(
                 registrationToken = registrationToken(),
                 onRegistrationCompleted = {
                     onRegistrationCompleted()
+                    onApprovalGranted()
                     navController.navigateToAuthenticatedMain(entry)
                 },
+                onReviewRequired = onReviewRequired,
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        composable<AppNavigationDestination.Main> { entry -> mainContent(entry, null) }
+        composable<AppNavigationDestination.Main> { entry ->
+            if (memberContentEnabled) mainContent(entry, null)
+        }
         composable<AppNavigationDestination.NotificationSchedule> { entry ->
+            if (!memberContentEnabled) return@composable
             mainContent(entry, entry.toRoute<AppNavigationDestination.NotificationSchedule>().sessionId)
         }
         composable<AppNavigationDestination.TeamVerifications> { entry ->
+            if (!memberContentEnabled) return@composable
             TeamVerificationListRoute(
                 onBack = { navController.navigateBackFrom(entry, onExit) },
                 onSessionClick = { sessionId, sessionTitle, photoId ->
@@ -213,6 +227,7 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.TeamVerificationFeed> { entry ->
+            if (!memberContentEnabled) return@composable
             val destination = entry.toRoute<AppNavigationDestination.TeamVerificationFeed>()
             TeamVerificationFeedRoute(
                 sessionId = destination.sessionId,
@@ -222,11 +237,13 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.AttendanceComplete> { entry ->
+            if (!memberContentEnabled) return@composable
             HomeAttendanceCompleteScreen(
                 onConfirm = { navController.navigateBackFrom(entry, onExit) },
             )
         }
         composable<AppNavigationDestination.Notifications> { entry ->
+            if (!memberContentEnabled) return@composable
             HomeNotificationsRoute(
                 onBack = { navController.navigateBackFrom(entry, onExit) },
                 onSettlementClick = { target ->
@@ -246,6 +263,7 @@ internal fun AppNavHost(
         }
         if (BuildConfig.DEBUG) {
             composable<AppNavigationDestination.Gathering> { entry ->
+                if (!memberContentEnabled) return@composable
                 val target = entry.toRoute<AppNavigationDestination.Gathering>()
                 GatheringDetailRoute(
                     onBack = { navController.navigateBackFrom(entry, onExit) },
@@ -258,6 +276,7 @@ internal fun AppNavHost(
                 )
             }
             composable<AppNavigationDestination.GatheringPost> { entry ->
+                if (!memberContentEnabled) return@composable
                 GatheringPostRoute(
                     onBack = { navController.navigateBackFrom(entry, onExit) },
                     onDeleted = { navController.navigateBackFrom(entry, onExit) },
@@ -265,6 +284,7 @@ internal fun AppNavHost(
             }
         }
         composable<AppNavigationDestination.Afterparty> { entry ->
+            if (!memberContentEnabled) return@composable
             val id = entry.toRoute<AppNavigationDestination.Afterparty>().id
             val recipientCount by entry.savedStateHandle
                 .getStateFlow<Int?>(SETTLEMENT_CREATED_RECIPIENTS, null)
@@ -281,6 +301,7 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.Settlement> { entry ->
+            if (!memberContentEnabled) return@composable
             val target = entry.toRoute<AppNavigationDestination.Settlement>()
             SettlementRoute(
                 afterpartyId = target.afterpartyId,
@@ -295,6 +316,7 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.SettlementEditor> { entry ->
+            if (!memberContentEnabled) return@composable
             val target = entry.toRoute<AppNavigationDestination.SettlementEditor>()
             val onBack = { navController.navigateBackFrom(entry, onExit) }
             var isSaving by remember { mutableStateOf(false) }
@@ -316,6 +338,7 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.MySettlements> { entry ->
+            if (!memberContentEnabled) return@composable
             MySettlementsRoute(
                 onBack = { navController.navigateBackFrom(entry, onExit) },
                 onClick = { afterpartyId, settlementId ->
@@ -324,6 +347,7 @@ internal fun AppNavHost(
             )
         }
         composable<AppNavigationDestination.NotificationPost> { entry ->
+            if (!memberContentEnabled) return@composable
             BoardRoute(
                 toastManager = remember { YappToastManager() },
                 noticeId = entry.toRoute<AppNavigationDestination.NotificationPost>().postId,

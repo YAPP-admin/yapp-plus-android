@@ -12,14 +12,14 @@ class HomeReportTipVisibilityTest {
     private val sessionStartTime = LocalTime.of(14, 0)
 
     @Test
-    fun hidesBeforeMondayAtNineInTheSessionWeek() {
+    fun hidesBeforeMondayMidnightInTheSessionWeek() {
         assertFalse(isVisibleAt("2026-11-16T00:00:00Z"))
-        assertFalse(isVisibleAt("2026-11-22T23:59:59Z"))
+        assertFalse(isVisibleAt("2026-11-22T14:59:59Z"))
     }
 
     @Test
-    fun showsFromMondayAtNineUntilTheSessionStarts() {
-        assertTrue(isVisibleAt("2026-11-23T00:00:00Z"))
+    fun showsFromMondayMidnightUntilTheSessionStarts() {
+        assertTrue(isVisibleAt("2026-11-22T15:00:00Z"))
         assertTrue(isVisibleAt("2026-11-28T04:59:59Z"))
     }
 
@@ -37,12 +37,12 @@ class HomeReportTipVisibilityTest {
     }
 
     @Test
-    fun hidesWhenTheMondaySessionStartsBeforeNine() {
+    fun showsBeforeAnEarlyMondaySession() {
         val monday = LocalDate.of(2026, 11, 23)
         val earlySessionStartTime = LocalTime.of(8, 30)
         val now = Instant.parse("2026-11-22T23:00:00Z")
 
-        assertFalse(shouldShowReportTip(monday, earlySessionStartTime, now))
+        assertTrue(shouldShowReportTip(monday, earlySessionStartTime, now))
     }
 
     private fun isVisibleAt(now: String): Boolean =

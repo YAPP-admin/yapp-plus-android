@@ -9,6 +9,10 @@ import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.notice.model.NoticePage
 import com.yapp.plus.domain.notice.model.NoticeSummary
 import com.yapp.plus.domain.notice.model.NoticeType
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.model.UserMembership
+import com.yapp.plus.domain.profile.model.UserProfile
+import com.yapp.plus.domain.profile.repository.UserProfileReadRepository
 import com.yapp.plus.domain.session.model.AttendanceStatus
 import com.yapp.plus.domain.session.model.ScheduleFailure
 import com.yapp.plus.domain.session.model.SessionType
@@ -30,6 +34,8 @@ import java.time.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
+    private val profileRepository = UserProfileReadRepository { UserProfile(1, "회원", null) }
+
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -42,7 +48,7 @@ class HomeViewModelTest {
                     attendanceStatus = AttendanceStatus.PENDING_APPROVAL
                 }
             val notices = FakeHomeNoticeRepository()
-            val model = HomeViewModel(repository, notices, FakeAttendanceReadRepository())
+            val model = HomeViewModel(repository, notices, FakeAttendanceReadRepository(), profileRepository)
             advanceUntilIdle()
             model.onHomeEntered()
             assertEquals(1, repository.currentWeekRequestCount)
@@ -72,7 +78,8 @@ class HomeViewModelTest {
                 FakeSessionScheduleRepository().apply {
                     currentWeekFailure = ScheduleFailure.NoActiveGeneration
                 }
-            val viewModel = HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository())
+            val viewModel =
+                HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository(), profileRepository)
             advanceUntilIdle()
             assertEquals(AttendanceUiState.Inactive, viewModel.uiState.value.currentWeekSchedule)
         }
@@ -85,7 +92,8 @@ class HomeViewModelTest {
                     currentWeekFailure = ScheduleFailure.Unavailable
                 }
             val noticeRepository = FakeHomeNoticeRepository()
-            val viewModel = HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository())
+            val viewModel =
+                HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository(), profileRepository)
 
             advanceUntilIdle()
             assertEquals(AttendanceUiState.Error, viewModel.uiState.value.currentWeekSchedule)
@@ -121,7 +129,8 @@ class HomeViewModelTest {
             val noticeGate = CompletableDeferred<Unit>()
             val scheduleRepository = FakeSessionScheduleRepository().apply { gate = scheduleGate }
             val noticeRepository = FakeHomeNoticeRepository().apply { gate = noticeGate }
-            val viewModel = HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository())
+            val viewModel =
+                HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository(), profileRepository)
 
             runCurrent()
             assertEquals(1, scheduleRepository.currentWeekRequestCount)
@@ -145,7 +154,8 @@ class HomeViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val scheduleRepository = FakeSessionScheduleRepository()
             val noticeRepository = FakeHomeNoticeRepository()
-            val viewModel = HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository())
+            val viewModel =
+                HomeViewModel(scheduleRepository, noticeRepository, FakeAttendanceReadRepository(), profileRepository)
             advanceUntilIdle()
 
             val currentSchedule = viewModel.uiState.value.currentWeekSchedule
@@ -187,7 +197,12 @@ class HomeViewModelTest {
                     currentWeekFailure = ScheduleFailure.Unavailable
                 }
             val viewModel =
-                HomeViewModel(scheduleRepository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository())
+                HomeViewModel(
+                    scheduleRepository,
+                    FakeHomeNoticeRepository(),
+                    FakeAttendanceReadRepository(),
+                    profileRepository,
+                )
 
             runCurrent()
             assertEquals(HomeNoticeUiState.Empty, viewModel.uiState.value.weeklyNotices)
@@ -207,7 +222,8 @@ class HomeViewModelTest {
                 FakeSessionScheduleRepository().apply {
                     attendanceStatus = AttendanceStatus.AVAILABLE
                 }
-            val viewModel = HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository())
+            val viewModel =
+                HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository(), profileRepository)
             advanceUntilIdle()
 
             viewModel.markAttendanceVerified(sessionId = 2)
@@ -246,7 +262,7 @@ class HomeViewModelTest {
                                 ),
                         )
                 }
-            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
             advanceUntilIdle()
 
             assertEquals(HomeAttendanceResult(1, AttendanceResultStatus.LATE), viewModel.uiState.value.attendanceResult)
@@ -265,7 +281,7 @@ class HomeViewModelTest {
                 FakeAttendanceReadRepository().apply {
                     failure = IllegalStateException("unavailable")
                 }
-            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
             advanceUntilIdle()
 
             assertEquals(null, viewModel.uiState.value.attendanceResult)
@@ -281,7 +297,7 @@ class HomeViewModelTest {
                     sessionDate = LocalDate.of(2000, 1, 1)
                 }
             val history = historyWithStatus(AttendanceResultStatus.ABSENT)
-            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
             advanceUntilIdle()
 
             assertEquals(
@@ -299,7 +315,7 @@ class HomeViewModelTest {
                     sessionDate = LocalDate.of(2000, 1, 1)
                 }
             val history = historyWithStatus(AttendanceResultStatus.EXCUSED_ABSENCE)
-            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history)
+            val viewModel = HomeViewModel(schedule, FakeHomeNoticeRepository(), history, profileRepository)
             advanceUntilIdle()
 
             assertEquals(null, viewModel.uiState.value.attendanceResult)
@@ -314,7 +330,12 @@ class HomeViewModelTest {
                     noticeError = IllegalStateException("temporary failure")
                 }
             val viewModel =
-                HomeViewModel(FakeSessionScheduleRepository(), noticeRepository, FakeAttendanceReadRepository())
+                HomeViewModel(
+                    FakeSessionScheduleRepository(),
+                    noticeRepository,
+                    FakeAttendanceReadRepository(),
+                    profileRepository,
+                )
 
             advanceUntilIdle()
             assertEquals(HomeNoticeUiState.Error, viewModel.uiState.value.weeklyNotices)
@@ -343,6 +364,32 @@ class HomeViewModelTest {
             assertEquals(listOf(1L, 2L, 3L), notices.notices.map { it.id })
             assertTrue(notices.notices.all { it.isAssignmentNotice })
             assertEquals(2, noticeRepository.requestCount)
+        }
+
+    @Test
+    fun activeStaffIsIdentifiedByCurrentGeneration() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository = FakeSessionScheduleRepository()
+            val staff =
+                UserProfileReadRepository {
+                    UserProfile(1, "운영진", UserMembership(MembershipStatus.STAFF, 19, 19, null))
+                }
+            val model = HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository(), staff)
+            advanceUntilIdle()
+            assertTrue(model.uiState.value.isActiveStaff)
+        }
+
+    @Test
+    fun formerStaffIsNotTreatedAsActiveStaff() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository = FakeSessionScheduleRepository()
+            val staff =
+                UserProfileReadRepository {
+                    UserProfile(1, "이전 운영진", UserMembership(MembershipStatus.STAFF, 18, 18, null))
+                }
+            val model = HomeViewModel(repository, FakeHomeNoticeRepository(), FakeAttendanceReadRepository(), staff)
+            advanceUntilIdle()
+            assertFalse(model.uiState.value.isActiveStaff)
         }
 
     private fun historyWithStatus(status: AttendanceResultStatus): FakeAttendanceReadRepository {

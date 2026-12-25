@@ -38,6 +38,7 @@ internal fun HomeQuickActions(
     onReportClick: () -> Unit = {},
     showReportTip: Boolean = false,
     showTeamPhotoUploadTip: Boolean = false,
+    showReportAction: Boolean = true,
 ) {
     Box(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -48,21 +49,23 @@ internal fun HomeQuickActions(
                 onClick = onSessionsClick,
                 modifier = Modifier.weight(1f),
             )
-            Box(Modifier.weight(1f)) {
-                HomeQuickAction(
-                    title = stringResource(DesignSystemR.string.home_report),
-                    description = stringResource(DesignSystemR.string.home_report_before),
-                    image = R.drawable.graphic_report,
-                    onClick = onReportClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    imageModifier = Modifier.size(width = reportImageWidth, height = quickActionHeight),
-                )
-                if (showReportTip) {
-                    Box(Modifier.matchParentSize(), contentAlignment = Alignment.TopCenter) {
-                        HomeTooltip(
-                            text = stringResource(DesignSystemR.string.home_report_tip),
-                            modifier = Modifier.offset(y = quickActionHeight + reportTipSpacing),
-                        )
+            if (showReportAction) {
+                Box(Modifier.weight(1f)) {
+                    HomeQuickAction(
+                        title = stringResource(DesignSystemR.string.home_report),
+                        description = stringResource(DesignSystemR.string.home_report_before),
+                        image = R.drawable.graphic_report,
+                        onClick = onReportClick,
+                        modifier = Modifier.fillMaxWidth(),
+                        imageModifier = Modifier.size(width = reportImageWidth, height = quickActionHeight),
+                    )
+                    if (showReportTip) {
+                        Box(Modifier.matchParentSize(), contentAlignment = Alignment.TopCenter) {
+                            HomeTooltip(
+                                text = stringResource(DesignSystemR.string.home_report_tip),
+                                modifier = Modifier.offset(y = quickActionHeight + reportTipSpacing),
+                            )
+                        }
                     }
                 }
             }

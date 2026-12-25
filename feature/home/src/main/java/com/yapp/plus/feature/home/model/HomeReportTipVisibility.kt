@@ -8,8 +8,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
-private val reportTipStartTime = LocalTime.of(9, 0)
-
 internal fun shouldShowReportTip(
     sessionDate: LocalDate?,
     sessionStartTime: LocalTime?,
@@ -21,7 +19,7 @@ internal fun shouldShowReportTip(
     val reportTipStartsAt =
         date
             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            .atTime(reportTipStartTime)
+            .atStartOfDay()
             .atZone(SEOUL_ZONE)
             .toInstant()
     return !now.isBefore(reportTipStartsAt)

@@ -9,6 +9,8 @@ import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.attendance.repository.AttendanceReadRepository
 import com.yapp.plus.domain.notice.model.NoticeType
 import com.yapp.plus.domain.notice.repository.NoticeRepository
+import com.yapp.plus.domain.profile.model.MembershipStatus
+import com.yapp.plus.domain.profile.repository.UserProfileReadRepository
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.session.model.ScheduleFailure
 import com.yapp.plus.domain.session.model.SessionType
@@ -42,11 +44,13 @@ internal class HomeViewModel
         private val sessionScheduleRepository: SessionScheduleRepository,
         private val noticeRepository: NoticeRepository,
         private val attendanceReadRepository: AttendanceReadRepository,
+        private val profileRepository: UserProfileReadRepository,
     ) : BaseViewModel<HomeUiState, Nothing>(HomeUiState()) {
         private var scheduleJob: Job? = null
         private var noticesJob: Job? = null
         private var refreshJob: Job? = null
         private var attendanceResultJob: Job? = null
+        private var profileJob: Job? = null
         private var hasRequestedInitialHomeData = false
         private var hasEnteredHome = false
 
@@ -59,7 +63,41 @@ internal class HomeViewModel
             hasRequestedInitialHomeData = true
             retryCurrentWeekSchedule()
             retryWeeklyNotices()
+            refreshStaffStatus()
         }
+
+        private fun refreshStaffStatus() {
+            profileJob?.cancel()
+            profileJob =
+                viewModelScope.launch {
+                    val staff = fetchActiveStaff()
+                    updateState { it.copy(isActiveStaff = staff ?: it.isActiveStaff, isStaffStatusLoading = false) }
+                }
+        }
+
+        private suspend fun fetchActiveStaff(): Boolean? =
+            try {
+                val membership = profileRepository.fetchProfile().membership
+                if (membership?.status != MembershipStatus.STAFF) {
+                    false
+                } else {
+                    when (val schedule = sessionScheduleRepository.fetchCurrentGenerationSchedule()) {
+                        is YappResult.Success -> membership.generationId == schedule.value.generationId
+                        is YappResult.Failure ->
+                            if (schedule.reason ==
+                                ScheduleFailure.NoActiveGeneration
+                            ) {
+                                false
+                            } else {
+                                null
+                            }
+                    }
+                }
+            } catch (cancellationException: CancellationException) {
+                throw cancellationException
+            } catch (_: Exception) {
+                null
+            }
 
         fun markAttendanceVerified(sessionId: Long) {
             updateState { state ->
@@ -133,6 +171,7 @@ internal class HomeViewModel
 
         fun refreshHome() {
             if (uiState.value.isRefreshing || refreshJob?.isActive == true) return
+            refreshStaffStatus()
             scheduleJob?.cancel()
             noticesJob?.cancel()
             attendanceResultJob?.cancel()

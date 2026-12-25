@@ -10,9 +10,12 @@ data class HomeUiState(
     val teamScheduleRevision: Long = 0,
     val isTeamScheduleFresh: Boolean = false,
     val attendanceResult: HomeAttendanceResult? = null,
+    val isActiveStaff: Boolean = false,
+    val isStaffStatusLoading: Boolean = true,
 ) {
     val isLoading: Boolean
         get() =
             currentWeekSchedule == AttendanceUiState.Loading ||
-                weeklyNotices == HomeNoticeUiState.Loading
+                weeklyNotices == HomeNoticeUiState.Loading ||
+                isStaffStatusLoading
 }

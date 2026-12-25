@@ -1,7 +1,7 @@
 ---
 authority: canonical
 status: active
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 ---
 
 # 서버 연결 확인 기록
@@ -31,3 +31,12 @@ last_verified: 2026-12-22
 - 공용 회원 정책(MEM-01)과 iOS `HomeTeamAttendanceBanner`를 기준으로 현재 활동 기수 PLAYER·STAFF에게 한국 시간 기준 이번 주 TEAM 세션이 있을 때 표시합니다. 세션 시작 여부, 출석 가능 여부 및 승인 사진 수는 배너 노출 조건이 아닙니다.
 - 홈이 이미 조회한 `GET /api/sessions/current-week`의 주간 범위와 선택 세션을 재사용합니다. 현재 기수 여부는 `GET /api/users/me`, `GET /api/generations/current/sessions`의 기수 ID를 대조합니다. 누락·조회 실패 시 배너를 숨깁니다.
 - `GET /api/sessions/current-week/team-attendance-photos`는 인증 목록에 진입해서 조회합니다. 2026-12-25 확인 당시 운영 OpenAPI에는 이번 주 인증 현황·기수별 인증 사진·세션별 피드 조회 API가 없어 별도 서버 반영이 필요합니다.
+
+
+## 2026-12-25 배포 대상 Android 정합성
+
+- 비교 기준: Android `develop@c9cff4b4`, Frontend `main@5187bce`, Backend `dev@7a59240`, 공용 정책 `96f7493`. 소모임·번개는 이번 작업 범위에서 제외했습니다.
+- 회원 승인(MEM-03·MEM-04, Android PR #411·#416–#419): 로그인·가입 응답의 `UserResponse.reviewStatus`가 `APPROVED`인 경우만 메인 진입을 허용합니다. `PENDING`·`REJECTED`는 별도 안내, `null`·미지원 상태는 확인 실패로 처리합니다. 실제 세션 갱신 응답에는 사용자 정보가 없고 `GET /api/users/me`에도 심사 상태가 없으므로 복원·푸시 진입 전에는 승인 회원만 접근 가능한 `GET /api/users/me/notifications` 응답 상태로 승인 여부를 확인하며 본문은 사용하지 않습니다. 거절·조회 실패 시 승인으로 추정하지 않으며 대기·반려를 구별할 수 없는 경우 재로그인으로 확인합니다. 진행 중 `403 MEMBER_APPROVAL_REQUIRED`도 회원 화면 접근을 차단합니다. 대기 화면의 자동 재조회를 하지 않으며 수동 재로그인, 문의, 로그아웃·탈퇴를 제공합니다. 확인 당시 운영 서버에서 재신청·반려 사유 제공 API가 확인되지 않아 후속으로 남습니다.
+- 팀 인증(HOME-03, Android PR #410·#415): [iOS 모아보기 변경 #938](https://github.com/YAPP-admin/yapp-plus-frontend/pull/938) 및 [빈 상태 #959](https://github.com/YAPP-admin/yapp-plus-frontend/pull/959)를 참조했습니다. 사진 URL은 메모리 캐시만 허용하고 디스크 캐시를 금지하며 만료·오류 회복을 제한합니다. 2026-12-25 16:40 KST 운영 OpenAPI 재확인에서도 위 배너 절의 모아보기 조회 API 3개는 모두 미노출(0/3)로, 서버 배포 확인이 선행되어야 합니다.
+- 정산(COM-02, Android PR #412): 원 단위 청구액과 소수점 미리보기를 구분하고 [Figma Settle-confirm](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x/YAPP-?node-id=2742-15795)의 확인 화면에서 승인한 뒤 신규 등록을 요청합니다. 취소는 저장·업로드를 실행하지 않습니다.
+- 검증: 개발·운영 OpenAPI를 조회하고 서버 소스와 대조했습니다. Android Debug·Release 빌드, 단위 테스트, 가짜 서버 응답 기반 `SessionOperationNavigationUiTest` 9개로 승인 거절·푸시 차단·진행 중 승인 거절·로그아웃·탈퇴 등을 검증했습니다. 실서비스 계정 가입·탈퇴 및 서버·운영 DB 쓰기는 수행하지 않았습니다. 이 기록은 앱 배포 완료를 뜻하지 않습니다.

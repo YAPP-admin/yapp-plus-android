@@ -1,9 +1,6 @@
 package com.yapp.plus.feature.home.team.verification
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -11,11 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -153,6 +148,7 @@ private fun HomeTeamAttendanceCard(
                         reason = photo.rejectionReason,
                         canRetry = canUpload,
                     )
+
                 else -> null
             }
         if (result != null) {
@@ -200,6 +196,7 @@ private fun HomeTeamAttendanceOverlays(
                 state = state.photoViewer,
                 onClose = viewModel::closeSubmittedPhoto,
             )
+
         state.guide ->
             HomeTeamPhotoGuideSheet(
                 sessionTimeLabel = session.teamTimeLabel(),
@@ -208,12 +205,14 @@ private fun HomeTeamAttendanceOverlays(
                 onDismiss = viewModel::closeFlow,
                 errorResource = state.error,
             )
+
         state.uploadFailed ->
             HomeTeamPhotoResultSheet(
                 state = HomeTeamPhotoResultSheetState.UploadFailed,
                 onConfirm = onFinish,
                 onRetry = { viewModel.submit() },
             )
+
         bitmap != null || state.receipt != null ->
             Dialog(
                 onDismissRequest = onFinish,
@@ -226,15 +225,12 @@ private fun HomeTeamAttendanceOverlays(
                 when {
                     state.receipt != null -> HomeTeamPhotoSubmittedScreen(state.receipt, onFinish, onFinish)
                     state.roster == null ->
-                        Surface {
-                            Column(Modifier.padding(20.dp)) {
-                                if (state.preparing) {
-                                    CircularProgressIndicator()
-                                } else {
-                                    HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
-                                }
-                            }
+                        if (state.preparing) {
+                            CircularProgressIndicator()
+                        } else {
+                            HomeTeamSessionError(DesignSystemR.string.home_team_result_lookup_error)
                         }
+
                     bitmap != null ->
                         HomeTeamPhotoSelectionScreen(
                             state = state.selection(),
@@ -245,6 +241,7 @@ private fun HomeTeamAttendanceOverlays(
                         )
                 }
             }
+
         automaticResult != null && showResult ->
             HomeTeamPhotoResultSheet(
                 state =
@@ -254,6 +251,7 @@ private fun HomeTeamAttendanceOverlays(
                             HomeTeamPhotoResultSheetState.ConfirmedAbsent(
                                 reason = stringResource(DesignSystemR.string.home_team_result_photo_not_confirmed),
                             )
+
                         TeamAttendanceResultKind.REJECTED ->
                             HomeTeamPhotoResultSheetState.Rejected(
                                 retryDeadlineLabel = session.endTime?.takeIf { canRetry }?.format(teamTimeFormat),

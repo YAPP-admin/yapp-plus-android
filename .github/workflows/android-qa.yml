@@ -1,0 +1,89 @@
+name: Android QA
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose-smoke:
+    name: Compose UI (API 36)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - name: Test QA checks
+        run: python3 -m unittest discover -s scripts/tests -p 'test_compose_smoke.py' -v
+      - name: Prepare API 36 emulator
+        run: |
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          image="system-images;android-36;google_apis;x86_64"
+          sdkmanager "emulator" "platforms;android-37" "$image"
+          echo no | avdmanager create avd --name yapp_qa --package "$image" --device pixel_6
+      - name: Run Compose UI tests
+        env:
+          ANDROID_SERIAL: emulator-5554
+        shell: bash
+        run: |
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd yapp_qa -port 5554 \
+            -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader \
+            -camera-back none -camera-front none -timezone Asia/Seoul &
+          emulator_pid=$!
+          stop_emulator() {
+            kill "$emulator_pid" 2>/dev/null || true
+            wait "$emulator_pid" || true
+          }
+          trap stop_emulator EXIT
+
+          wait_for_boot() {
+            local deadline=$((SECONDS + 300))
+            until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null)" == 1 ]] &&
+              adb shell cmd activity get-config 2>/dev/null | grep -q "$1"; do
+              if ! kill -0 "$emulator_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+                echo "::error::Android emulator did not boot with the expected configuration."
+                return 1
+              fi
+              sleep 2
+            done
+          }
+
+          wait_for_boot 'config:'
+          adb shell settings put system system_locales ko-KR
+          # SettingsProvider batches writes. An immediate reboot can discard the last changes.
+          adb shell 'sleep 2 && sync'
+          adb reboot
+          wait_for_boot 'ko-rKR'
+          adb shell wm size 1080x2400
+          adb shell wm density 420
+          adb shell settings put global auto_time_zone 0
+          adb shell cmd alarm set-timezone Asia/Seoul
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$scale" 0
+            [[ "$(adb shell settings get global "$scale")" == 0 ]]
+          done
+          adb shell wm dismiss-keyguard
+          adb shell cmd activity get-config
+          size=$(adb shell wm size | tail -n 1)
+          density=$(adb shell wm density | tail -n 1)
+          timezone=$(adb shell getprop persist.sys.timezone)
+          echo "$size · $density · $timezone"
+          [[ "$(adb shell getprop ro.build.version.sdk)" == 36 ]]
+          [[ "$timezone" == Asia/Seoul ]]
+          [[ "$size" == *" 1080x2400" && "$density" == *" 420" ]]
+          python3 scripts/qa/compose_smoke.py --serial "$ANDROID_SERIAL"

@@ -15,6 +15,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 
+@ComposeSmoke
 class HomeStaffPolicyUiTest {
     @get:Rule
     val compose = createAndroidComposeRule<NavigationTestActivity>()

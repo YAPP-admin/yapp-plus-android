@@ -37,6 +37,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
+@ComposeSmoke
 class ConnectedApisUiTest {
     @get:Rule val composeRule = createComposeRule()
 
@@ -74,13 +75,21 @@ class ConnectedApisUiTest {
         screenshot("notice-detail")
     }
 
-    @Test fun failedNoticeQueryShowsFigmaErrorWithoutRetryButton() {
+    @Test fun failedNoticeQueryForwardsRetryClick() {
+        var retries = 0
         composeRule.setContent {
-            YappTheme { BoardScreen(notices = NoticeUiState.Error) }
+            YappTheme {
+                BoardScreen(
+                    notices = NoticeUiState.Error,
+                    onRetryDetail = { retries++ },
+                )
+            }
         }
         composeRule.onNodeWithText("앗, 오류가 발생했어요!").assertIsDisplayed()
         composeRule.onNodeWithText("잠시 후 다시 시도해 주세요.").assertIsDisplayed()
-        composeRule.onNodeWithText("다시 시도").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(0, retries) }
+        composeRule.onNodeWithText("다시 시도").assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertEquals(1, retries) }
     }
 
     @Test fun failedNoticeDetailShowsSharedErrorAndRetries() {
@@ -165,7 +174,7 @@ class ConnectedApisUiTest {
     @Test fun reportReasonShowsServerLengthLimit() {
         composeRule.setContent { HomeReportReasonPreview() }
         composeRule.onNodeWithText("조퇴 사유를 입력해 주세요").assertIsDisplayed()
-        composeRule.onNodeWithText("5/30").assertIsDisplayed()
+        composeRule.onNodeWithText("5 / 30").assertIsDisplayed()
         screenshot("report-reason")
     }
 

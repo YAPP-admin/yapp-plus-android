@@ -36,7 +36,7 @@ class AfterpartyApiTest {
                                 """{"items":[{"afterpartyId":9,"title":"회식",
                                    "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"",
                                    "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"",
-                                   "respondedCount":0,"state":"CLOSED","settlementOpen":true}],"nextCursor":null}""",
+                                   "respondedCount":0,"state":"CLOSED","settlementOpen":true,"response":null}],"nextCursor":null}""",
                                 headers = jsonHeaders,
                             )
                         }
@@ -61,9 +61,55 @@ class AfterpartyApiTest {
                         .single()
                         .settlementOpen,
                 )
+                assertNull(
+                    page.value
+                        .items
+                        .single()
+                        .response,
+                )
                 val detail = (repository.fetchAfterparty(9) as YappResult.Success).value
                 assertTrue(detail.settlementOpen)
                 assertEquals("https://example.com/party", detail.hyperlink)
+            }
+        }
+
+    @Test
+    fun mapsAllInvitedListResponsesAndKeepsLegacyOrUnknownResponsesNullable() =
+        runTest {
+            val responses =
+                listOf(
+                    "" to null,
+                    ""","response":"UNANSWERED" """ to AfterpartyResponse.UNANSWERED,
+                    ""","response":"ATTENDING" """ to AfterpartyResponse.ATTENDING,
+                    ""","response":"NOT_ATTENDING" """ to AfterpartyResponse.NOT_ATTENDING,
+                    ""","response":"UNKNOWN_FUTURE_RESPONSE" """ to null,
+                )
+            var responseIndex = 0
+            apiTestClient(
+                MockEngine { request ->
+                    assertEquals("/api/afterparties", request.url.encodedPath)
+                    assertNull(request.url.parameters["scope"])
+                    val field = responses[responseIndex++].first
+                    respond(
+                        """{"items":[{"afterpartyId":9,"title":"회식",
+                           "startsAt":"2030-03-23T09:30:00Z","startsAtDisplay":"",
+                           "deadline":"2030-03-22T14:59:00Z","deadlineDisplay":"",
+                           "respondedCount":1,"state":"OPEN"$field}],"nextCursor":null}""",
+                        headers = jsonHeaders,
+                    )
+                },
+            ).use { client ->
+                val repository = AfterpartyRepositoryImpl(AfterpartyRemoteDataSource(client))
+                for ((_, expected) in responses) {
+                    val page = repository.fetchAfterparties(AfterpartyFilter.OPEN) as YappResult.Success
+                    assertEquals(
+                        expected,
+                        page.value
+                            .items
+                            .single()
+                            .response,
+                    )
+                }
             }
         }
 

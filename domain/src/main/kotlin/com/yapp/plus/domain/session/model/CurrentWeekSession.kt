@@ -1,5 +1,6 @@
 package com.yapp.plus.domain.session.model
 
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -15,4 +16,5 @@ data class CurrentWeekSession(
     val type: SessionType? = null,
     val endDate: LocalDate = date,
     val canSubmitTeamPhoto: Boolean? = null,
+    val attendanceDisplayStatus: AttendanceResultStatus? = null,
 )

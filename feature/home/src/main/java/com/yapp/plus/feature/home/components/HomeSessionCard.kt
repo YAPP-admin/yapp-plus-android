@@ -43,6 +43,8 @@ import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
 import com.yapp.plus.feature.home.model.HomeAttendanceResult
+import com.yapp.plus.feature.home.model.hasHomeMark
+import com.yapp.plus.feature.home.model.homeAttendanceDisplayStatus
 import com.yapp.plus.feature.home.model.mapUrl
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -121,9 +123,12 @@ internal fun HomeSessionContent(
     isActiveStaff: Boolean = false,
 ) {
     val attendanceStatus = session.attendanceStatus
-    val isCheckedIn = attendanceStatus == AttendanceStatusUiModel.CheckedIn
-    val isAbsent = attendanceResult == AttendanceResultStatus.ABSENT
-    val isMarked = isCheckedIn || isAbsent
+    val displayStatus = session.homeAttendanceDisplayStatus(attendanceResult)
+    val isMarked = displayStatus.hasHomeMark()
+    val isAvailable = attendanceStatus == AttendanceStatusUiModel.Available
+    val isLegacyAbsence =
+        session.attendanceDisplayStatus == null &&
+            attendanceResult == AttendanceResultStatus.ABSENT
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val mapUrl = session.mapUrl()
@@ -167,8 +172,7 @@ internal fun HomeSessionContent(
             weekStartDate = weekStartDate,
             sessionDate = session.sessionDate,
             today = now.toLocalDate(),
-            isSessionAttended = isCheckedIn,
-            attendanceResult = attendanceResult,
+            attendanceResult = displayStatus,
         )
     }
     if (isActiveStaff) {
@@ -186,20 +190,14 @@ internal fun HomeSessionContent(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides minimumActionSize) {
         YappButton(
             text =
-                when {
-                    isAbsent -> stringResource(DesignSystemR.string.home_absent_attended)
-                    isCheckedIn &&
-                        attendanceResult in
-                        setOf(
-                            AttendanceResultStatus.LATE,
-                            AttendanceResultStatus.LATE_AND_EARLY_LEAVE,
-                        )
-                    -> stringResource(DesignSystemR.string.home_late_attended)
-                    else -> attendanceButtonText(session, now)
+                if (!isAvailable || isLegacyAbsence) {
+                    displayStatus?.let { attendanceDisplayMessage(it) } ?: attendanceButtonText(session, now)
+                } else {
+                    attendanceButtonText(session, now)
                 },
             onClick = onAttendanceClick,
             modifier = Modifier.fillMaxWidth(),
-            enabled = attendanceStatus == AttendanceStatusUiModel.Available && !isMarked,
+            enabled = isAvailable && !isLegacyAbsence,
             variant = YappButtonVariant.HomeAttendance,
             size = actionSize,
         )
@@ -237,6 +235,21 @@ internal fun HomeSessionVenue(
         )
     }
 }
+
+@Composable
+private fun attendanceDisplayMessage(status: AttendanceResultStatus): String? =
+    when (status) {
+        AttendanceResultStatus.UNDECIDED -> null
+        AttendanceResultStatus.PRESENT -> stringResource(AttendanceStatusUiModel.CheckedIn.messageResource)
+        AttendanceResultStatus.LATE -> stringResource(DesignSystemR.string.home_late_attended)
+        AttendanceResultStatus.EARLY_LEAVE -> stringResource(DesignSystemR.string.home_early_leave_attended)
+        AttendanceResultStatus.LATE_AND_EARLY_LEAVE ->
+            stringResource(
+                DesignSystemR.string.home_late_early_leave_attended,
+            )
+        AttendanceResultStatus.ABSENT -> stringResource(DesignSystemR.string.home_absent_attended)
+        AttendanceResultStatus.EXCUSED_ABSENCE -> stringResource(DesignSystemR.string.home_excused_attended)
+    }
 
 @Composable
 private fun attendanceButtonText(

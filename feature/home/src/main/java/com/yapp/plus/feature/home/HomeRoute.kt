@@ -25,7 +25,6 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastType
 import com.yapp.plus.core.ui.ObserveAsEvents
 import com.yapp.plus.core.ui.model.AttendanceStatusUiModel
 import com.yapp.plus.core.ui.model.AttendanceUiState
-import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.attendance.policy.AttendanceReportPolicy
 import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
@@ -37,6 +36,7 @@ import com.yapp.plus.feature.home.components.HomeWeekCalendar
 import com.yapp.plus.feature.home.model.HomeInteractionEvent
 import com.yapp.plus.feature.home.model.HomeSheet
 import com.yapp.plus.feature.home.model.HomeSubmissionStage
+import com.yapp.plus.feature.home.model.homeAttendanceDisplayStatus
 import com.yapp.plus.feature.home.model.isTeamVerificationWeek
 import com.yapp.plus.feature.home.model.shouldShowReportTip
 import com.yapp.plus.feature.home.team.verification.HomeTeamAttendanceRoute
@@ -113,12 +113,7 @@ fun HomeRoute(
                     weekStartDate = checkNotNull(target.weekStartDate),
                     sessionDate = target.sessionDate,
                     today = now.atZone(SEOUL_ZONE).toLocalDate(),
-                    isSessionAttended =
-                        target.attendanceStatus == AttendanceStatusUiModel.CheckedIn,
-                    attendanceResult =
-                        AttendanceResultStatus.ABSENT.takeIf {
-                            target.attendanceStatus == AttendanceStatusUiModel.Absent
-                        },
+                    attendanceResult = target.homeAttendanceDisplayStatus(),
                     dayHeight = teamCalendarDayHeight,
                 )
             },

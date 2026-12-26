@@ -115,3 +115,26 @@ private fun HomeAttendancePendingApprovalPreview() {
         )
     }
 }
+
+@Preview(name = "Home server attendance result", widthDp = 361)
+@Composable
+private fun HomeServerAttendanceResultPreview() {
+    YappTheme(darkTheme = false, dynamicColor = false) {
+        Column {
+            for (status in listOf(
+                AttendanceResultStatus.EARLY_LEAVE,
+                AttendanceResultStatus.LATE_AND_EARLY_LEAVE,
+                AttendanceResultStatus.EXCUSED_ABSENCE,
+            )) {
+                HomeSessionCard(
+                    state =
+                        AttendanceUiState.Content(
+                            sampleSession(AttendanceStatusUiModel.NotOpen).copy(
+                                attendanceDisplayStatus = status,
+                            ),
+                        ),
+                )
+            }
+        }
+    }
+}

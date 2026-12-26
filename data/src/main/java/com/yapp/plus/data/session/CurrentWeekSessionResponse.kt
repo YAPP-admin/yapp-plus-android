@@ -18,4 +18,5 @@ internal data class CurrentWeekSessionResponse(
     val detailAddress: String? = null,
     val endDate: String? = null,
     val canSubmitTeamPhoto: Boolean? = null,
+    val attendanceDisplayStatus: String? = null,
 )

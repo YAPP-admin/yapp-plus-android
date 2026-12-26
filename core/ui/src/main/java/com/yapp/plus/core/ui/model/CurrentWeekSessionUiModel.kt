@@ -1,6 +1,7 @@
 package com.yapp.plus.core.ui.model
 
 import com.yapp.plus.core.ui.formatter.AppDateFormatter
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.session.model.SessionCoordinates
 import com.yapp.plus.domain.session.model.SessionType
 import com.yapp.plus.domain.time.SEOUL_ZONE
@@ -27,6 +28,7 @@ data class CurrentWeekSessionUiModel(
     val canSubmitTeamPhoto: Boolean? = null,
     val roadAddress: String? = null,
     val weekEndDate: LocalDate? = weekStartDate?.plusDays(6),
+    val attendanceDisplayStatus: AttendanceResultStatus? = null,
 ) {
     fun canUploadTeamPhoto(now: Instant): Boolean {
         if (type != SessionType.TEAM || canSubmitTeamPhoto == false) return false

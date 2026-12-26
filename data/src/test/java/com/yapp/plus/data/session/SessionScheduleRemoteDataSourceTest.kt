@@ -1,5 +1,6 @@
 package com.yapp.plus.data.session
 
+import com.yapp.plus.domain.attendance.model.AttendanceResultStatus
 import com.yapp.plus.domain.result.YappResult
 import com.yapp.plus.domain.session.model.AttendanceStatus
 import com.yapp.plus.domain.session.model.ScheduleFailure
@@ -87,6 +88,30 @@ class SessionScheduleRemoteDataSourceTest {
             createClient(emptyWeek).use {
                 val result = SessionScheduleRemoteDataSource(it).fetchCurrentWeekSchedule()
                 assertNull(result.session)
+            }
+        }
+
+    @Test
+    fun `weekly display result is optional and independent of attendance flow`() =
+        runTest {
+            val statuses =
+                AttendanceResultStatus.entries.map { it.name to it } +
+                    listOf(null to null, "UNKNOWN" to null, "late" to null)
+            for ((status, expected) in statuses) {
+                val wireStatus = status?.let { '"' + it + '"' } ?: "null"
+                val response =
+                    """{"weekStartDate":"2026-10-18","weekEndDate":"2026-10-24","session":{
+                    "sessionId":12,"name":"세션","date":"2026-10-24","startTime":"14:00",
+                    "endTime":"18:00","type":"REGULAR","location":"센터","attendanceStatus":"NOT_OPEN",
+                    "attendanceDisplayStatus":$wireStatus}}"""
+                createClient(response).use { client ->
+                    val result =
+                        SessionScheduleRepositoryImpl(SessionScheduleRemoteDataSource(client))
+                            .fetchCurrentWeekSchedule() as YappResult.Success
+                    val session = requireNotNull(result.value.session)
+                    assertEquals(AttendanceStatus.NOT_OPEN, session.attendanceStatus)
+                    assertEquals(expected, session.attendanceDisplayStatus)
+                }
             }
         }
 

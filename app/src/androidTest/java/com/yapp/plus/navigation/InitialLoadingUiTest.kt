@@ -21,6 +21,7 @@ import com.yapp.plus.feature.my.model.MyUiState
 import org.junit.Rule
 import org.junit.Test
 
+@ComposeSmoke
 class InitialLoadingUiTest {
     @get:Rule
     val composeRule = createComposeRule()

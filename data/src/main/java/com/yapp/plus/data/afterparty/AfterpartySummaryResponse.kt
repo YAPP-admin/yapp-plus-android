@@ -1,5 +1,6 @@
 package com.yapp.plus.data.afterparty
 
+import com.yapp.plus.domain.afterparty.model.AfterpartyResponse
 import com.yapp.plus.domain.afterparty.model.AfterpartySchedule
 import com.yapp.plus.domain.afterparty.model.AfterpartyState
 import com.yapp.plus.domain.afterparty.model.AfterpartySummary
@@ -17,6 +18,7 @@ internal data class AfterpartySummaryResponse(
     val respondedCount: Int,
     val state: AfterpartyState,
     val settlementOpen: Boolean = false,
+    val response: String? = null,
 ) {
     fun toDomain(): AfterpartySummary =
         AfterpartySummary(
@@ -26,5 +28,6 @@ internal data class AfterpartySummaryResponse(
             state,
             respondedCount,
             settlementOpen,
+            AfterpartyResponse.entries.firstOrNull { it.name == response },
         )
 }

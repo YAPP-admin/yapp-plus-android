@@ -18,7 +18,7 @@ internal fun validatePost(
     likes: Long,
     comments: Long,
 ) {
-    require(id > 0 && week in 1..14 && likes >= 0 && comments >= 0)
+    require(id > 0 && week > 0 && likes >= 0 && comments >= 0)
     Instant.parse(createdAt)
 }
 

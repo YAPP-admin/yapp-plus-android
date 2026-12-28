@@ -26,6 +26,14 @@ last_verified: 2026-12-25
 - 신규 인증 등록·신규 사진 업로드·편집 저장·댓글 작성/수정/삭제·번개는 포함하지 않습니다. 수정용 업로드는 기존 `postId`가 필요하므로 신규 글에 재사용하지 않습니다.
 - 검증과 미검증 범위는 [검증 기록](../qa/2026-12-22-gathering-api.md)에 기록합니다.
 
+## 소모임 활동 조회 계약 호환 (2026-12-28)
+
+- 기준은 Backend `dev@83aafbdf0df041c1a3b1e29bbf384f044958577b`와 [서버 PR #339](https://github.com/YAPP-admin/yapp-plus-backend/pull/339)입니다.
+- 주차 조회와 글 매핑은 양의 주차를 허용합니다. 활동 기간과 쓰기 권한은 서버 응답을 따릅니다.
+- 활동 카드는 저장 참조와 구분되는 `photoPreviewUrls`를 사용합니다. 서명 URL은 만료되므로 목록 새로고침 또는 화면 재진입 시 갱신합니다.
+- COM-03의 기간 정책 변경은 [정책 PR #10](https://github.com/YAPP-admin/yapp-plus-policy/pull/10)의 병합 상태를 따로 확인합니다.
+- 매핑 검증은 `GatheringRepositoryTest`의 서버 계약 응답을 사용합니다.
+
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 
 - 공용 회원 정책(MEM-01)과 iOS `HomeTeamAttendanceBanner`를 기준으로 현재 활동 기수 PLAYER·STAFF에게 한국 시간 기준 이번 주 TEAM 세션이 있을 때 표시합니다. 세션 시작 여부, 출석 가능 여부 및 승인 사진 수는 배너 노출 조건이 아닙니다.

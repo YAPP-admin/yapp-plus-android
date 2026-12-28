@@ -43,19 +43,52 @@ class GatheringRepositoryTest {
             assertEquals("a+b/=", requests.single().url.parameters["cursor"])
         }
 
-    @Test fun preservesNullAuthorAndDoesNotInventPreviewUrls() =
+    @Test fun usesSignedPreviewUrlsInOrderAndPreservesNullAuthor() =
         runTest {
-            val repository = repository(ACTIVITY)
-            val activity = (repository.fetchActivity(1) as YappResult.Success).value
+            val activity = (repository(ACTIVITY).fetchActivity(1) as YappResult.Success).value
             assertTrue(activity.canWrite)
             assertTrue(activity.weeks.single().isCompleted)
-            assertNull(activity.posts.single().authorName)
-            assertEquals(2, activity.posts.single().photoCount)
-            assertTrue(
-                activity.posts
-                    .single()
-                    .photoUrls
-                    .isEmpty(),
+            val post = activity.posts.single()
+            assertNull(post.authorName)
+            assertEquals(2, post.photoCount)
+            assertEquals(
+                listOf(
+                    "https://images.test/preview-1?signature=one",
+                    "https://images.test/preview-2?signature=two",
+                ),
+                post.photoUrls,
+            )
+        }
+
+    @Test fun omitsUnsafePreviewUrlsWithoutUsingStorageReferences() =
+        runTest {
+            val response = ACTIVITY.replace("https://images.test/preview-1", "http://images.test/preview-1")
+            val activity = (repository(response).fetchActivity(1) as YappResult.Success).value
+            assertEquals(listOf("https://images.test/preview-2?signature=two"), activity.posts.single().photoUrls)
+        }
+
+    @Test fun mapsWeeksBeyondFourteenAndRejectsNonPositiveWeeks() =
+        runTest {
+            val activityResponse = ACTIVITY.replace("\"week\": 2", "\"week\": 15")
+            val activity = repository(activityResponse).fetchActivity(1) as YappResult.Success
+            val weeks = activity.value.weeks
+            val posts = activity.value.posts
+            assertEquals(15, weeks.single().week)
+            assertEquals(15, posts.single().week)
+
+            val detailResponse = DETAIL.replace("\"week\": 2", "\"week\": 15")
+            val detail = repository(detailResponse).fetchPost(1, 7) as YappResult.Success
+            assertEquals(15, detail.value.week)
+
+            val invalidActivity = ACTIVITY.replace("\"week\": 2", "\"week\": 0")
+            val invalidDetail = DETAIL.replace("\"week\": 2", "\"week\": -1")
+            assertEquals(
+                YappResult.Failure(GatheringFailure.Unavailable),
+                repository(invalidActivity).fetchActivity(1),
+            )
+            assertEquals(
+                YappResult.Failure(GatheringFailure.Unavailable),
+                repository(invalidDetail).fetchPost(1, 7),
             )
         }
 
@@ -273,7 +306,12 @@ class GatheringRepositoryTest {
   "authorName": null,
   "body": null,
   "photoPreviewReferences": [
-    "object/1"
+    "object/1",
+    "object/2"
+  ],
+  "photoPreviewUrls": [
+    "https://images.test/preview-1?signature=one",
+    "https://images.test/preview-2?signature=two"
   ],
   "photoCount": 2,
   "likeCount": 4,

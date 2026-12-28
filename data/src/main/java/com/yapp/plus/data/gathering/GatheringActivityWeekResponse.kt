@@ -9,7 +9,7 @@ internal data class GatheringActivityWeekResponse(
     val completed: Boolean,
 ) {
     fun toDomain(): GatheringWeek {
-        require(week in 1..14)
+        require(week > 0)
         return GatheringWeek(week, completed)
     }
 }

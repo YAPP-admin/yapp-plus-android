@@ -19,6 +19,7 @@
     <string name="gathering_refresh">새로고침</string>
     <string name="gathering_leader">소모임장</string>
     <string name="gathering_members_count">%1$d / %2$d명</string>
+    <string name="gathering_participant_count">%1$d명</string>
     <string name="gathering_generation">%1$d기</string>
     <string name="gathering_unknown">—</string>
     <string name="gathering_week">%1$d주차</string>

@@ -130,17 +130,26 @@ internal fun GatheringCardRow(
                     YappTypography.scaleT2Medium,
                     YappMainColor.textSubtle,
                 )
-                YappText(
-                    stringResource(
-                        DesignSystemR.string.gathering_members_count,
-                        card.participantCount,
-                        card.capacity,
-                    ),
-                    YappTypography.scaleT2Medium,
-                    YappMainColor.textSubtle,
+                GatheringMemberCount(
+                    participantCount = card.participantCount,
+                    capacity = card.capacity,
                 )
             }
         }
     }
     HorizontalDivider(color = YappMainColor.divider)
+}
+
+@Composable
+internal fun GatheringMemberCount(
+    participantCount: Int,
+    capacity: Int?,
+) {
+    val members =
+        if (capacity == null) {
+            stringResource(DesignSystemR.string.gathering_participant_count, participantCount)
+        } else {
+            stringResource(DesignSystemR.string.gathering_members_count, participantCount, capacity)
+        }
+    YappText(members, YappTypography.scaleT2Medium, YappMainColor.textSubtle)
 }

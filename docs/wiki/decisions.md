@@ -1120,6 +1120,6 @@ last_verified: 2026-11-30
 - 결정: `GatheringListRepository`는 소모임·번개를 구분하는 `GatheringListItem` 목록을 반환합니다. 항목 식별에는 `GatheringListKey(type, id)`를 사용하고 기존 소모임 전용 `GatheringPage` 계약을 보존합니다. API 필터 문자열과 유형별 DTO 매핑은 Data가 소유합니다.
 - 이유: 혼합 목록은 서로 다른 유형에서 같은 ID를 사용할 수 있고 카드별 날짜·정원·사진 필드도 다릅니다. 목록 계약을 먼저 준비하면서 기존 소모임 화면의 상세 이동에 번개 ID가 전달되는 것을 방지합니다.
 - 근거: 사용자가 승인한 번개 구현 계획의 목록 계약 선행 요청, [Android #431](https://github.com/YAPP-admin/yapp-plus-android/issues/431), [YAP-296](https://linear.app/yappplus/issue/YAP-296), [서버 목록 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-모임-목록).
-- 반영: [설계 패턴](design-patterns.md#소모임-공통-표시-컴포넌트), [서버 연결 기록](server-integration-notes.md#소모임번개-혼합-목록-계약-준비-2026-12-31), Domain·Data 목록 계약과 Hilt 바인딩.
-- 적용 상태: 계약과 응답 매핑을 구현했습니다. 혼합 목록 화면·ViewModel·유형별 상세 이동 및 COM-04와 서버의 오늘 번개 노출 기준 정합성 확인은 후속입니다.
+- 반영: [설계 패턴](design-patterns.md#소모임-공통-표시-컴포넌트), [서버 연결 기록](server-integration-notes.md#소모임번개-혼합-목록-계약-준비-2026-12-31), Domain·Data 계약·Hilt 바인딩, [Android #434](https://github.com/YAPP-admin/yapp-plus-android/issues/434)의 상태·콜백 기반 혼합 목록 UI와 Preview.
+- 적용 상태: 계약·응답 매핑과 표시 UI를 구현했습니다. UI는 [Figma 전체 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2768-16080)·[번개 필터](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2694-21870)를 따릅니다. ViewModel·유형별 상세 이동 및 COM-04와 서버의 오늘 번개 노출 기준 정합성 확인은 후속입니다.
 - 대체한 결정: 없음. DEC-0133의 개발 빌드 연결과 운영 공개 범위는 이 변경으로 확대하지 않습니다.

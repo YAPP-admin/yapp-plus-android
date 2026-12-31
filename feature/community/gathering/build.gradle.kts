@@ -5,6 +5,9 @@ plugins {
 
 android {
     namespace = "com.yapp.plus.feature.community.gathering"
+    defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 }
 
 dependencies {
@@ -32,4 +35,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     debugImplementation(project(":core:preview"))
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
 }

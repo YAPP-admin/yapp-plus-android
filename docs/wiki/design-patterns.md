@@ -129,7 +129,9 @@ last_verified: 2026-12-09
 
 혼합 목록 조회는 `GatheringListRepository`가 `GatheringListPage`를 반환합니다. `GatheringListItem`의 소모임과 번개를 구분하고 `GatheringListKey(type, id)`를 항목 식별에 사용합니다. 서버의 정렬과 cursor를 보존하며 `FLASH` 필터는 Data에서 `IMPROMPTU`로 변환합니다. [DEC-0138](decisions.md#dec-0138--소모임번개-혼합-목록-조회-계약)
 
-기존 `GatheringRepository.fetchGatherings`와 `GatheringPage`는 소모임 전용 화면의 호환 계약입니다. 번개 항목을 소모임으로 변환하거나 제거하지 않고 실패로 처리합니다. 혼합 목록 UI·ViewModel·유형별 상세 이동은 후속 작업에서 새 조회 계약으로 전환합니다.
+기존 `GatheringRepository.fetchGatherings`와 `GatheringPage`는 소모임 전용 화면의 호환 계약입니다. 번개 항목을 소모임으로 변환하거나 제거하지 않고 실패로 처리합니다. 혼합 목록의 ViewModel·유형별 상세 이동은 후속 작업에서 새 조회 계약으로 전환합니다.
+
+`GatheringMixedListScreen`은 선택 필터와 `GatheringPageState<GatheringListItem>`·콜백을 받는 표시 UI입니다. 전체에서는 유형 배지, 번개 필터에서는 서버 모집 상태 배지를 표시하고 전달받은 순서를 유지합니다. Lazy 목록 키는 유형·ID를 포함한 문자열이며 열기 콜백은 `GatheringListKey`를 전달합니다. 만들기·필터·페이지 조회는 호출자에게 위임합니다. 실패 재시도는 `onRetry`, 새로고침은 `onRefresh`로 구분하며 실패한 요청과 커서를 선택하는 책임은 호출자가 갖습니다. 초기·추가 조회는 목록 내 로딩을, 새로고침은 별도 `isRefreshing` 입력을 사용합니다. [혼합 목록 UI 검증](../qa/2026-12-31-mixed-gathering-list-ui.md)
 
 `:feature:community:gathering`은 작성자·인증 카드·반응 수와 조회 로딩·실패 피드백을 자체 표시 컴포넌트로 제공합니다. 입력은 Domain 모델과 콜백이며 요청·변경·화면 이동은 포함하지 않습니다. 목록의 이미지 참조는 URL로 추측하지 않고 확인된 사진 수로 표시합니다. 개발 빌드의 화면과 ViewModel은 [PR #394](https://github.com/YAPP-admin/yapp-plus-android/pull/394)에서 연결했습니다.
 

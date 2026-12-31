@@ -14,10 +14,11 @@ internal data class GatheringCardResponse(
     val recruitmentStatus: String,
     val recruitmentClosesAt: String,
     val participantCount: Int,
-    val capacity: Int,
-) {
-    fun toDomain(): GatheringCard {
-        require(id > 0 && participantCount >= 0 && capacity >= participantCount)
+    val capacity: Int?,
+) : GatheringListItemResponse {
+    override fun toDomain(): GatheringCard {
+        require(id > 0 && participantCount >= 0)
+        require(capacity == null || capacity >= participantCount)
         require(type == "GATHERING" && recruitmentStatus in setOf("RECRUITING", "CLOSED"))
         Instant.parse(recruitmentClosesAt)
         return GatheringCard(

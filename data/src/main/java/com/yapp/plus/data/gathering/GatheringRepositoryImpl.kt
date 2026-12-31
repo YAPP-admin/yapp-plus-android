@@ -15,7 +15,7 @@ internal class GatheringRepositoryImpl(
         filter: GatheringFilter,
         cursor: String?,
     ) = request {
-        source.fetchGatherings(filter.name, cursor.validatedCursor()).toDomain()
+        source.fetchGatherings(filter.toApiValue(), cursor.validatedCursor()).toDomain()
     }
 
     override suspend fun fetchParticipants(id: Long) =

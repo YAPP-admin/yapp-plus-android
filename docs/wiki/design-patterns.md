@@ -127,9 +127,9 @@ last_verified: 2026-12-09
 
 ### 소모임 공통 표시 컴포넌트
 
-혼합 목록의 Domain 계약은 `GatheringListRepository`가 `GatheringListPage`를 반환합니다. `GatheringListItem`은 `GatheringCard`와 `ImpromptuCard`를 구분하고 `GatheringListKey(type, id)`를 항목 식별에 사용합니다. 소모임 정원은 nullable이며 번개 날짜와 선택 시간은 분리합니다. [DEC-0138](decisions.md#dec-0138--소모임번개-혼합-목록-조회-계약)
+혼합 목록 조회는 `GatheringListRepository`가 `GatheringListPage`를 반환합니다. `GatheringListItem`의 소모임과 번개를 구분하고 `GatheringListKey(type, id)`를 항목 식별에 사용합니다. 서버의 정렬과 cursor를 보존하며 `FLASH` 필터는 Data에서 `IMPROMPTU`로 변환합니다. [DEC-0138](decisions.md#dec-0138--소모임번개-혼합-목록-조회-계약)
 
-기존 `GatheringRepository.fetchGatherings`와 `GatheringPage`는 소모임 전용 화면의 호환 계약입니다. 혼합 목록의 Data 구현과 UI·ViewModel·유형별 상세 이동은 후속 작업에서 새 조회 계약에 연결합니다.
+기존 `GatheringRepository.fetchGatherings`와 `GatheringPage`는 소모임 전용 화면의 호환 계약입니다. 번개 항목을 소모임으로 변환하거나 제거하지 않고 실패로 처리합니다. 혼합 목록 UI·ViewModel·유형별 상세 이동은 후속 작업에서 새 조회 계약으로 전환합니다.
 
 `:feature:community:gathering`은 작성자·인증 카드·반응 수와 조회 로딩·실패 피드백을 자체 표시 컴포넌트로 제공합니다. 입력은 Domain 모델과 콜백이며 요청·변경·화면 이동은 포함하지 않습니다. 목록의 이미지 참조는 URL로 추측하지 않고 확인된 사진 수로 표시합니다. 개발 빌드의 화면과 ViewModel은 [PR #394](https://github.com/YAPP-admin/yapp-plus-android/pull/394)에서 연결했습니다.
 

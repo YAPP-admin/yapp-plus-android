@@ -34,6 +34,15 @@ last_verified: 2026-12-25
 - COM-03의 기간 정책 변경은 [정책 PR #10](https://github.com/YAPP-admin/yapp-plus-policy/pull/10)의 병합 상태를 따로 확인합니다.
 - 매핑 검증은 `GatheringRepositoryTest`의 서버 계약 응답을 사용합니다.
 
+## 소모임·번개 혼합 목록 계약 준비 (2026-12-31)
+
+- 기준은 Android `develop@e04348bd`, Backend `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 [목록 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-모임-목록), 공용 정책 `c84b7c8`의 COM-03·COM-04·MEM-05입니다. Android 작업은 [#431](https://github.com/YAPP-admin/yapp-plus-android/issues/431)에 연결합니다.
+- `GatheringListRepository`와 Data 구현을 추가했습니다. 기존 `GatheringDataSource`의 `GET /api/gatherings`를 재사용하며 `ALL`의 서로 다른 카드 응답을 유형별로 매핑합니다. 같은 ID의 소모임과 번개는 유형을 포함한 별도 키를 갖습니다.
+- 소모임의 정원은 nullable이고 번개는 참여 인원이 정원을 넘어도 서버 모집 상태를 보존합니다. 번개의 날짜와 선택 시간은 분리해 매핑합니다. 이미지 URL은 HTTPS만 사용하고 null·해석할 수 없는 값은 기본 이미지 입력으로 둡니다.
+- 기존 소모임 화면은 이전 `GatheringPage` 계약을 사용합니다. 새 Repository를 소비하는 목록 UI·ViewModel·유형별 이동과 사진 URL 재발급은 후속입니다. 이번 변경으로 번개가 화면에 노출되거나 운영 공개된 것은 아닙니다.
+- COM-04는 KST 기준 내일 이후 번개를 목록에 노출하지만 확인한 서버 구현과 문서는 시작 전인 오늘 번개도 반환합니다. 클라이언트에서 날짜 조건을 추가하거나 재정렬하지 않았으며 목록 연결 전에 정책과 서버의 정합성을 확인해야 합니다.
+- `GatheringListRepositoryTest`는 혼합·단독 응답, 유형별 식별, 필터·cursor, null 정원·선택 시간·사진, 초과 참여, 잘못된 응답·HTTP 실패·취소를 검증합니다. 운영 API 실응답과 설치 앱의 혼합 목록은 미검증입니다.
+
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 
 - 공용 회원 정책(MEM-01)과 iOS `HomeTeamAttendanceBanner`를 기준으로 현재 활동 기수 PLAYER·STAFF에게 한국 시간 기준 이번 주 TEAM 세션이 있을 때 표시합니다. 세션 시작 여부, 출석 가능 여부 및 승인 사진 수는 배너 노출 조건이 아닙니다.

@@ -1113,3 +1113,13 @@ last_verified: 2026-11-30
 - 적용: 사용자 프로필과 현재 활동 기수의 ID를 대조해 활동 운영진만 별도 취급하며, 실패 시 추정하지 않습니다. 홈의 출결 입력 진입점을 숨기고 서버의 출결 판정 계약은 변경하지 않습니다. 마이페이지에는 서버가 제공하는 시작/전체 세션 수를 바탕으로 진행률을 표시합니다.
 - 대체: 공용 정책 HOME-04 및 이번 사용자 승인에 따라 DEC-0080의 이전 표시 시작 시각을 대체합니다.
 - 참고: 실제 운영 API 배포는 Android 작업 범위 밖이며, 서버 정책 변경이 필요한 항목은 후속입니다.
+
+## DEC-0138 · 소모임·번개 혼합 목록 조회 계약
+
+- 기록일: 2026-12-31
+- 결정: `GatheringListRepository`는 소모임·번개를 구분하는 `GatheringListItem` 목록을 반환합니다. 항목 식별에는 `GatheringListKey(type, id)`를 사용하고 기존 소모임 전용 `GatheringPage` 계약을 보존합니다. API 필터 문자열과 유형별 DTO 매핑은 Data가 소유합니다.
+- 이유: 혼합 목록은 서로 다른 유형에서 같은 ID를 사용할 수 있고 카드별 날짜·정원·사진 필드도 다릅니다. 목록 계약을 먼저 준비하면서 기존 소모임 화면의 상세 이동에 번개 ID가 전달되는 것을 방지합니다.
+- 근거: 사용자가 승인한 번개 구현 계획의 목록 계약 선행 요청, [Android #431](https://github.com/YAPP-admin/yapp-plus-android/issues/431), [YAP-296](https://linear.app/yappplus/issue/YAP-296), [서버 목록 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-모임-목록).
+- 반영: [설계 패턴](design-patterns.md#소모임-공통-표시-컴포넌트), Domain 목록 항목·키·페이지 모델과 Repository 인터페이스.
+- 적용 상태: Domain 계약을 정의했습니다. Data 응답 매핑·Hilt 바인딩, 혼합 목록 화면·ViewModel·유형별 상세 이동 및 COM-04와 서버의 오늘 번개 노출 기준 정합성 확인은 후속입니다.
+- 대체한 결정: 없음. DEC-0133의 개발 빌드 연결과 운영 공개 범위는 이 변경으로 확대하지 않습니다.

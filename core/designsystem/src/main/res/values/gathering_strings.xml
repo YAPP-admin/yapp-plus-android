@@ -53,4 +53,8 @@
     <string name="gathering_minutes_ago">%1$d분 전</string>
     <string name="gathering_hours_ago">%1$d시간 전</string>
     <string name="gathering_days_ago">%1$d일 전</string>
+    <string name="gathering_time_undecided">시간 추후 협의</string>
+    <string name="gathering_recruiting">모집 중</string>
+    <string name="gathering_recruitment_closed">마감</string>
+    <string name="gathering_create">만들기</string>
 </resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="gathering_preview_dinner_title">세션 끝나고 공덕 저녁</string>
+    <string name="gathering_preview_dinner_body">메뉴는 모여서 정해요</string>
+    <string name="gathering_preview_study_title">iOS 아키텍처 소모임</string>
+    <string name="gathering_preview_study_body">TCA로 사이드 프로젝트 리팩터링</string>
+    <string name="gathering_preview_running_title">한강 러닝</string>
+    <string name="gathering_preview_running_body">반포에서 5km 같이 뛰어요</string>
+    <string name="gathering_preview_paper_title">AI Native 논문 읽기</string>
+    <string name="gathering_preview_paper_body">매주 LLM 논문 한 편</string>
+    <string name="gathering_preview_closed_title">홍대 보드게임</string>
+    <string name="gathering_preview_closed_body">초보 환영</string>
+    <string name="gathering_preview_long_title">세션이 끝나고 함께하는 긴 이름의 소모임과 번개 목록 카드</string>
+</resources>

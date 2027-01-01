@@ -1,12 +1,10 @@
 package com.yapp.plus.data.gathering
 
+import com.yapp.plus.data.impromptu.ImpromptuApi
 import com.yapp.plus.domain.gathering.model.ImpromptuCard
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
-
-private const val MIN_CAPACITY = 2
-private const val MAX_CAPACITY = 30
 
 @Serializable
 internal data class ImpromptuCardResponse(
@@ -22,9 +20,10 @@ internal data class ImpromptuCardResponse(
     val capacity: Int,
 ) : GatheringListItemResponse {
     override fun toDomain(): ImpromptuCard {
-        require(type == "IMPROMPTU" && id > 0 && participantCount >= 0)
-        require(capacity in MIN_CAPACITY..MAX_CAPACITY)
-        require(recruitmentStatus in setOf("RECRUITING", "CLOSED"))
+        require(type == ImpromptuApi.CARD_TYPE && id >= ImpromptuApi.MIN_ID)
+        require(participantCount >= ImpromptuApi.MIN_PARTICIPANT_COUNT)
+        require(capacity in ImpromptuApi.MIN_CAPACITY..ImpromptuApi.MAX_CAPACITY)
+        require(recruitmentStatus in ImpromptuApi.RECRUITMENT_STATUSES)
         return ImpromptuCard(
             id = id,
             title = title,
@@ -32,7 +31,7 @@ internal data class ImpromptuCardResponse(
             thumbnailUrl = thumbnailUrl.imageUrl(),
             startsDate = LocalDate.parse(startsDate),
             startsTime = startsTime?.let { LocalTime.parse(it) },
-            isRecruiting = recruitmentStatus == "RECRUITING",
+            isRecruiting = recruitmentStatus == ImpromptuApi.RECRUITING_STATUS,
             participantCount = participantCount,
             capacity = capacity,
         )

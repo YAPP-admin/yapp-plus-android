@@ -8,7 +8,7 @@ import java.net.URI
 internal fun isSecureImpromptuUrl(value: String): Boolean =
     runCatching {
         val uri = URI(value)
-        uri.scheme == "https" &&
+        uri.scheme == ImpromptuApi.HTTPS_SCHEME &&
             !uri.host.isNullOrBlank() &&
             uri.rawUserInfo == null &&
             uri.fragment == null
@@ -16,13 +16,15 @@ internal fun isSecureImpromptuUrl(value: String): Boolean =
 
 internal fun ImpromptuDraft.toRequest() =
     buildJsonObject {
-        put("title", title)
-        put("body", body)
-        put("thumbnailReference", photo.reference)
-        put("startsDate", startsDate.toString())
-        put("startsTime", startsTime?.toString())
-        put("recruitmentDeadlineDate", recruitmentDeadline.toLocalDate().toString())
-        put("recruitmentDeadlineTime", recruitmentDeadline.toLocalTime().toString())
-        put("capacity", capacity)
-        put("openChatUrl", openChatUrl?.takeUnless { it.isBlank() })
+        val deadlineDate = recruitmentDeadline.toLocalDate().toString()
+        val deadlineTime = recruitmentDeadline.toLocalTime().toString()
+        put(ImpromptuApi.TITLE_FIELD, title)
+        put(ImpromptuApi.BODY_FIELD, body)
+        put(ImpromptuApi.THUMBNAIL_REFERENCE_FIELD, photo.reference)
+        put(ImpromptuApi.STARTS_DATE_FIELD, startsDate.toString())
+        put(ImpromptuApi.STARTS_TIME_FIELD, startsTime?.toString())
+        put(ImpromptuApi.RECRUITMENT_DEADLINE_DATE_FIELD, deadlineDate)
+        put(ImpromptuApi.RECRUITMENT_DEADLINE_TIME_FIELD, deadlineTime)
+        put(ImpromptuApi.CAPACITY_FIELD, capacity)
+        put(ImpromptuApi.OPEN_CHAT_URL_FIELD, openChatUrl?.takeUnless { it.isBlank() })
     }

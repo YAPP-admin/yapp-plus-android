@@ -26,25 +26,25 @@ internal class ImpromptuRemoteDataSource(
     private val clock: Clock = Clock.systemUTC(),
 ) : ImpromptuDataSource {
     override suspend fun fetchDetail(id: Long): ImpromptuDetailResponse {
-        val response = client.get("impromptus/$id")
+        val response = client.get(ImpromptuApi.detailPath(id))
         return response.body()
     }
 
     override suspend fun fetchParticipants(id: Long): ImpromptuParticipantsResponse =
-        client.get("impromptus/$id/participants").body()
+        client.get(ImpromptuApi.participantsPath(id)).body()
 
     override suspend fun fetchThumbnail(id: Long): ImpromptuImageResponse =
-        client.get("impromptus/$id/thumbnail-image").body()
+        client.get(ImpromptuApi.thumbnailPath(id)).body()
 
     override suspend fun create(request: JsonObject): Long {
         val response =
-            client.post("impromptus") {
+            client.post(ImpromptuApi.COLLECTION_PATH) {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
         check(response.status == HttpStatusCode.Created)
         val id = response.body<ImpromptuCreatedResponse>().id
-        require(id > 0)
+        require(id >= ImpromptuApi.MIN_ID)
         return id
     }
 
@@ -55,7 +55,7 @@ internal class ImpromptuRemoteDataSource(
         val payload = bytes.copyOf()
         val reservation =
             client
-                .post("impromptus/thumbnail-images/presign") {
+                .post(ImpromptuApi.THUMBNAIL_PRESIGN_PATH) {
                     contentType(ContentType.Application.Json)
                     setBody(photoRequest(contentType, payload))
                 }.body<ImpromptuPhotoReservation>()
@@ -69,9 +69,9 @@ internal class ImpromptuRemoteDataSource(
         bytes: ByteArray,
     ) = buildJsonObject {
         val checksum = MessageDigest.getInstance(UPLOAD_CHECKSUM_ALGORITHM).digest(bytes)
-        put("contentType", contentType)
-        put("sizeBytes", bytes.size)
-        put("checksumSha256", checksum.encodeBase64())
+        put(ImpromptuApi.CONTENT_TYPE_FIELD, contentType)
+        put(ImpromptuApi.SIZE_BYTES_FIELD, bytes.size)
+        put(ImpromptuApi.CHECKSUM_SHA256_FIELD, checksum.encodeBase64())
     }
 
     private fun validateReservation(reservation: ImpromptuPhotoReservation) {

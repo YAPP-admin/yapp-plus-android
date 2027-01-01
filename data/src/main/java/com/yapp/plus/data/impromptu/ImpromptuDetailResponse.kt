@@ -24,7 +24,7 @@ internal data class ImpromptuDetailResponse(
         ImpromptuDetail(
             card =
                 ImpromptuCardResponse(
-                    type = "IMPROMPTU",
+                    type = ImpromptuApi.CARD_TYPE,
                     id = id,
                     title = title,
                     body = body,

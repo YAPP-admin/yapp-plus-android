@@ -43,12 +43,13 @@ last_verified: 2026-12-25
 - COM-04는 KST 기준 내일 이후 번개를 목록에 노출하지만 확인한 서버 구현과 문서는 시작 전인 오늘 번개도 반환합니다. 클라이언트에서 날짜 조건을 추가하거나 재정렬하지 않았으며 목록 연결 전에 정책과 서버의 정합성을 확인해야 합니다.
 - `GatheringListRepositoryTest`는 혼합·단독 응답, 유형별 식별, 필터·cursor, null 정원·선택 시간·사진, 초과 참여, 잘못된 응답·HTTP 실패·취소를 검증합니다. 운영 API 실응답과 설치 앱의 혼합 목록은 미검증입니다.
 
-## 번개 상세·생성 Domain 계약 준비 (2027-01-01)
+## 번개 상세·생성 Domain·Data API 준비 (2027-01-01)
 
-- 기준은 Android `develop@b06ee9f9`, Backend `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 [API 문서](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#번개-필터와-대표-사진-재발급), COM-04·MEM-05입니다. [Android #436](https://github.com/YAPP-admin/yapp-plus-android/issues/436)에 연결합니다.
+- 기준은 Android `develop@2a880c85`, Backend `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 [API 문서](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#번개-필터와-대표-사진-재발급), COM-04·MEM-05입니다. Domain은 [#436](https://github.com/YAPP-admin/yapp-plus-android/issues/436), Data는 [#438](https://github.com/YAPP-admin/yapp-plus-android/issues/438)에 연결합니다.
 - 상세·참여자·대표 사진 조회와 사진 예약/업로드 완료 후 생성을 `ImpromptuRepository`로 정의했습니다. 상세는 `ImpromptuCard`, 참여자는 확인된 본인·방장·직군·팀 이름을 사용하며 상세 응답에 없는 권한 플래그를 추가하지 않습니다.
 - 생성 초안의 모집 마감은 KST `LocalDateTime`, 시작 시간은 nullable `LocalTime`입니다. 업로드 완료 사진은 `reference`·`reservationExpiresAt`, 조회 이미지는 `url`·`expiresAt`을 가집니다. 서명 URL과 헤더는 Data의 업로드 호출 안에서 처리합니다.
-- Data 구현·DTO 검증·실제 업로드/생성·상세 UI와 목록 Feature 연결은 후속입니다. 운영 API 호출과 설치 앱의 실제 번개 흐름은 미검증이며 기존 앱 화면 연결은 바꾸지 않았습니다.
+- 원격 DataSource는 상세·참여자·이미지 DTO, 사진 예약 → 익명 PUT → 예약 반환과 `201` 생성 ID를 처리합니다. 서명 헤더·URL은 업로드 호출 안에서만 사용하며 실패한 생성을 재전송하지 않습니다. Repository의 입력 검증·실패 매핑과 Hilt 등록은 후속 Data PR에서 연결합니다.
+- MockEngine으로 날짜·참여자 매핑, 만료·잘못된 응답, 사진 체크섬·바이트 보존·인증 분리, 생성 필드·재전송 없음·취소를 검증합니다. 운영 API·실제 S3 업로드와 설치 앱 흐름은 미검증입니다. 상세·생성 UI와 목록 Feature 연결, 기존 목록의 오늘 번개 노출과 COM-04의 차이 확인은 후속입니다.
 
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 

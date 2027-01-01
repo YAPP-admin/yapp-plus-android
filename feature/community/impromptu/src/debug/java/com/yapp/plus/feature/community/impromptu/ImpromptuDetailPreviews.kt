@@ -116,3 +116,22 @@ internal fun ImpromptuScreenPreview(state: ImpromptuDetailState) {
         )
     }
 }
+
+@Preview(widthDp = 393, heightDp = 756)
+@Composable
+internal fun ImpromptuCreateEmptyPreview() {
+    YappTheme { ImpromptuCreateScreen(ImpromptuCreateState(), {}) }
+}
+
+@Preview(widthDp = 393, heightDp = 756)
+@Composable
+internal fun ImpromptuCreateFilledPreview() {
+    YappTheme { ImpromptuCreateScreen(LocalContext.current.impromptuCreatePreviewState(), {}) }
+}
+
+@Preview(widthDp = 393, heightDp = 756)
+@Composable
+internal fun ImpromptuCreateLaterPreview() {
+    val state = LocalContext.current.impromptuCreatePreviewState().copy(isTimeUndecided = true)
+    YappTheme { ImpromptuCreateScreen(state, {}) }
+}

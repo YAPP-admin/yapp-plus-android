@@ -1,24 +1,33 @@
 package com.yapp.plus.feature.community.impromptu
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -161,6 +171,109 @@ class ImpromptuComponentsUiTest {
         compose.onNodeWithText(text(DSR.string.impromptu_enter)).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(DSR.string.impromptu_manage)).assertDoesNotExist()
         saveProof("large-font")
+    }
+
+    @Test fun createEmptyDelegatesUnmodifiedTextAndAllPickerTargets() {
+        val events = mutableListOf<ImpromptuCreateEvent>()
+        show {
+            Box(Modifier.height(756.dp)) {
+                ImpromptuCreateScreen(ImpromptuCreateState(), events::add)
+            }
+        }
+        val camera = compose.onNodeWithContentDescription(text(DSR.string.impromptu_pick_photo))
+        compose.waitUntil(5_000) {
+            val b = camera.captureToImage().asAndroidBitmap()
+            (b.width / 4 until b.width * 3 / 4).any {
+                b.getPixel(it, b.height * 3 / 8) != Color.WHITE
+            }
+        }
+        saveProof("create-empty-top")
+        compose
+            .onNode(
+                hasText(text(DSR.string.impromptu_create)) and hasClickAction(),
+            ).assertIsNotEnabled()
+        compose.onNodeWithText(text(DSR.string.impromptu_chat_guide)).performScrollTo()
+        saveProof("create-empty-bottom")
+        val fields =
+            mapOf(
+                DSR.string.impromptu_name_hint to ImpromptuCreateEvent.Field.Title,
+                DSR.string.impromptu_body to ImpromptuCreateEvent.Field.Body,
+                DSR.string.impromptu_maximum_hint to ImpromptuCreateEvent.Field.Capacity,
+                DSR.string.impromptu_chat_hint to ImpromptuCreateEvent.Field.OpenChat,
+            )
+        val raw = " " + text(DSR.string.impromptu_preview_run_chat) + " "
+        for ((label, field) in fields) {
+            compose
+                .onNodeWithContentDescription(text(label))
+                .performScrollTo()
+                .performTextReplacement(raw)
+            assertTrue(events.contains(ImpromptuCreateEvent.TextChanged(field, raw)))
+        }
+        for (picker in ImpromptuCreateEvent.Picker.entries) {
+            compose
+                .onNodeWithContentDescription(text(picker.description))
+                .performScrollTo()
+                .performClick()
+            assertTrue(events.contains(ImpromptuCreateEvent.Pick(picker)))
+        }
+        compose
+            .onNodeWithText(text(DSR.string.impromptu_time_later))
+            .performScrollTo()
+            .performClick()
+        assertTrue(events.contains(ImpromptuCreateEvent.TimeUndecidedChanged(true)))
+        compose.onNodeWithContentDescription(text(DSR.string.gathering_back)).performClick()
+        assertTrue(events.contains(ImpromptuCreateEvent.Back))
+    }
+
+    @Test fun createFilledPreservesPhotoAndDeadlineWhileUndecidedOrSubmitting() {
+        val state = mutableStateOf(context.impromptuCreatePreviewState())
+        val scale = mutableStateOf(1f)
+        val events = mutableListOf<ImpromptuCreateEvent>()
+        show {
+            val density = Density(LocalDensity.current.density, scale.value)
+            CompositionLocalProvider(LocalDensity provides density) {
+                Box(Modifier.height(756.dp)) {
+                    ImpromptuCreateScreen(state.value, onEvent = {
+                        events += it
+                        if (it == ImpromptuCreateEvent.Submit) {
+                            state.value = state.value.copy(isEditable = false)
+                        }
+                    })
+                }
+            }
+        }
+        val photo = compose.onNodeWithContentDescription(text(DSR.string.impromptu_photo))
+        val emptyPhoto = YappMainColor.basement.toArgb()
+        compose.waitUntil(5_000) {
+            photo.captureToImage().asAndroidBitmap().getPixel(20, 20) != emptyPhoto
+        }
+        photo.assertWidthIsEqualTo(80.dp).assertHeightIsEqualTo(80.dp)
+        saveProof("create-filled-top")
+        compose.onNodeWithContentDescription(text(DSR.string.impromptu_remove_photo)).performClick()
+        assertTrue(events.contains(ImpromptuCreateEvent.RemovePhoto))
+        compose.onNodeWithText(text(DSR.string.impromptu_chat_guide)).performScrollTo()
+        saveProof("create-filled-bottom")
+        compose.runOnIdle { state.value = state.value.copy(isTimeUndecided = true) }
+        compose
+            .onNodeWithContentDescription(
+                text(DSR.string.impromptu_pick_start_time),
+            ).performScrollTo()
+            .assertIsNotEnabled()
+        compose
+            .onNodeWithContentDescription(text(DSR.string.impromptu_pick_deadline_time))
+            .assertIsEnabled()
+        saveProof("create-time-undecided")
+        compose.runOnIdle { scale.value = 1.5f }
+        compose.onNodeWithContentDescription(text(DSR.string.impromptu_name_hint)).performScrollTo()
+        saveProof("create-large-font-top")
+        compose.onNodeWithText(text(DSR.string.impromptu_chat_guide)).performScrollTo()
+        saveProof("create-large-font-bottom")
+        compose
+            .onNode(
+                hasText(text(DSR.string.impromptu_create)) and hasClickAction(),
+            ).performClick()
+            .assertIsNotEnabled()
+        assertEquals(1, events.count { it == ImpromptuCreateEvent.Submit })
     }
 
     private fun show(

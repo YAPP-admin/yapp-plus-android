@@ -1,0 +1,14 @@
+# 번개 생성 폼 디자인 QA · 2027-01-01
+
+Figma Desktop의 YAPP+ / ㄴ UI / Inspect에서 `Flash-create-empty`·`Flash-create`·`Flash-create-later`를 직접 선택했습니다. COM-04·MEM-05·DEC-0139를 따릅니다. 실제 요청·이동이 없는 debug fixture 렌더링이며 배포 앱 검증과 구분합니다.
+
+API 36 E2E_Playground(`emulator-5582`), 세로 1080×2400px·420dpi·글꼴 1.0에서 393×756dp 영역을 캡처했습니다. 원본은 393×1143이며 iOS 상태 바 62·홈 인디케이터 34를 제외하고 같은 너비의 스크롤 본문을 비교했습니다. 추가 조건은 CompositionLocal 글꼴 1.5배입니다. 사진은 기존 로컬 그래픽으로, 원본 체크무늬를 앱 자산으로 사용하지 않았습니다.
+
+| 상태 | Figma 원본 | 테스트 렌더링·판정 |
+| --- | --- | --- |
+| 빈 폼 | [2694:22144](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2694-22144) · [PNG](assets/2027-01-01-impromptu-create/figma-empty.png) | [상단](assets/2027-01-01-impromptu-create/create-empty-top.png) · [스크롤](assets/2027-01-01-impromptu-create/create-empty-bottom.png): 일치. 비활성 버튼의 연한 주황색을 기존 `BrandAction`의 회색 배경·문자로 수정했습니다. 헤더 54·본문 여백 16·입력 높이 52·사진 80·라벨과 입력 간격 8을 확인했습니다. |
+| 작성 완료 | [2694:21992](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2694-21992) · [PNG](assets/2027-01-01-impromptu-create/figma-filled.png) | [상단](assets/2027-01-01-impromptu-create/create-filled-top.png) · [스크롤](assets/2027-01-01-impromptu-create/create-filled-bottom.png): 배치 일치. 사진 1/1·추가 비활성·삭제·본문 카운터·정원 단위·선택 링크·고정 버튼을 확인했습니다. 실제 서버 사진은 미검증입니다. |
+| 시간 미정 | [2694:22257](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2694-22257) · [PNG](assets/2027-01-01-impromptu-create/figma-later.png) | [선택 상태](assets/2027-01-01-impromptu-create/create-time-undecided.png): 일치. 체크 표시와 시작 시간만 비활성화되며 모집 마감 입력은 유지됩니다. 원본 SVG를 재사용하고 비활성 아이콘은 원본 토큰으로 tint합니다. |
+| 글꼴 1.5배·제출 중 | 전용 프레임 없음 | Figma 시각 판정 대상 외. [본문](assets/2027-01-01-impromptu-create/create-large-font-top.png) · [하단](assets/2027-01-01-impromptu-create/create-large-font-bottom.png)에서 스크롤과 마지막 입력·고정 버튼에 접근했습니다. 날짜는 한 줄 말줄임이며 접근성 이름은 유지합니다. 제출 중 편집·중복 제출은 호출자가 전달한 상태로 비활성화합니다. |
+
+검증 APK SHA-256은 `2798374534e5caa98bcd0e29d87cf8ec0ca8ddee7ecb4b94d011ecfdf348dd65`입니다. `./gradlew :feature:community:impromptu:assembleDebugAndroidTest` 후 해당 APK를 설치하고 `adb -s emulator-5582 shell am instrument -w -r -e class com.yapp.plus.feature.community.impromptu.ImpromptuComponentsUiTest,com.yapp.plus.feature.community.impromptu.ImpromptuDetailScreenUiTest com.yapp.plus.feature.community.impromptu.test/androidx.test.runner.AndroidJUnitRunner`로 `OK (9 tests)`를 확인했습니다. 새 폼 2건은 원문 입력·선택 대상·삭제·시간 미정·제출 비활성·큰 글꼴을, 기존 7건은 상세 회귀를 검사합니다. 전체 `./gradlew ktlintCheck :feature:community:impromptu:lintDebug :core:designsystem:assembleDebug :core:designsystem:lintDebug :app:assembleDebug :app:lintDebug`, Wiki·diff 검사를 통과했습니다. 검증 중 동시 실행의 산출물 충돌·기기 응답 시간 초과가 발생해 빌드와 기기 테스트를 직렬 재실행했습니다. 캡처 추출 뒤 검증 APK를 제거했고 Figma 디자인은 변경하지 않았습니다. 사진 선택기·날짜/시간 다이얼로그·권한·입력 검증·업로드·생성 API·실제 이동은 후속 Feature 범위이며 이번 시각 판정에 포함하지 않습니다. 정책의 미반영 상태는 유지합니다.

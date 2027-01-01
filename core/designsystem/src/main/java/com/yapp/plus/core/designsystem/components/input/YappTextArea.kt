@@ -46,6 +46,7 @@ fun YappTextArea(
     errorText: String? = null,
     minHeight: Dp = if (size == YappTextAreaSize.Large) 94.dp else 82.dp,
     characterCount: Int = value.length,
+    inputContentDescription: String? = title,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -96,7 +97,7 @@ fun YappTextArea(
                             .border(strokeWidth, borderColor, shape)
                             .background(background, shape)
                             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
-                            .semantics { title?.let { contentDescription = it } },
+                            .semantics { inputContentDescription?.let { contentDescription = it } },
                     enabled = enabled,
                     readOnly = readOnly,
                     minLines = 3,

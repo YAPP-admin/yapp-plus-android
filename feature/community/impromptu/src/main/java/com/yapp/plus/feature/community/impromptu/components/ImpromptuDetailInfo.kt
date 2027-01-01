@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
@@ -34,6 +35,8 @@ import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
 import com.yapp.plus.core.designsystem.R as DSR
 import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 import com.yapp.plus.core.designsystem.theme.YappTypography as Typography
+
+private val OPEN_CHAT_BUTTON_MIN_WIDTH = 55.dp
 
 @Composable
 internal fun ImpromptuDetailInfo(
@@ -156,7 +159,7 @@ internal fun ImpromptuOpenChat(
                 YappButton(
                     stringResource(DSR.string.impromptu_enter),
                     { onOpen(url) },
-                    modifier = Modifier.widthIn(min = Spacing.x14),
+                    modifier = Modifier.widthIn(min = OPEN_CHAT_BUTTON_MIN_WIDTH),
                     variant = YappButtonVariant.OutlinedAssistive,
                     size = YappButtonSize.CompactAction,
                 )

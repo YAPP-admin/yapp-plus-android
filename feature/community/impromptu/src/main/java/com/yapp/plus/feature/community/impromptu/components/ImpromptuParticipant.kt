@@ -23,12 +23,15 @@ import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 import com.yapp.plus.core.designsystem.theme.YappTypography as Typography
 
 @Composable
-internal fun ImpromptuParticipantRow(member: ImpromptuParticipant) {
+internal fun ImpromptuParticipantRow(
+    member: ImpromptuParticipant,
+    generationNumber: Int?,
+) {
     val isHost = member.isHost
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.x5, vertical = Spacing.x1_5)
+            .padding(horizontal = Spacing.x5)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.x3),
@@ -47,7 +50,7 @@ internal fun ImpromptuParticipantRow(member: ImpromptuParticipant) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.x2),
             ) {
                 YappText(
-                    member.teamName?.takeIf { it.isNotBlank() }
+                    generationNumber?.let { stringResource(DSR.string.gathering_generation, it) }
                         ?: stringResource(DSR.string.gathering_unknown),
                     Typography.scaleT3Medium,
                     YappMainColor.textSubtle,
@@ -55,7 +58,7 @@ internal fun ImpromptuParticipantRow(member: ImpromptuParticipant) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                VerticalDivider(Modifier.height(Spacing.x2_5), color = YappMainColor.dividerWeak)
+                VerticalDivider(Modifier.height(Spacing.x2_5), color = YappMainColor.border)
                 YappText(
                     member.position.positionLabelRes()?.let { stringResource(it) }
                         ?: stringResource(DSR.string.gathering_unknown),
@@ -66,10 +69,11 @@ internal fun ImpromptuParticipantRow(member: ImpromptuParticipant) {
         }
         if (isHost || member.isMe) {
             val label = if (isHost) DSR.string.impromptu_host else DSR.string.impromptu_me
+            val tint = if (isHost) YappMainColor.brandContrast else YappMainColor.textSecondary
             ImpromptuBadge(
                 text = stringResource(label),
-                background = if (isHost) YappMainColor.brandWeak else YappMainColor.basement,
-                foreground = if (isHost) YappMainColor.brand else YappMainColor.textSecondary,
+                background = if (isHost) YappMainColor.brandWeakSurface else YappMainColor.basement,
+                foreground = tint,
             )
         }
     }

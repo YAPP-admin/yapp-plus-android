@@ -2,6 +2,7 @@ package com.yapp.plus.feature.community.impromptu
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -46,6 +47,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.Instant
 import com.yapp.plus.core.designsystem.R as DSR
+import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 
 @RunWith(AndroidJUnit4::class)
 class ImpromptuComponentsUiTest {
@@ -66,12 +68,19 @@ class ImpromptuComponentsUiTest {
         show {
             ImpromptuDetailHeader(canManage = true, onBack = { back++ }, onManage = { manage++ })
             ImpromptuDetailInfo(detail, { opened += it })
-            for (member in data.participants) ImpromptuParticipantRow(member)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.x3)) {
+                for (member in data.participants) {
+                    ImpromptuParticipantRow(member, generationNumber = 29)
+                }
+            }
         }
         compose.onNodeWithText(text(DSR.string.impromptu_count, 9, 2)).assertIsDisplayed()
         compose.onNodeWithText(text(DSR.string.gathering_recruiting)).assertIsDisplayed()
         compose.onNodeWithText("2026.03.21 (토) 18:30").assertIsDisplayed()
         compose.onNodeWithText("03.20 (금) 23:59").assertIsDisplayed()
+        compose
+            .onNodeWithText(data.participants.first().name, substring = true)
+            .assertHeightIsEqualTo(40.dp)
         val description = text(DSR.string.impromptu_manage)
         val icon = compose.onNodeWithContentDescription(description, useUnmergedTree = true)
         icon.assertWidthIsEqualTo(24.dp).assertHeightIsEqualTo(24.dp)
@@ -86,7 +95,7 @@ class ImpromptuComponentsUiTest {
         compose
             .onNodeWithText(text(DSR.string.impromptu_enter))
             .assertHeightIsEqualTo(36.dp)
-            .assertWidthIsEqualTo(56.dp)
+            .assertWidthIsEqualTo(55.dp)
             .performClick()
         compose.runOnIdle {
             assertEquals(1, back)
@@ -116,8 +125,10 @@ class ImpromptuComponentsUiTest {
         show(fontScale = 1.5f) {
             ImpromptuDetailHeader(canManage = false, onBack = {}, onManage = {})
             ImpromptuDetailInfo(detail, {})
-            ImpromptuParticipantRow(host)
-            ImpromptuParticipantRow(me)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.x3)) {
+                ImpromptuParticipantRow(host, generationNumber = null)
+                ImpromptuParticipantRow(me, generationNumber = 29)
+            }
         }
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(title).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
@@ -140,11 +151,10 @@ class ImpromptuComponentsUiTest {
             .onNodeWithText(text(DSR.string.impromptu_me), useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-        layouts.clear()
+        compose.onNodeWithText(team, useUnmergedTree = true).assertDoesNotExist()
         compose
-            .onNodeWithText(team, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertTrue(layouts.single().isLineEllipsized(0))
+            .onNodeWithText(text(DSR.string.gathering_generation, 29), useUnmergedTree = true)
+            .assertIsDisplayed()
         compose
             .onNodeWithText(text(DSR.string.profile_position_designer), useUnmergedTree = true)
             .assertIsDisplayed()

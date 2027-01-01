@@ -1131,5 +1131,5 @@ last_verified: 2026-11-30
 - 이유: 혼합 목록은 소모임과 번개를 구분하지만 Android의 실제 번개 상세·생성 계약은 없습니다. 사용자가 임시 안내를 통한 목록 연결 대신 실제 상세·생성의 선행 PR을 먼저 진행하도록 선택했습니다.
 - 근거: [Android #436](https://github.com/YAPP-admin/yapp-plus-android/issues/436), [YAP-294](https://linear.app/yappplus/issue/YAP-294), [확인한 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-번개-생성), COM-04·MEM-05.
 - 반영: [설계 패턴](design-patterns.md#번개-상세생성의-선행-계약), Domain 계약과 [#438](https://github.com/YAPP-admin/yapp-plus-android/issues/438)의 원격 API·DTO·Repository·Hilt 등록. 입력·만료·실패를 검증하며 생성 결과 미확인 시 자동 재전송하지 않는 계약을 유지합니다.
-- 적용 상태: Domain·Data와 [#441](https://github.com/YAPP-admin/yapp-plus-android/issues/441)의 번개 전용 UI 모듈·상세 표시 컴포넌트를 준비했습니다. 전체 상세·생성 UI → 혼합 목록·실제 화면 Feature 연결은 후속입니다. 참여·취소·수정·삭제·추가 모집·후기 구현과 운영 공개는 이 계약으로 확대하지 않습니다.
+- 적용 상태: Domain·Data와 [#441](https://github.com/YAPP-admin/yapp-plus-android/issues/441)의 번개 전용 UI 모듈·상세 표시 컴포넌트를 준비했습니다. 참여자 기수 표시는 UI 입력을 준비했으며 실제 API 필드 보완이 필요합니다. 전체 상세·생성 UI → 혼합 목록·실제 화면 Feature 연결은 후속입니다. 참여·취소·수정·삭제·추가 모집·후기 구현과 운영 공개는 이 계약으로 확대하지 않습니다.
 - 대체한 결정: 없음. DEC-0138의 혼합 목록 계약은 유지합니다.

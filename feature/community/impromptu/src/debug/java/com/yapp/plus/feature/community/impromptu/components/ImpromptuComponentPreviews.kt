@@ -22,6 +22,7 @@ internal fun ImpromptuParticipantPreview() {
                 .impromptuPreviewData()
                 .participants
                 .first(),
+            generationNumber = 29,
         )
     }
 }
@@ -46,8 +47,8 @@ internal fun ImpromptuBadgePreview() {
     YappTheme {
         ImpromptuBadge(
             stringResource(DSR.string.impromptu_host),
-            background = YappMainColor.brandWeak,
-            foreground = YappMainColor.brand,
+            background = YappMainColor.brandWeakSurface,
+            foreground = YappMainColor.brandContrast,
         )
     }
 }

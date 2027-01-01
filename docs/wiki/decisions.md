@@ -1123,3 +1123,13 @@ last_verified: 2026-11-30
 - 반영: [설계 패턴](design-patterns.md#소모임-공통-표시-컴포넌트), [서버 연결 기록](server-integration-notes.md#소모임번개-혼합-목록-계약-준비-2026-12-31), Domain·Data 계약·Hilt 바인딩, [Android #434](https://github.com/YAPP-admin/yapp-plus-android/issues/434)의 상태·콜백 기반 혼합 목록 UI와 Preview.
 - 적용 상태: 계약·응답 매핑과 표시 UI를 구현했습니다. UI는 [Figma 전체 목록](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2768-16080)·[번개 필터](https://www.figma.com/design/LUFGoDnVmwJT43QhecBI8x?node-id=2694-21870)를 따릅니다. ViewModel·유형별 상세 이동 및 COM-04와 서버의 오늘 번개 노출 기준 정합성 확인은 후속입니다.
 - 대체한 결정: 없음. DEC-0133의 개발 빌드 연결과 운영 공개 범위는 이 변경으로 확대하지 않습니다.
+
+## DEC-0139 · 번개 상세·생성 Domain 계약
+
+- 기록일: 2027-01-01
+- 결정: `:domain`의 `impromptu/model`·`impromptu/repository`에 상세·참여자·생성 초안·업로드 완료 사진 예약·이미지 조회 모델과 `ImpromptuRepository`를 둡니다. 상세의 공통 표시값은 기존 `ImpromptuCard`를 재사용하고 결과는 `YappResult`로 전달합니다.
+- 이유: 혼합 목록은 소모임과 번개를 구분하지만 Android의 실제 번개 상세·생성 계약은 없습니다. 사용자가 임시 안내를 통한 목록 연결 대신 실제 상세·생성의 선행 PR을 먼저 진행하도록 선택했습니다.
+- 근거: [Android #436](https://github.com/YAPP-admin/yapp-plus-android/issues/436), [YAP-294](https://linear.app/yappplus/issue/YAP-294), [확인한 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-번개-생성), COM-04·MEM-05.
+- 반영: [설계 패턴](design-patterns.md#번개-상세생성의-선행-계약)과 Domain 계약. 전송 후 생성 결과를 확인할 수 없는 실패는 `CreationUnconfirmed`로 구분하고 자동 재전송하지 않습니다. 사진 예약·서명 헤더·HTTP 처리와 입력 검증은 후속 구현에서 연결합니다.
+- 적용 상태: Domain → Data → 상세·생성 UI → 혼합 목록·실제 화면 Feature 연결 순서로 진행합니다. 참여·취소·수정·삭제·추가 모집·후기 구현과 운영 공개는 이 계약으로 확대하지 않습니다.
+- 대체한 결정: 없음. DEC-0138의 혼합 목록 계약은 유지합니다.

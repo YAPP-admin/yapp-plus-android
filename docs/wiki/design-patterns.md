@@ -141,7 +141,7 @@ last_verified: 2026-12-09
 
 `ImpromptuRepository`는 상세·참여자 명단·대표 사진 조회와 대표 사진 업로드·생성을 `YappResult`로 분리합니다. 상세의 공통 표시값은 기존 `ImpromptuCard`를 재사용하고 방장·본인 여부는 참여자 응답으로 전달합니다. 생성 초안은 한국 시간의 날짜·선택 시간·모집 마감과 업로드 완료 사진 예약을 보유합니다. Data는 사진 예약·서명 헤더 PUT·요청 필드 매핑을 소유하며 업로드를 마친 참조와 `reservationExpiresAt`만 반환합니다. 생성 요청을 전송한 뒤 결과를 확인하지 못하면 `CreationUnconfirmed`로 구분해 자동 재전송하지 않습니다. [DEC-0139](decisions.md#dec-0139--번개-상세생성-domain-계약)
 
-Data의 원격 API·DTO와 사진 업로드 호출을 준비했습니다. 사진 PUT은 인증·로깅·리디렉션이 없는 전용 client를 입력받아 실행하며 체크섬과 전송 바이트를 일치시킵니다. Repository의 입력·실패 매핑과 Hilt 연결은 후속 Data PR에서 진행합니다. 이후 상세·생성 UI와 혼합 목록의 ViewModel·실제 화면 이동을 연결하며 임시 준비 중 안내를 새 진입점에 추가하지 않습니다.
+Data 구현을 Hilt에 등록했습니다. Repository는 유효한 ID·사진 MIME/크기·예약 만료·분 단위 입력을 검증하고 `YappResult`를 반환합니다. 사진 PUT은 인증·로깅·리디렉션이 없는 전용 client로 실행하며 업로드 완료 뒤에도 예약의 유효성을 확인합니다. API 인증 실패와 PUT 실패를 구분하고, 생성 결과를 확인하지 못한 실패는 `CreationUnconfirmed`로 반환합니다. 상세·생성 UI와 혼합 목록의 ViewModel·실제 화면 이동은 후속이며 임시 준비 중 안내를 새 진입점에 추가하지 않습니다.
 
 ### 사전 출결 보고 확인과 수정
 

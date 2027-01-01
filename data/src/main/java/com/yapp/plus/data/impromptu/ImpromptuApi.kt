@@ -18,6 +18,8 @@ internal object ImpromptuApi {
     const val RECRUITMENT_DEADLINE_TIME_FIELD = "recruitmentDeadlineTime"
     const val CAPACITY_FIELD = "capacity"
     const val OPEN_CHAT_URL_FIELD = "openChatUrl"
+    const val ERROR_CODE_FIELD = "code"
+    const val INVALID_PHOTO_ERROR_CODE = "INVALID_IMPROMPTU_PHOTO"
 
     const val CARD_TYPE = "IMPROMPTU"
     const val RECRUITING_STATUS = "RECRUITING"
@@ -26,6 +28,8 @@ internal object ImpromptuApi {
     const val MIN_PARTICIPANT_COUNT = 0
     const val MIN_CAPACITY = 2
     const val MAX_CAPACITY = 30
+    const val MIN_PHOTO_BYTES = 1
+    const val MAX_PHOTO_BYTES = 10 * 1024 * 1024
     const val HTTPS_SCHEME = "https"
     val RECRUITMENT_STATUSES = setOf(RECRUITING_STATUS, CLOSED_STATUS)
 

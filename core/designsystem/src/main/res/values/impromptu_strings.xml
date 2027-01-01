@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="impromptu_title">번개</string>
+    <string name="impromptu_count">%1$d/%2$d명</string>
+    <string name="impromptu_date">일시</string>
+    <string name="impromptu_date_time">%1$s %2$s</string>
+    <string name="impromptu_capacity">모집 인원</string>
+    <string name="impromptu_deadline">모집 마감</string>
+    <string name="impromptu_host">방장</string>
+    <string name="impromptu_me">나</string>
+    <string name="impromptu_open_chat">오픈카톡방</string>
+    <string name="impromptu_enter">입장</string>
+    <string name="impromptu_manage">번개 관리</string>
+</resources>

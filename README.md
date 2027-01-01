@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-21개 Gradle 모듈의 공통 설정은 `build-logic` convention plugin으로 관리합니다. Hilt 앱 진입점과 Ktor API client·JSON 직렬화가 있고, 이번 주 세션과 현재 기수 일정 조회는 Domain·Data·Feature·App에 연결했습니다. 홈은 세션과 출석 인증 API를 사용하고 일정 탭은 현재 기수 세션을 조회합니다. 홈 사전 보고도 지각·조퇴·결석 선택과 사유 입력을 서버에 연결했습니다.
+29개 Gradle 모듈의 공통 설정은 `build-logic` convention plugin으로 관리합니다. Hilt 앱 진입점과 Ktor API client·JSON 직렬화가 있고, 이번 주 세션과 현재 기수 일정 조회는 Domain·Data·Feature·App에 연결했습니다. 홈은 세션과 출석 인증 API를 사용하고 일정 탭은 현재 기수 세션을 조회합니다. 홈 사전 보고도 지각·조퇴·결석 선택과 사유 입력을 서버에 연결했습니다.
 
 로그인·회원가입 UI는 별도 Feature입니다. Google Credential Manager ID Token과 원본 nonce를 YAPP native-authentication API에 보내고, `SIGNED_IN` 세션을 암호화 저장하거나 `SIGNUP_REQUIRED` 토큰으로 기존 회원가입 입력 흐름을 진행합니다. 가입 성공 시 세션을 저장하며, 승인 상태가 확인된 회원에게만 메인 화면을 엽니다. 대기·반려·미확인 상태에는 별도 안내를 제공하고 저장 세션 또는 푸시 진입 전에도 서버 승인 여부를 확인합니다. [서버 연결 확인 기록](docs/wiki/server-integration-notes.md)을 참고하세요.
 
@@ -21,7 +21,7 @@ YAPP access/refresh token 쌍은 암호화해 저장·복원하고, 인증 요�
 인증된 API의 401 갱신과 원래 요청 1회 재시도, 동시 갱신 공유를 구현했습니다. Data의 인증·가입·갱신 API와 DTO, DataStore 토큰 저장소를 App singleton으로 조립하며, `:core:datastore`는 토큰 쌍을 암호화해 저장·복원합니다. 저장소 프로세스 재시작 검증 방법은 [모듈 구조](docs/wiki/module-structure.md#인증-세션-자동-검증)에 있습니다.
 
 MVVM + 단방향 상태 흐름(UDF)을 사용하고, 비즈니스 규칙은 필요한 범위의 Clean Architecture로 분리합니다.
-현재 21개 Gradle 모듈과 build-logic 설정, 디자인시스템 공통 표현과 직군 프로필 아바타, `:core:ui`의 공통 ViewModel 및 날짜/시간 포맷터 리소스, `:core:preview`의 재사용 Preview 데이터가 준비되어 있습니다. 시작 시 저장된 로그인 정보 확인은 `:feature:splash`, 로그인은 `:feature:login`, 가입 입력·단계·상태는 `:feature:signup`이 소유합니다. App은 Navigation Compose 2.10.2의 타입 기반 목적지와 Google ID 토큰 콜백을 조립하고, 메인 탭 내비게이션·선택 상태와 설정 화면 이동 상태도 소유합니다. 가입 단계와 입력값은 Feature의 `SignUpViewModel` 및 `SavedStateHandle`로 유지·복원합니다. 구현 상태와 모듈별 책임은 [Wiki 모듈 구조](docs/wiki/module-structure.md), 의존성 방향과 라이브러리 선택은 [Wiki 아키텍처](docs/wiki/architecture.md)에서 확인합니다. 출석 모델·정책·Repository·UI와 API 호출은 확정된 요구사항에 따라 구현합니다.
+현재 29개 Gradle 모듈과 build-logic 설정, 디자인시스템 공통 표현과 직군 프로필 아바타, `:core:ui`의 공통 ViewModel 및 날짜/시간 포맷터 리소스, `:core:preview`의 재사용 Preview 데이터가 준비되어 있습니다. 시작 시 저장된 로그인 정보 확인은 `:feature:splash`, 로그인은 `:feature:login`, 가입 입력·단계·상태는 `:feature:signup`이 소유합니다. App은 Navigation Compose 2.10.2의 타입 기반 목적지와 Google ID 토큰 콜백을 조립하고, 메인 탭 내비게이션·선택 상태와 설정 화면 이동 상태도 소유합니다. 가입 단계와 입력값은 Feature의 `SignUpViewModel` 및 `SavedStateHandle`로 유지·복원합니다. 구현 상태와 모듈별 책임은 [Wiki 모듈 구조](docs/wiki/module-structure.md), 의존성 방향과 라이브러리 선택은 [Wiki 아키텍처](docs/wiki/architecture.md)에서 확인합니다. 출석 모델·정책·Repository·UI와 API 호출은 확정된 요구사항에 따라 구현합니다.
 
 ## 프로젝트 지식
 
@@ -137,3 +137,5 @@ OpenAI Docs는 사용자 정의 프롬프트를 더 이상 권장하지 않지�
 홈은 이번 주 세션·달력·출석 코드 입력/완료 흐름을 표시하고, 출석 검증은 YAPP API를 사용합니다. 보고 UI와 주간 공지·게시판 목록·상세·읽음은 서버 API를 사용합니다. 홈 알림함에서 받은 알림을 확인하고 공지 상세를 열 수 있습니다. 별도 출석 점수 메뉴는 숨깁니다. 목표 동작은 [출석 정책](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/attendance.md)의 정책 ID와 반영 상태를 확인하고, 작업 기록은 [#82](https://github.com/YAPP-admin/yapp-plus-android/issues/82)를 참고합니다.
 
 `:feature:community:gathering`은 소모임 목록·참여자·활동 인증 조회, 좋아요와 본인 글 삭제를 개발 API에 연결합니다. Release는 기존 준비 중 화면을 유지합니다. 신규 인증 등록·편집·댓글 변경은 후속 범위입니다. [작업 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268) · [검증 기록](docs/qa/2026-12-22-gathering-api.md).
+
+`:feature:community:impromptu`에는 번개 상세 정보·참여자·헤더·오픈카톡 표시 컴포넌트와 Preview를 준비했습니다. 전체 상세 화면·생성 폼과 실제 요청·이동은 후속입니다. [작업 #441](https://github.com/YAPP-admin/yapp-plus-android/issues/441) · [검증 기록](docs/qa/2027-01-01-impromptu-components.md).

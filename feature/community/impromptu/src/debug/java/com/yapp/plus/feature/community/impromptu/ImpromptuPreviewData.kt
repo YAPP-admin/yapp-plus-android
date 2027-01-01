@@ -53,3 +53,17 @@ internal fun Context.impromptuPreviewData(): ImpromptuPreviewData {
         participants = members,
     )
 }
+
+internal fun Context.impromptuCreatePreviewState() =
+    ImpromptuCreateState(
+        title = getString(DSR.string.impromptu_preview_run_title),
+        body = getString(DSR.string.impromptu_preview_create_body),
+        photoUri = "android.resource://$packageName/${DSR.drawable.graphic_auth_complete}",
+        startsDate = LocalDate.of(2026, 3, 21),
+        startsTime = LocalTime.of(18, 30),
+        deadlineDate = LocalDate.of(2026, 3, 19),
+        deadlineTime = LocalTime.of(23, 59),
+        capacity = "10",
+        openChatUrl = getString(DSR.string.impromptu_preview_run_chat),
+        canSubmit = true,
+    )

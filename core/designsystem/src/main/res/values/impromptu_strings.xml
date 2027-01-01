@@ -15,4 +15,26 @@
     <string name="impromptu_join">참여하기</string>
     <string name="impromptu_cancel">참여 취소하기</string>
     <string name="impromptu_photo">번개 대표 사진</string>
+    <string name="impromptu_create">번개 만들기</string>
+    <string name="impromptu_name">번개 이름</string>
+    <string name="impromptu_name_hint">번개 이름을 입력해 주세요</string>
+    <string name="impromptu_body">내용</string>
+    <string name="impromptu_body_hint">장소, 준비물 등을 적어 주세요</string>
+    <string name="impromptu_start_date">날짜</string>
+    <string name="impromptu_select_date">날짜 선택</string>
+    <string name="impromptu_select_time">시간 선택</string>
+    <string name="impromptu_pick_start_date">번개 날짜 선택</string>
+    <string name="impromptu_pick_start_time">번개 시간 선택</string>
+    <string name="impromptu_pick_deadline_date">모집 마감 날짜 선택</string>
+    <string name="impromptu_pick_deadline_time">모집 마감 시간 선택</string>
+    <string name="impromptu_time_later">나중에 정할게요</string>
+    <string name="impromptu_maximum">최대 인원</string>
+    <string name="impromptu_maximum_hint">최대 인원을 입력해 주세요</string>
+    <string name="impromptu_people_unit">명</string>
+    <string name="impromptu_chat_link">오픈카톡 링크</string>
+    <string name="impromptu_chat_hint">오픈카톡 링크를 붙여 넣어 주세요</string>
+    <string name="impromptu_chat_guide">참여한 사람에게만 보여요</string>
+    <string name="impromptu_pick_photo">대표 사진 선택</string>
+    <string name="impromptu_remove_photo">대표 사진 삭제</string>
+    <string name="impromptu_photo_limit">/1</string>
 </resources>

@@ -9,4 +9,10 @@
     <string name="impromptu_preview_ios">윤야뿌</string>
     <string name="impromptu_preview_team">%1$d팀</string>
     <string name="impromptu_preview_chat">open.kakao.com/o/sYapp33</string>
+    <string name="impromptu_preview_me">김야뿌</string>
+    <string name="impromptu_preview_seo">서야뿌</string>
+    <string name="impromptu_preview_park">박야뿌</string>
+    <string name="impromptu_preview_run_title">한강 러닝</string>
+    <string name="impromptu_preview_run_body">반포에서 5km 같이 뛰어요</string>
+    <string name="impromptu_preview_run_chat">open.kakao.com/o/sYappRun</string>
 </resources>

@@ -97,6 +97,7 @@ private fun buttonTextStyle(size: YappButtonSize) =
         YappButtonSize.Settings, YappButtonSize.MainAction -> YappTypography.scaleT6Bold
         YappButtonSize.HomeSecondary,
         YappButtonSize.HomeSecondarySmall,
+        YappButtonSize.CompactAction,
         -> YappTypography.scaleT4Bold
         YappButtonSize.CallToAction ->
             YappTypography.scaleT5Bold

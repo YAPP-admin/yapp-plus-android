@@ -26,6 +26,7 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | `:feature:schedule` | `com.yapp.plus.feature.schedule` | 현재 기수 일정 API Route·ViewModel·UI 매핑 및 일정 화면·모델 구현됨; App에서 연결 |
 | `:feature:board` | `com.yapp.plus.feature.board` | 공지 분류·커서 목록·Markdown 상세·과제·첨부 이미지·읽음 확인 API 연결 |
 | `:feature:community:gathering` | `com.yapp.plus.feature.community.gathering` | 개발 빌드의 소모임 목록·참여자·주차별 활동·인증 상세·사진·댓글 조회와 좋아요·본인 글 삭제 |
+| `:feature:community:impromptu` | `com.yapp.plus.feature.community.impromptu` | 번개 상세 정보·참여자·헤더·오픈카톡 표시 컴포넌트와 debug Preview; 상세 화면·생성 폼·실제 요청·이동은 후속 |
 | `:feature:community` | `com.yapp.plus.feature.community` | 뒤풀이 목록 및 공유 커뮤니티 UI |
 | `:feature:community:afterparty` | `com.yapp.plus.feature.community.afterparty` | 뒤풀이 상세·참석 응답·참석자 목록·홈 배너 |
 | `:feature:community:settlement` | `com.yapp.plus.feature.community.settlement` | 정산 상세·납부·작성·수정·영수증 |

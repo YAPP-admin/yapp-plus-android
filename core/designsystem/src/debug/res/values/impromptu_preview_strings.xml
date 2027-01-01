@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="impromptu_preview_title">세션 끝나고 공덕 저녁</string>
+    <string name="impromptu_preview_body">세션 끝나고 근처에서 같이 저녁 먹어요. 메뉴는 모여서 정해요!</string>
+    <string name="impromptu_preview_host">최야뿌</string>
+    <string name="impromptu_preview_designer">이야뿌</string>
+    <string name="impromptu_preview_web">강야뿌</string>
+    <string name="impromptu_preview_android">한야뿌</string>
+    <string name="impromptu_preview_ios">윤야뿌</string>
+    <string name="impromptu_preview_team">%1$d팀</string>
+    <string name="impromptu_preview_chat">open.kakao.com/o/sYapp33</string>
+</resources>

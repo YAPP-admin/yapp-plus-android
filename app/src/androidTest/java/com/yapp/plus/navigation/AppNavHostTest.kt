@@ -41,6 +41,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -70,9 +71,12 @@ import io.ktor.client.request.request
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -104,6 +108,8 @@ class AppNavHostTest {
     private val created = AtomicInteger(0)
     private val uploads = AtomicInteger(0)
     private val flashQueries = AtomicInteger(0)
+    private val edited = AtomicInteger(0)
+    private var editScenario = false
 
     @Before
     fun setUp() {
@@ -390,6 +396,66 @@ class AppNavHostTest {
         }
     }
 
+    @Test
+    fun hostEditsExistingImpromptuUsingNewPhotoAndReturnsToRefreshedDetail() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resolver = context.contentResolver
+        val values =
+            ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "yapp-edit-${UUID.randomUUID()}")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/YappTests")
+            }
+        val photo = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+        try {
+            val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+            requireNotNull(resolver.openOutputStream(photo)).use {
+                assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            bitmap.recycle()
+            selectedPhoto = photo
+            editScenario = true
+            withServerFixtures {
+                enterMain()
+                composeRule.onNodeWithText("커뮤니티").performClick()
+                composeRule.onNodeWithText("모임").performClick()
+                waitForText("오늘 번개")
+                composeRule.onNodeWithText("오늘 번개").performClick()
+                waitForText("서버 상세")
+                composeRule.waitUntil(10_000) {
+                    composeRule.onAllNodesWithContentDescription("번개 관리").fetchSemanticsNodes().isNotEmpty()
+                }
+                composeRule.onNodeWithContentDescription("번개 관리").performClick()
+                composeRule.onNodeWithText("수정").performClick()
+                assertCurrentRoute<AppNavigationDestination.ImpromptuEdit>()
+                waitForText("현재 사진을 유지할 수 없어요. 수정하려면 새 대표 사진을 선택해 주세요.")
+                val submit = composeRule.onNode(hasText("수정 완료") and hasClickAction())
+                submit.assertIsNotEnabled()
+                composeRule.onNodeWithContentDescription("번개 이름을 입력해 주세요").performTextReplacement("수정된 번개")
+                Espresso.closeSoftKeyboard()
+                submit.assertIsNotEnabled()
+                assertEquals(0, uploads.get())
+                composeRule.onNodeWithContentDescription("대표 사진 선택").performScrollTo().performClick()
+                composeRule.waitUntil(10_000) {
+                    composeRule.onAllNodesWithContentDescription("대표 사진 삭제").fetchSemanticsNodes().isNotEmpty()
+                }
+                submit.assertIsEnabled().performClick()
+                waitForText("번개를 수정했어요")
+                assertCurrentRoute<AppNavigationDestination.Impromptu>()
+                waitForText("수정된 번개")
+                assertEquals(1, edited.get())
+                assertEquals(1, uploads.get())
+                assertEquals(0, created.get())
+                val file = File(context.getExternalFilesDir(null), "impromptu-edited-detail.png")
+                val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
+                file.outputStream().use { assertTrue(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            }
+        } finally {
+            selectedPhoto = null
+            resolver.delete(photo, null, null)
+        }
+    }
+
     private fun pickDate(
         description: String,
         date: LocalDate,
@@ -462,15 +528,46 @@ class AppNavHostTest {
                             created.incrementAndGet()
                             """{"id":2}"""
                         }
-                        "impromptus/1" -> """{"id":1,"title":"오늘 번개","body":"서버 상세",
-                            "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now()}",
-                            "startsTime":null,"participantCount":31,"capacity":2,
-                            "recruitmentDeadlineAt":"${Instant.now().plusSeconds(3600)}",
-                            "manuallyClosedAt":null,"openChatUrl":null}"""
+                        "impromptus/1" -> {
+                            if (request.method == HttpMethod.Put) {
+                                check(editScenario)
+                                val json =
+                                    Json
+                                        .parseToJsonElement(
+                                            (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString(),
+                                        ).jsonObject
+                                assertEquals("수정된 번개", json["title"]?.jsonPrimitive?.content)
+                                assertEquals("photo-test", json["thumbnailReference"]?.jsonPrimitive?.content)
+                                edited.incrementAndGet()
+                                "{}"
+                            } else {
+                                val title = if (edited.get() > 0) "수정된 번개" else "오늘 번개"
+                                val deadline =
+                                    Instant
+                                        .now()
+                                        .plusSeconds(
+                                            3600,
+                                        ).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+                                """{"id":1,"title":"$title","body":"서버 상세",
+                                "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(
+                                    1,
+                                )}",
+                                "startsTime":null,"participantCount":31,"capacity":2,
+                                "recruitmentDeadlineAt":"$deadline","manuallyClosedAt":null,"openChatUrl":null}"""
+                            }
+                        }
                         "gatherings/1/participants" ->
                             """{"id":1,"title":"같은 ID의 소모임","subtitle":"소개",
                             "thumbnailReference":"","participantCount":4,"capacity":10,"participants":[]}"""
-                        "impromptus/1/participants" -> """{"participantCount":31,"capacity":2,"participants":[]}"""
+                        "impromptus/1/participants" -> {
+                            val person =
+                                if (editScenario) {
+                                    """{"name":"방장","position":null,"teamName":null,"isHost":true,"isMe":true}"""
+                                } else {
+                                    ""
+                                }
+                            """{"participantCount":31,"capacity":2,"participants":[$person]}"""
+                        }
                         "users/me/notifications" ->
                             """
                             {"items":[{"id":7,"content":"이번 주 세션 알림","sentDate":"2026-11-25",
@@ -505,7 +602,12 @@ class AppNavHostTest {
                     }
                 respond(
                     body,
-                    status = if (path == "impromptus") HttpStatusCode.Created else HttpStatusCode.OK,
+                    status =
+                        when {
+                            path == "impromptus" -> HttpStatusCode.Created
+                            path == "impromptus/1" && request.method == HttpMethod.Put -> HttpStatusCode.NoContent
+                            else -> HttpStatusCode.OK
+                        },
                     headers = headersOf(HttpHeaders.ContentType, "application/json"),
                 )
             }
@@ -517,8 +619,9 @@ class AppNavHostTest {
             }
             if (selectedPhoto != null) {
                 entryPoint.photoUploadClient().plugin(HttpSend).intercept { request ->
-                    if (request.url.host != "upload.invalid") return@intercept execute(request)
-                    checkNotNull(active.get()).request(request).call
+                    val client = active.get()
+                    if (request.url.host != "upload.invalid" || client == null) return@intercept execute(request)
+                    client.request(request).call
                 }
             }
             try {

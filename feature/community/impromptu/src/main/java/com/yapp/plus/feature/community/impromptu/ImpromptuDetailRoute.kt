@@ -47,7 +47,6 @@ internal fun ImpromptuDetailContent(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toast = remember { YappToastManager() }
-    val editToast = remember { YappToastManager() }
     var handledEdit by rememberSaveable { mutableStateOf(0L) }
     val uriHandler = LocalUriHandler.current
     val resources = LocalResources.current
@@ -57,7 +56,7 @@ internal fun ImpromptuDetailContent(
         if (editRequest > handledEdit) {
             handledEdit = editRequest
             withFrameNanos { }
-            editToast.show(YappToastData(resources.getString(DSR.string.impromptu_edited), showIcon = false))
+            toast.show(YappToastData(resources.getString(DSR.string.impromptu_edited), showIcon = false))
         }
     }
     ObserveAsEvents(viewModel.events) { event ->
@@ -95,14 +94,13 @@ internal fun ImpromptuDetailContent(
             onPhotoError = { viewModel.photoFailed(photo) },
         )
         YappToastHost(
-            toastManager = editToast,
-            bottomPadding = Spacing.x4,
-            variant = YappToastVariant.Snackbar,
-            actionText = stringResource(DSR.string.community_confirm),
-        )
-        YappToastHost(
             toastManager = toast,
-            bottomPadding = Spacing.x16 + Spacing.x6,
+            bottomPadding =
+                if ((state.screen as? ImpromptuDetailState.Content)?.action == null) {
+                    Spacing.x4
+                } else {
+                    Spacing.x16 + Spacing.x6
+                },
             variant = YappToastVariant.Snackbar,
             actionText = stringResource(DSR.string.community_confirm),
         )

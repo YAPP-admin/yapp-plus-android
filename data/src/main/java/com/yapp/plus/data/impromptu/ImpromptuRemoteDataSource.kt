@@ -48,6 +48,18 @@ internal class ImpromptuRemoteDataSource(
         return id
     }
 
+    override suspend fun edit(
+        id: Long,
+        request: JsonObject,
+    ) {
+        val response =
+            client.put(ImpromptuApi.detailPath(id)) {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+        check(response.status == HttpStatusCode.NoContent)
+    }
+
     override suspend fun uploadThumbnail(
         contentType: String,
         bytes: ByteArray,

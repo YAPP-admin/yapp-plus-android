@@ -40,7 +40,7 @@ private suspend fun NetworkRequestError.Http.toHttpFailure(): ImpromptuFailure =
         else -> ImpromptuFailure.Unavailable
     }
 
-private suspend fun NetworkRequestError.Http.isInvalidPhoto(): Boolean {
+internal suspend fun NetworkRequestError.Http.isInvalidPhoto(): Boolean {
     val body =
         when (val result = invokeRequest { cause.response.bodyAsText() }) {
             is NetworkRequestResult.Success -> result.data

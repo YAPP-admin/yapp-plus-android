@@ -15,4 +15,9 @@ internal interface ImpromptuDataSource {
     ): ImpromptuPhotoReservation
 
     suspend fun create(request: JsonObject): Long
+
+    suspend fun edit(
+        id: Long,
+        request: JsonObject,
+    )
 }

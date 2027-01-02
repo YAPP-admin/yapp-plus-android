@@ -2,11 +2,13 @@ package com.yapp.plus.data.di
 
 import com.yapp.plus.core.network.NetworkClientNames
 import com.yapp.plus.data.impromptu.ImpromptuDataSource
+import com.yapp.plus.data.impromptu.ImpromptuEditRepositoryImpl
 import com.yapp.plus.data.impromptu.ImpromptuParticipationDataSource
 import com.yapp.plus.data.impromptu.ImpromptuParticipationRemoteDataSource
 import com.yapp.plus.data.impromptu.ImpromptuParticipationRepositoryImpl
 import com.yapp.plus.data.impromptu.ImpromptuRemoteDataSource
 import com.yapp.plus.data.impromptu.ImpromptuRepositoryImpl
+import com.yapp.plus.domain.impromptu.repository.ImpromptuEditRepository
 import com.yapp.plus.domain.impromptu.repository.ImpromptuParticipationRepository
 import com.yapp.plus.domain.impromptu.repository.ImpromptuRepository
 import dagger.Module
@@ -37,6 +39,11 @@ internal object ImpromptuDataModule {
         client: HttpClient,
         @Named(NetworkClientNames.PHOTO_UPLOAD) uploadClient: HttpClient,
     ): ImpromptuDataSource = ImpromptuRemoteDataSource(client = client, uploadClient = uploadClient)
+
+    @Provides
+    @Singleton
+    fun provideEditRepository(source: ImpromptuDataSource): ImpromptuEditRepository =
+        ImpromptuEditRepositoryImpl(source)
 
     @Provides
     @Singleton

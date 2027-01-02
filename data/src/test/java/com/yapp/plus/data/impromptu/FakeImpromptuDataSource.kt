@@ -52,6 +52,16 @@ internal class FakeImpromptuDataSource : ImpromptuDataSource {
         return createdId
     }
 
+    val editRequests = mutableListOf<Pair<Long, JsonObject>>()
+
+    override suspend fun edit(
+        id: Long,
+        request: JsonObject,
+    ) {
+        editRequests += id to request
+        recordCall()
+    }
+
     private fun recordCall() {
         calls++
         failure?.let { throw it }

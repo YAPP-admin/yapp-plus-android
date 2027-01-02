@@ -77,7 +77,7 @@ object ImpromptuEditRules {
 
     fun isValidDraft(
         original: ImpromptuDetail,
-        draft: ImpromptuDraft,
+        draft: ImpromptuEditDraft,
         now: Instant,
     ): Boolean =
         isValidInput(

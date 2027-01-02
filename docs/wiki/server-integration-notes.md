@@ -75,7 +75,7 @@ last_verified: 2026-12-25
 
 - [#457](https://github.com/YAPP-admin/yapp-plus-android/issues/457), COM-04·MEM-05·NOTI-02 및 Backend `dev@c1ce698a`의 [수정 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#L2511-L2521)를 기준으로 합니다.
 - 모집 중에는 모든 입력, 마감 후 시작 전에는 이름·내용·대표 사진·오픈카톡 링크만 변경하며 예정 모집 마감과 정원 및 일시는 기존대로 유지합니다. 시작 이후 수정 불가입니다. 유효 참가자 일정 변경 알림 발행은 서버 계약입니다.
-- PUT의 현재 사진 참조는 저장 키와 동일해야 하지만 앱 조회 응답은 서명 URL만 제공합니다. Android는 서명 URL에서 저장 키를 추출하거나 기존 사진을 재업로드하지 않습니다. 현재 계약에서는 사용자가 새 사진을 직접 선택하고 업로드한 경우에만 수정 요청을 연결할 수 있습니다. Backend 변경은 작업 범위가 아닙니다.
+- YAP-319 Backend #368의 dev 소스 계약은 수정 PUT의 `thumbnailReference` 생략/null 시 기존 사진을 유지합니다. Android는 수정 전용 draft의 photo가 null이면 키를 생략하고, 교체 시에만 검증된 새 예약을 전송합니다. 생성 요청은 기존처럼 photo 필수입니다. 서명 URL의 저장 키 추출·기존 사진 재업로드는 수행하지 않습니다. Backend 배포 및 실제 쓰기 API 검증은 별도이며 Android 작업 범위에 포함하지 않습니다.
 
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 

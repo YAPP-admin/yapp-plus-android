@@ -547,7 +547,7 @@ last_verified: 2026-11-30
 - 결정: 기능 요구와 화면 표현의 근거를 구분합니다. Android UI와 제품 동작의 원본을 구현 전에 확인하고 QA에서 같은 화면·상태를 대조합니다. 원본으로 확정할 수 없는 항목은 확인 뒤 적용합니다.
 - 근거: 사용자가 출결 보고 선택 표시와 홈 거리 확인 UI의 디자인 근거를 지적하고 같은 문제가 반복되지 않도록 문서화해 달라고 요청했습니다.
 - 적용 상태: [원본 확인 절차](README.md#figmanotion-원본-확인), [AGENTS.md](../../AGENTS.md), [PR 템플릿](../../.github/pull_request_template.md)에 반영했습니다.
-- 검증 기록: [2026-11-25 Android QA](../qa/2026-11-25-android-qa.md).
+- 검증 기록: [2026-11-25 Android QA](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-25-android-qa.md).
 
 ## DEC-0067 · 홈 세션 카드의 거리 조회 UI 제거
 
@@ -798,7 +798,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-30
 - 결정: 로컬에 열린 Figma Desktop을 computer use로 하나씩 확인하며 실제 앱의 같은 화면·상태와 비교하는 디자인 QA 절차를 사용합니다. 설치 빌드·기기 배율·프레임 링크·비교 캡처를 기록하고, Preview와 테스트 렌더링은 설치 앱과 별도로 판정합니다. Android 실기기의 adb 조작·캡처·정보 조회는 사용자 허용 범위에서 사용합니다.
 - 이유: 디자이너의 Discord QA 사례를 참고해 실제 대조를 수행하면서 재사용할 디자인 QA 스킬을 만들라는 요청입니다. 버전·상태·창 크기가 다른 근거를 섞지 않도록 합니다.
-- 근거: 사용자 명시 요청 및 계획 실행 승인(2026-11-30), 실기기 adb 사용 허용. [실제 QA 기록](../qa/2026-11-30-design-qa.md).
+- 근거: 사용자 명시 요청 및 계획 실행 승인(2026-11-30), 실기기 adb 사용 허용. [실제 QA 기록](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-30-design-qa.md).
 - 반영: [Figma·Notion 원본 확인](README.md#figmanotion-원본-확인), 개인 설치 스킬 `~/.codex/skills/design-qa/`.
 - 적용 상태: Play 설치 앱 1.0.6(12) 확인과 기존 테스트 APK의 보조 렌더링에 적용하고 스킬·기록 템플릿을 작성했습니다. 제품 정책 변경이나 앱 코드 수정은 포함하지 않습니다.
 - 대체한 결정: 없음. DEC-0065의 원본 확인 절차를 디자인 QA에 구체화합니다.
@@ -809,7 +809,7 @@ last_verified: 2026-11-30
 - 결정: 모든 앱 디자인은 Android와 iOS에 동일한 기준을 적용합니다. QA의 `[앱-iOS]` 태그는 발견 플랫폼이며 Android 적용을 제외하는 근거가 아닙니다. 확정된 최종 디자인 수정 요청을 양쪽에 적용하고, 기존 Figma 프레임에 이전 표현이 남아 있으면 그 미반영 상태도 기록합니다.
 - 이유: 보고 Checkmark 요청을 iOS 태그 때문에 Android 적용 결정 필요로 분류한 QA 판정에 대해 사용자가 플랫폼 공통 디자인 기준을 명시했습니다.
 - 근거: 사용자 명시 확인(2026-11-30), [디자이너 최종 Checkmark 요청](https://discord.com/channels/1017275030180212916/1575141225298796634/threads/1576597121686306916).
-- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#플랫폼-공통-디자인), [원본 확인 절차](README.md#figmanotion-원본-확인), [DQA-03](../qa/2026-11-30-design-qa.md#dqa-03--보고-선택-표시의-checkmark-미반영), 개인 `design-qa` 스킬.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#플랫폼-공통-디자인), [원본 확인 절차](README.md#figmanotion-원본-확인), [DQA-03](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-30-design-qa.md#dqa-03--보고-선택-표시의-checkmark-미반영), 개인 `design-qa` 스킬.
 - 적용 상태: DQA-03을 Checkmark 미반영 불일치로 정정하고 QA·스킬에 공통 기준을 반영했습니다. 앱 코드 수정과 다중 선택 동작 검증은 수행하지 않았습니다.
 - 대체한 결정: 없음. DEC-0100의 플랫폼 적용 판정 기준을 구체화합니다.
 
@@ -818,7 +818,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-30
 - 결정: 보고 사유 입력란·외부 글자 수, 회색 비활성 보고 버튼, 최종 Checkmark 요청, 빨간색 탈퇴 확인 버튼을 Android에 반영합니다. 오류 안내의 일반 확인 버튼에는 위험 동작 색을 적용하지 않습니다.
 - 이유: 사용자가 디자인 QA에서 당장 수정 가능한 항목부터 반영하도록 요청했습니다.
-- 근거: [로컬 Figma와 Play 앱의 DQA-01~04](../qa/2026-11-30-design-qa.md), [구현 이슈 #309](https://github.com/YAPP-admin/yapp-plus-android/issues/309), DEC-0101의 공통 디자인 기준.
+- 근거: [로컬 Figma와 Play 앱의 DQA-01~04](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-30-design-qa.md), [구현 이슈 #309](https://github.com/YAPP-admin/yapp-plus-android/issues/309), DEC-0101의 공통 디자인 기준.
 - 반영: [사전 보고 사유 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#사전-보고-사유-검증), Home 보고 UI, Settings 탈퇴 확인과 공통 Dialog의 위험 동작 변형.
 - 적용 상태: 개발 소스에 반영하고 빌드·lint, 기존 홈 단위 테스트 26개와 모의 UI 테스트 4개를 검증했습니다. 기존 Play 설치 버전의 결함 기록과 구분하며, 보고 유형 하나를 받는 기존 서버 계약은 유지합니다. 다중 선택 연동과 서비스 배포는 후속 작업입니다.
 - 대체한 결정: 없음. DEC-0101의 디자인 기준을 구현에 적용합니다.
@@ -838,7 +838,7 @@ last_verified: 2026-11-30
 - 기록일: 2026-11-30
 - 결정: 사용자 승인에 따라 공통 Field·Textarea·Checkmark Select Box와 홈 연결을 먼저 구현하고, 공통 색상·간격·모서리와 라이트 Material 테마를 정리하며 나머지 컴포넌트를 명세에 대조합니다. 보고 유형과 제출 검증은 Feature·Domain에 유지합니다.
 - 이유: SEED 사용 사실과 현재 구현의 혼재를 조사한 뒤 사용자가 제안한 우선순위를 승인했습니다.
-- 근거: 사용자 승인(2026-11-30), [이슈 #311](https://github.com/YAPP-admin/yapp-plus-android/issues/311), [공식 원본과 Figma 대조](../qa/2026-11-30-seed-designsystem.md).
+- 근거: 사용자 승인(2026-11-30), [이슈 #311](https://github.com/YAPP-admin/yapp-plus-android/issues/311), [공식 원본과 Figma 대조](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-30-seed-designsystem.md).
 - 반영: [디자인시스템](design-system.md#seed-사용-기준과-현재-적용-상태), [공통 입력과 선택](design-system-components.md#seed-공통-입력과-선택), Core 입력·테마·메트릭과 Home 보고 표현.
 - 적용 상태: 선행 PR #310과 토큰·라이트 테마 PR #312가 병합됐습니다. 입력·선택 PR은 최신 develop을 반영해 공통 변경의 중복을 제거하고 각각 검증합니다. 각 구현 상태는 공통 컴포넌트 문서의 적용 현황과 해당 PR의 검증 결과를 따릅니다. 분리 전 통합 빌드·lint·ktlint, Home 단위 26개·UI 11개를 통과했고 Figma Footer의 글꼴·색상·패딩·간격을 확인했습니다. Pretendard JP·기존 계약을 유지하며 다크 테마·전체 상태·모션은 미검증입니다.
 - 대체한 결정: DEC-0103의 공통 정비 검토 상태를 승인된 구현 단계로 전환합니다.
@@ -849,7 +849,7 @@ last_verified: 2026-11-30
 - 결정: 사용자 확인에 따라 iOS 비교 저장소는 `yapp-plus-frontend`입니다. 최신 계약의 보고 조회·수정·복수 선택·원문 검증, 종료 날짜·TEAM 상태·제출 가능 여부, 알림 목적지, 인증 거절 후 로그인 복귀와 기존 장소 행 지도 이동을 반영합니다.
 - 이유: 이전 사유 검증·단일 제출·새 상태 및 목적지 누락이 서버와 달라 제출 거절이나 홈 조회·이동 실패를 일으킬 수 있습니다.
 - 근거: 사용자 요청과 iOS 주소 정정, [서버 dev 04309b9](https://github.com/YAPP-admin/yapp-plus-backend/tree/04309b992259ced3ab064559e4eabb20688105fd), [iOS main e361b49](https://github.com/YAPP-admin/yapp-plus-frontend/tree/e361b49205503c8067a197ef3b61fb6e84603ae1), [이슈 #315](https://github.com/YAPP-admin/yapp-plus-android/issues/315).
-- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](../qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
+- 반영: [제품 정책](https://github.com/YAPP-admin/yapp-plus-android/blob/86fe2e80d32750256843d9121b2b761f623a3f15/docs/wiki/product-policy.md#최신-서버-계약-정합성-2026-11-30), [비교 기록](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-11-30-api-consistency.md), Domain·Data·Core UI/Network·Home·App.
 - 적용 상태: 영역별 연결 PR의 마지막 기능 연결에서 전체 적용을 완료합니다. 이번 작업의 연결 PR 방식은 사용자 승인에 따른 예외이며 일반 병합 정책을 변경하지 않습니다. 검증 결과는 비교 기록을 따릅니다. 사용자가 팀 결과 안내는 현재 방식을 유지하도록 확정했습니다. 서버 사유와 메인 범위 확인 기록을 유지하며 iOS의 고정 사유·기기 저장·지난 결과 자동 안내는 도입하지 않습니다.
 - 대체한 결정: DEC-0102의 단일 유형·후속 복수 선택 적용 상태와 이전 사유 길이·공백 제거 기준을 최신 계약으로 갱신합니다. 기존 Figma 배치와 Checkmark 기준은 유지합니다.
 
@@ -1073,7 +1073,7 @@ last_verified: 2026-11-30
 - 결정: 사용자가 승인한 회원 웹의 실제 API 연결 범위를 Android 개발 빌드에 구현합니다. 목록·참여자·활동·인증 상세·사진·댓글 조회와 좋아요·본인 글 삭제를 포함합니다. App이 이동을 소유하고 전용 `:feature:community:gathering` 모듈이 화면과 상태를 소유합니다.
 - 근거: 이번 세션의 계획 승인 및 구현 요청, [#268](https://github.com/YAPP-admin/yapp-plus-android/issues/268), [YAP-257](https://linear.app/yappplus/issue/YAP-257), [서버 연결 확인 기록](server-integration-notes.md#소모임-개발-api-연결-2026-12-22), 공용 정책 COM-03·MEM-05.
 - 반영: App 내비게이션·Hilt 조립, Domain·Data 계약, 전용 Feature, [모듈 구조](module-structure.md), AGENTS.md와 README.
-- 적용 상태: 개발 빌드에 실제 API 어댑터를 연결합니다. Release의 준비 중 화면과 신규 인증·편집·댓글 변경의 후속 상태를 보존합니다. 검증 상태는 [검증 기록](../qa/2026-12-22-gathering-api.md)에서 확인합니다.
+- 적용 상태: 개발 빌드에 실제 API 어댑터를 연결합니다. Release의 준비 중 화면과 신규 인증·편집·댓글 변경의 후속 상태를 보존합니다. 검증 상태는 [검증 기록](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-12-22-gathering-api.md)에서 확인합니다.
 - 대체한 결정: DEC-0116의 준비 중 화면은 Release에 유지하고 개발 빌드의 모임 콘텐츠만 대체합니다.
 
 ## DEC-0134 · Android 플랫폼 약칭을 AN으로 통일
@@ -1131,5 +1131,5 @@ last_verified: 2026-11-30
 - 이유: 혼합 목록은 소모임과 번개를 구분하지만 Android의 실제 번개 상세·생성 계약은 없습니다. 사용자가 임시 안내를 통한 목록 연결 대신 실제 상세·생성의 선행 PR을 먼저 진행하도록 선택했습니다.
 - 근거: [Android #436](https://github.com/YAPP-admin/yapp-plus-android/issues/436), [YAP-294](https://linear.app/yappplus/issue/YAP-294), [확인한 서버 계약](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-번개-생성), COM-04·MEM-05.
 - 반영: [설계 패턴](design-patterns.md#번개-상세생성의-선행-계약), Domain 계약과 [#438](https://github.com/YAPP-admin/yapp-plus-android/issues/438)의 원격 API·DTO·Repository·Hilt 등록. 입력·만료·실패를 검증하며 생성 결과 미확인 시 자동 재전송하지 않는 계약을 유지합니다.
-- 적용 상태: Domain·Data와 [#441](https://github.com/YAPP-admin/yapp-plus-android/issues/441)의 번개 전용 UI 모듈·상세 표시 컴포넌트를 준비했습니다. 참여자 기수 표시는 UI 입력을 준비했으며 실제 API 필드 보완이 필요합니다. 상태·콜백 기반 상세 화면·대표 사진 슬롯·고정 버튼·생성 폼 UI를 준비했습니다. 혼합 목록·실제 화면 Feature 연결은 후속입니다. 참여·취소·수정·삭제·추가 모집·후기 구현과 운영 공개는 이 계약으로 확대하지 않습니다.
+- 적용 상태: Domain·Data와 [#441](https://github.com/YAPP-admin/yapp-plus-android/issues/441)의 번개 전용 UI 모듈·상세 표시 컴포넌트를 준비했습니다. 참여자 기수 표시는 UI 입력을 준비했으며 실제 API 필드 보완이 필요합니다. 상태·콜백 기반 상세 화면·대표 사진 슬롯·고정 버튼·생성 폼 UI를 준비했습니다. 혼합 목록·실제 화면 Feature 연결은 후속입니다. [#445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)에서 참여·취소의 별도 Repository·실패 계약과 공유 생성 입력 검증을 추가합니다. 실제 참여·취소 Data 요청과 Feature 소비는 후속입니다. 수정·삭제·추가 모집·후기 구현과 운영 공개는 이 계약으로 확대하지 않습니다.
 - 대체한 결정: 없음. DEC-0138의 혼합 목록 계약은 유지합니다.

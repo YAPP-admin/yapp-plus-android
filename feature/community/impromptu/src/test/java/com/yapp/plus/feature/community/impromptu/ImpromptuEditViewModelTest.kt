@@ -2,7 +2,7 @@ package com.yapp.plus.feature.community.impromptu
 
 import androidx.lifecycle.SavedStateHandle
 import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
-import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditFailure
 import com.yapp.plus.domain.impromptu.repository.ImpromptuEditRepository
 import com.yapp.plus.domain.result.YappResult
@@ -22,7 +22,7 @@ import com.yapp.plus.feature.community.impromptu.ImpromptuCreateEvent as Event
 class ImpromptuEditViewModelTest {
     @get:Rule val dispatcher = MainDispatcherRule()
 
-    @Test fun hostCanEditOnlyAfterSelectingNewPhotoAndSuccessIsNotResubmitted() =
+    @Test fun hostKeepsExistingPhotoWithoutUploadAndSuccessIsNotResubmitted() =
         runTest {
             val repo = hostedRepository()
             val editor = Editor()
@@ -32,12 +32,31 @@ class ImpromptuEditViewModelTest {
             assertEquals(ImpromptuFeatureFixtures.detail.card.title, form.title)
             assertEquals(ImpromptuFeatureFixtures.IMAGE, form.existingPhotoUrl)
             assertNull(form.photoUri)
-            assertFalse(form.canSubmit)
+            assertTrue(form.canSubmit)
             vm.onEvent(Event.TextChanged(Event.Field.Title, "updated"))
             vm.onEvent(Event.Submit)
+            vm.onEvent(Event.Submit)
             advanceUntilIdle()
+            assertEquals(1, editor.requests.size)
+            assertEquals("updated", editor.requests.single().title)
+            assertNull(editor.requests.single().photo)
             assertEquals(0, repo.uploadCalls)
-            assertTrue(editor.requests.isEmpty())
+            assertEquals(ImpromptuFeatureFixtures.ID, vm.uiState.value.createdId)
+            assertTrue(repo.drafts.isEmpty())
+        }
+
+    @Test fun hostCanReplacePhotoAndSuccessIsNotResubmitted() =
+        runTest {
+            val repo = hostedRepository()
+            val editor = Editor()
+            val vm = model(repo, editor)
+            advanceUntilIdle()
+            val form = vm.uiState.value.form
+            assertEquals(ImpromptuFeatureFixtures.detail.card.title, form.title)
+            assertEquals(ImpromptuFeatureFixtures.IMAGE, form.existingPhotoUrl)
+            assertNull(form.photoUri)
+            assertTrue(form.canSubmit)
+            vm.onEvent(Event.TextChanged(Event.Field.Title, "updated"))
             vm.selectPhoto("content://new/7")
             advanceUntilIdle()
             assertTrue(vm.uiState.value.form.canSubmit)
@@ -50,7 +69,8 @@ class ImpromptuEditViewModelTest {
                 "photo-ref",
                 editor.requests
                     .single()
-                    .photo.reference,
+                    .photo
+                    ?.reference,
             )
             assertEquals(ImpromptuFeatureFixtures.ID, vm.uiState.value.createdId)
             assertEquals(1, repo.uploadCalls)
@@ -121,8 +141,25 @@ class ImpromptuEditViewModelTest {
             assertFalse(vm.uiState.value.form.canSubmit)
             vm.retryEdit()
             advanceUntilIdle()
-            assertFalse(vm.uiState.value.form.canSubmit)
+            assertTrue(vm.uiState.value.form.canSubmit)
             assertNull(vm.uiState.value.form.photoUri)
+        }
+
+    @Test fun removingReplacementReturnsToExistingPhotoWithoutUploading() =
+        runTest {
+            val repo = hostedRepository()
+            val editor = Editor()
+            val vm = model(repo, editor)
+            advanceUntilIdle()
+            vm.selectPhoto("content://new/7")
+            advanceUntilIdle()
+            vm.onEvent(Event.RemovePhoto)
+            assertNull(vm.uiState.value.form.photoUri)
+            assertEquals(ImpromptuFeatureFixtures.IMAGE, vm.uiState.value.form.existingPhotoUrl)
+            vm.onEvent(Event.Submit)
+            advanceUntilIdle()
+            assertNull(editor.requests.single().photo)
+            assertEquals(0, repo.uploadCalls)
         }
 
     private fun hostedRepository() =
@@ -154,11 +191,11 @@ class ImpromptuEditViewModelTest {
     private class Editor(
         val result: YappResult<Unit, ImpromptuEditFailure> = YappResult.Success(Unit),
     ) : ImpromptuEditRepository {
-        val requests = mutableListOf<ImpromptuDraft>()
+        val requests = mutableListOf<ImpromptuEditDraft>()
 
         override suspend fun editImpromptu(
             original: ImpromptuDetail,
-            draft: ImpromptuDraft,
+            draft: ImpromptuEditDraft,
         ): YappResult<Unit, ImpromptuEditFailure> {
             requests += draft
             return result

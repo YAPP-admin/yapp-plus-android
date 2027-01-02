@@ -102,7 +102,7 @@ fun ImpromptuCreateScreen(
                 ImpromptuFormField(DSR.string.community_cover_photo) {
                     ImpromptuPhotoInput(state.photoUri, state.isEditable, onEvent, state.existingPhotoUrl)
                     if (state.isEditMode && state.photoUri == null) {
-                        YappFieldFooter(helperText = stringResource(DSR.string.impromptu_edit_photo_required))
+                        YappFieldFooter(helperText = stringResource(DSR.string.impromptu_edit_photo_keep))
                     }
                 }
             }

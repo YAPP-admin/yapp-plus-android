@@ -264,20 +264,20 @@ internal class ImpromptuCreateViewModel(
     private fun submit() {
         val state = uiState.value
         if (!state.form.isEditable || state.picker != null) return
-        if (localPhoto == null || !state.form.validForSubmission(clock.instant())) {
+        if ((original == null && localPhoto == null) || !state.form.validForSubmission(clock.instant())) {
             updateForm { it }
             viewModelScope.launch { sendEvent(ImpromptuMessage.InvalidInput) }
             return
         }
         updateForm(isBusy = true) { it }
         viewModelScope.launch {
-            val photo = uploadPhoto() ?: return@launch
+            val photo = if (localPhoto != null) uploadPhoto() ?: return@launch else null
             coroutineContext.ensureActive()
             if (!uiState.value.form.validForSubmission(clock.instant())) {
                 finishFailure(ImpromptuMessage.InvalidInput)
                 return@launch
             }
-            if (!photo.reservationExpiresAt.isAfter(clock.instant())) {
+            if (photo != null && !photo.reservationExpiresAt.isAfter(clock.instant())) {
                 uploadedPhoto = null
                 finishFailure(ImpromptuMessage.InvalidPhoto)
                 return@launch
@@ -288,7 +288,7 @@ internal class ImpromptuCreateViewModel(
                 completeEdit(baseline, photo)
                 return@launch
             }
-            val result = repository.createImpromptu(uiState.value.form.toDraft(photo))
+            val result = repository.createImpromptu(uiState.value.form.toDraft(requireNotNull(photo)))
             coroutineContext.ensureActive()
             when (result) {
                 is YappResult.Success -> {
@@ -317,9 +317,9 @@ internal class ImpromptuCreateViewModel(
 
     private suspend fun completeEdit(
         baseline: ImpromptuDetail,
-        photo: ImpromptuUploadedPhoto,
+        photo: ImpromptuUploadedPhoto?,
     ) {
-        val result = requireNotNull(editor).editImpromptu(baseline, uiState.value.form.toDraft(photo))
+        val result = requireNotNull(editor).editImpromptu(baseline, uiState.value.form.toEditDraft(photo))
         coroutineContext.ensureActive()
         when (result) {
             is YappResult.Success -> {
@@ -412,7 +412,7 @@ internal class ImpromptuCreateViewModel(
             isScheduleEditable = editable && !scheduleLocked,
             isStarted = started,
             errors = if (scheduleLocked) errors.copy(deadline = null) else errors,
-            canSubmit = editable && localPhoto != null && form.validForSubmission(now),
+            canSubmit = editable && (baseline != null || localPhoto != null) && form.validForSubmission(now),
         )
     }
 

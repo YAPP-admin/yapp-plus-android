@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
 import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
 import java.time.Duration
@@ -92,6 +93,18 @@ internal fun ImpromptuCreateState.withOriginalSchedule(detail: ImpromptuDetail):
 
 internal fun ImpromptuCreateState.toDraft(photo: ImpromptuUploadedPhoto) =
     ImpromptuDraft(
+        title = title,
+        body = body,
+        photo = photo,
+        startsDate = requireNotNull(startsDate),
+        startsTime = selectedTime,
+        recruitmentDeadline = requireNotNull(deadline),
+        capacity = capacity.toInt(),
+        openChatUrl = openChatUrl.takeUnless { it.isBlank() },
+    )
+
+internal fun ImpromptuCreateState.toEditDraft(photo: ImpromptuUploadedPhoto?) =
+    ImpromptuEditDraft(
         title = title,
         body = body,
         photo = photo,

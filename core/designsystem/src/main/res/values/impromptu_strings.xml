@@ -19,7 +19,7 @@
     <string name="impromptu_edit_title">번개 수정</string>
     <string name="impromptu_edit_save">수정 완료</string>
     <string name="impromptu_edited">번개를 수정했어요</string>
-    <string name="impromptu_edit_photo_required">현재 사진은 유지할 수 없어요.\n수정하려면 새 대표 사진을 선택해 주세요.</string>
+    <string name="impromptu_edit_photo_keep">새 사진을 선택하지 않으면 기존 사진이 유지돼요.</string>
     <string name="impromptu_edit_locked_schedule">모집이 마감되어 날짜, 모집 마감과 최대 인원은 수정할 수 없어요.</string>
     <string name="impromptu_edit_started">이미 시작한 번개는 수정할 수 없어요.</string>
     <string name="impromptu_edit_unconfirmed">수정 여부를 확인할 수 없어요. 상세에서 확인해 주세요.</string>

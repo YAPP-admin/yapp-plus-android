@@ -45,10 +45,12 @@ internal fun ImpromptuPhotoInput(
     uri: String?,
     isEnabled: Boolean,
     onEvent: (ImpromptuCreateEvent) -> Unit,
+    existingPhotoUrl: String? = null,
 ) {
-    val photo = uri?.takeIf { it.isNotBlank() }
+    val selectedPhoto = uri?.takeIf { it.isNotBlank() }
+    val photo = selectedPhoto ?: existingPhotoUrl?.takeIf { it.isNotBlank() }
     val counter = stringResource(DSR.string.yapp_field_character_count, if (photo == null) 0 else 1)
-    val canPick = isEnabled && photo == null
+    val canPick = isEnabled && selectedPhoto == null
     val context = LocalContext.current
     val model =
         remember(context, photo) {
@@ -104,22 +106,24 @@ internal fun ImpromptuPhotoInput(
                             .border(1.dp, YappMainColor.border, RoundedCornerShape(YappRadius.r3))
                             .background(YappMainColor.basement),
                     contentScale = ContentScale.Crop,
-                    onError = { onEvent(ImpromptuCreateEvent.PhotoFailed(photo)) },
+                    onError = { if (selectedPhoto != null) onEvent(ImpromptuCreateEvent.PhotoFailed(selectedPhoto)) },
                 )
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = Spacing.x1_5, y = -Spacing.x1_5)
-                        .size(Spacing.x6)
-                        .background(YappMainColor.surface, CircleShape)
-                        .padding(Spacing.x0_5)
-                        .background(YappMainColor.neutralSolid, CircleShape)
-                        .semantics { contentDescription = removeLabel }
-                        .noRippleClickable(enabled = isEnabled, role = Role.Button) {
-                            onEvent(ImpromptuCreateEvent.RemovePhoto)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { ImpromptuFormIcon(R.raw.impromptu_remove, Spacing.x2_5) }
+                if (selectedPhoto != null) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = Spacing.x1_5, y = -Spacing.x1_5)
+                            .size(Spacing.x6)
+                            .background(YappMainColor.surface, CircleShape)
+                            .padding(Spacing.x0_5)
+                            .background(YappMainColor.neutralSolid, CircleShape)
+                            .semantics { contentDescription = removeLabel }
+                            .noRippleClickable(enabled = isEnabled, role = Role.Button) {
+                                onEvent(ImpromptuCreateEvent.RemovePhoto)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) { ImpromptuFormIcon(R.raw.impromptu_remove, Spacing.x2_5) }
+                }
             }
         }
     }

@@ -2,7 +2,9 @@ package com.yapp.plus.feature.community.impromptu
 
 import androidx.lifecycle.SavedStateHandle
 import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
+import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
 import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
 import java.time.Duration
 import java.time.Instant
@@ -59,6 +61,34 @@ internal fun ImpromptuCreateState.validationRefreshDelay(now: Instant): Long =
     deadline?.atZone(ImpromptuCreationRules.timeZone)?.toInstant()?.let {
         if (it.isAfter(now)) Duration.between(now, it).toMillis().coerceIn(1L, 60_000L) else 60_000L
     } ?: 60_000L
+
+internal fun ImpromptuCreateState.hasValidEditFields(
+    original: ImpromptuDetail,
+    now: Instant,
+): Boolean =
+    ImpromptuEditRules.isValidInput(
+        original = original,
+        title = title,
+        body = body,
+        startsDate = startsDate,
+        startsTime = selectedTime,
+        deadline = deadline,
+        capacity = capacity.toIntOrNull(),
+        openChatUrl = openChatUrl,
+        now = now,
+    )
+
+internal fun ImpromptuCreateState.withOriginalSchedule(detail: ImpromptuDetail): ImpromptuCreateState {
+    val deadline = LocalDateTime.ofInstant(detail.recruitmentDeadlineAt, ImpromptuCreationRules.timeZone)
+    return copy(
+        startsDate = detail.card.startsDate,
+        startsTime = detail.card.startsTime,
+        isTimeUndecided = detail.card.startsTime == null,
+        deadlineDate = deadline.toLocalDate(),
+        deadlineTime = deadline.toLocalTime(),
+        capacity = detail.card.capacity.toString(),
+    )
+}
 
 internal fun ImpromptuCreateState.toDraft(photo: ImpromptuUploadedPhoto) =
     ImpromptuDraft(

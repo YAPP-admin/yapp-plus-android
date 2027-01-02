@@ -102,6 +102,7 @@ class ImpromptuComponentsUiTest {
         saveProof("info-members")
         compose.onNodeWithContentDescription(text(DSR.string.gathering_back)).performClick()
         compose.onNodeWithContentDescription(text(DSR.string.impromptu_manage)).performClick()
+        compose.onNodeWithText(text(DSR.string.impromptu_edit)).performClick()
         compose
             .onNodeWithText(text(DSR.string.impromptu_enter))
             .assertHeightIsEqualTo(36.dp)

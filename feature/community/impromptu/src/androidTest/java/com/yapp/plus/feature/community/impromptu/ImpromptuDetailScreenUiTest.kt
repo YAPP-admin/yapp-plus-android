@@ -142,6 +142,7 @@ class ImpromptuDetailScreenUiTest {
         compose.onNodeWithText(text(DSR.string.impromptu_join)).assertDoesNotExist()
         compose.onNodeWithText(text(DSR.string.impromptu_cancel)).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(DSR.string.impromptu_manage)).performClick()
+        compose.onNodeWithText(text(DSR.string.impromptu_edit)).performClick()
         saveProof("detail-host")
         compose.runOnIdle { state.value = state.value.copy(coverUrl = "file:///missing-cover.png") }
         compose.waitUntil(5_000) { photoErrors == 1 }

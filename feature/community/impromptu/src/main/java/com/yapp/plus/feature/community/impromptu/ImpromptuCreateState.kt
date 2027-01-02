@@ -17,4 +17,8 @@ data class ImpromptuCreateState(
     val isEditable: Boolean = true,
     val canSubmit: Boolean = false,
     val errors: ImpromptuCreateErrors = ImpromptuCreateErrors(),
+    val isEditMode: Boolean = false,
+    val isScheduleEditable: Boolean = true,
+    val existingPhotoUrl: String? = null,
+    val isStarted: Boolean = false,
 )

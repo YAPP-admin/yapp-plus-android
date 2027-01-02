@@ -82,6 +82,20 @@ Google OAuth Android 클라이언트도 패키지명과 서명 SHA-1에 맞게 �
 
 네임스페이스는 `com.yapp.plus`입니다. Debug는 `com.yapp.plus.debug` / `YAPP+ (Debug)`, Release는 `com.yapp.plus` / `YAPP+`를 사용해 두 앱을 같은 기기에 설치할 수 있습니다. 비공개 테스트는 기존 `release/v1.0.1` 브랜치와 같은 Play 앱을 사용하며 실제 개발은 `develop`에서 이어갑니다. 자세한 절차는 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
 
+### Android QA · Compose UI
+
+PR을 열거나 새 커밋을 올리면 [Android QA](.github/workflows/android-qa.yml)가 기존 Android CI와 별도로 실행됩니다. 기본 브랜치에 워크플로가 반영되면 저장소 쓰기 권한이 있는 팀원은 GitHub의 **Actions → Android QA → Run workflow**에서 브랜치를 골라 실행할 수 있습니다. **Compose UI (API 36) → Run Compose UI tests**에서 결과를 확인합니다.
+
+계정이나 Firebase 설정 없이 Debug 앱에서 세 클래스의 화면 상태와 콜백 15개를 확인합니다. 실제 로그인·서버 통신과 화면에서 ViewModel까지의 연결은 검증 범위에 포함되지 않습니다. CI는 API 36, 한국어, 서울 시간대, 1080×2400, 420dpi의 에뮬레이터 한 대를 사용합니다.
+
+로컬에서는 같은 설정의 테스트 전용 에뮬레이터를 먼저 켜고 `adb devices`에 표시된 에뮬레이터 ID를 지정합니다. Gradle이 Debug 앱과 테스트 APK를 설치하고 테스트 후 제거하므로 개인 데이터가 있는 기기는 사용하지 않습니다.
+
+```bash
+python3 scripts/qa/compose_smoke.py --serial emulator-5554
+```
+
+대상을 바꿀 때는 테스트 클래스의 [`@ComposeSmoke`](app/src/androidTest/java/com/yapp/plus/navigation/ComposeSmoke.kt)와 [예상 메서드 목록](scripts/qa/compose_smoke.py)을 함께 확인합니다. Gradle이 성공해도 이번 실행의 JUnit XML에서 누락·생략·중복·예상 밖 테스트가 발견되면 검사가 실패합니다.
+
 ### Debug 푸시 검증
 
 `./gradlew :app:processDebugGoogleServices --rerun`에서 `File google-services.json is missing.`이 나오면 위 표의 Debug 경로에 `yappplus-dev`의 `com.yapp.plus.debug` 설정을 저장합니다. 파일이 빠진 APK에서는 Firebase 초기화가 실패해 푸시 기기를 등록할 수 없습니다.

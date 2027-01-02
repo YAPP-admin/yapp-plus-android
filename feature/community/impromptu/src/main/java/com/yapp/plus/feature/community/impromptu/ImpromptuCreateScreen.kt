@@ -21,6 +21,7 @@ import com.yapp.plus.core.designsystem.components.input.YappFieldFooter
 import com.yapp.plus.core.designsystem.components.input.YappTextArea
 import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
 import com.yapp.plus.feature.community.impromptu.ImpromptuCreateEvent.Field
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuDateTimeRow
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuFormField
@@ -29,8 +30,6 @@ import com.yapp.plus.feature.community.impromptu.components.ImpromptuPhotoInput
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuTimeUndecided
 import com.yapp.plus.core.designsystem.R as DSR
 import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
-
-private const val BODY_COUNTER_LIMIT = 300
 
 @Composable
 fun ImpromptuCreateScreen(
@@ -77,7 +76,7 @@ fun ImpromptuCreateScreen(
                         },
                         placeholder = stringResource(DSR.string.impromptu_body_hint),
                         inputContentDescription = stringResource(DSR.string.impromptu_body),
-                        maxLength = BODY_COUNTER_LIMIT,
+                        maxLength = ImpromptuCreationRules.MAX_BODY_LENGTH,
                         enabled = state.isEditable,
                     )
                 }

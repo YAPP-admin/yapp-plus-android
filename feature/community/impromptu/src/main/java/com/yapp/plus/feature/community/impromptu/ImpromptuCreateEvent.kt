@@ -30,7 +30,9 @@ sealed interface ImpromptuCreateEvent {
 
     data object RemovePhoto : ImpromptuCreateEvent
 
-    data object PhotoFailed : ImpromptuCreateEvent
+    data class PhotoFailed(
+        val uri: String,
+    ) : ImpromptuCreateEvent
 
     data object Submit : ImpromptuCreateEvent
 

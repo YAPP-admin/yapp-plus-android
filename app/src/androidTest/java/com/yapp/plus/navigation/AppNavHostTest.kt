@@ -408,7 +408,7 @@ class AppNavHostTest {
             }
         val photo = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
         try {
-            val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+            val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF8B9FAA.toInt()) }
             requireNotNull(resolver.openOutputStream(photo)).use {
                 assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
@@ -435,6 +435,7 @@ class AppNavHostTest {
                 Espresso.closeSoftKeyboard()
                 submit.assertIsNotEnabled()
                 assertEquals(0, uploads.get())
+                captureEditProof("impromptu-edit-form.png")
                 composeRule.onNodeWithContentDescription("대표 사진 선택").performScrollTo().performClick()
                 composeRule.waitUntil(10_000) {
                     composeRule.onAllNodesWithContentDescription("대표 사진 삭제").fetchSemanticsNodes().isNotEmpty()
@@ -446,14 +447,20 @@ class AppNavHostTest {
                 assertEquals(1, edited.get())
                 assertEquals(1, uploads.get())
                 assertEquals(0, created.get())
-                val file = File(context.getExternalFilesDir(null), "impromptu-edited-detail.png")
-                val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
-                file.outputStream().use { assertTrue(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                assertEquals(0, composeRule.onAllNodesWithText("사진을 불러오지 못했어요").fetchSemanticsNodes().size)
+                captureEditProof("impromptu-edited-detail.png")
             }
         } finally {
             selectedPhoto = null
             resolver.delete(photo, null, null)
         }
+    }
+
+    private fun captureEditProof(name: String) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = File(context.getExternalFilesDir(null), name)
+        val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        file.outputStream().use { assertTrue(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 
     private fun pickDate(
@@ -548,11 +555,13 @@ class AppNavHostTest {
                                         .plusSeconds(
                                             3600,
                                         ).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+                                val thumbnail = selectedPhoto?.takeIf { editScenario }?.let { "\"$it\"" } ?: "null"
+                                val participantCount = if (editScenario) 1 else 31
                                 """{"id":1,"title":"$title","body":"서버 상세",
-                                "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(
+                                "thumbnailUrl":$thumbnail,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(
                                     1,
                                 )}",
-                                "startsTime":null,"participantCount":31,"capacity":2,
+                                "startsTime":null,"participantCount":$participantCount,"capacity":2,
                                 "recruitmentDeadlineAt":"$deadline","manuallyClosedAt":null,"openChatUrl":null}"""
                             }
                         }
@@ -566,7 +575,8 @@ class AppNavHostTest {
                                 } else {
                                     ""
                                 }
-                            """{"participantCount":31,"capacity":2,"participants":[$person]}"""
+                            val count = if (editScenario) 1 else 31
+                            """{"participantCount":$count,"capacity":2,"participants":[$person]}"""
                         }
                         "users/me/notifications" ->
                             """

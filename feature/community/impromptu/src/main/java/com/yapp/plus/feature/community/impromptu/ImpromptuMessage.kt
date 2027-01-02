@@ -5,6 +5,11 @@ import com.yapp.plus.core.designsystem.R as DSR
 internal enum class ImpromptuMessage(
     val resource: Int,
 ) {
+    Joined(DSR.string.impromptu_joined),
+    Cancelled(DSR.string.impromptu_cancelled),
+    RecruitmentClosed(DSR.string.impromptu_closed),
+    RequestFailed(DSR.string.gathering_action_failed),
+    Forbidden(DSR.string.gathering_forbidden),
     PhotoFailed(DSR.string.gathering_photo_failed),
     ChatFailed(DSR.string.impromptu_chat_failed),
 }

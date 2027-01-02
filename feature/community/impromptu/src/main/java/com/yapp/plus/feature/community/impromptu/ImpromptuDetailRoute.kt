@@ -18,6 +18,7 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.ui.ObserveAsEvents
+import com.yapp.plus.feature.community.impromptu.components.ImpromptuParticipationDialog
 import com.yapp.plus.core.designsystem.R as DSR
 import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 
@@ -46,7 +47,7 @@ internal fun ImpromptuDetailContent(
             state = state.screen,
             onBack = onBack,
             onManage = {},
-            onAction = {},
+            onAction = viewModel::requestAction,
             onOpenChat = { url ->
                 runCatching { uriHandler.openUri(url) }.onFailure {
                     toast.tryShow(
@@ -66,6 +67,13 @@ internal fun ImpromptuDetailContent(
             bottomPadding = Spacing.x16 + Spacing.x6,
             variant = YappToastVariant.Snackbar,
             actionText = stringResource(DSR.string.community_confirm),
+        )
+    }
+    state.pendingAction?.let {
+        ImpromptuParticipationDialog(
+            action = it,
+            onConfirm = viewModel::confirmAction,
+            onDismiss = viewModel::dismissAction,
         )
     }
 }

@@ -33,14 +33,14 @@ class ImpromptuDetailReadUiTest {
         val repo = ImpromptuDetailReadTestRepository(context).apply { failDetail = true }
         lateinit var model: ImpromptuDetailViewModel
         var back = 0
-        compose.runOnUiThread { model = ImpromptuDetailViewModel(SavedStateHandle(mapOf("id" to 1L)), repo) }
+        compose.runOnUiThread { model = ImpromptuDetailViewModel(SavedStateHandle(mapOf("id" to 1L)), repo, repo) }
         compose.setContent { YappTheme { ImpromptuDetailContent(model, onBack = { back++ }) } }
         compose.onNodeWithText(text(DSR.string.gathering_error)).assertIsDisplayed()
         saveProof("detail-error")
         compose.runOnIdle { repo.failDetail = false }
         compose.onNodeWithText(text(DSR.string.gathering_retry)).performClick()
         compose.onNodeWithText(text(DSR.string.impromptu_preview_title)).assertIsDisplayed()
-        compose.onNodeWithText(text(DSR.string.impromptu_join)).assertDoesNotExist()
+        compose.onNodeWithText(text(DSR.string.impromptu_join)).assertIsDisplayed()
         saveProof("detail-content")
         compose.onNodeWithContentDescription(text(DSR.string.gathering_back)).performClick()
         compose.runOnIdle {
@@ -52,7 +52,7 @@ class ImpromptuDetailReadUiTest {
     @Test fun routeRetriesMemberFailureWithoutReloadingDetail() {
         val repo = ImpromptuDetailReadTestRepository(context).apply { failMembers = true }
         lateinit var model: ImpromptuDetailViewModel
-        compose.runOnUiThread { model = ImpromptuDetailViewModel(SavedStateHandle(mapOf("id" to 1L)), repo) }
+        compose.runOnUiThread { model = ImpromptuDetailViewModel(SavedStateHandle(mapOf("id" to 1L)), repo, repo) }
         compose.setContent { YappTheme { ImpromptuDetailContent(model, onBack = {}) } }
         compose.onNodeWithText(text(DSR.string.impromptu_preview_title)).assertIsDisplayed()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText(text(DSR.string.gathering_retry)))

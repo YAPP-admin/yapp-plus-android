@@ -1,0 +1,61 @@
+package com.yapp.plus.feature.community.impromptu
+
+import androidx.lifecycle.SavedStateHandle
+import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+internal val ImpromptuCreateState.selectedTime: LocalTime?
+    get() = startsTime.takeUnless { isTimeUndecided }
+
+internal val ImpromptuCreateState.deadline: LocalDateTime?
+    get() = deadlineDate?.let { date -> deadlineTime?.let(date::atTime) }
+
+internal fun ImpromptuCreateState.hasValidFields(now: Instant): Boolean =
+    ImpromptuCreationRules.isValidInput(
+        title = title,
+        body = body,
+        startsDate = startsDate,
+        startsTime = selectedTime,
+        deadline = deadline,
+        capacity = capacity.toIntOrNull(),
+        now = now,
+    )
+
+internal fun SavedStateHandle.restoreImpromptuForm() =
+    ImpromptuCreateState(
+        title = this[ImpromptuCreateEvent.Field.Title.name] ?: "",
+        body = this[ImpromptuCreateEvent.Field.Body.name] ?: "",
+        capacity = this[ImpromptuCreateEvent.Field.Capacity.name] ?: "",
+        openChatUrl = this[ImpromptuCreateEvent.Field.OpenChat.name] ?: "",
+        startsDate = parseSaved(START_DATE, LocalDate::parse),
+        startsTime = parseSaved(START_TIME, LocalTime::parse),
+        deadlineDate = parseSaved(DEADLINE_DATE, LocalDate::parse),
+        deadlineTime = parseSaved(DEADLINE_TIME, LocalTime::parse),
+        isTimeUndecided = this[UNDECIDED] ?: false,
+    )
+
+internal fun SavedStateHandle.saveImpromptuForm(form: ImpromptuCreateState) {
+    this[ImpromptuCreateEvent.Field.Title.name] = form.title
+    this[ImpromptuCreateEvent.Field.Body.name] = form.body
+    this[ImpromptuCreateEvent.Field.Capacity.name] = form.capacity
+    this[ImpromptuCreateEvent.Field.OpenChat.name] = form.openChatUrl
+    this[START_DATE] = form.startsDate?.toString()
+    this[START_TIME] = form.startsTime?.toString()
+    this[DEADLINE_DATE] = form.deadlineDate?.toString()
+    this[DEADLINE_TIME] = form.deadlineTime?.toString()
+    this[UNDECIDED] = form.isTimeUndecided
+}
+
+private fun <T> SavedStateHandle.parseSaved(
+    key: String,
+    parse: (String) -> T,
+): T? = get<String>(key)?.let { runCatching { parse(it) }.getOrNull() }
+
+private const val START_DATE = "impromptuStartDate"
+private const val START_TIME = "impromptuStartTime"
+private const val DEADLINE_DATE = "impromptuDeadlineDate"
+private const val DEADLINE_TIME = "impromptuDeadlineTime"
+private const val UNDECIDED = "impromptuTimeUndecided"

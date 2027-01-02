@@ -10,6 +10,7 @@ internal enum class ImpromptuMessage(
     RecruitmentClosed(DSR.string.impromptu_closed),
     RequestFailed(DSR.string.gathering_action_failed),
     Forbidden(DSR.string.gathering_forbidden),
+    InvalidPhoto(DSR.string.impromptu_invalid_photo),
     PhotoFailed(DSR.string.gathering_photo_failed),
     ChatFailed(DSR.string.impromptu_chat_failed),
 }

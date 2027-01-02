@@ -1,0 +1,77 @@
+package com.yapp.plus.feature.community.impromptu
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yapp.plus.core.designsystem.components.toast.YappToastData
+import com.yapp.plus.core.designsystem.components.toast.YappToastHost
+import com.yapp.plus.core.designsystem.components.toast.YappToastManager
+import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
+import com.yapp.plus.core.ui.ObserveAsEvents
+import com.yapp.plus.core.designsystem.R as DSR
+import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
+
+@Composable
+fun ImpromptuCreateRoute(onBack: () -> Unit) {
+    val viewModel: ImpromptuCreateViewModel = hiltViewModel()
+    ImpromptuCreateContent(viewModel, onBack = onBack)
+}
+
+@Composable
+internal fun ImpromptuCreateContent(
+    viewModel: ImpromptuCreateViewModel,
+    onBack: () -> Unit,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val resources = LocalResources.current
+    val toast = remember { YappToastManager() }
+    val photoPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
+            viewModel.selectPhoto(it?.toString())
+        }
+    LaunchedEffect(state.picker) {
+        if (state.picker == ImpromptuCreateEvent.Picker.Photo) {
+            viewModel.closePicker(ImpromptuCreateEvent.Picker.Photo)
+            photoPicker.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onVisible() }
+    ObserveAsEvents(viewModel.events) { event ->
+        toast.show(YappToastData(resources.getString(event.resource), showIcon = false))
+    }
+    Box(Modifier.fillMaxSize()) {
+        ImpromptuCreateScreen(state.form.copy(canSubmit = false), onEvent = {
+            if (it == ImpromptuCreateEvent.Back) onBack() else viewModel.onEvent(it)
+        })
+        YappToastHost(
+            toastManager = toast,
+            bottomPadding = Spacing.x16 + Spacing.x6,
+            variant = YappToastVariant.Snackbar,
+            actionText = stringResource(DSR.string.community_confirm),
+        )
+    }
+    state.picker?.takeUnless { it == ImpromptuCreateEvent.Picker.Photo }?.let {
+        ImpromptuDateTimePicker(
+            target = it,
+            state = state.form,
+            onDate = { date -> viewModel.selectDate(it, date) },
+            onTime = { time -> viewModel.selectTime(it, time) },
+            onDismiss = { viewModel.closePicker(it) },
+        )
+    }
+}

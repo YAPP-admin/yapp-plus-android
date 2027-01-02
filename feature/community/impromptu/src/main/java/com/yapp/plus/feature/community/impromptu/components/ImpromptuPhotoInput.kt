@@ -104,7 +104,7 @@ internal fun ImpromptuPhotoInput(
                             .border(1.dp, YappMainColor.border, RoundedCornerShape(YappRadius.r3))
                             .background(YappMainColor.basement),
                     contentScale = ContentScale.Crop,
-                    onError = { onEvent(ImpromptuCreateEvent.PhotoFailed) },
+                    onError = { onEvent(ImpromptuCreateEvent.PhotoFailed(photo)) },
                 )
                 Box(
                     Modifier

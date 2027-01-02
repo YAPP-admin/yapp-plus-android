@@ -1,6 +1,9 @@
 package com.yapp.plus.feature.community.impromptu
 
 import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditMode
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
+import java.time.Instant
 
 internal data class ImpromptuDetailRouteState(
     val detail: ImpromptuDetail? = null,
@@ -12,6 +15,16 @@ internal data class ImpromptuDetailRouteState(
     val pendingAction: ImpromptuDetailAction? = null,
     val coverUrl: String? = null,
 ) {
+    fun canEdit(now: Instant): Boolean {
+        val loaded = detail ?: return false
+        val people = members as? ImpromptuMembersState.Content ?: return false
+        return !isAccessRevoked &&
+            !isDetailLoading &&
+            !isChanging &&
+            ImpromptuEditRules.isHost(people.members.map { it.participant }) &&
+            ImpromptuEditRules.mode(loaded, now) != ImpromptuEditMode.Started
+    }
+
     val screen: ImpromptuDetailState
         get() {
             val loaded = detail
@@ -28,6 +41,7 @@ internal data class ImpromptuDetailRouteState(
             return ImpromptuDetailState.Content(
                 detail = loaded,
                 members = members,
+                canManage = canEdit(Instant.now()),
                 action = action,
                 isActionEnabled = loaded.card.isRecruiting && !isChanging && !isDetailLoading,
                 coverUrl = coverUrl,

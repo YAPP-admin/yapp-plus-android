@@ -3,14 +3,20 @@ package com.yapp.plus.feature.community.impromptu
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditFailure
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditMode
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuFailure
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
+import com.yapp.plus.domain.impromptu.repository.ImpromptuEditRepository
 import com.yapp.plus.domain.impromptu.repository.ImpromptuRepository
 import com.yapp.plus.domain.result.YappResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
@@ -22,17 +28,21 @@ internal class ImpromptuCreateViewModel(
     private val savedState: SavedStateHandle,
     private val repository: ImpromptuRepository,
     private val photoReader: ImpromptuPhotoReader,
-    private val clock: Clock,
+    private val clock: Clock = Clock.systemUTC(),
+    private val editor: ImpromptuEditRepository? = null,
 ) : BaseViewModel<ImpromptuCreateRouteState, ImpromptuMessage>(
         ImpromptuCreateRouteState(
             form =
                 savedState.restoreImpromptuForm().copy(
+                    isEditMode = savedState.get<Long>(EDIT_ID) != null,
                     isEditable =
-                        savedState.get<Boolean>(CREATION_PENDING) != true &&
+                        savedState.get<Long>(EDIT_ID) == null &&
+                            savedState.get<Boolean>(CREATION_PENDING) != true &&
                             savedState.get<Long>(CREATED_ID) == null,
                 ),
             createdId = savedState[CREATED_ID],
             isCreationUnconfirmed = savedState[CREATION_PENDING] ?: false,
+            isEditLoading = savedState.get<Long>(EDIT_ID) != null && savedState.get<Long>(CREATED_ID) == null,
         ),
     ) {
     @Inject
@@ -40,15 +50,97 @@ internal class ImpromptuCreateViewModel(
         savedState: SavedStateHandle,
         repository: ImpromptuRepository,
         photoReader: ImpromptuPhotoReader,
-    ) : this(savedState, repository, photoReader, Clock.systemUTC())
+        editor: ImpromptuEditRepository,
+    ) : this(savedState, repository, photoReader, Clock.systemUTC(), editor)
 
+    private val editId = savedState.get<Long>(EDIT_ID)
+    private var original: ImpromptuDetail? = null
     private var localPhoto: ImpromptuLocalPhoto? = null
     private var uploadedPhoto: ImpromptuUploadedPhoto? = null
 
     init {
-        onVisible()
+        if (editId != null && uiState.value.createdId == null) loadEdit() else onVisible()
         if (uiState.value.isCreationUnconfirmed) {
-            viewModelScope.launch { sendEvent(ImpromptuMessage.CreationUnconfirmed) }
+            viewModelScope.launch {
+                sendEvent(
+                    if (editId ==
+                        null
+                    ) {
+                        ImpromptuMessage.CreationUnconfirmed
+                    } else {
+                        ImpromptuMessage.EditUnconfirmed
+                    },
+                )
+            }
+        }
+    }
+
+    fun retryEdit() {
+        if (editId != null && !uiState.value.isEditLoading) loadEdit()
+    }
+
+    private fun loadEdit() {
+        val id = requireNotNull(editId)
+        updateState {
+            it.copy(
+                isEditLoading = true,
+                editLoadError = null,
+                form = it.form.copy(isEditable = false, canSubmit = false),
+            )
+        }
+        viewModelScope.launch {
+            val detail = repository.fetchDetail(id)
+            coroutineContext.ensureActive()
+            if (detail is YappResult.Failure) {
+                failEditLoad(detail.reason.toCreateMessage())
+                return@launch
+            }
+            val members = repository.fetchParticipants(id)
+            coroutineContext.ensureActive()
+            if (members is YappResult.Failure) {
+                failEditLoad(members.reason.toCreateMessage())
+                return@launch
+            }
+            val value = (detail as YappResult.Success).value
+            if (!ImpromptuEditRules.isHost((members as YappResult.Success).value.participants)) {
+                failEditLoad(ImpromptuMessage.Forbidden)
+                return@launch
+            }
+            if (ImpromptuEditRules.mode(value, clock.instant()) == ImpromptuEditMode.Started) {
+                failEditLoad(ImpromptuMessage.EditStarted)
+                return@launch
+            }
+            val existingPhoto =
+                value.card.thumbnailUrl ?: when (val image = repository.fetchThumbnailImage(id)) {
+                    is YappResult.Success -> image.value.url
+                    is YappResult.Failure -> null
+                }
+            coroutineContext.ensureActive()
+            original = value
+            val form =
+                if (savedState.get<Boolean>(EDIT_INITIALIZED) == true) {
+                    savedState.restoreImpromptuForm()
+                } else {
+                    ImpromptuCreateState(
+                        title = value.card.title,
+                        body = value.card.body,
+                        openChatUrl = value.openChatUrl.orEmpty(),
+                    ).withOriginalSchedule(value)
+                }
+            savedState[EDIT_INITIALIZED] = true
+            updateState { it.copy(isEditLoading = false) }
+            updateForm { form.copy(isEditMode = true, existingPhotoUrl = existingPhoto) }
+        }
+    }
+
+    private fun failEditLoad(message: ImpromptuMessage) {
+        original = null
+        updateState {
+            it.copy(
+                isEditLoading = false,
+                editLoadError = message,
+                form = it.form.copy(isEditable = false, canSubmit = false),
+            )
         }
     }
 
@@ -75,16 +167,18 @@ internal class ImpromptuCreateViewModel(
                     when (event.field) {
                         Event.Field.Title -> it.copy(title = event.value)
                         Event.Field.Body -> it.copy(body = event.value)
-                        Event.Field.Capacity -> it.copy(capacity = event.value)
+                        Event.Field.Capacity -> if (it.isScheduleEditable) it.copy(capacity = event.value) else it
                         Event.Field.OpenChat -> it.copy(openChatUrl = event.value)
                     }
                 }
             is Event.Pick -> {
                 if (uiState.value.picker != null) return
+                if (event.target != Event.Picker.Photo && !uiState.value.form.isScheduleEditable) return
                 if (event.target == Event.Picker.StartsTime && uiState.value.form.isTimeUndecided) return
                 updateState { it.copy(picker = event.target) }
             }
             is Event.TimeUndecidedChanged -> {
+                if (!uiState.value.form.isScheduleEditable) return
                 updateForm { it.copy(isTimeUndecided = event.isUndecided) }
                 if (event.isUndecided) closePicker(Event.Picker.StartsTime)
             }
@@ -107,7 +201,12 @@ internal class ImpromptuCreateViewModel(
         date: LocalDate,
     ) {
         if (target !in setOf(Event.Picker.StartsDate, Event.Picker.DeadlineDate)) return
-        if (uiState.value.picker != target || !uiState.value.form.isEditable) return
+        if (uiState.value.picker != target ||
+            !uiState.value.form.isEditable ||
+            !uiState.value.form.isScheduleEditable
+        ) {
+            return
+        }
         updateForm {
             if (target == Event.Picker.StartsDate) {
                 it.copy(startsDate = date)
@@ -123,7 +222,12 @@ internal class ImpromptuCreateViewModel(
         time: LocalTime,
     ) {
         if (target !in setOf(Event.Picker.StartsTime, Event.Picker.DeadlineTime)) return
-        if (uiState.value.picker != target || !uiState.value.form.isEditable) return
+        if (uiState.value.picker != target ||
+            !uiState.value.form.isEditable ||
+            !uiState.value.form.isScheduleEditable
+        ) {
+            return
+        }
         if (target == Event.Picker.StartsTime && uiState.value.form.isTimeUndecided) return
         updateForm {
             if (target == Event.Picker.StartsTime) {
@@ -160,26 +264,31 @@ internal class ImpromptuCreateViewModel(
     private fun submit() {
         val state = uiState.value
         if (!state.form.isEditable || state.picker != null) return
-        if (localPhoto == null || !state.form.hasValidFields(clock.instant())) {
+        if ((original == null && localPhoto == null) || !state.form.validForSubmission(clock.instant())) {
             updateForm { it }
             viewModelScope.launch { sendEvent(ImpromptuMessage.InvalidInput) }
             return
         }
         updateForm(isBusy = true) { it }
         viewModelScope.launch {
-            val photo = uploadPhoto() ?: return@launch
+            val photo = if (localPhoto != null) uploadPhoto() ?: return@launch else null
             coroutineContext.ensureActive()
-            if (!uiState.value.form.hasValidFields(clock.instant())) {
+            if (!uiState.value.form.validForSubmission(clock.instant())) {
                 finishFailure(ImpromptuMessage.InvalidInput)
                 return@launch
             }
-            if (!photo.reservationExpiresAt.isAfter(clock.instant())) {
+            if (photo != null && !photo.reservationExpiresAt.isAfter(clock.instant())) {
                 uploadedPhoto = null
                 finishFailure(ImpromptuMessage.InvalidPhoto)
                 return@launch
             }
             savedState[CREATION_PENDING] = true
-            val result = repository.createImpromptu(uiState.value.form.toDraft(photo))
+            val baseline = original
+            if (baseline != null) {
+                completeEdit(baseline, photo)
+                return@launch
+            }
+            val result = repository.createImpromptu(uiState.value.form.toDraft(requireNotNull(photo)))
             coroutineContext.ensureActive()
             when (result) {
                 is YappResult.Success -> {
@@ -201,6 +310,53 @@ internal class ImpromptuCreateViewModel(
                             finishFailure(result.reason.toCreateMessage())
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private suspend fun completeEdit(
+        baseline: ImpromptuDetail,
+        photo: ImpromptuUploadedPhoto?,
+    ) {
+        val result = requireNotNull(editor).editImpromptu(baseline, uiState.value.form.toEditDraft(photo))
+        coroutineContext.ensureActive()
+        when (result) {
+            is YappResult.Success -> {
+                savedState[CREATED_ID] = baseline.card.id
+                savedState[CREATION_PENDING] = false
+                updateForm(isBusy = false, createdId = baseline.card.id) { it }
+            }
+            is YappResult.Failure -> {
+                if (result.reason == ImpromptuEditFailure.Unconfirmed) {
+                    updateForm(isBusy = false, isCreationUnconfirmed = true) { it }
+                    sendEvent(ImpromptuMessage.EditUnconfirmed)
+                    return
+                }
+                savedState[CREATION_PENDING] = false
+                when (result.reason) {
+                    ImpromptuEditFailure.Conflict,
+                    ImpromptuEditFailure.Forbidden,
+                    ImpromptuEditFailure.AuthenticationRequired,
+                    ImpromptuEditFailure.NotFound,
+                    -> {
+                        localPhoto = null
+                        uploadedPhoto = null
+                        val message =
+                            if (result.reason == ImpromptuEditFailure.Conflict) {
+                                ImpromptuMessage.EditConflict
+                            } else {
+                                ImpromptuMessage.Forbidden
+                            }
+                        updateForm(isBusy = false) { it.copy(photoUri = null) }
+                        savedState[EDIT_INITIALIZED] = false
+                        failEditLoad(message)
+                    }
+                    ImpromptuEditFailure.InvalidPhoto -> {
+                        uploadedPhoto = null
+                        finishFailure(ImpromptuMessage.InvalidPhoto)
+                    }
+                    else -> finishFailure(ImpromptuMessage.InvalidInput)
                 }
             }
         }
@@ -232,13 +388,31 @@ internal class ImpromptuCreateViewModel(
         if (form != state.form) updateState { it.copy(form = form) }
     }
 
-    fun validationRefreshDelay(): Long = uiState.value.form.validationRefreshDelay(clock.instant())
+    fun validationRefreshDelay(): Long {
+        val now = clock.instant()
+        val formDelay = uiState.value.form.validationRefreshDelay(now)
+        val boundary = original?.let { ImpromptuEditRules.nextBoundary(it, now) } ?: return formDelay
+        return minOf(formDelay, Duration.between(now, boundary).toMillis().coerceAtLeast(1L))
+    }
+
+    private fun ImpromptuCreateState.validForSubmission(now: java.time.Instant): Boolean =
+        original?.let { hasValidEditFields(it, now) } ?: (editId == null && hasValidFields(now))
 
     private fun ImpromptuCreateState.withValidation(): ImpromptuCreateState {
         val now = clock.instant()
-        return copy(
-            errors = validationErrors(now),
-            canSubmit = isEditable && localPhoto != null && hasValidFields(now),
+        val baseline = original
+        val mode = baseline?.let { ImpromptuEditRules.mode(it, now) }
+        val scheduleLocked = mode == ImpromptuEditMode.Closed
+        val started = mode == ImpromptuEditMode.Started
+        val form = if (scheduleLocked && baseline != null) withOriginalSchedule(baseline) else this
+        val editable = form.isEditable && !started && (editId == null || baseline != null)
+        val errors = form.validationErrors(now)
+        return form.copy(
+            isEditable = editable,
+            isScheduleEditable = editable && !scheduleLocked,
+            isStarted = started,
+            errors = if (scheduleLocked) errors.copy(deadline = null) else errors,
+            canSubmit = editable && (baseline != null || localPhoto != null) && form.validForSubmission(now),
         )
     }
 
@@ -263,6 +437,8 @@ internal class ImpromptuCreateViewModel(
     }
 
     internal companion object {
+        const val EDIT_ID = "id"
+        private const val EDIT_INITIALIZED = "impromptuEditInitialized"
         const val CREATION_PENDING = "impromptuCreationPending"
         const val CREATED_ID = "impromptuCreatedId"
     }

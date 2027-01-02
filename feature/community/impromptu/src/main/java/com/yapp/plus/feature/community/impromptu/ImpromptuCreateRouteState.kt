@@ -6,4 +6,6 @@ internal data class ImpromptuCreateRouteState(
     val isBusy: Boolean = false,
     val createdId: Long? = null,
     val isCreationUnconfirmed: Boolean = false,
+    val isEditLoading: Boolean = false,
+    val editLoadError: ImpromptuMessage? = null,
 )

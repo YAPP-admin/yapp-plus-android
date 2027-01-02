@@ -127,7 +127,7 @@ internal fun ImpromptuDateTimeRow(
         ImpromptuPickerField(
             date?.format(AppDateFormatter.yearMonthDayDotDayOfWeek),
             DSR.string.impromptu_select_date,
-            state.isEditable,
+            state.isEditable && state.isScheduleEditable,
             if (isDeadline) Picker.DeadlineDate else Picker.StartsDate,
             onEvent,
             Modifier.weight(1f),
@@ -136,7 +136,7 @@ internal fun ImpromptuDateTimeRow(
         ImpromptuPickerField(
             time?.takeIf { hasTime }?.format(AppDateFormatter.timeHourMinute),
             DSR.string.impromptu_select_time,
-            state.isEditable && hasTime,
+            state.isEditable && state.isScheduleEditable && hasTime,
             if (isDeadline) Picker.DeadlineTime else Picker.StartsTime,
             onEvent,
             Modifier.width(TIME_FIELD_WIDTH * LocalDensity.current.fontScale),

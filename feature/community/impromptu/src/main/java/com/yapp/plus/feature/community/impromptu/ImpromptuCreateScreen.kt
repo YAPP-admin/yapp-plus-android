@@ -57,7 +57,10 @@ fun ImpromptuCreateScreen(
             .imePadding(),
     ) {
         YappDetailHeader(
-            title = stringResource(DSR.string.impromptu_create),
+            title =
+                stringResource(
+                    if (state.isEditMode) DSR.string.impromptu_edit_title else DSR.string.impromptu_create,
+                ),
             backDescription = stringResource(DSR.string.gathering_back),
             onBack = { onEvent(ImpromptuCreateEvent.Back) },
         )
@@ -97,15 +100,27 @@ fun ImpromptuCreateScreen(
                     )
                 }
                 ImpromptuFormField(DSR.string.community_cover_photo) {
-                    ImpromptuPhotoInput(state.photoUri, state.isEditable, onEvent)
+                    ImpromptuPhotoInput(state.photoUri, state.isEditable, onEvent, state.existingPhotoUrl)
+                    if (state.isEditMode && state.photoUri == null) {
+                        YappFieldFooter(helperText = stringResource(DSR.string.impromptu_edit_photo_keep))
+                    }
                 }
+            }
+            if (state.isEditMode && !state.isScheduleEditable) {
+                val reason =
+                    if (state.isStarted) {
+                        DSR.string.impromptu_edit_started
+                    } else {
+                        DSR.string.impromptu_edit_locked_schedule
+                    }
+                YappFieldFooter(helperText = stringResource(reason))
             }
             ImpromptuFormField(DSR.string.impromptu_start_date) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.x2)) {
                     ImpromptuDateTimeRow(state, isDeadline = false, onEvent = onEvent)
                     ImpromptuTimeUndecided(
                         isChecked = state.isTimeUndecided,
-                        isEnabled = state.isEditable,
+                        isEnabled = state.isEditable && state.isScheduleEditable,
                     ) {
                         onEvent(ImpromptuCreateEvent.TimeUndecidedChanged(it))
                     }
@@ -119,7 +134,7 @@ fun ImpromptuCreateScreen(
                 ImpromptuFormTextInput(
                     state.capacity,
                     DSR.string.impromptu_maximum_hint,
-                    state.isEditable,
+                    state.isEditable && state.isScheduleEditable,
                     isCapacity = true,
                     errorMessage = capacityError,
                 ) { onEvent(ImpromptuCreateEvent.TextChanged(Field.Capacity, it)) }
@@ -138,7 +153,10 @@ fun ImpromptuCreateScreen(
         Box {
             HorizontalDivider(color = YappMainColor.divider)
             YappButton(
-                text = stringResource(DSR.string.impromptu_create),
+                text =
+                    stringResource(
+                        if (state.isEditMode) DSR.string.impromptu_edit_save else DSR.string.impromptu_create,
+                    ),
                 onClick = { onEvent(ImpromptuCreateEvent.Submit) },
                 modifier =
                     Modifier

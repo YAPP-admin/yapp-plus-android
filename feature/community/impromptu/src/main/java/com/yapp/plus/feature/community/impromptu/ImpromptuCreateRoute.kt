@@ -5,7 +5,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,11 +23,16 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.yapp.plus.core.designsystem.components.main.YappDetailHeader
+import com.yapp.plus.core.designsystem.components.text.YappText
 import com.yapp.plus.core.designsystem.components.toast.YappToastData
 import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
+import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappTypography
 import com.yapp.plus.core.ui.ObserveAsEvents
+import com.yapp.plus.feature.community.impromptu.components.ImpromptuFeedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import com.yapp.plus.core.designsystem.R as DSR
@@ -94,13 +101,38 @@ internal fun ImpromptuCreateContent(
     }
     BackHandler(enabled = state.isBusy) {}
     Box(Modifier.fillMaxSize()) {
-        ImpromptuCreateScreen(state.form, onEvent = {
-            if (it == ImpromptuCreateEvent.Back) {
-                if (!viewModel.uiState.value.isBusy) onBack()
-            } else {
-                viewModel.onEvent(it)
+        if (state.isEditLoading || state.editLoadError != null) {
+            Column(Modifier.fillMaxSize()) {
+                YappDetailHeader(
+                    title = stringResource(DSR.string.impromptu_edit_title),
+                    backDescription = stringResource(DSR.string.gathering_back),
+                    onBack = onBack,
+                )
+                val reason = state.editLoadError
+                if (reason != null) {
+                    YappText(
+                        stringResource(reason.resource),
+                        YappTypography.scaleT4Regular,
+                        YappMainColor.textSecondary,
+                        Modifier.padding(Spacing.x4),
+                    )
+                }
+                if (state.isEditLoading ||
+                    reason == ImpromptuMessage.RequestFailed ||
+                    reason == ImpromptuMessage.EditConflict
+                ) {
+                    ImpromptuFeedback(isLoading = state.isEditLoading, onRetry = viewModel::retryEdit)
+                }
             }
-        })
+        } else {
+            ImpromptuCreateScreen(state.form, onEvent = {
+                if (it == ImpromptuCreateEvent.Back) {
+                    if (!viewModel.uiState.value.isBusy) onBack()
+                } else {
+                    viewModel.onEvent(it)
+                }
+            })
+        }
         YappToastHost(
             toastManager = toast,
             bottomPadding = Spacing.x16 + Spacing.x6,

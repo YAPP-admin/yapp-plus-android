@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -24,6 +25,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -38,6 +41,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -339,9 +343,46 @@ class AppNavHostTest {
                 assertEquals(1, uploads.get())
                 assertEquals(1, created.get())
                 composeRule.onNodeWithText("새 번개").assertIsDisplayed()
-                val file = File(context.getExternalFilesDir(null), "impromptu-created-list.png")
+                waitForText("번개를 만들었어요")
+                val snackbar =
+                    composeRule.onNode(
+                        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite) and
+                            hasAnyDescendant(hasText("번개를 만들었어요")),
+                        useUnmergedTree = true,
+                    )
+                val fab = composeRule.onNode(hasText("만들기") and hasClickAction())
+                val navigation =
+                    composeRule.onNode(
+                        SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup) and
+                            hasAnyDescendant(hasText("MY")),
+                        useUnmergedTree = true,
+                    )
+                val snackbarBounds = snackbar.getUnclippedBoundsInRoot()
+                val fabBounds = fab.getUnclippedBoundsInRoot()
+                val navBounds = navigation.getUnclippedBoundsInRoot()
+                assertTrue("Snackbar must overlap the FAB", snackbarBounds.top < fabBounds.bottom)
+                assertTrue(snackbarBounds.bottom > fabBounds.top)
+                assertTrue(snackbarBounds.left < fabBounds.right && snackbarBounds.right > fabBounds.left)
+                assertTrue("Snackbar must not overlap the navigation", snackbarBounds.bottom < navBounds.top)
+                assertTrue(
+                    "Snackbar and FAB must share the bottom inset: $snackbarBounds vs $fabBounds",
+                    (snackbarBounds.bottom - fabBounds.bottom) in (-1).dp..1.dp,
+                )
+                assertTrue(
+                    "Snackbar must sit 16dp above the navigation: $snackbarBounds vs $navBounds",
+                    (navBounds.top - snackbarBounds.bottom) in 15.dp..18.dp,
+                )
+                val file = File(context.getExternalFilesDir(null), "impromptu-created-list-overlap.png")
                 val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
                 file.outputStream().use { assertTrue(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                composeRule.onNodeWithText("확인").performClick()
+                composeRule.waitUntil(5_000) {
+                    composeRule.onAllNodesWithText("번개를 만들었어요").fetchSemanticsNodes().isEmpty()
+                }
+                fab.assertIsEnabled().performClick()
+                assertCurrentRoute<AppNavigationDestination.ImpromptuCreate>()
+                popAndAssert<AppNavigationDestination.Main>()
+                assertEquals(1, created.get())
             }
         } finally {
             selectedPhoto = null

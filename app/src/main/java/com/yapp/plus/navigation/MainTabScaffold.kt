@@ -25,6 +25,7 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.core.designsystem.theme.YappSpacing
 import com.yapp.plus.domain.gathering.model.GatheringListKey
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.CommunityRoute
@@ -161,6 +162,7 @@ internal fun MainTabScaffold(
                         )
                         YappToastHost(
                             toastManager = creationToast,
+                            bottomPadding = YappSpacing.x4,
                             variant = YappToastVariant.Snackbar,
                             actionText = stringResource(R.string.community_confirm),
                         )

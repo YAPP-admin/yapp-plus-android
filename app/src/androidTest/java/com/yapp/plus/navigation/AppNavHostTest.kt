@@ -57,6 +57,10 @@ import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
+import coil3.intercept.Interceptor
 import com.yapp.plus.core.designsystem.theme.YappTheme
 import com.yapp.plus.di.AuthE2ETestEntryPoint
 import com.yapp.plus.testing.NavigationTestActivity
@@ -396,6 +400,7 @@ class AppNavHostTest {
         }
     }
 
+    @OptIn(DelicateCoilApi::class)
     @Test
     fun hostEditsExistingImpromptuUsingNewPhotoAndReturnsToRefreshedDetail() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -407,7 +412,29 @@ class AppNavHostTest {
                 put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/YappTests")
             }
         val photo = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+        val previousImageLoader = SingletonImageLoader.get(context)
+        val imageLoader =
+            ImageLoader
+                .Builder(context)
+                .components {
+                    add(
+                        Interceptor { chain ->
+                            if (chain.request.data == "https://photo.invalid/edit-cover.png") {
+                                chain
+                                    .withRequest(
+                                        chain.request
+                                            .newBuilder()
+                                            .data(photo)
+                                            .build(),
+                                    ).proceed()
+                            } else {
+                                chain.proceed()
+                            }
+                        },
+                    )
+                }.build()
         try {
+            SingletonImageLoader.setUnsafe(imageLoader)
             val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF8B9FAA.toInt()) }
             requireNotNull(resolver.openOutputStream(photo)).use {
                 assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
@@ -428,7 +455,7 @@ class AppNavHostTest {
                 composeRule.onNodeWithContentDescription("번개 관리").performClick()
                 composeRule.onNodeWithText("수정").performClick()
                 assertCurrentRoute<AppNavigationDestination.ImpromptuEdit>()
-                waitForText("현재 사진을 유지할 수 없어요. 수정하려면 새 대표 사진을 선택해 주세요.")
+                waitForText("현재 사진은 유지할 수 없어요.\n수정하려면 새 대표 사진을 선택해 주세요.")
                 val submit = composeRule.onNode(hasText("수정 완료") and hasClickAction())
                 submit.assertIsNotEnabled()
                 composeRule.onNodeWithContentDescription("번개 이름을 입력해 주세요").performTextReplacement("수정된 번개")
@@ -451,6 +478,8 @@ class AppNavHostTest {
                 captureEditProof("impromptu-edited-detail.png")
             }
         } finally {
+            SingletonImageLoader.setUnsafe(previousImageLoader)
+            imageLoader.shutdown()
             selectedPhoto = null
             resolver.delete(photo, null, null)
         }
@@ -555,7 +584,7 @@ class AppNavHostTest {
                                         .plusSeconds(
                                             3600,
                                         ).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
-                                val thumbnail = selectedPhoto?.takeIf { editScenario }?.let { "\"$it\"" } ?: "null"
+                                val thumbnail = if (editScenario) "\"https://photo.invalid/edit-cover.png\"" else "null"
                                 val participantCount = if (editScenario) 1 else 31
                                 """{"id":1,"title":"$title","body":"서버 상세",
                                 "thumbnailUrl":$thumbnail,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(

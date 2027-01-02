@@ -14,17 +14,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import com.yapp.plus.BuildConfig
 import com.yapp.plus.core.designsystem.R
+import com.yapp.plus.core.designsystem.components.toast.YappToastData
+import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
+import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.designsystem.theme.YappMainColor
+import com.yapp.plus.domain.gathering.model.GatheringListKey
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.CommunityRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyBanner
-import com.yapp.plus.feature.community.gathering.GatheringListRoute
+import com.yapp.plus.feature.community.gathering.GatheringMixedListRoute
 import com.yapp.plus.feature.home.HomeRoute
 import com.yapp.plus.feature.home.team.verifications.TeamVerificationsBanner
 import com.yapp.plus.feature.my.MyRoute
@@ -37,6 +42,7 @@ internal fun MainTabScaffold(
     modifier: Modifier = Modifier,
     initialTab: MainTab = MainTab.Home,
     homeNavigationRequest: Long = 0,
+    impromptuCreationRequest: Long = 0,
     onHomeEntered: () -> Unit = {},
     onAttendanceComplete: () -> Unit = {},
     onNotificationsClick: (() -> Unit)? = null,
@@ -44,13 +50,25 @@ internal fun MainTabScaffold(
     scheduleSessionId: Long? = null,
     onAfterpartyClick: ((Long) -> Unit)? = null,
     onVerificationsClick: (() -> Unit)? = null,
-    onGatheringClick: ((Long) -> Unit)? = null,
+    onGatheringClick: ((GatheringListKey) -> Unit)? = null,
+    onImpromptuCreate: (() -> Unit)? = null,
     onSettlementsClick: (() -> Unit)? = null,
 ) {
     val toastManager = remember { YappToastManager() }
+    val creationToast = remember { YappToastManager() }
+    var handledCreation by rememberSaveable { mutableStateOf(0L) }
+    val creationMessage = stringResource(R.string.impromptu_created)
     val uriHandler = LocalUriHandler.current
     val contactChannelUrl = stringResource(R.string.yapp_contact_channel_url)
     var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+    LaunchedEffect(impromptuCreationRequest) {
+        if (impromptuCreationRequest != 0L && impromptuCreationRequest != handledCreation) {
+            handledCreation = impromptuCreationRequest
+            selectedTab = MainTab.Community
+            withFrameNanos { }
+            creationToast.show(YappToastData(creationMessage, showIcon = false))
+        }
+    }
     var isSettingsVisible by rememberSaveable { mutableStateOf(false) }
     var isMyHistoryVisible by rememberSaveable { mutableStateOf(false) }
     var selectedNoticeId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -128,15 +146,25 @@ internal fun MainTabScaffold(
                         onBack = { selectedNoticeId = null },
                     )
                 MainTab.Community ->
-                    CommunityRoute(
-                        gatheringsContent =
-                            if (BuildConfig.DEBUG && onGatheringClick != null) {
-                                { GatheringListRoute(onGatheringClick) }
-                            } else {
-                                null
-                            },
-                        onAfterpartyClick = { onAfterpartyClick?.invoke(it) },
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        CommunityRoute(
+                            gatheringsContent =
+                                if (BuildConfig.DEBUG &&
+                                    onGatheringClick != null &&
+                                    onImpromptuCreate != null
+                                ) {
+                                    { GatheringMixedListRoute(onGatheringClick, onImpromptuCreate) }
+                                } else {
+                                    null
+                                },
+                            onAfterpartyClick = { onAfterpartyClick?.invoke(it) },
+                        )
+                        YappToastHost(
+                            toastManager = creationToast,
+                            variant = YappToastVariant.Snackbar,
+                            actionText = stringResource(R.string.community_confirm),
+                        )
+                    }
                 MainTab.My ->
                     if (isSettingsVisible) {
                         val onSettingsBack = { isSettingsVisible = false }

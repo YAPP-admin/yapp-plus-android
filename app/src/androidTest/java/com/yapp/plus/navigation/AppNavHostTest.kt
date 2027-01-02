@@ -1,25 +1,55 @@
 package com.yapp.plus.navigation
 
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.provider.MediaStore
+import android.view.View
+import android.widget.DatePicker
+import android.widget.TimePicker
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.core.app.ActivityOptionsCompat
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yapp.plus.core.designsystem.theme.YappTheme
@@ -34,16 +64,24 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.request
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
@@ -58,22 +96,44 @@ class AppNavHostTest {
     private val pushPostId = mutableStateOf<Long?>(null)
     private val pushSessionId = mutableStateOf<Long?>(null)
 
+    private var selectedPhoto: Uri? = null
+    private val created = AtomicInteger(0)
+    private val uploads = AtomicInteger(0)
+    private val flashQueries = AtomicInteger(0)
+
     @Before
     fun setUp() {
         restorationTester = StateRestorationTester(composeRule)
+        val owner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry =
+                    object : ActivityResultRegistry() {
+                        override fun <I, O> onLaunch(
+                            requestCode: Int,
+                            contract: ActivityResultContract<I, O>,
+                            input: I,
+                            options: ActivityOptionsCompat?,
+                        ) {
+                            val photo = requireNotNull(selectedPhoto)
+                            dispatchResult(requestCode, Activity.RESULT_OK, Intent().setData(photo))
+                        }
+                    }
+            }
         restorationTester.setContent {
-            YappTheme(darkTheme = false, dynamicColor = false) {
-                navController = rememberNavController()
-                AppNavHost(
-                    onExit = { hasExited = true },
-                    navController = navController,
-                    pushMainTarget = pushMainTarget.value,
-                    onPushMainOpened = { pushMainTarget.value = null },
-                    pushPostId = pushPostId.value,
-                    onPushPostOpened = { pushPostId.value = null },
-                    pushSessionId = pushSessionId.value,
-                    onPushSessionOpened = { pushSessionId.value = null },
-                )
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
+                YappTheme(darkTheme = false, dynamicColor = false) {
+                    navController = rememberNavController()
+                    AppNavHost(
+                        onExit = { hasExited = true },
+                        navController = navController,
+                        pushMainTarget = pushMainTarget.value,
+                        onPushMainOpened = { pushMainTarget.value = null },
+                        pushPostId = pushPostId.value,
+                        onPushPostOpened = { pushPostId.value = null },
+                        pushSessionId = pushSessionId.value,
+                        onPushSessionOpened = { pushSessionId.value = null },
+                    )
+                }
             }
         }
     }
@@ -189,6 +249,135 @@ class AppNavHostTest {
         }
     }
 
+    @Test
+    fun mixedListRoutesIdenticalIdsByTypeAndOpensCreation() {
+        withServerFixtures {
+            enterMain()
+            composeRule.onNodeWithText("커뮤니티").performClick()
+            composeRule.onNodeWithText("모임").performClick()
+            waitForText("오늘 번개")
+            composeRule.onNodeWithText("오늘 번개").performClick()
+            assertCurrentRoute<AppNavigationDestination.Impromptu>()
+            waitForText("서버 상세")
+            composeRule.runOnIdle {
+                val entry = checkNotNull(navController.currentBackStackEntry)
+                assertEquals(1L, entry.toRoute<AppNavigationDestination.Impromptu>().id)
+                assertTrue(entry.destination.isAuthenticatedDestination())
+            }
+            popAndAssert<AppNavigationDestination.Main>()
+            waitForText("같은 ID의 소모임")
+            composeRule.onNodeWithText("같은 ID의 소모임").performClick()
+            assertCurrentRoute<AppNavigationDestination.Gathering>()
+            popAndAssert<AppNavigationDestination.Main>()
+            val role = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+            composeRule.onNode(hasText("번개") and role).performClick()
+            waitForText("만들기")
+            composeRule.onNodeWithText("만들기").performClick()
+            assertCurrentRoute<AppNavigationDestination.ImpromptuCreate>()
+            composeRule.runOnIdle {
+                val destination = checkNotNull(navController.currentDestination)
+                assertTrue(destination.isAuthenticatedDestination())
+            }
+            popAndAssert<AppNavigationDestination.Main>()
+            waitForText("오늘 번개")
+        }
+    }
+
+    @Test
+    fun creationReturnsToFlashListAndRefreshesWithNewItem() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resolver = context.contentResolver
+        val values =
+            ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "yapp-test-${UUID.randomUUID()}")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/YappTests")
+            }
+        val photo = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+        try {
+            val bitmap = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+            requireNotNull(resolver.openOutputStream(photo)).use {
+                assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            bitmap.recycle()
+            selectedPhoto = photo
+            withServerFixtures {
+                enterMain()
+                composeRule.onNodeWithText("커뮤니티").performClick()
+                composeRule.onNodeWithText("모임").performClick()
+                waitForText("오늘 번개")
+                val role = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+                composeRule.onNode(hasText("번개") and role).performClick()
+                waitForText("만들기")
+                composeRule.onNodeWithText("만들기").performClick()
+                assertCurrentRoute<AppNavigationDestination.ImpromptuCreate>()
+                composeRule.onNodeWithContentDescription("번개 이름을 입력해 주세요").performTextInput("새 번개")
+                composeRule.onNodeWithContentDescription("내용").performTextInput("테스트 본문")
+                Espresso.closeSoftKeyboard()
+                composeRule.onNodeWithContentDescription("대표 사진 선택").performScrollTo().performClick()
+                composeRule.waitUntil(10_000) {
+                    composeRule.onAllNodesWithContentDescription("대표 사진 삭제").fetchSemanticsNodes().isNotEmpty()
+                }
+                val tomorrow = LocalDate.now(ZoneId.of("Asia/Seoul")).plusDays(1)
+                pickDate("번개 날짜 선택", tomorrow.plusDays(1))
+                pickDate("모집 마감 날짜 선택", tomorrow)
+                composeRule.onNodeWithContentDescription("모집 마감 시간 선택").performScrollTo().performClick()
+                Espresso.onView(isAssignableFrom(TimePicker::class.java)).inRoot(isDialog()).perform(
+                    pickerAction(TimePicker::class.java) {
+                        it.hour = 12
+                        it.minute = 0
+                    },
+                )
+                Espresso.onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+                composeRule.onNodeWithContentDescription("최대 인원을 입력해 주세요").performScrollTo().performTextInput("3")
+                Espresso.closeSoftKeyboard()
+                val before = flashQueries.get()
+                composeRule.onNode(hasText("번개 만들기") and hasClickAction()).assertIsEnabled().performClick()
+                waitForText("새 번개")
+                assertCurrentRoute<AppNavigationDestination.Main>()
+                assertTrue(flashQueries.get() > before)
+                assertEquals(1, uploads.get())
+                assertEquals(1, created.get())
+                composeRule.onNodeWithText("새 번개").assertIsDisplayed()
+                val file = File(context.getExternalFilesDir(null), "impromptu-created-list.png")
+                val screenshot = composeRule.onRoot().captureToImage().asAndroidBitmap()
+                file.outputStream().use { assertTrue(screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            }
+        } finally {
+            selectedPhoto = null
+            resolver.delete(photo, null, null)
+        }
+    }
+
+    private fun pickDate(
+        description: String,
+        date: LocalDate,
+    ) {
+        composeRule.onNodeWithContentDescription(description).performScrollTo().performClick()
+        Espresso.onView(isAssignableFrom(DatePicker::class.java)).inRoot(isDialog()).perform(
+            pickerAction(DatePicker::class.java) { it.updateDate(date.year, date.monthValue - 1, date.dayOfMonth) },
+        )
+        Espresso.onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+    }
+
+    private fun <T : View> pickerAction(
+        type: Class<T>,
+        change: (T) -> Unit,
+    ): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> = isAssignableFrom(type)
+
+            override fun getDescription(): String = "Set verified native picker date/time"
+
+            override fun perform(
+                uiController: UiController,
+                view: View,
+            ) {
+                change(requireNotNull(type.cast(view)))
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
+
     private fun openInbox() {
         enterMain()
         assertCurrentRoute<AppNavigationDestination.Main>()
@@ -208,11 +397,39 @@ class AppNavHostTest {
         val entryPoint = EntryPointAccessors.fromApplication(context, AuthE2ETestEntryPoint::class.java)
         val engine =
             MockEngine { request ->
+                val path = request.url.encodedPath.removePrefix("/api/")
                 val body =
-                    when (request.url.encodedPath.removePrefix("/api/")) {
+                    when (path) {
                         "sessions/current-week" ->
                             """{"weekStartDate":"2026-11-22","weekEndDate":"2026-11-28","session":null}"""
                         "posts" -> """{"totalPostCount":0,"items":[],"nextCursor":null}"""
+                        "gatherings" -> {
+                            if (request.url.parameters["filter"] == "IMPROMPTU") flashQueries.incrementAndGet()
+                            mixedGatheringsFixture(request.url.parameters["filter"])
+                        }
+                        "impromptus/thumbnail-images/presign" ->
+                            """{"reference":"photo-test","uploadUrl":"https://upload.invalid/photo",
+                                "uploadHeaders":{},"uploadExpiresAt":"${Instant.now().plusSeconds(3600)}",
+                                "reservationExpiresAt":"${Instant.now().plusSeconds(3600)}"}"""
+                        "/photo" -> {
+                            check(request.url.host == "upload.invalid" && request.method == HttpMethod.Put)
+                            uploads.incrementAndGet()
+                            "{}"
+                        }
+                        "impromptus" -> {
+                            check(request.method == HttpMethod.Post)
+                            created.incrementAndGet()
+                            """{"id":2}"""
+                        }
+                        "impromptus/1" -> """{"id":1,"title":"오늘 번개","body":"서버 상세",
+                            "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now()}",
+                            "startsTime":null,"participantCount":31,"capacity":2,
+                            "recruitmentDeadlineAt":"${Instant.now().plusSeconds(3600)}",
+                            "manuallyClosedAt":null,"openChatUrl":null}"""
+                        "gatherings/1/participants" ->
+                            """{"id":1,"title":"같은 ID의 소모임","subtitle":"소개",
+                            "thumbnailReference":"","participantCount":4,"capacity":10,"participants":[]}"""
+                        "impromptus/1/participants" -> """{"participantCount":31,"capacity":2,"participants":[]}"""
                         "users/me/notifications" ->
                             """
                             {"items":[{"id":7,"content":"이번 주 세션 알림","sentDate":"2026-11-25",
@@ -245,13 +462,23 @@ class AppNavHostTest {
                             """.trimIndent()
                         else -> "{}"
                     }
-                respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                respond(
+                    body,
+                    status = if (path == "impromptus") HttpStatusCode.Created else HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
             }
         HttpClient(engine) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }.use { fake ->
             val active = AtomicReference<HttpClient?>(fake)
             entryPoint.authenticatedClient().plugin(HttpSend).intercept { request ->
                 val client = active.get() ?: return@intercept execute(request)
                 client.request(request).call
+            }
+            if (selectedPhoto != null) {
+                entryPoint.photoUploadClient().plugin(HttpSend).intercept { request ->
+                    if (request.url.host != "upload.invalid") return@intercept execute(request)
+                    checkNotNull(active.get()).request(request).call
+                }
             }
             try {
                 block()
@@ -271,6 +498,28 @@ class AppNavHostTest {
                 """.trimIndent()
             }
         return """{"generationId":31,"generationNumber":31,"sessions":[$sessions]}"""
+    }
+
+    private fun mixedGatheringsFixture(filter: String?): String {
+        val flash = """{"type":"IMPROMPTU","id":1,"title":"오늘 번개","body":"서버가 반환한 오늘 목록",
+           "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now()}",
+           "startsTime":null,"participantCount":31,"capacity":2}"""
+        val gathering = """{"type":"GATHERING","id":1,"title":"같은 ID의 소모임","subtitle":"소개",
+           "thumbnailReference":"","recruitmentStatus":"CLOSED",
+           "recruitmentClosesAt":"2026-12-20T00:00:00Z","participantCount":4,"capacity":null,
+           "status":"ACTIVE","startDate":"2026-12-01","endDate":"2027-01-31","openChatUrl":null}"""
+        val fresh = """{"type":"IMPROMPTU","id":2,"title":"새 번개","body":"테스트 본문",
+            "thumbnailUrl":null,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(2)}",
+            "startsTime":null,"participantCount":1,"capacity":3}"""
+        val items =
+            buildList {
+                if (filter != "GATHERING") {
+                    if (created.get() > 0) add(fresh)
+                    add(flash)
+                }
+                if (filter != "IMPROMPTU") add(gathering)
+            }.joinToString(",")
+        return """{"items":[$items],"nextCursor":null}"""
     }
 
     @Test

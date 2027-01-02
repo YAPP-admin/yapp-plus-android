@@ -39,8 +39,8 @@ last_verified: 2026-12-25
 - 기준은 Android `develop@e04348bd`, Backend `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 [목록 API](https://github.com/YAPP-admin/yapp-plus-backend/blob/c1ce698a3f0208bed7123ad74b09354bc8a83897/APIDOC.md#앱-모임-목록), 공용 정책 `c84b7c8`의 COM-03·COM-04·MEM-05입니다. Android 작업은 [#431](https://github.com/YAPP-admin/yapp-plus-android/issues/431)에 연결합니다.
 - `GatheringListRepository`와 Data 구현을 추가했습니다. 기존 `GatheringDataSource`의 `GET /api/gatherings`를 재사용하며 `ALL`의 서로 다른 카드 응답을 유형별로 매핑합니다. 같은 ID의 소모임과 번개는 유형을 포함한 별도 키를 갖습니다.
 - 소모임의 정원은 nullable이고 번개는 참여 인원이 정원을 넘어도 서버 모집 상태를 보존합니다. 번개의 날짜와 선택 시간은 분리해 매핑합니다. 이미지 URL은 HTTPS만 사용하고 null·해석할 수 없는 값은 기본 이미지 입력으로 둡니다.
-- 기존 소모임 화면은 이전 `GatheringPage` 계약을 사용합니다. 상태·콜백 기반 혼합 목록 UI를 준비했으며 새 Repository를 소비하는 ViewModel·유형별 이동과 사진 URL 재발급은 후속입니다. 운영 화면의 번개 노출은 후속 연결에서 검증합니다.
-- COM-04는 KST 기준 내일 이후 번개를 목록에 노출하지만 확인한 서버 구현과 문서는 시작 전인 오늘 번개도 반환합니다. 클라이언트에서 날짜 조건을 추가하거나 재정렬하지 않았으며 목록 연결 전에 정책과 서버의 정합성을 확인해야 합니다.
+- 기존 소모임 상세는 이전 `GatheringPage` 계약을 유지합니다. Debug 커뮤니티 모임 탭은 혼합 목록 Repository를 소비하고 `type + id`로 상세 이동을 연결합니다. Release 준비 중 화면은 유지합니다.
+- COM-04는 KST 기준 내일 이후 번개를 목록에 노출하지만 확인한 서버 구현과 문서는 시작 전인 오늘 번개도 반환합니다. 사용자와 확인한 서버 기준으로 클라이언트에서 날짜 조건을 추가하거나 재정렬하지 않습니다. 공용 정책과 서버 차이는 서버 쪽에 남아 있습니다.
 - `GatheringListRepositoryTest`는 혼합·단독 응답, 유형별 식별, 필터·cursor, null 정원·선택 시간·사진, 초과 참여, 잘못된 응답·HTTP 실패·취소를 검증합니다. 운영 API 실응답과 설치 앱의 혼합 목록은 미검증입니다.
 
 ## 번개 상세·생성 Domain·Data 연결 (2027-01-01)
@@ -63,7 +63,7 @@ last_verified: 2026-12-25
 - [#445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)의 생성 입력·선택기 연결 후, 검증된 대표 사진 바이트를 Repository에 전달하고 업로드 완료 예약으로 번개 생성을 요청합니다.
 - 업로드 중 폼 편집·중복 제출·화면 이탈을 차단합니다. 확정된 실패 뒤 사용자가 다시 제출할 때만 유효한 사진 예약을 재사용하며 사진 교체·무효 응답·만료 후에는 새 예약을 요청합니다. 업로드 뒤 모집 마감과 예약 만료를 재검증합니다.
 - POST 시작을 SavedStateHandle에 표시하며 생성 성공 ID와 미확정 상태를 복원합니다. 생성 호출의 미확정 오류 및 별도 확정 실패로 분류되지 않은 Unavailable에서는 폼을 잠그고 목록 확인 안내를 제공하며 자동·수동 재전송을 막습니다. 서버 idempotency 키 없이 화면을 새로 열거나 앱 데이터가 지워진 이후까지 중복 방지를 보장하지는 않습니다.
-- 성공 시 Feature는 부모에 완료 콜백을 전달합니다. 혼합 목록 갱신과 App 화면 이동·운영 계정 API/S3 실검증은 후속입니다.
+- 성공 시 Feature는 부모에 완료 콜백을 전달합니다. Debug App은 생성 화면을 닫고 기존 모임 탭에 반환되며 목록이 새로 조회됩니다. 성공 알림을 한 번 표시합니다. 운영 계정 API/S3 실검증은 후속입니다.
 
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 

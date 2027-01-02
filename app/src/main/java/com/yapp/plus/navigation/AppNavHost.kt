@@ -28,11 +28,14 @@ import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.domain.auth.model.AuthResult
 import com.yapp.plus.domain.auth.model.GoogleLoginCredential
 import com.yapp.plus.domain.auth.model.SessionAccess
+import com.yapp.plus.domain.gathering.model.GatheringType
 import com.yapp.plus.domain.notification.model.SettlementNotificationTarget
 import com.yapp.plus.feature.board.BoardRoute
 import com.yapp.plus.feature.community.afterparty.AfterpartyRoute
 import com.yapp.plus.feature.community.gathering.GatheringDetailRoute
 import com.yapp.plus.feature.community.gathering.GatheringPostRoute
+import com.yapp.plus.feature.community.impromptu.ImpromptuCreateRoute
+import com.yapp.plus.feature.community.impromptu.ImpromptuDetailRoute
 import com.yapp.plus.feature.community.mysettlement.MySettlementsRoute
 import com.yapp.plus.feature.community.settlement.SettlementEditorRoute
 import com.yapp.plus.feature.community.settlement.SettlementRoute
@@ -50,6 +53,7 @@ import kotlinx.coroutines.withContext
 private const val NOTIFICATION_HOME_REQUEST_KEY = "notificationHomeRequest"
 
 private const val SETTLEMENT_CREATED_RECIPIENTS = "settlementCreatedRecipients"
+private const val IMPROMPTU_CREATED_REQUEST = "impromptuCreatedRequest"
 
 @Composable
 internal fun AppNavHost(
@@ -140,7 +144,11 @@ internal fun AppNavHost(
             val homeNavigationRequest by entry.savedStateHandle
                 .getStateFlow(NOTIFICATION_HOME_REQUEST_KEY, 0L)
                 .collectAsStateWithLifecycle()
+            val impromptuCreationRequest by entry.savedStateHandle
+                .getStateFlow(IMPROMPTU_CREATED_REQUEST, 0L)
+                .collectAsStateWithLifecycle()
             MainTabScaffold(
+                impromptuCreationRequest = impromptuCreationRequest,
                 homeNavigationRequest = homeNavigationRequest,
                 initialTab = if (sessionId == null) MainTab.Home else MainTab.Schedule,
                 onHomeEntered = onHomeEntered,
@@ -150,8 +158,16 @@ internal fun AppNavHost(
                 onVerificationsClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.TeamVerifications)
                 },
-                onGatheringClick = {
-                    navController.navigateFrom(entry, AppNavigationDestination.Gathering(it))
+                onGatheringClick = { key ->
+                    val destination =
+                        when (key.type) {
+                            GatheringType.GATHERING -> AppNavigationDestination.Gathering(key.id)
+                            GatheringType.IMPROMPTU -> AppNavigationDestination.Impromptu(key.id)
+                        }
+                    navController.navigateFrom(entry, destination)
+                },
+                onImpromptuCreate = {
+                    navController.navigateFrom(entry, AppNavigationDestination.ImpromptuCreate)
                 },
                 onNotificationsClick = {
                     navController.navigateFrom(entry, AppNavigationDestination.Notifications)
@@ -262,6 +278,27 @@ internal fun AppNavHost(
             )
         }
         if (BuildConfig.DEBUG) {
+            composable<AppNavigationDestination.Impromptu> { entry ->
+                if (!memberContentEnabled) return@composable
+                ImpromptuDetailRoute(onBack = { navController.navigateBackFrom(entry, onExit) })
+            }
+            composable<AppNavigationDestination.ImpromptuCreate> { entry ->
+                if (!memberContentEnabled) return@composable
+                ImpromptuCreateRoute(
+                    onBack = { navController.navigateBackFrom(entry, onExit) },
+                    onCreated = {
+                        if (navController.currentBackStackEntry == entry &&
+                            entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                        ) {
+                            navController.previousBackStackEntry?.savedStateHandle?.let {
+                                it[IMPROMPTU_CREATED_REQUEST] =
+                                    (it.get<Long>(IMPROMPTU_CREATED_REQUEST) ?: 0L) + 1L
+                            }
+                            navController.navigateBackFrom(entry, onExit)
+                        }
+                    },
+                )
+            }
             composable<AppNavigationDestination.Gathering> { entry ->
                 if (!memberContentEnabled) return@composable
                 val target = entry.toRoute<AppNavigationDestination.Gathering>()
@@ -368,6 +405,8 @@ internal fun NavDestination.isAuthenticatedDestination(): Boolean =
         hasRoute<AppNavigationDestination.NotificationSchedule>() ||
         hasRoute<AppNavigationDestination.Gathering>() ||
         hasRoute<AppNavigationDestination.GatheringPost>() ||
+        hasRoute<AppNavigationDestination.Impromptu>() ||
+        hasRoute<AppNavigationDestination.ImpromptuCreate>() ||
         hasRoute<AppNavigationDestination.Afterparty>() ||
         hasRoute<AppNavigationDestination.Settlement>() ||
         hasRoute<AppNavigationDestination.SettlementEditor>() ||

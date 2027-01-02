@@ -31,7 +31,7 @@ import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 @Composable
 fun ImpromptuDetailRoute(
     onBack: () -> Unit,
-    onEdit: () -> Unit = {},
+    onEdit: (() -> Unit)? = null,
     editRequest: Long = 0L,
 ) {
     val viewModel: ImpromptuDetailViewModel = hiltViewModel()
@@ -42,7 +42,7 @@ fun ImpromptuDetailRoute(
 internal fun ImpromptuDetailContent(
     viewModel: ImpromptuDetailViewModel,
     onBack: () -> Unit,
-    onEdit: () -> Unit = {},
+    onEdit: (() -> Unit)? = null,
     editRequest: Long = 0L,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,10 +65,12 @@ internal fun ImpromptuDetailContent(
     }
     Box(Modifier.fillMaxSize()) {
         ImpromptuDetailScreen(
-            state = state.screen,
+            state = state.screen.let { screen ->
+                if (screen is ImpromptuDetailState.Content && onEdit == null) screen.copy(canManage = false) else screen
+            },
             onBack = onBack,
             onManage = {
-                if (viewModel.uiState.value.canEdit(Instant.now())) onEdit()
+                if (viewModel.uiState.value.canEdit(Instant.now())) onEdit?.invoke()
             },
             onAction = viewModel::requestAction,
             onOpenChat = { url ->

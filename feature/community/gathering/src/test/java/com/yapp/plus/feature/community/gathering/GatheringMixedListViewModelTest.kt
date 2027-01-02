@@ -130,24 +130,23 @@ class GatheringMixedListViewModelTest {
             advanceUntilIdle()
             assertEquals("next", repository.calls.last().second)
             assertEquals(listOf(gathering, today), vm.uiState.value.page.items)
-            vm.refresh()
+            vm.fetch()
             advanceUntilIdle()
             assertEquals(listOf(gathering), vm.uiState.value.page.items)
             assertEquals("next", vm.uiState.value.page.nextCursor)
             assertNull(vm.uiState.value.page.failure)
         }
 
-    @Test fun returningRefreshesAndRevokedAccessClearsPreviouslyLoadedItems() =
+    @Test fun initialLoadFetchesListOnlyOnceAndExplicitRefreshReplacesItems() =
         runTest {
             val repository = FakeGatheringListRepository()
             repository.fetch =
                 { _, _ -> YappResult.Success(GatheringListPage(listOf(today), null)) }
             val vm = GatheringMixedListViewModel(SavedStateHandle(), repository)
-            vm.onVisible()
             advanceUntilIdle()
             assertEquals(1, repository.calls.size)
             repository.fetch = { _, _ -> YappResult.Failure(GatheringFailure.Forbidden) }
-            vm.onVisible()
+            vm.fetch()
             advanceUntilIdle()
             assertEquals(2, repository.calls.size)
             assertTrue(

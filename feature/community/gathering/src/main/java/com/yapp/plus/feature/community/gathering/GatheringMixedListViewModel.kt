@@ -24,14 +24,9 @@ internal class GatheringMixedListViewModel
         ) {
         private var job: Job? = null
         private var failedCursor: String? = null
-        private var hasResumed = false
 
         init {
-            refresh()
-        }
-
-        fun onVisible() {
-            if (hasResumed) refresh() else hasResumed = true
+            fetch()
         }
 
         fun select(filter: GatheringFilter) {
@@ -39,10 +34,10 @@ internal class GatheringMixedListViewModel
             job?.cancel()
             savedState[FILTER_KEY] = filter.name
             updateState { GatheringMixedListState(filter = filter) }
-            refresh()
+            fetch()
         }
 
-        fun refresh() {
+        fun fetch() {
             job?.cancel()
             request(null)
         }

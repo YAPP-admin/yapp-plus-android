@@ -20,11 +20,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.yapp.plus.core.designsystem.components.toast.YappToastData
 import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
 import com.yapp.plus.core.designsystem.components.toast.YappToastVariant
 import com.yapp.plus.core.ui.ObserveAsEvents
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import com.yapp.plus.core.designsystem.R as DSR
 import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 
@@ -72,6 +75,15 @@ internal fun ImpromptuCreateContent(
     }
     LaunchedEffect(state.createdId) {
         openCreatedList()
+    }
+    LaunchedEffect(viewModel, lifecycle, state.form.deadlineDate, state.form.deadlineTime, state.form.isEditable) {
+        if (state.form.deadline == null || !state.form.isEditable) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                viewModel.onVisible()
+                delay(viewModel.validationRefreshDelay())
+            }
+        }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.onVisible()

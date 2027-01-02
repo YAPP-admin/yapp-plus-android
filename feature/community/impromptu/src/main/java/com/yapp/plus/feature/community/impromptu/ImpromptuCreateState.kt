@@ -16,4 +16,5 @@ data class ImpromptuCreateState(
     val openChatUrl: String = "",
     val isEditable: Boolean = true,
     val canSubmit: Boolean = false,
+    val errors: ImpromptuCreateErrors = ImpromptuCreateErrors(),
 )

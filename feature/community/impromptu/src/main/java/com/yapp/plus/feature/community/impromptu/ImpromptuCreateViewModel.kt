@@ -46,6 +46,7 @@ internal class ImpromptuCreateViewModel(
     private var uploadedPhoto: ImpromptuUploadedPhoto? = null
 
     init {
+        onVisible()
         if (uiState.value.isCreationUnconfirmed) {
             viewModelScope.launch { sendEvent(ImpromptuMessage.CreationUnconfirmed) }
         }
@@ -225,7 +226,21 @@ internal class ImpromptuCreateViewModel(
         sendEvent(message)
     }
 
-    fun onVisible() = updateForm { it }
+    fun onVisible() {
+        val state = uiState.value
+        val form = state.form.withValidation()
+        if (form != state.form) updateState { it.copy(form = form) }
+    }
+
+    fun validationRefreshDelay(): Long = uiState.value.form.validationRefreshDelay(clock.instant())
+
+    private fun ImpromptuCreateState.withValidation(): ImpromptuCreateState {
+        val now = clock.instant()
+        return copy(
+            errors = validationErrors(now),
+            canSubmit = isEditable && localPhoto != null && hasValidFields(now),
+        )
+    }
 
     private fun updateForm(
         isBusy: Boolean = uiState.value.isBusy,
@@ -242,11 +257,7 @@ internal class ImpromptuCreateViewModel(
                 createdId = createdId,
                 isCreationUnconfirmed = isCreationUnconfirmed,
                 form =
-                    form.copy(
-                        isEditable = editable,
-                        canSubmit =
-                            editable && localPhoto != null && form.hasValidFields(clock.instant()),
-                    ),
+                    form.copy(isEditable = editable).withValidation(),
             )
         }
     }

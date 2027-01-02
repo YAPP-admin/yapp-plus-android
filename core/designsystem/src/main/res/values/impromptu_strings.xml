@@ -46,6 +46,12 @@
     <string name="impromptu_created">번개를 만들었어요</string>
     <string name="impromptu_closed">모집이 마감됐어요</string>
     <string name="impromptu_invalid_photo">JPEG 또는 PNG 사진을 10MB 이하로 선택해 주세요.</string>
+    <string name="impromptu_title_validation">번개 이름을 1~30자로 입력해 주세요.</string>
+    <string name="impromptu_body_validation">내용을 1~300자로 입력해 주세요.</string>
+    <string name="impromptu_capacity_validation">최대 인원은 2~30명으로 입력해 주세요.</string>
+    <string name="impromptu_deadline_past">모집 마감은 현재 시간 이후로 설정해 주세요.</string>
+    <string name="impromptu_deadline_after_start">모집 마감은 번개 시작 시간까지 설정해 주세요.</string>
+    <string name="impromptu_deadline_after_date">모집 마감은 번개 날짜까지 설정해 주세요.</string>
     <string name="impromptu_invalid_input">입력한 번개 정보를 확인해 주세요.</string>
     <string name="impromptu_creation_unconfirmed">번개가 만들어졌는지 확인할 수 없어요. 목록에서 확인해 주세요.</string>
     <string name="impromptu_chat_failed">링크를 열 수 없어요.</string>

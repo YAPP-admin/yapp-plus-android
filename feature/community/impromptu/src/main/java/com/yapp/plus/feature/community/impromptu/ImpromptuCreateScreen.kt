@@ -14,6 +14,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import com.yapp.plus.core.designsystem.components.button.YappButton
 import com.yapp.plus.core.designsystem.components.button.YappButtonSize
 import com.yapp.plus.core.designsystem.components.button.YappButtonVariant
@@ -24,6 +26,7 @@ import com.yapp.plus.core.designsystem.theme.YappMainColor
 import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
 import com.yapp.plus.feature.community.impromptu.ImpromptuCreateEvent.Field
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuDateTimeRow
+import com.yapp.plus.feature.community.impromptu.components.ImpromptuFieldErrorFooter
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuFormField
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuFormTextInput
 import com.yapp.plus.feature.community.impromptu.components.ImpromptuPhotoInput
@@ -37,6 +40,16 @@ fun ImpromptuCreateScreen(
     onEvent: (ImpromptuCreateEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val titleError = if (state.errors.title) stringResource(DSR.string.impromptu_title_validation) else null
+    val bodyError = if (state.errors.body) stringResource(DSR.string.impromptu_body_validation) else null
+    val capacityError = if (state.errors.capacity) stringResource(DSR.string.impromptu_capacity_validation) else null
+    val deadlineError =
+        when (state.errors.deadline) {
+            ImpromptuDeadlineError.Past -> stringResource(DSR.string.impromptu_deadline_past)
+            ImpromptuDeadlineError.AfterStartTime -> stringResource(DSR.string.impromptu_deadline_after_start)
+            ImpromptuDeadlineError.AfterStartDate -> stringResource(DSR.string.impromptu_deadline_after_date)
+            null -> null
+        }
     Column(
         modifier
             .fillMaxSize()
@@ -65,6 +78,7 @@ fun ImpromptuCreateScreen(
                     state.title,
                     DSR.string.impromptu_name_hint,
                     state.isEditable,
+                    errorMessage = titleError,
                 ) { onEvent(ImpromptuCreateEvent.TextChanged(Field.Title, it)) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.x4)) {
@@ -78,6 +92,8 @@ fun ImpromptuCreateScreen(
                         inputContentDescription = stringResource(DSR.string.impromptu_body),
                         maxLength = ImpromptuCreationRules.MAX_BODY_LENGTH,
                         enabled = state.isEditable,
+                        errorText = bodyError,
+                        modifier = Modifier.semantics { bodyError?.let { error(it) } },
                     )
                 }
                 ImpromptuFormField(DSR.string.community_cover_photo) {
@@ -96,7 +112,8 @@ fun ImpromptuCreateScreen(
                 }
             }
             ImpromptuFormField(DSR.string.impromptu_deadline) {
-                ImpromptuDateTimeRow(state, isDeadline = true, onEvent = onEvent)
+                ImpromptuDateTimeRow(state, isDeadline = true, onEvent = onEvent, errorMessage = deadlineError)
+                ImpromptuFieldErrorFooter(deadlineError)
             }
             ImpromptuFormField(DSR.string.impromptu_maximum) {
                 ImpromptuFormTextInput(
@@ -104,6 +121,7 @@ fun ImpromptuCreateScreen(
                     DSR.string.impromptu_maximum_hint,
                     state.isEditable,
                     isCapacity = true,
+                    errorMessage = capacityError,
                 ) { onEvent(ImpromptuCreateEvent.TextChanged(Field.Capacity, it)) }
             }
             ImpromptuFormField(DSR.string.impromptu_chat_link, isOptional = true) {

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,6 +26,39 @@ internal fun ImpromptuCreateState.hasValidFields(now: Instant): Boolean =
         capacity = capacity.toIntOrNull(),
         now = now,
     )
+
+internal fun ImpromptuCreateState.validationErrors(now: Instant): ImpromptuCreateErrors =
+    ImpromptuCreateErrors(
+        title = title.isNotEmpty() && (title.isBlank() || title.length > ImpromptuCreationRules.MAX_TITLE_LENGTH),
+        body = body.isNotEmpty() && (body.isBlank() || body.length > ImpromptuCreationRules.MAX_BODY_LENGTH),
+        capacity =
+            capacity.isNotEmpty() &&
+                (
+                    capacity.toIntOrNull()?.let {
+                        it !in ImpromptuCreationRules.MIN_CAPACITY..ImpromptuCreationRules.MAX_CAPACITY
+                    } ?: true
+                ),
+        deadline =
+            deadline?.let { deadline ->
+                val start = startsDate
+                val time = selectedTime
+                when {
+                    !deadline.isAfter(LocalDateTime.ofInstant(now, ImpromptuCreationRules.timeZone)) ->
+                        ImpromptuDeadlineError.Past
+                    start != null && time != null && deadline.isAfter(start.atTime(time)) ->
+                        ImpromptuDeadlineError.AfterStartTime
+                    start != null && deadline.toLocalDate().isAfter(start) ->
+                        ImpromptuDeadlineError.AfterStartDate
+                    else -> null
+                }
+            },
+    )
+
+/** Sleep until the minute-precision deadline; recheck at most every minute for clock adjustments. */
+internal fun ImpromptuCreateState.validationRefreshDelay(now: Instant): Long =
+    deadline?.atZone(ImpromptuCreationRules.timeZone)?.toInstant()?.let {
+        if (it.isAfter(now)) Duration.between(now, it).toMillis().coerceIn(1L, 60_000L) else 60_000L
+    } ?: 60_000L
 
 internal fun ImpromptuCreateState.toDraft(photo: ImpromptuUploadedPhoto) =
     ImpromptuDraft(

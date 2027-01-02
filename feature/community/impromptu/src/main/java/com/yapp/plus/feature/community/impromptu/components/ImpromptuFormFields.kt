@@ -19,14 +19,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.yapp.plus.core.designsystem.components.input.YappFieldFooter
+import com.yapp.plus.core.designsystem.components.input.YappInputState
 import com.yapp.plus.core.designsystem.components.input.YappTextField
 import com.yapp.plus.core.designsystem.components.input.YappTextFieldVariant
 import com.yapp.plus.core.designsystem.components.surface.YappClickableSurface
@@ -72,6 +77,7 @@ internal fun ImpromptuFormTextInput(
     hint: Int,
     isEnabled: Boolean,
     isCapacity: Boolean = false,
+    errorMessage: String? = null,
     onChange: (String) -> Unit,
 ) {
     val keyboardType = if (isCapacity) KeyboardType.Number else KeyboardType.Text
@@ -82,6 +88,8 @@ internal fun ImpromptuFormTextInput(
         placeholder = stringResource(hint),
         variant = YappTextFieldVariant.Form,
         enabled = isEnabled,
+        state = if (errorMessage != null) YappInputState.Error else YappInputState.Default,
+        modifier = Modifier.semantics { errorMessage?.let { error(it) } },
         inputContentDescription = stringResource(hint),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         trailingIcon = {
@@ -90,6 +98,16 @@ internal fun ImpromptuFormTextInput(
             }
         },
     )
+    ImpromptuFieldErrorFooter(errorMessage)
+}
+
+@Composable
+internal fun ImpromptuFieldErrorFooter(message: String?) {
+    if (message == null) return
+    YappFieldFooter(
+        errorText = message,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable
@@ -97,11 +115,15 @@ internal fun ImpromptuDateTimeRow(
     state: ImpromptuCreateState,
     isDeadline: Boolean,
     onEvent: (ImpromptuCreateEvent) -> Unit,
+    errorMessage: String? = null,
 ) {
     val date = if (isDeadline) state.deadlineDate else state.startsDate
     val time = if (isDeadline) state.deadlineTime else state.startsTime
     val hasTime = isDeadline || !state.isTimeUndecided
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.x2)) {
+    Row(
+        modifier = Modifier.semantics { errorMessage?.let { error(it) } },
+        horizontalArrangement = Arrangement.spacedBy(Spacing.x2),
+    ) {
         ImpromptuPickerField(
             date?.format(AppDateFormatter.yearMonthDayDotDayOfWeek),
             DSR.string.impromptu_select_date,
@@ -109,6 +131,7 @@ internal fun ImpromptuDateTimeRow(
             if (isDeadline) Picker.DeadlineDate else Picker.StartsDate,
             onEvent,
             Modifier.weight(1f),
+            isError = errorMessage != null,
         )
         ImpromptuPickerField(
             time?.takeIf { hasTime }?.format(AppDateFormatter.timeHourMinute),
@@ -117,6 +140,7 @@ internal fun ImpromptuDateTimeRow(
             if (isDeadline) Picker.DeadlineTime else Picker.StartsTime,
             onEvent,
             Modifier.width(TIME_FIELD_WIDTH * LocalDensity.current.fontScale),
+            isError = errorMessage != null,
         )
     }
 }
@@ -129,6 +153,7 @@ internal fun ImpromptuPickerField(
     picker: Picker,
     onEvent: (ImpromptuCreateEvent) -> Unit,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
 ) {
     val description = stringResource(picker.description)
     YappClickableSurface(
@@ -137,7 +162,7 @@ internal fun ImpromptuPickerField(
         modifier = modifier.semantics { contentDescription = description },
         shape = RoundedCornerShape(YappRadius.r3),
         color = if (isEnabled) YappMainColor.surface else YappMainColor.basement,
-        border = BorderStroke(1.dp, YappMainColor.border),
+        border = BorderStroke(1.dp, if (isError && isEnabled) YappMainColor.critical else YappMainColor.border),
     ) {
         Row(
             Modifier

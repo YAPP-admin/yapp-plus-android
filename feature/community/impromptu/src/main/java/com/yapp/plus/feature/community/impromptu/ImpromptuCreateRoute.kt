@@ -1,5 +1,6 @@
 package com.yapp.plus.feature.community.impromptu
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -8,13 +9,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yapp.plus.core.designsystem.components.toast.YappToastData
 import com.yapp.plus.core.designsystem.components.toast.YappToastHost
@@ -25,19 +29,35 @@ import com.yapp.plus.core.designsystem.R as DSR
 import com.yapp.plus.core.designsystem.theme.YappSpacing as Spacing
 
 @Composable
-fun ImpromptuCreateRoute(onBack: () -> Unit) {
+fun ImpromptuCreateRoute(
+    onBack: () -> Unit,
+    onCreated: () -> Unit,
+) {
     val viewModel: ImpromptuCreateViewModel = hiltViewModel()
-    ImpromptuCreateContent(viewModel, onBack = onBack)
+    ImpromptuCreateContent(viewModel, onBack = onBack, onCreated = onCreated)
 }
 
 @Composable
 internal fun ImpromptuCreateContent(
     viewModel: ImpromptuCreateViewModel,
     onBack: () -> Unit,
+    onCreated: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val resources = LocalResources.current
     val toast = remember { YappToastManager() }
+    var handledCreation by remember(viewModel) { mutableStateOf<Long?>(null) }
+    val openCreatedList = {
+        val id = viewModel.uiState.value.createdId
+        if (id != null &&
+            id != handledCreation &&
+            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        ) {
+            handledCreation = id
+            onCreated()
+        }
+    }
     val photoPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
             viewModel.selectPhoto(it?.toString())
@@ -50,13 +70,24 @@ internal fun ImpromptuCreateContent(
             )
         }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onVisible() }
+    LaunchedEffect(state.createdId) {
+        openCreatedList()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onVisible()
+        openCreatedList()
+    }
     ObserveAsEvents(viewModel.events) { event ->
         toast.show(YappToastData(resources.getString(event.resource), showIcon = false))
     }
+    BackHandler(enabled = state.isBusy) {}
     Box(Modifier.fillMaxSize()) {
-        ImpromptuCreateScreen(state.form.copy(canSubmit = false), onEvent = {
-            if (it == ImpromptuCreateEvent.Back) onBack() else viewModel.onEvent(it)
+        ImpromptuCreateScreen(state.form, onEvent = {
+            if (it == ImpromptuCreateEvent.Back) {
+                if (!viewModel.uiState.value.isBusy) onBack()
+            } else {
+                viewModel.onEvent(it)
+            }
         })
         YappToastHost(
             toastManager = toast,

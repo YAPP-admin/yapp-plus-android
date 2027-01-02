@@ -3,6 +3,9 @@ package com.yapp.plus.feature.community.impromptu
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
+import com.yapp.plus.domain.impromptu.model.ImpromptuFailure
+import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
+import com.yapp.plus.domain.impromptu.repository.ImpromptuRepository
 import com.yapp.plus.domain.result.YappResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ensureActive
@@ -17,25 +20,44 @@ import com.yapp.plus.feature.community.impromptu.ImpromptuCreateEvent as Event
 @HiltViewModel
 internal class ImpromptuCreateViewModel(
     private val savedState: SavedStateHandle,
+    private val repository: ImpromptuRepository,
     private val photoReader: ImpromptuPhotoReader,
     private val clock: Clock,
 ) : BaseViewModel<ImpromptuCreateRouteState, ImpromptuMessage>(
-        ImpromptuCreateRouteState(form = savedState.restoreImpromptuForm()),
+        ImpromptuCreateRouteState(
+            form =
+                savedState.restoreImpromptuForm().copy(
+                    isEditable =
+                        savedState.get<Boolean>(CREATION_PENDING) != true &&
+                            savedState.get<Long>(CREATED_ID) == null,
+                ),
+            createdId = savedState[CREATED_ID],
+            isCreationUnconfirmed = savedState[CREATION_PENDING] ?: false,
+        ),
     ) {
     @Inject
     constructor(
         savedState: SavedStateHandle,
+        repository: ImpromptuRepository,
         photoReader: ImpromptuPhotoReader,
-    ) : this(savedState, photoReader, Clock.systemUTC())
+    ) : this(savedState, repository, photoReader, Clock.systemUTC())
 
     private var localPhoto: ImpromptuLocalPhoto? = null
+    private var uploadedPhoto: ImpromptuUploadedPhoto? = null
+
+    init {
+        if (uiState.value.isCreationUnconfirmed) {
+            viewModelScope.launch { sendEvent(ImpromptuMessage.CreationUnconfirmed) }
+        }
+    }
 
     fun onEvent(event: Event) {
         when (event) {
-            Event.Submit -> Unit
+            Event.Submit -> submit()
             is Event.PhotoFailed -> {
                 if (uiState.value.form.photoUri == event.uri && uiState.value.form.isEditable) {
                     localPhoto = null
+                    uploadedPhoto = null
                     updateForm { it.copy(photoUri = null) }
                     viewModelScope.launch { sendEvent(ImpromptuMessage.PhotoFailed) }
                 }
@@ -67,6 +89,7 @@ internal class ImpromptuCreateViewModel(
             }
             Event.RemovePhoto -> {
                 localPhoto = null
+                uploadedPhoto = null
                 updateForm { it.copy(photoUri = null) }
             }
             else -> Unit
@@ -117,6 +140,7 @@ internal class ImpromptuCreateViewModel(
         closePicker(Event.Picker.Photo)
         if (uri == null || !uiState.value.form.isEditable) return
         localPhoto = null
+        uploadedPhoto = null
         updateForm(isBusy = true) { it.copy(photoUri = null) }
         viewModelScope.launch {
             val result = photoReader.read(uri)
@@ -132,18 +156,91 @@ internal class ImpromptuCreateViewModel(
         }
     }
 
+    private fun submit() {
+        val state = uiState.value
+        if (!state.form.isEditable || state.picker != null) return
+        if (localPhoto == null || !state.form.hasValidFields(clock.instant())) {
+            updateForm { it }
+            viewModelScope.launch { sendEvent(ImpromptuMessage.InvalidInput) }
+            return
+        }
+        updateForm(isBusy = true) { it }
+        viewModelScope.launch {
+            val photo = uploadPhoto() ?: return@launch
+            coroutineContext.ensureActive()
+            if (!uiState.value.form.hasValidFields(clock.instant())) {
+                finishFailure(ImpromptuMessage.InvalidInput)
+                return@launch
+            }
+            if (!photo.reservationExpiresAt.isAfter(clock.instant())) {
+                uploadedPhoto = null
+                finishFailure(ImpromptuMessage.InvalidPhoto)
+                return@launch
+            }
+            savedState[CREATION_PENDING] = true
+            val result = repository.createImpromptu(uiState.value.form.toDraft(photo))
+            coroutineContext.ensureActive()
+            when (result) {
+                is YappResult.Success -> {
+                    savedState[CREATED_ID] = result.value
+                    savedState[CREATION_PENDING] = false
+                    updateForm(isBusy = false, createdId = result.value) { it }
+                }
+                is YappResult.Failure -> {
+                    when (result.reason) {
+                        ImpromptuFailure.CreationUnconfirmed,
+                        ImpromptuFailure.Unavailable,
+                        -> {
+                            updateForm(isBusy = false, isCreationUnconfirmed = true) { it }
+                            sendEvent(ImpromptuMessage.CreationUnconfirmed)
+                        }
+                        else -> {
+                            savedState[CREATION_PENDING] = false
+                            if (result.reason == ImpromptuFailure.InvalidPhoto) uploadedPhoto = null
+                            finishFailure(result.reason.toCreateMessage())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun uploadPhoto(): ImpromptuUploadedPhoto? {
+        uploadedPhoto?.takeIf { it.reservationExpiresAt.isAfter(clock.instant()) }?.let { return it }
+        uploadedPhoto = null
+        val photo = requireNotNull(localPhoto)
+        val result = repository.uploadThumbnail(photo.contentType, photo.bytes)
+        coroutineContext.ensureActive()
+        return when (result) {
+            is YappResult.Success -> result.value.also { uploadedPhoto = it }
+            is YappResult.Failure -> {
+                finishFailure(result.reason.toCreateMessage())
+                null
+            }
+        }
+    }
+
+    private suspend fun finishFailure(message: ImpromptuMessage) {
+        updateForm(isBusy = false) { it }
+        sendEvent(message)
+    }
+
     fun onVisible() = updateForm { it }
 
     private fun updateForm(
         isBusy: Boolean = uiState.value.isBusy,
+        createdId: Long? = uiState.value.createdId,
+        isCreationUnconfirmed: Boolean = uiState.value.isCreationUnconfirmed,
         transform: (ImpromptuCreateState) -> ImpromptuCreateState,
     ) {
         val form = transform(uiState.value.form)
         savedState.saveImpromptuForm(form)
-        val editable = !isBusy
+        val editable = !isBusy && createdId == null && !isCreationUnconfirmed
         updateState {
             it.copy(
                 isBusy = isBusy,
+                createdId = createdId,
+                isCreationUnconfirmed = isCreationUnconfirmed,
                 form =
                     form.copy(
                         isEditable = editable,
@@ -153,4 +250,19 @@ internal class ImpromptuCreateViewModel(
             )
         }
     }
+
+    internal companion object {
+        const val CREATION_PENDING = "impromptuCreationPending"
+        const val CREATED_ID = "impromptuCreatedId"
+    }
 }
+
+private fun ImpromptuFailure.toCreateMessage(): ImpromptuMessage =
+    when (this) {
+        ImpromptuFailure.InvalidPhoto -> ImpromptuMessage.InvalidPhoto
+        ImpromptuFailure.InvalidRequest -> ImpromptuMessage.InvalidInput
+        ImpromptuFailure.AuthenticationRequired,
+        ImpromptuFailure.Forbidden,
+        -> ImpromptuMessage.Forbidden
+        else -> ImpromptuMessage.RequestFailed
+    }

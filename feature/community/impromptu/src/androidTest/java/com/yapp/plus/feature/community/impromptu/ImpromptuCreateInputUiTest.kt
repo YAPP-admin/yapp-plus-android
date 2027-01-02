@@ -67,6 +67,7 @@ class ImpromptuCreateInputUiTest {
             vm =
                 ImpromptuCreateViewModel(
                     SavedStateHandle(),
+                    ImpromptuDetailReadTestRepository(context),
                     ImpromptuPhotoReader {
                         assertEquals(photo, it)
                         YappResult.Success(ImpromptuLocalPhoto(PhotoMimeType.PNG, byteArrayOf(1)))
@@ -75,7 +76,7 @@ class ImpromptuCreateInputUiTest {
         }
         compose.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
-                YappTheme { ImpromptuCreateContent(vm, onBack = {}) }
+                YappTheme { ImpromptuCreateContent(vm, onBack = {}, onCreated = {}) }
             }
         }
         picker(DSR.string.impromptu_pick_photo).performScrollTo().performClick()

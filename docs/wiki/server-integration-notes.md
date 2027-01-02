@@ -58,6 +58,13 @@ last_verified: 2026-12-25
 - 참여·취소는 각 `YappResult<Unit, ImpromptuParticipationFailure>`를 반환합니다. Data는 인증된 `POST /api/impromptus/{id}/participants`와 `DELETE /api/impromptus/{id}/participants/me`를 호출하고 204만 성공으로 처리합니다. HTTP 상태와 충돌·방장 취소 금지 코드를 매핑하며 자동 재전송하지 않고 취소를 전파합니다. 화면 상태·목록 갱신은 후속 Feature 범위입니다.
 - 생성 입력은 원문 길이·필수 값·정원과 KST 미래 마감·선택 시작 시간·분 단위를 검증합니다. Data의 생성 Repository가 공유 규칙으로 입력을 확인하며 사진·정원 상한도 Domain 상수를 사용합니다. 업로드 자체와 예약 만료는 기존 Data가 처리합니다. Domain 경계 테스트와 Data의 미전송 검증·MockEngine HTTP 테스트로 연결을 확인합니다.
 
+## 번개 생성 제출 Feature 연결 (2027-01-02)
+
+- [#445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)의 생성 입력·선택기 연결 후, 검증된 대표 사진 바이트를 Repository에 전달하고 업로드 완료 예약으로 번개 생성을 요청합니다.
+- 업로드 중 폼 편집·중복 제출·화면 이탈을 차단합니다. 확정된 실패 뒤 사용자가 다시 제출할 때만 유효한 사진 예약을 재사용하며 사진 교체·무효 응답·만료 후에는 새 예약을 요청합니다. 업로드 뒤 모집 마감과 예약 만료를 재검증합니다.
+- POST 시작을 SavedStateHandle에 표시하며 생성 성공 ID와 미확정 상태를 복원합니다. 생성 호출의 미확정 오류 및 별도 확정 실패로 분류되지 않은 Unavailable에서는 폼을 잠그고 목록 확인 안내를 제공하며 자동·수동 재전송을 막습니다. 서버 idempotency 키 없이 화면을 새로 열거나 앱 데이터가 지워진 이후까지 중복 방지를 보장하지는 않습니다.
+- 성공 시 Feature는 부모에 완료 콜백을 전달합니다. 혼합 목록 갱신과 App 화면 이동·운영 계정 API/S3 실검증은 후속입니다.
+
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 
 - 공용 회원 정책(MEM-01)과 iOS `HomeTeamAttendanceBanner`를 기준으로 현재 활동 기수 PLAYER·STAFF에게 한국 시간 기준 이번 주 TEAM 세션이 있을 때 표시합니다. 세션 시작 여부, 출석 가능 여부 및 승인 사진 수는 배너 노출 조건이 아닙니다.

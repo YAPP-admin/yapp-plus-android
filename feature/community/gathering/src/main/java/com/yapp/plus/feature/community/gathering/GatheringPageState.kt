@@ -11,11 +11,11 @@ data class GatheringPageState<T>(
     val cursors: Set<String> = emptySet(),
 )
 
-internal fun <T> GatheringPageState<T>.loaded(
+internal fun <T, K> GatheringPageState<T>.loaded(
     items: List<T>,
     cursor: String?,
     next: String?,
-    key: (T) -> Long,
+    key: (T) -> K,
 ): GatheringPageState<T> {
     val repeated = cursor != null && next != null && (next == cursor || next in cursors)
     return copy(

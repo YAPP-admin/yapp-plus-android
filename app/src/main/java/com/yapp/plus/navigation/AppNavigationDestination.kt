@@ -58,6 +58,14 @@ internal sealed interface AppNavigationDestination {
     ) : AppNavigationDestination
 
     @Serializable
+    data class Impromptu(
+        val id: Long,
+    ) : AppNavigationDestination
+
+    @Serializable
+    data object ImpromptuCreate : AppNavigationDestination
+
+    @Serializable
     data object MySettlements : AppNavigationDestination
 
     @Serializable

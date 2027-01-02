@@ -16,5 +16,8 @@ interface AuthE2ETestEntryPoint {
 
     fun authenticatedClient(): HttpClient
 
+    @Named(NetworkClientNames.PHOTO_UPLOAD)
+    fun photoUploadClient(): HttpClient
+
     fun tokenStore(): TokenStore
 }

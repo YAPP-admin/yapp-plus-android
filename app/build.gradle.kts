@@ -90,6 +90,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.coil.compose)
     androidTestImplementation(libs.ktor.client.content.negotiation)
     androidTestImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.ktor.serialization.kotlinx.json)

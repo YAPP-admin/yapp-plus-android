@@ -54,6 +54,7 @@ private const val NOTIFICATION_HOME_REQUEST_KEY = "notificationHomeRequest"
 
 private const val SETTLEMENT_CREATED_RECIPIENTS = "settlementCreatedRecipients"
 private const val IMPROMPTU_CREATED_REQUEST = "impromptuCreatedRequest"
+private const val IMPROMPTU_EDITED_REQUEST = "impromptuEditedRequest"
 
 @Composable
 internal fun AppNavHost(
@@ -280,7 +281,15 @@ internal fun AppNavHost(
         if (BuildConfig.DEBUG) {
             composable<AppNavigationDestination.Impromptu> { entry ->
                 if (!memberContentEnabled) return@composable
-                ImpromptuDetailRoute(onBack = { navController.navigateBackFrom(entry, onExit) })
+                val editRequest by entry.savedStateHandle
+                    .getStateFlow(IMPROMPTU_EDITED_REQUEST, 0L)
+                    .collectAsStateWithLifecycle()
+                val id = entry.toRoute<AppNavigationDestination.Impromptu>().id
+                ImpromptuDetailRoute(
+                    onBack = { navController.navigateBackFrom(entry, onExit) },
+                    onEdit = { navController.navigateFrom(entry, AppNavigationDestination.ImpromptuEdit(id)) },
+                    editRequest = editRequest,
+                )
             }
             composable<AppNavigationDestination.ImpromptuCreate> { entry ->
                 if (!memberContentEnabled) return@composable
@@ -293,6 +302,22 @@ internal fun AppNavHost(
                             navController.previousBackStackEntry?.savedStateHandle?.let {
                                 it[IMPROMPTU_CREATED_REQUEST] =
                                     (it.get<Long>(IMPROMPTU_CREATED_REQUEST) ?: 0L) + 1L
+                            }
+                            navController.navigateBackFrom(entry, onExit)
+                        }
+                    },
+                )
+            }
+            composable<AppNavigationDestination.ImpromptuEdit> { entry ->
+                if (!memberContentEnabled) return@composable
+                ImpromptuCreateRoute(
+                    onBack = { navController.navigateBackFrom(entry, onExit) },
+                    onCreated = {
+                        if (navController.currentBackStackEntry == entry &&
+                            entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                        ) {
+                            navController.previousBackStackEntry?.savedStateHandle?.let {
+                                it[IMPROMPTU_EDITED_REQUEST] = (it.get<Long>(IMPROMPTU_EDITED_REQUEST) ?: 0L) + 1L
                             }
                             navController.navigateBackFrom(entry, onExit)
                         }
@@ -407,6 +432,7 @@ internal fun NavDestination.isAuthenticatedDestination(): Boolean =
         hasRoute<AppNavigationDestination.GatheringPost>() ||
         hasRoute<AppNavigationDestination.Impromptu>() ||
         hasRoute<AppNavigationDestination.ImpromptuCreate>() ||
+        hasRoute<AppNavigationDestination.ImpromptuEdit>() ||
         hasRoute<AppNavigationDestination.Afterparty>() ||
         hasRoute<AppNavigationDestination.Settlement>() ||
         hasRoute<AppNavigationDestination.SettlementEditor>() ||

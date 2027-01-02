@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.time.LocalDateTime
 
 class ImpromptuRepositoryTest {
     @Test
@@ -164,6 +165,25 @@ class ImpromptuRepositoryTest {
             val timed = ImpromptuTestFixtures.DRAFT.copy(startsTime = startsTime)
             assertEquals(expected, repository.createImpromptu(timed))
             assertEquals(2, source.calls)
+        }
+
+    @Test
+    fun invalidFieldsAndExpiredKstDeadlineNeverReachCreate() =
+        runTest {
+            val source = FakeImpromptuDataSource()
+            val repository = repository(source)
+            val draft = ImpromptuTestFixtures.DRAFT
+            val invalid =
+                listOf(
+                    draft.copy(title = "x".repeat(31)),
+                    draft.copy(capacity = 31),
+                    draft.copy(recruitmentDeadline = LocalDateTime.of(2027, 1, 1, 9, 0)),
+                    draft.copy(recruitmentDeadline = draft.startsDate.plusDays(1).atStartOfDay()),
+                )
+            for (input in invalid) {
+                assertFailure(ImpromptuFailure.InvalidRequest, repository.createImpromptu(input))
+            }
+            assertEquals(0, source.calls)
         }
 
     @Test

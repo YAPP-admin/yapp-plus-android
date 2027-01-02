@@ -17,7 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import com.yapp.plus.core.designsystem.components.toast.YappToastData
 import com.yapp.plus.core.designsystem.components.toast.YappToastHost
 import com.yapp.plus.core.designsystem.components.toast.YappToastManager
@@ -46,16 +48,17 @@ internal fun ImpromptuDetailContent(
     editRequest: Long = 0L,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val toast = remember { YappToastManager() }
     var handledEdit by rememberSaveable { mutableStateOf(0L) }
     val uriHandler = LocalUriHandler.current
     val resources = LocalResources.current
     val photo = state.coverUrl
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onVisible() }
-    LaunchedEffect(editRequest) {
-        if (editRequest > handledEdit) {
-            handledEdit = editRequest
+    LaunchedEffect(editRequest, lifecycleState) {
+        if (editRequest > handledEdit && lifecycleState == Lifecycle.State.RESUMED) {
             withFrameNanos { }
+            handledEdit = editRequest
             toast.show(YappToastData(resources.getString(DSR.string.impromptu_edited), showIcon = false))
         }
     }

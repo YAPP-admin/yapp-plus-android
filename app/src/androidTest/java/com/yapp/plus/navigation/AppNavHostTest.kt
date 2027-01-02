@@ -83,6 +83,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -113,7 +114,10 @@ class AppNavHostTest {
     private val uploads = AtomicInteger(0)
     private val flashQueries = AtomicInteger(0)
     private val edited = AtomicInteger(0)
+    private val presignRequests = AtomicInteger(0)
+    private val detailReadsAfterEdit = AtomicInteger(0)
     private var editScenario = false
+    private var replaceEditPhoto = false
 
     @Before
     fun setUp() {
@@ -400,9 +404,14 @@ class AppNavHostTest {
         }
     }
 
-    @OptIn(DelicateCoilApi::class)
     @Test
-    fun hostEditsExistingImpromptuUsingNewPhotoAndReturnsToRefreshedDetail() {
+    fun hostEditsExistingImpromptuKeepingPhotoWithoutUpload() = verifyEditFlow(replacePhoto = false)
+
+    @Test
+    fun hostEditsExistingImpromptuUsingNewPhotoAndReturnsToRefreshedDetail() = verifyEditFlow(replacePhoto = true)
+
+    @OptIn(DelicateCoilApi::class)
+    private fun verifyEditFlow(replacePhoto: Boolean) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val resolver = context.contentResolver
         val values =
@@ -419,7 +428,9 @@ class AppNavHostTest {
                 .components {
                     add(
                         Interceptor { chain ->
-                            if (chain.request.data == "https://photo.invalid/edit-cover.png") {
+                            if (chain.request.data == "https://photo.invalid/edit-cover.png" ||
+                                chain.request.data == "https://photo.invalid/edit-cover-replaced.png"
+                            ) {
                                 chain
                                     .withRequest(
                                         chain.request
@@ -442,6 +453,7 @@ class AppNavHostTest {
             bitmap.recycle()
             selectedPhoto = photo
             editScenario = true
+            replaceEditPhoto = replacePhoto
             withServerFixtures {
                 enterMain()
                 composeRule.onNodeWithText("커뮤니티").performClick()
@@ -455,27 +467,34 @@ class AppNavHostTest {
                 composeRule.onNodeWithContentDescription("번개 관리").performClick()
                 composeRule.onNodeWithText("수정").performClick()
                 assertCurrentRoute<AppNavigationDestination.ImpromptuEdit>()
-                waitForText("현재 사진은 유지할 수 없어요.\n수정하려면 새 대표 사진을 선택해 주세요.")
+                waitForText("새 사진을 선택하지 않으면 기존 사진이 유지돼요.")
                 val submit = composeRule.onNode(hasText("수정 완료") and hasClickAction())
-                submit.assertIsNotEnabled()
+                submit.assertIsEnabled()
                 composeRule.onNodeWithContentDescription("번개 이름을 입력해 주세요").performTextReplacement("수정된 번개")
                 Espresso.closeSoftKeyboard()
-                submit.assertIsNotEnabled()
                 assertEquals(0, uploads.get())
-                captureEditProof("impromptu-edit-form.png")
-                composeRule.onNodeWithContentDescription("대표 사진 선택").performScrollTo().performClick()
-                composeRule.waitUntil(10_000) {
-                    composeRule.onAllNodesWithContentDescription("대표 사진 삭제").fetchSemanticsNodes().isNotEmpty()
+                assertEquals(0, presignRequests.get())
+                composeRule.onNodeWithContentDescription("번개 대표 사진").assertIsDisplayed()
+                if (replacePhoto) {
+                    composeRule.onNodeWithContentDescription("대표 사진 선택").performScrollTo().performClick()
+                    composeRule.waitUntil(10_000) {
+                        composeRule.onAllNodesWithContentDescription("대표 사진 삭제").fetchSemanticsNodes().isNotEmpty()
+                    }
                 }
+                val proof = if (replacePhoto) "replace" else "keep"
+                captureEditProof("impromptu-edit-$proof-form.png")
                 submit.assertIsEnabled().performClick()
                 waitForText("번개를 수정했어요")
                 assertCurrentRoute<AppNavigationDestination.Impromptu>()
                 waitForText("수정된 번개")
                 assertEquals(1, edited.get())
-                assertEquals(1, uploads.get())
+                assertEquals(if (replacePhoto) 1 else 0, uploads.get())
+                assertEquals(if (replacePhoto) 1 else 0, presignRequests.get())
                 assertEquals(0, created.get())
+                assertTrue(detailReadsAfterEdit.get() > 0)
+                composeRule.onNodeWithContentDescription("번개 대표 사진").assertIsDisplayed()
                 assertEquals(0, composeRule.onAllNodesWithText("사진을 불러오지 못했어요").fetchSemanticsNodes().size)
-                captureEditProof("impromptu-edited-detail.png")
+                captureEditProof("impromptu-edited-$proof-detail.png")
             }
         } finally {
             SingletonImageLoader.setUnsafe(previousImageLoader)
@@ -550,10 +569,12 @@ class AppNavHostTest {
                             if (request.url.parameters["filter"] == "IMPROMPTU") flashQueries.incrementAndGet()
                             mixedGatheringsFixture(request.url.parameters["filter"])
                         }
-                        "impromptus/thumbnail-images/presign" ->
+                        "impromptus/thumbnail-images/presign" -> {
+                            presignRequests.incrementAndGet()
                             """{"reference":"photo-test","uploadUrl":"https://upload.invalid/photo",
                                 "uploadHeaders":{},"uploadExpiresAt":"${Instant.now().plusSeconds(3600)}",
                                 "reservationExpiresAt":"${Instant.now().plusSeconds(3600)}"}"""
+                        }
                         "/photo" -> {
                             check(request.url.host == "upload.invalid" && request.method == HttpMethod.Put)
                             uploads.incrementAndGet()
@@ -573,10 +594,15 @@ class AppNavHostTest {
                                             (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString(),
                                         ).jsonObject
                                 assertEquals("수정된 번개", json["title"]?.jsonPrimitive?.content)
-                                assertEquals("photo-test", json["thumbnailReference"]?.jsonPrimitive?.content)
+                                if (replaceEditPhoto) {
+                                    assertEquals("photo-test", json["thumbnailReference"]?.jsonPrimitive?.content)
+                                } else {
+                                    assertFalse(json.containsKey("thumbnailReference"))
+                                }
                                 edited.incrementAndGet()
                                 "{}"
                             } else {
+                                if (edited.get() > 0) detailReadsAfterEdit.incrementAndGet()
                                 val title = if (edited.get() > 0) "수정된 번개" else "오늘 번개"
                                 val deadline =
                                     Instant
@@ -584,7 +610,12 @@ class AppNavHostTest {
                                         .plusSeconds(
                                             3600,
                                         ).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
-                                val thumbnail = if (editScenario) "\"https://photo.invalid/edit-cover.png\"" else "null"
+                                val thumbnail =
+                                    when {
+                                        !editScenario -> "null"
+                                        edited.get() > 0 && replaceEditPhoto -> "\"https://photo.invalid/edit-cover-replaced.png\""
+                                        else -> "\"https://photo.invalid/edit-cover.png\""
+                                    }
                                 val participantCount = if (editScenario) 1 else 31
                                 """{"id":1,"title":"$title","body":"서버 상세",
                                 "thumbnailUrl":$thumbnail,"recruitmentStatus":"RECRUITING","startsDate":"${LocalDate.now().plusDays(

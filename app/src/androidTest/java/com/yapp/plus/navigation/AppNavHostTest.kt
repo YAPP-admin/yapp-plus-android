@@ -613,7 +613,8 @@ class AppNavHostTest {
                                 val thumbnail =
                                     when {
                                         !editScenario -> "null"
-                                        edited.get() > 0 && replaceEditPhoto -> "\"https://photo.invalid/edit-cover-replaced.png\""
+                                        edited.get() > 0 && replaceEditPhoto ->
+                                            "\"https://photo.invalid/edit-cover-replaced.png\""
                                         else -> "\"https://photo.invalid/edit-cover.png\""
                                     }
                                 val participantCount = if (editScenario) 1 else 31

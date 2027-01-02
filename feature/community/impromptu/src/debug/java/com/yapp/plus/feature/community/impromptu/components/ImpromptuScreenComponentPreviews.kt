@@ -38,3 +38,19 @@ internal fun ImpromptuErrorPreview() {
 internal fun ImpromptuCoverPreview() {
     YappTheme { ImpromptuCover("file:///unavailable-impromptu-cover", {}) }
 }
+
+@Preview(widthDp = 393)
+@Composable
+internal fun ImpromptuJoinDialogPreview() {
+    YappTheme {
+        ImpromptuParticipationDialog(ImpromptuDetailAction.Join, onConfirm = {}, onDismiss = {})
+    }
+}
+
+@Preview(widthDp = 393)
+@Composable
+internal fun ImpromptuCancelDialogPreview() {
+    YappTheme {
+        ImpromptuParticipationDialog(ImpromptuDetailAction.Cancel, onConfirm = {}, onDismiss = {})
+    }
+}

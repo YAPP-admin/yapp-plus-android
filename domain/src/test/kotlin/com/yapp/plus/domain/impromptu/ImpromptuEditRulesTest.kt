@@ -2,7 +2,7 @@ package com.yapp.plus.domain.impromptu
 
 import com.yapp.plus.domain.gathering.model.ImpromptuCard
 import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
-import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditMode
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuParticipant
@@ -27,7 +27,7 @@ class ImpromptuEditRulesTest {
             "raw",
         )
     private val draft =
-        ImpromptuDraft(
+        ImpromptuEditDraft(
             "new",
             "new body",
             ImpromptuUploadedPhoto("new-reservation", deadline.plusSeconds(3600)),
@@ -76,6 +76,14 @@ class ImpromptuEditRulesTest {
                 Instant.parse("2027-01-02T15:00:00Z"),
             ),
         )
+    }
+
+    @Test fun keepingPhotoDoesNotBypassScheduleOrStartRules() {
+        val keepPhoto = draft.copy(photo = null)
+        assertTrue(ImpromptuEditRules.isValidDraft(original, keepPhoto, before))
+        assertTrue(ImpromptuEditRules.isValidDraft(original, keepPhoto, deadline))
+        assertFalse(ImpromptuEditRules.isValidDraft(original, keepPhoto.copy(capacity = 20), deadline))
+        assertFalse(ImpromptuEditRules.isValidDraft(original, keepPhoto, Instant.parse("2027-01-02T09:00:00Z")))
     }
 
     @Test fun hostRequiresBothPositiveFlags() {

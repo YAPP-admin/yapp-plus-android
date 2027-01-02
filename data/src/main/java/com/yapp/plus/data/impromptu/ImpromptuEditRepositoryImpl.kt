@@ -4,7 +4,7 @@ import com.yapp.plus.core.network.NetworkRequestError
 import com.yapp.plus.core.network.NetworkRequestResult
 import com.yapp.plus.core.network.invokeRequest
 import com.yapp.plus.domain.impromptu.model.ImpromptuDetail
-import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuEditDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditFailure
 import com.yapp.plus.domain.impromptu.model.ImpromptuEditRules
 import com.yapp.plus.domain.impromptu.repository.ImpromptuEditRepository
@@ -18,13 +18,16 @@ internal class ImpromptuEditRepositoryImpl(
 ) : ImpromptuEditRepository {
     override suspend fun editImpromptu(
         original: ImpromptuDetail,
-        draft: ImpromptuDraft,
+        draft: ImpromptuEditDraft,
     ): YappResult<Unit, ImpromptuEditFailure> {
         val now = clock.instant()
         if (original.card.id < ImpromptuApi.MIN_ID || !ImpromptuEditRules.isValidDraft(original, draft, now)) {
             return YappResult.Failure(ImpromptuEditFailure.InvalidInput)
         }
-        if (draft.photo.reference.isBlank() || !draft.photo.reservationExpiresAt.isAfter(now)) {
+        val replacement = draft.photo
+        if (replacement != null &&
+            (replacement.reference.isBlank() || !replacement.reservationExpiresAt.isAfter(now))
+        ) {
             return YappResult.Failure(ImpromptuEditFailure.InvalidPhoto)
         }
         return when (val result = invokeRequest { source.edit(original.card.id, draft.toRequest()) }) {

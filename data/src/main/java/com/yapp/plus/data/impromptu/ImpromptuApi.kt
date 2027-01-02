@@ -1,10 +1,13 @@
 package com.yapp.plus.data.impromptu
 
+import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
+
 internal object ImpromptuApi {
     const val COLLECTION_PATH = "impromptus"
     const val THUMBNAIL_PRESIGN_PATH = "$COLLECTION_PATH/thumbnail-images/presign"
     private const val PARTICIPANTS_SEGMENT = "participants"
     private const val THUMBNAIL_IMAGE_SEGMENT = "thumbnail-image"
+    private const val CURRENT_USER_SEGMENT = "me"
 
     const val CONTENT_TYPE_FIELD = "contentType"
     const val SIZE_BYTES_FIELD = "sizeBytes"
@@ -26,16 +29,18 @@ internal object ImpromptuApi {
     const val CLOSED_STATUS = "CLOSED"
     const val MIN_ID = 1L
     const val MIN_PARTICIPANT_COUNT = 0
-    const val MIN_CAPACITY = 2
-    const val MAX_CAPACITY = 30
+    const val MIN_CAPACITY = ImpromptuCreationRules.MIN_CAPACITY
+    const val MAX_CAPACITY = ImpromptuCreationRules.MAX_CAPACITY
     const val MIN_PHOTO_BYTES = 1
-    const val MAX_PHOTO_BYTES = 10 * 1024 * 1024
+    const val MAX_PHOTO_BYTES = ImpromptuCreationRules.MAX_PHOTO_BYTES
     const val HTTPS_SCHEME = "https"
     val RECRUITMENT_STATUSES = setOf(RECRUITING_STATUS, CLOSED_STATUS)
 
     fun detailPath(id: Long): String = "$COLLECTION_PATH/$id"
 
     fun participantsPath(id: Long): String = "${detailPath(id)}/$PARTICIPANTS_SEGMENT"
+
+    fun myParticipationPath(id: Long): String = "${participantsPath(id)}/$CURRENT_USER_SEGMENT"
 
     fun thumbnailPath(id: Long): String = "${detailPath(id)}/$THUMBNAIL_IMAGE_SEGMENT"
 }

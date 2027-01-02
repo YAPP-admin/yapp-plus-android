@@ -52,11 +52,11 @@ last_verified: 2026-12-25
 - HTTP 인증·권한·없음·입력 오류와 PUT 실패를 구분합니다. 생성 전송 뒤 네트워크·파싱·성공 ID 확인에 실패하면 `CreationUnconfirmed`로 반환하고 자동 재전송하지 않습니다. 확정 HTTP 오류는 본문을 해석하지 못해도 상태에 따라 처리합니다.
 - Fake·MockEngine으로 위 검증과 KST 입력 보존·실패 분류·재전송 없음·취소 전파를 확인합니다. 기존 사진 체크섬·바이트 보존·인증 분리 테스트를 유지합니다. 운영 API·실제 S3 업로드와 설치 앱 흐름은 미검증입니다. 상세·생성 UI와 목록 Feature 연결, 기존 목록의 오늘 번개 노출과 COM-04의 차이 확인은 후속입니다.
 
-## 번개 참여·취소와 생성 입력의 Domain 계약
+## 번개 참여·취소와 생성 입력의 Domain·Data 연결
 
 - [#445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)의 첫 단계로 `ImpromptuParticipationRepository`·실패 유형과 `ImpromptuCreationRules`를 준비합니다. 서버 근거는 위 `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 번개 참여·취소·생성 API이며 COM-04·MEM-05를 참조합니다.
-- 참여·취소는 각 `YappResult<Unit, ImpromptuParticipationFailure>`를 반환합니다. 실제 HTTP 요청·오류 코드 해석과 화면 상태·목록 갱신은 후속 Data·Feature 범위입니다.
-- 생성 입력은 원문 길이·필수 값·정원과 KST 미래 마감·선택 시작 시간·분 단위를 검증합니다. 사진 크기 상한도 공유하며 업로드 자체와 예약 만료는 기존 Data가 처리합니다. 생성 규칙의 경계는 Domain 단위 테스트로 확인합니다.
+- 참여·취소는 각 `YappResult<Unit, ImpromptuParticipationFailure>`를 반환합니다. Data는 인증된 `POST /api/impromptus/{id}/participants`와 `DELETE /api/impromptus/{id}/participants/me`를 호출하고 204만 성공으로 처리합니다. HTTP 상태와 충돌·방장 취소 금지 코드를 매핑하며 자동 재전송하지 않고 취소를 전파합니다. 화면 상태·목록 갱신은 후속 Feature 범위입니다.
+- 생성 입력은 원문 길이·필수 값·정원과 KST 미래 마감·선택 시작 시간·분 단위를 검증합니다. Data의 생성 Repository가 공유 규칙으로 입력을 확인하며 사진·정원 상한도 Domain 상수를 사용합니다. 업로드 자체와 예약 만료는 기존 Data가 처리합니다. Domain 경계 테스트와 Data의 미전송 검증·MockEngine HTTP 테스트로 연결을 확인합니다.
 
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 

@@ -1,5 +1,6 @@
 package com.yapp.plus.data.impromptu
 
+import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
 import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
 import com.yapp.plus.domain.impromptu.model.ImpromptuFailure
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
@@ -49,6 +50,15 @@ internal class ImpromptuRepositoryImpl(
         when {
             !isUsablePhoto(draft.photo) -> YappResult.Failure(ImpromptuFailure.InvalidPhoto)
             !draft.hasMinuteTimes() -> YappResult.Failure(ImpromptuFailure.InvalidRequest)
+            !ImpromptuCreationRules.isValidInput(
+                title = draft.title,
+                body = draft.body,
+                startsDate = draft.startsDate,
+                startsTime = draft.startsTime,
+                deadline = draft.recruitmentDeadline,
+                capacity = draft.capacity,
+                now = clock.instant(),
+            ) -> YappResult.Failure(ImpromptuFailure.InvalidRequest)
             else ->
                 invokeImpromptuRequest(isCreation = true) {
                     source.create(draft.toRequest()).also { require(it >= ImpromptuApi.MIN_ID) }

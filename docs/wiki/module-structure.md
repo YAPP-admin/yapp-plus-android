@@ -37,7 +37,7 @@ Feature 모듈은 `feature/<기능>`과 `com.yapp.plus.feature.<기능>` 경로�
 | `:feature:login` | `com.yapp.plus.feature.login` | Google Credential Manager ID 토큰·원본 nonce 획득, nonce 해시·취소·중복 요청·인증 오류 재시도 |
 | `:feature:signup` | `com.yapp.plus.feature.signup` | 가입 토큰을 받아 이름·휴대폰 입력·검증·서버 제출·완료 상태를 관리; 입력은 복원하고 토큰은 메모리 전용 |
 | `:domain` | `com.yapp.plus.domain` | 순수 Kotlin/JVM·Coroutines Flow; 인증·세션 Repository 계약과 인증/세션 작업 결과, 일정·출석 계약·가입 입력 값 객체; 사용자 출석 조회·이름·공지·사진·기기·알림 선택 Repository 계약과 Data 구현 연결; `impromptu`의 번개 상세·생성 선행 모델, 참여·취소 Repository·실패 계약과 공유 생성 입력 검증 |
-| `:data` | `com.yapp.plus.data` | Google OIDC 인증·회원가입·로그아웃·통합 탈퇴·세션 갱신 및 YAPP 일정·출석·공지·팀 사진·푸시 기기 어댑터와 Repository, 이름·토큰 암호화 저장 및 알림 선택 로컬 저장 연결; `impromptu`의 번개 상세·생성 Repository·원격 API·사진 업로드와 Hilt 등록 |
+| `:data` | `com.yapp.plus.data` | Google OIDC 인증·회원가입·로그아웃·통합 탈퇴·세션 갱신 및 YAPP 일정·출석·공지·팀 사진·푸시 기기 어댑터와 Repository, 이름·토큰 암호화 저장 및 알림 선택 로컬 저장 연결; `impromptu`의 번개 상세·생성·참여·취소 Repository·원격 API·사진 업로드·공유 입력 검증과 Hilt 등록 |
 | `:core:network` | `com.yapp.plus.core.network` | Ktor HTTP client·JSON·환경별 base URL·debug 로그·토큰 복원/교체 조율·401 갱신 및 중복 방지 구현; API DTO는 `:data` 소유 |
 | `build-logic` | Gradle convention plugins | 별도 included build; 앱 모듈이 아님 |
 | `:core:datastore` | `com.yapp.plus.core.datastore` | DataStore 세션 레코드·Keystore 암호화·백업 제외 파일 저장과 별도 기기 알림 선택 저장 구현됨; Data에서 사용 |

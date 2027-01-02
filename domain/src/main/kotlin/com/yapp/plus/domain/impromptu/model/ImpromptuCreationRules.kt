@@ -23,6 +23,7 @@ object ImpromptuCreationRules {
         deadline: LocalDateTime?,
         capacity: Int?,
         now: Instant,
+        requireFutureDeadline: Boolean = true,
     ): Boolean {
         if (title.isBlank() ||
             title.length > MAX_TITLE_LENGTH ||
@@ -38,7 +39,7 @@ object ImpromptuCreationRules {
         ) {
             return false
         }
-        if (!deadline.isAfter(LocalDateTime.ofInstant(now, timeZone))) return false
+        if (requireFutureDeadline && !deadline.isAfter(LocalDateTime.ofInstant(now, timeZone))) return false
         return if (startsTime == null) {
             !deadline.toLocalDate().isAfter(startsDate)
         } else {

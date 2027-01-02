@@ -24,7 +24,7 @@ last_verified: 2026-12-25
 - 미확인 이미지 참조는 URL로 조립하지 않습니다. 상세의 HTTPS 사진 URL은 영구·메모리 캐시에 저장하지 않고 로드 실패 시 상세를 한 번 다시 조회하며 이후 수동 재시도를 제공합니다. 목록 미리보기 URL은 YAP-252, 대표 이미지 URL은 YAP-242, 참여자 상세 모집 상태는 YAP-250이 후속입니다.
 - 조회 권한과 종료 시각은 서버가 최종 검증합니다. 개발 API의 비멤버 열람 허용과 공용 정책 MEM-05의 참여·열람 대상 문구 차이는 이번 개발 범위 승인으로 다루며, 정책 변경 PR #5를 병합된 정책으로 취급하거나 운영 공개로 확대하지 않습니다.
 - 신규 인증 등록·신규 사진 업로드·편집 저장·댓글 작성/수정/삭제·번개는 포함하지 않습니다. 수정용 업로드는 기존 `postId`가 필요하므로 신규 글에 재사용하지 않습니다.
-- 검증과 미검증 범위는 [검증 기록](../qa/2026-12-22-gathering-api.md)에 기록합니다.
+- 검증과 미검증 범위는 [검증 기록](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-12-22-gathering-api.md)에 기록합니다.
 
 ## 소모임 활동 조회 계약 호환 (2026-12-28)
 
@@ -51,6 +51,12 @@ last_verified: 2026-12-25
 - 원격 DataSource는 상세·참여자·이미지 DTO, 사진 예약 → 익명 PUT → 예약 반환과 `201` 생성 ID를 처리합니다. Repository는 ID·MIME/크기·예약 만료·분 단위 입력과 상세 응답의 ID 일치를 검증하며, 업로드 뒤 만료된 예약도 생성에 사용하지 않습니다. Hilt는 인증 API client와 인증 없는 사진 전용 client를 구분해 조립합니다.
 - HTTP 인증·권한·없음·입력 오류와 PUT 실패를 구분합니다. 생성 전송 뒤 네트워크·파싱·성공 ID 확인에 실패하면 `CreationUnconfirmed`로 반환하고 자동 재전송하지 않습니다. 확정 HTTP 오류는 본문을 해석하지 못해도 상태에 따라 처리합니다.
 - Fake·MockEngine으로 위 검증과 KST 입력 보존·실패 분류·재전송 없음·취소 전파를 확인합니다. 기존 사진 체크섬·바이트 보존·인증 분리 테스트를 유지합니다. 운영 API·실제 S3 업로드와 설치 앱 흐름은 미검증입니다. 상세·생성 UI와 목록 Feature 연결, 기존 목록의 오늘 번개 노출과 COM-04의 차이 확인은 후속입니다.
+
+## 번개 참여·취소와 생성 입력의 Domain 계약
+
+- [#445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)의 첫 단계로 `ImpromptuParticipationRepository`·실패 유형과 `ImpromptuCreationRules`를 준비합니다. 서버 근거는 위 `dev@c1ce698a3f0208bed7123ad74b09354bc8a83897`의 번개 참여·취소·생성 API이며 COM-04·MEM-05를 참조합니다.
+- 참여·취소는 각 `YappResult<Unit, ImpromptuParticipationFailure>`를 반환합니다. 실제 HTTP 요청·오류 코드 해석과 화면 상태·목록 갱신은 후속 Data·Feature 범위입니다.
+- 생성 입력은 원문 길이·필수 값·정원과 KST 미래 마감·선택 시작 시간·분 단위를 검증합니다. 사진 크기 상한도 공유하며 업로드 자체와 예약 만료는 기존 Data가 처리합니다. 생성 규칙의 경계는 Domain 단위 테스트로 확인합니다.
 
 ## 팀별 인증 모아보기 홈 배너 (2026-12-25)
 

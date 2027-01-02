@@ -131,7 +131,7 @@ last_verified: 2026-12-09
 
 기존 `GatheringRepository.fetchGatherings`와 `GatheringPage`는 소모임 전용 화면의 호환 계약입니다. 번개 항목을 소모임으로 변환하거나 제거하지 않고 실패로 처리합니다. 혼합 목록의 ViewModel·유형별 상세 이동은 후속 작업에서 새 조회 계약으로 전환합니다.
 
-`GatheringMixedListScreen`은 선택 필터와 `GatheringPageState<GatheringListItem>`·콜백을 받는 표시 UI입니다. 전체에서는 유형 배지, 번개 필터에서는 서버 모집 상태 배지를 표시하고 전달받은 순서를 유지합니다. Lazy 목록 키는 유형·ID를 포함한 문자열이며 열기 콜백은 `GatheringListKey`를 전달합니다. 만들기·필터·페이지 조회는 호출자에게 위임합니다. 실패 재시도는 `onRetry`, 새로고침은 `onRefresh`로 구분하며 실패한 요청과 커서를 선택하는 책임은 호출자가 갖습니다. 초기·추가 조회는 목록 내 로딩을, 새로고침은 별도 `isRefreshing` 입력을 사용합니다. [혼합 목록 UI 검증](../qa/2026-12-31-mixed-gathering-list-ui.md)
+`GatheringMixedListScreen`은 선택 필터와 `GatheringPageState<GatheringListItem>`·콜백을 받는 표시 UI입니다. 전체에서는 유형 배지, 번개 필터에서는 서버 모집 상태 배지를 표시하고 전달받은 순서를 유지합니다. Lazy 목록 키는 유형·ID를 포함한 문자열이며 열기 콜백은 `GatheringListKey`를 전달합니다. 만들기·필터·페이지 조회는 호출자에게 위임합니다. 실패 재시도는 `onRetry`, 새로고침은 `onRefresh`로 구분하며 실패한 요청과 커서를 선택하는 책임은 호출자가 갖습니다. 초기·추가 조회는 목록 내 로딩을, 새로고침은 별도 `isRefreshing` 입력을 사용합니다. [혼합 목록 UI 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-12-31-mixed-gathering-list-ui.md)
 
 `:feature:community:gathering`은 작성자·인증 카드·반응 수와 조회 로딩·실패 피드백을 자체 표시 컴포넌트로 제공합니다. 입력은 Domain 모델과 콜백이며 요청·변경·화면 이동은 포함하지 않습니다. 목록의 이미지 참조는 URL로 추측하지 않고 확인된 사진 수로 표시합니다. 개발 빌드의 화면과 ViewModel은 [PR #394](https://github.com/YAPP-admin/yapp-plus-android/pull/394)에서 연결했습니다.
 
@@ -141,9 +141,11 @@ last_verified: 2026-12-09
 
 `ImpromptuRepository`는 상세·참여자 명단·대표 사진 조회와 대표 사진 업로드·생성을 `YappResult`로 분리합니다. 상세의 공통 표시값은 기존 `ImpromptuCard`를 재사용하고 방장·본인 여부는 참여자 응답으로 전달합니다. 생성 초안은 한국 시간의 날짜·선택 시간·모집 마감과 업로드 완료 사진 예약을 보유합니다. Data는 사진 예약·서명 헤더 PUT·요청 필드 매핑을 소유하며 업로드를 마친 참조와 `reservationExpiresAt`만 반환합니다. 생성 요청을 전송한 뒤 결과를 확인하지 못하면 `CreationUnconfirmed`로 구분해 자동 재전송하지 않습니다. [DEC-0139](decisions.md#dec-0139--번개-상세생성-domain-계약)
 
+`ImpromptuParticipationRepository`는 참여와 참여 취소를 별도 `YappResult` 작업으로 정의합니다. 승인·권한·없음·중복 참여·모집 마감·방장 취소 금지·취소 경합을 구분하며 HTTP 응답 해석은 후속 Data가 소유합니다. `ImpromptuCreationRules`는 서버 계약의 생성 입력 범위와 KST·분 단위 시각·미래 마감을 검증하는 순수 Kotlin 규칙입니다. 현재 시각을 인자로 받아 경계 조건을 검증하며 Feature와 Data의 소비는 후속입니다. [작업 #445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)
+
 Data 구현을 Hilt에 등록했습니다. Repository는 유효한 ID·사진 MIME/크기·예약 만료·분 단위 입력을 검증하고 `YappResult`를 반환합니다. 사진 PUT은 인증·로깅·리디렉션이 없는 전용 client로 실행하며 업로드 완료 뒤에도 예약의 유효성을 확인합니다. API 인증 실패와 PUT 실패를 구분하고, 생성 결과를 확인하지 못한 실패는 `CreationUnconfirmed`로 반환합니다. 혼합 목록의 ViewModel·실제 화면 이동은 후속이며 임시 준비 중 안내를 새 진입점에 추가하지 않습니다.
 
-`:feature:community:impromptu`는 Domain 상세·참여자와 콜백으로 정보·명단·헤더·오픈카톡을 표시합니다. 모집 상태와 초과 인원은 서버 값을 보존하고 날짜·직군 아바타는 Core UI를 재사용합니다. 참여자 기수는 명시적 nullable UI 입력으로 표시하며 현재 API의 기수 필드 보완 후 Feature가 전달합니다. 상세 화면은 고정 헤더·버튼과 스크롤 본문을 조립하고 상세/멤버 조회 상태·재시도 콜백을 분리합니다. 사진은 전달된 URL을 캐시 없이 표시하고 실패 시 슬롯을 유지하며 오류 콜백을 전달합니다. 생성 폼은 원문 입력·로컬 사진 URI·날짜·시간과 편집/제출 가능 상태를 받아 표시하며 변경·선택·삭제·제출을 이벤트로 전달합니다. 입력 검증·사진 선택기·업로드·요청·권한·이동 조율은 후속입니다. [생성 폼 검증](../qa/2027-01-01-impromptu-create.md) [화면 검증](../qa/2027-01-01-impromptu-detail-screen.md)
+`:feature:community:impromptu`는 Domain 상세·참여자와 콜백으로 정보·명단·헤더·오픈카톡을 표시합니다. 모집 상태와 초과 인원은 서버 값을 보존하고 날짜·직군 아바타는 Core UI를 재사용합니다. 참여자 기수는 명시적 nullable UI 입력으로 표시하며 현재 API의 기수 필드 보완 후 Feature가 전달합니다. 상세 화면은 고정 헤더·버튼과 스크롤 본문을 조립하고 상세/멤버 조회 상태·재시도 콜백을 분리합니다. 사진은 전달된 URL을 캐시 없이 표시하고 실패 시 슬롯을 유지하며 오류 콜백을 전달합니다. 생성 폼은 원문 입력·로컬 사진 URI·날짜·시간과 편집/제출 가능 상태를 받아 표시하며 변경·선택·삭제·제출을 이벤트로 전달합니다. 입력 검증·사진 선택기·업로드·요청·권한·이동 조율은 후속입니다. [생성 폼 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2027-01-01-impromptu-create.md) [화면 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2027-01-01-impromptu-detail-screen.md)
 
 ### 사전 출결 보고 확인과 수정
 

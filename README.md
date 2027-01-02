@@ -136,6 +136,6 @@ OpenAI Docs는 사용자 정의 프롬프트를 더 이상 권장하지 않지�
 
 홈은 이번 주 세션·달력·출석 코드 입력/완료 흐름을 표시하고, 출석 검증은 YAPP API를 사용합니다. 보고 UI와 주간 공지·게시판 목록·상세·읽음은 서버 API를 사용합니다. 홈 알림함에서 받은 알림을 확인하고 공지 상세를 열 수 있습니다. 별도 출석 점수 메뉴는 숨깁니다. 목표 동작은 [출석 정책](https://github.com/YAPP-admin/yapp-plus-policy/blob/main/attendance.md)의 정책 ID와 반영 상태를 확인하고, 작업 기록은 [#82](https://github.com/YAPP-admin/yapp-plus-android/issues/82)를 참고합니다.
 
-`:feature:community:gathering`은 소모임 목록·참여자·활동 인증 조회, 좋아요와 본인 글 삭제를 개발 API에 연결합니다. Release는 기존 준비 중 화면을 유지합니다. 신규 인증 등록·편집·댓글 변경은 후속 범위입니다. [작업 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268) · [검증 기록](docs/qa/2026-12-22-gathering-api.md).
+`:feature:community:gathering`은 소모임 목록·참여자·활동 인증 조회, 좋아요와 본인 글 삭제를 개발 API에 연결합니다. Release는 기존 준비 중 화면을 유지합니다. 신규 인증 등록·편집·댓글 변경은 후속 범위입니다. [작업 #268](https://github.com/YAPP-admin/yapp-plus-android/issues/268) · [검증 기록](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2026-12-22-gathering-api.md).
 
-`:feature:community:impromptu`에는 상태·콜백 기반 번개 상세·생성 폼과 사진 슬롯·고정 버튼·독립적인 조회 상태, 컴포넌트별 Preview를 준비했습니다. 실제 요청·이동은 후속입니다. [작업 #441](https://github.com/YAPP-admin/yapp-plus-android/issues/441) · [화면 검증](docs/qa/2027-01-01-impromptu-detail-screen.md).
+`:feature:community:impromptu`에는 상태·콜백 기반 번개 상세·생성 폼과 사진 슬롯·고정 버튼·독립적인 조회 상태, 컴포넌트별 Preview를 준비했습니다. 실제 요청·이동은 후속입니다. [작업 #441](https://github.com/YAPP-admin/yapp-plus-android/issues/441) · [화면 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2027-01-01-impromptu-detail-screen.md).

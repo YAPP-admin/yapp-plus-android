@@ -65,9 +65,16 @@ internal fun ImpromptuDetailContent(
     }
     Box(Modifier.fillMaxSize()) {
         ImpromptuDetailScreen(
-            state = state.screen.let { screen ->
-                if (screen is ImpromptuDetailState.Content && onEdit == null) screen.copy(canManage = false) else screen
-            },
+            state =
+                state.screen.let { screen ->
+                    if (screen is ImpromptuDetailState.Content &&
+                        onEdit == null
+                    ) {
+                        screen.copy(canManage = false)
+                    } else {
+                        screen
+                    }
+                },
             onBack = onBack,
             onManage = {
                 if (viewModel.uiState.value.canEdit(Instant.now())) onEdit?.invoke()

@@ -113,7 +113,7 @@ class ImpromptuCreateInputViewModelTest {
             ImpromptuPhotoReader {
                 YappResult.Success(ImpromptuLocalPhoto(PhotoMimeType.PNG, byteArrayOf(1)))
             },
-    ) = ImpromptuCreateViewModel(saved, reader, ImpromptuFeatureFixtures.clock)
+    ) = ImpromptuCreateViewModel(saved, FakeImpromptuRepository(), reader, ImpromptuFeatureFixtures.clock)
 
     private fun ImpromptuCreateViewModel.fill() {
         onEvent(Event.TextChanged(Event.Field.Title, " title "))

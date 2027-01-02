@@ -2,6 +2,8 @@ package com.yapp.plus.feature.community.impromptu
 
 import androidx.lifecycle.SavedStateHandle
 import com.yapp.plus.domain.impromptu.model.ImpromptuCreationRules
+import com.yapp.plus.domain.impromptu.model.ImpromptuDraft
+import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -22,6 +24,18 @@ internal fun ImpromptuCreateState.hasValidFields(now: Instant): Boolean =
         deadline = deadline,
         capacity = capacity.toIntOrNull(),
         now = now,
+    )
+
+internal fun ImpromptuCreateState.toDraft(photo: ImpromptuUploadedPhoto) =
+    ImpromptuDraft(
+        title = title,
+        body = body,
+        photo = photo,
+        startsDate = requireNotNull(startsDate),
+        startsTime = selectedTime,
+        recruitmentDeadline = requireNotNull(deadline),
+        capacity = capacity.toInt(),
+        openChatUrl = openChatUrl.takeUnless { it.isBlank() },
     )
 
 internal fun SavedStateHandle.restoreImpromptuForm() =

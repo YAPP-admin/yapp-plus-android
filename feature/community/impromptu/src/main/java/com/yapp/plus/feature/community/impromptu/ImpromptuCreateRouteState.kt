@@ -4,4 +4,6 @@ internal data class ImpromptuCreateRouteState(
     val form: ImpromptuCreateState = ImpromptuCreateState(),
     val picker: ImpromptuCreateEvent.Picker? = null,
     val isBusy: Boolean = false,
+    val createdId: Long? = null,
+    val isCreationUnconfirmed: Boolean = false,
 )

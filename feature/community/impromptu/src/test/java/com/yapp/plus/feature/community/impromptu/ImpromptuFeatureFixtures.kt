@@ -6,6 +6,7 @@ import com.yapp.plus.domain.impromptu.model.ImpromptuParticipant
 import com.yapp.plus.domain.impromptu.model.ImpromptuParticipants
 import com.yapp.plus.domain.impromptu.model.ImpromptuThumbnailImage
 import com.yapp.plus.domain.impromptu.model.ImpromptuUploadedPhoto
+import com.yapp.plus.domain.media.PhotoMimeType
 import com.yapp.plus.domain.profile.model.UserPosition
 import java.time.Clock
 import java.time.Instant
@@ -46,5 +47,6 @@ internal object ImpromptuFeatureFixtures {
     val people =
         ImpromptuParticipants(participantCount = 1, capacity = 2, participants = listOf(host))
     val image = ImpromptuThumbnailImage(NEW_IMAGE, now.plusSeconds(300))
+    val local = ImpromptuLocalPhoto(PhotoMimeType.PNG, byteArrayOf(1, 2, 3))
     val uploaded = ImpromptuUploadedPhoto("photo-ref", now.plusSeconds(3600))
 }

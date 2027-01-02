@@ -38,6 +38,8 @@ fun YappToastHost(
     toastManager: YappToastManager,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 80.dp,
+    variant: YappToastVariant = YappToastVariant.Default,
+    actionText: String? = null,
 ) {
     var currentToast by remember(toastManager) { mutableStateOf<YappToastData?>(null) }
     var isVisible by remember(toastManager) { mutableStateOf(false) }
@@ -46,7 +48,7 @@ fun YappToastHost(
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
     val toastBottomPadding = if (isImeVisible) IME_TOAST_BOTTOM_PADDING_DP.dp else bottomPadding
 
-    LaunchedEffect(toastManager, accessibilityManager) {
+    LaunchedEffect(toastManager, accessibilityManager, actionText) {
         toastManager.toasts.collectLatest { toast ->
             currentToast = toast
             isVisible = true
@@ -55,7 +57,7 @@ fun YappToastHost(
                     originalTimeoutMillis = toast.durationMillis,
                     containsIcons = toast.showIcon,
                     containsText = true,
-                    containsControls = false,
+                    containsControls = actionText != null,
                 ) ?: toast.durationMillis
 
             delay(recommendedTimeout)
@@ -96,6 +98,9 @@ fun YappToastHost(
                     color = toast.color,
                     type = toast.type,
                     showIcon = toast.showIcon,
+                    variant = variant,
+                    actionText = actionText,
+                    onAction = { isVisible = false },
                 )
             }
         }

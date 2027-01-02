@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yapp.plus.core.ui.BaseViewModel
 import com.yapp.plus.domain.impromptu.model.ImpromptuFailure
+import com.yapp.plus.domain.impromptu.model.ImpromptuParticipationFailure
+import com.yapp.plus.domain.impromptu.repository.ImpromptuParticipationRepository
 import com.yapp.plus.domain.impromptu.repository.ImpromptuRepository
 import com.yapp.plus.domain.result.YappResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +21,7 @@ internal class ImpromptuDetailViewModel
     constructor(
         savedState: SavedStateHandle,
         private val repository: ImpromptuRepository,
+        private val participation: ImpromptuParticipationRepository,
     ) : BaseViewModel<ImpromptuDetailRouteState, ImpromptuMessage>(ImpromptuDetailRouteState()) {
         private val id = savedState.get<Long>(ID_KEY)?.takeIf { it > 0 }
         private var detailJob: Job? = null
@@ -36,11 +39,13 @@ internal class ImpromptuDetailViewModel
         }
 
         fun refresh() {
+            if (uiState.value.isChanging) return
             fetchDetail()
             fetchMembers()
         }
 
         fun fetchDetail() {
+            if (uiState.value.isChanging) return
             val detailId = id ?: return updateState { restrictedState() }
             detailJob?.cancel()
             photoJob?.cancel()
@@ -55,6 +60,7 @@ internal class ImpromptuDetailViewModel
                                     isDetailLoading = true,
                                     isDetailFailed = false,
                                     isAccessRevoked = false,
+                                    pendingAction = null,
                                 )
                             },
                             onSuccess = { state, detail ->
@@ -90,7 +96,7 @@ internal class ImpromptuDetailViewModel
         }
 
         fun fetchMembers() {
-            if (uiState.value.isAccessRevoked) return
+            if (uiState.value.isChanging || uiState.value.isAccessRevoked) return
             val detailId = id ?: return updateState { restrictedState() }
             membersJob?.cancel()
             membersJob =
@@ -101,6 +107,7 @@ internal class ImpromptuDetailViewModel
                             onStart = {
                                 it.copy(
                                     members = ImpromptuMembersState.Loading,
+                                    pendingAction = null,
                                 )
                             },
                             onSuccess = { state, people ->
@@ -134,8 +141,68 @@ internal class ImpromptuDetailViewModel
                 }
         }
 
+        fun requestAction(action: ImpromptuDetailAction) {
+            if (!canPerform(action)) return
+            updateState { it.copy(pendingAction = action) }
+        }
+
+        fun dismissAction() {
+            updateState { it.copy(pendingAction = null) }
+        }
+
+        fun confirmAction() {
+            val action = uiState.value.pendingAction ?: return
+            val detailId = id ?: return
+            if (!canPerform(action)) {
+                dismissAction()
+                return
+            }
+            detailJob?.cancel()
+            membersJob?.cancel()
+            photoJob?.cancel()
+            updateState {
+                it.copy(
+                    pendingAction = null,
+                    isChanging = true,
+                    detail = it.detail?.copy(openChatUrl = null),
+                )
+            }
+            viewModelScope.launch {
+                val result =
+                    when (action) {
+                        ImpromptuDetailAction.Join -> participation.join(detailId)
+                        ImpromptuDetailAction.Cancel -> participation.cancelParticipation(detailId)
+                    }
+                coroutineContext.ensureActive()
+                val message =
+                    when (result) {
+                        is YappResult.Success ->
+                            if (action == ImpromptuDetailAction.Join) {
+                                ImpromptuMessage.Joined
+                            } else {
+                                ImpromptuMessage.Cancelled
+                            }
+                        is YappResult.Failure -> result.reason.toMessage()
+                    }
+                updateState {
+                    if (result is YappResult.Failure && result.reason.isAccessRevoked()) {
+                        restrictedState()
+                    } else {
+                        it.copy(
+                            isChanging = false,
+                            isDetailLoading = true,
+                            members = ImpromptuMembersState.Loading,
+                        )
+                    }
+                }
+                refresh()
+                sendEvent(message)
+            }
+        }
+
         fun photoFailed(url: String?) {
-            if (uiState.value.detail == null || url != uiState.value.coverUrl || photoRecoveryAttempted) return
+            val state = uiState.value
+            if (state.isChanging || state.detail == null || url != state.coverUrl || photoRecoveryAttempted) return
             photoRecoveryAttempted = true
             fetchPhoto(url)
         }
@@ -170,6 +237,11 @@ internal class ImpromptuDetailViewModel
             }
         }
 
+        private fun canPerform(action: ImpromptuDetailAction): Boolean {
+            val state = uiState.value.screen as? ImpromptuDetailState.Content ?: return false
+            return state.action == action && state.isActionEnabled
+        }
+
         private companion object {
             const val ID_KEY = "id"
         }
@@ -187,3 +259,17 @@ private fun ImpromptuFailure.isAccessRevoked(): Boolean =
     this == ImpromptuFailure.Forbidden ||
         this == ImpromptuFailure.AuthenticationRequired ||
         this == ImpromptuFailure.NotFound
+
+private fun ImpromptuParticipationFailure.isAccessRevoked(): Boolean =
+    this == ImpromptuParticipationFailure.Forbidden ||
+        this == ImpromptuParticipationFailure.AuthenticationRequired ||
+        this == ImpromptuParticipationFailure.NotFound
+
+private fun ImpromptuParticipationFailure.toMessage(): ImpromptuMessage =
+    when (this) {
+        ImpromptuParticipationFailure.RecruitmentClosed -> ImpromptuMessage.RecruitmentClosed
+        ImpromptuParticipationFailure.AuthenticationRequired,
+        ImpromptuParticipationFailure.Forbidden,
+        -> ImpromptuMessage.Forbidden
+        else -> ImpromptuMessage.RequestFailed
+    }

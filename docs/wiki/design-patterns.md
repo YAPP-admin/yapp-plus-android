@@ -147,7 +147,9 @@ Data 구현을 Hilt에 등록했습니다. Repository는 유효한 ID·사진 MI
 
 `:feature:community:impromptu`는 Domain 상세·참여자와 콜백으로 정보·명단·헤더·오픈카톡을 표시합니다. 모집 상태와 초과 인원은 서버 값을 보존하고 날짜·직군 아바타는 Core UI를 재사용합니다. 참여자 기수는 명시적 nullable UI 입력으로 표시하며 현재 API의 기수 필드 보완 후 Feature가 전달합니다. 상세 화면은 고정 헤더·버튼과 스크롤 본문을 조립하고 상세/멤버 조회 상태·재시도 콜백을 분리합니다. 사진은 전달된 URL을 캐시 없이 표시하고 실패 시 슬롯을 유지하며 오류 콜백을 전달합니다. 생성 폼은 원문 입력·로컬 사진 URI·날짜·시간과 편집/제출 가능 상태를 받아 표시하며 변경·선택·삭제·제출을 이벤트로 전달합니다. 입력 검증·사진 선택기·업로드·요청·권한·이동 조율은 후속입니다. [생성 폼 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2027-01-01-impromptu-create.md) [화면 검증](https://github.com/YAPP-admin/yapp-plus-android/blob/47877d9d33815b7d89ae5e1ae70baefef211791c/docs/qa/2027-01-01-impromptu-detail-screen.md)
 
-번개 상세 Feature는 `ImpromptuDetailRoute`의 생명주기에 맞춰 `ImpromptuDetailViewModel`에서 상세와 참여자 명단을 독립 조회합니다. 재시도는 실패한 조회만 실행하고 최초 진입 이후 복귀 시 두 조회를 갱신합니다. 이미지 URL 누락이나 로딩 실패에는 상세 조회 주기마다 한 번만 URL을 다시 요청합니다. 권한 거절·인증 필요·삭제된 항목은 이전 상세와 명단을 지우고 진행 중 조회를 취소합니다. 참여자 기수는 응답에 없으므로 미확인으로 유지하며 참여·취소와 App 탐색은 후속 PR에서 연결합니다. [작업 #445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)
+번개 상세 Feature는 `ImpromptuDetailRoute`의 생명주기에 맞춰 `ImpromptuDetailViewModel`에서 상세와 참여자 명단을 독립 조회합니다. 재시도는 실패한 조회만 실행하고 최초 진입 이후 복귀 시 두 조회를 갱신합니다. 이미지 URL 누락이나 로딩 실패에는 상세 조회 주기마다 한 번만 URL을 다시 요청합니다. 권한 거절·인증 필요·삭제된 항목은 이전 상세와 명단을 지우고 진행 중 조회를 취소합니다. 참여자 기수는 응답에 없으므로 미확인으로 유지합니다. App 탐색은 후속 PR에서 연결합니다. [작업 #445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)
+
+번개 상세의 참여·취소는 서버 모집 상태와 참여자 응답에서 본인·방장을 구분해 액션을 표시하며 확인창에서 승인한 요청만 전송합니다. 요청 중에는 중복 입력과 조회를 막고 오픈카톡 정보를 숨깁니다. 성공·실패·경합 후 상세와 명단을 서버에서 다시 조회하며 실패한 쓰기 요청을 자동 재전송하지 않습니다. 목록 갱신은 App 탐색 연결 단계에서 적용합니다. [작업 #445](https://github.com/YAPP-admin/yapp-plus-android/issues/445)
 
 ### 사전 출결 보고 확인과 수정
 
